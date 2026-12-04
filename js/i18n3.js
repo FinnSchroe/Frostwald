@@ -1,4 +1,27 @@
-const I18N_C=`Wohnen|Housing
+const I18N_C=`Webstühle für Tuch. Mit einer Schäferei besser|Looms for cloth. Better with a sheep farm
+Webteppich|Woven rug
+Weide mit Zaun. Tiere vom Hof oder der Schäferei grasen hier, wenn sie nah genug ist|Fenced pasture. Animals from the farm or sheep farm graze here if it's close enough
+Weihnachtsfest|Christmas
+Weiler|Hamlet
+Weiter|Continue
+Wem Freunde wichtig sind, der verträgt mit zwei Freunden einen halben Arbeitstag mehr. Wem Familie wichtig ist, dem hilft ein Partner|Those who value friends cope with more work once they have two friends. Those who value family are helped by a partner
+Wer hier übt, kommt an Werktagen abends von 17:30 bis 19:30 Uhr und wird langsam besser, aber nur bis an sein Talent heran. Das Alter zählt mit: Am besten ist man zwischen|Trainees come on workday evenings from 5:30 to 7:30 pm and slowly improve, but only up to their talent. Age matters too: people are best between the ages of
+Wer seinen Stil zu Hause wiederfindet, verträgt mehr Arbeit: 4 passende Stücke bringen +0,3 Arbeitstage. Zusammen mit Betten, Traumberuf, Familie oder Freunden geht es bis zu einem fünften Tag. Feinere Stile brauchen erst die passenden Handwerker im Dorf|People who find their style at home cope with more work: 4 matching pieces give +0.3 workdays. Together with beds, a dream job, family or friends this adds up to a fifth day. Finer styles first need the right craftsmen in the village
+Wertung|Standings
+Wettkämpfe|Contests
+Wettkampf|Contest
+Wichtig|Important
+Wieder aufbauen|Rebuild
+Wieder eröffnen|Reopen
+Wieder möglich in|Possible again in
+Wiederaufbau|rebuild
+Willkommen in|Welcome to
+Willkommen zurück|Welcome back
+Winterfest|Winter festival
+Wirklich abreißen|Really demolish
+Wochen bezahlt|weeks
+Wochen schließen|weeks
+Wohnen|Housing
 Wohnhaus für|Home for
 Wolle|wool
 Wähle bis zu 5 Erwachsene. Sie verlassen|Choose up to 5 adults. They leave
@@ -19,7 +42,7 @@ am Tag|a day
 am Wasser|by water
 an einen Nachbarhof verkauft|sold to a neighbouring farm
 arbeitet bisher als|currently works as
-arbeitet jetzt hier, Mo bis Do|now works here, Mon to Thu
+arbeitet jetzt hier, Mo bis Mi|now works here, Mon to Wed
 arbeitet mit|works at
 auf dem Regionalfest|at the regional festival
 aus, einmal im Monat|, once a month
@@ -282,7 +305,6 @@ braucht|needs
 andere Gewerbe|other trades
 im Dorf|in the village
 wenig Wald|little forest
-Mit|With
 Hilfe|Help
 Menü|Menu
 Einstellungen|Settings
