@@ -1,4 +1,27 @@
-const I18N_B=`Freie Plätze locken Zuzug an, wenn die Laune im Dorf gut ist|Free places attract newcomers when the village mood is good
+const I18N_B=`Fahrstraße|Carriage road
+Familie, lebt aber allein|family, but lives alone
+Familie, und sie ist da|family, and they are here
+Familie|Family
+Fastnacht|Carnival
+Favoriten|Favourites
+Federbett|Feather bed
+Feierabend. Heute kamen|Work is done. Today
+Felder groß. Jede Erschließung macht 12 Reihen in eine Richtung sichtbar und bebaubar. Kosten|tiles. Each expansion reveals 12 rows in one direction for building. Cost
+Felder|tiles
+Feld|tile
+Fertig|Done
+Feste & Dorfplatz|Festivals & square
+Feste brauchen einen|Festivals need a
+Feste im Jahreslauf|Festivals through the year
+Feste machen alle zufriedener, stiften Freundschaften und geben|Festivals make everyone happier, create friendships and give
+Feste zwischendurch|Extra festivals
+Feste|Festivals
+Festschwung|Festive spirit
+Fischerhütte|Fishing hut
+Fischerin|Fisher
+Fischer|Fisher
+Flickenteppich|Rag rug
+Freie Plätze locken Zuzug an, wenn die Laune im Dorf gut ist|Free places attract newcomers when the village mood is good
 Freunde, hat|friends, has
 Freunde|Friends
 Frühling|Spring
@@ -307,15 +330,4 @@ Verfällt|Decaying
 Verkauf bringt|Sales bring
 Verkaufen|Sell
 Verkleidung, Krapfen und Umzug durchs Dorf|Costumes, doughnuts and a parade through the village
-Verschieben|Moving
-Versetzen|Move
-Verwandte|Relatives
-Vier Arbeitstage verträgt jede und jeder. Traumberuf, Ausbildung, Einrichtung im Lieblingsstil, gute Betten, Familie und Freunde bringen bis zu einen fünften Tag. Den sechsten gibt es nur mit Festen, und er verfliegt wieder. Je größer das Dorf, desto teurer wird alles. Leute auf der Karte oder im Haus kannst du antippen|Everyone copes with four workdays. A dream job, training, furniture in their favourite style, good beds, family and friends add up to a fifth day. The sixth only comes from festivals, and it fades again. The bigger the village, the more expensive everything gets. You can tap people on the map or in houses
-Vitrine|Display cabinet
-Vorhänge|Curtains
-Wandschmuck|Wall decoration
-Was zurückgelegt wird, kommt nicht in die Kasse, sondern wartet auf den nächsten Markttag am Dorfplatz. Dort bringt es 40 % mehr|What is set aside doesn't go into the till but waits for the next market day on the square. There it fetches 40 % more
-Wassermühle|Water mill
-Weberei|Weaving mill
-Weberin|Weaver
-Weber|Weaver`;
+Verschieben|Moving`;
