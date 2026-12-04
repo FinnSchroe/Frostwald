@@ -1,4 +1,48 @@
-const I18N_B=`Himmelbett|Four-poster bed
+const I18N_B=`Freie Plätze locken Zuzug an, wenn die Laune im Dorf gut ist|Free places attract newcomers when the village mood is good
+Freunde, hat|friends, has
+Freunde|Friends
+Frühling|Spring
+Fällt Bäume im Wald ringsum. Braucht viel Wald in der Nähe|Fells trees in the surrounding forest. Needs plenty of forest nearby
+Führt Wege über Fluss oder Weiher. Tippe danach aufs Wasser. 12 Punkte pro Feld|Carries paths over rivers or ponds. Then tap the water. 12 points per tile
+Für das Standgeld fehlen noch Punkte|Not enough points for the stall fee
+Für den Markttag zurücklegen|Set aside for market day
+Gasthaus|Inn
+Gebäude|Building
+Geld will also ausgegeben werden|So money wants to be spent
+Gemeinderat|Village council
+Gemeinde|Council
+Gepflasterte Straße für Kutschen und Fuhrwerke|Paved road for coaches and carts
+Gerade ist hier niemand|Nobody is here right now
+Gerade ist niemand frei|Nobody is free right now
+Gerade keine Leistung|No output right now
+Gerade läuft ein Fest|A festival is running
+Gerade nicht möglich|Not possible right now
+Gerade niemand bei der Arbeit|Nobody at work right now
+Gerade niemand zu Hause|Nobody at home right now
+Geschlossen|Closed
+Gestern|Yesterday
+Gewerbe|Trades
+Gibt es später mehrere Dörfer, treten sie hier auch gegeneinander an|Once there are several villages, they compete against each other here too
+Glasperlenlampe|Glass-bead lamp
+Glockengeläut, Hochzeiten und Gemeinschaft|Church bells, weddings and community
+Glück|Happiness
+Glühweinstand|Mulled wine stall
+Grammophon|Gramophone
+Gründerzeit|Gründerzeit
+Gusseisenofen|Cast-iron stove
+Gutshaus|Manor house
+Hackklötze und Holzstapel. Hier üben die Leute für den Holzhack-Wettkampf|Chopping blocks and woodpiles. People practise here for the wood-chopping contest
+Hackplatz|Chopping yard
+Harfe|Harp
+Haushaltsbuch|Household ledger
+Herbst|Autumn
+Herrschaftliches Gutshaus aus Stein|Stately stone manor house
+Heute bisher erarbeitet|Earned so far today
+Hier geht keine Brücke: auf beiden Seiten braucht es freies Ufer, höchstens 6 Felder Wasser|No bridge possible here: both sides need free shore, at most 6 tiles of water
+Hier ist schon eine Brücke|There's already a bridge here
+Hier schläft|Sleeping here:
+Hierbleiben|Stay here
+Himmelbett|Four-poster bed
 Hinwandern|Travel there
 Holzbett|Wooden bed
 Holzfällerhütte|Woodcutter's hut
@@ -74,7 +118,7 @@ Land erschließen|Open up land
 Laternen rundherum|Lanterns all around
 Laternen, Martinsgans und Lieder|Lanterns, St Martin's goose and songs
 Laterne|Lantern
-Laune|mood
+Laune|Mood
 Lebt bescheiden|Lives modestly
 Lebt freigiebig|Lives generously
 Lebt sparsam|Lives frugally
@@ -274,27 +318,4 @@ Was zurückgelegt wird, kommt nicht in die Kasse, sondern wartet auf den nächst
 Wassermühle|Water mill
 Weberei|Weaving mill
 Weberin|Weaver
-Weber|Weaver
-Webstühle für Tuch. Mit einer Schäferei besser|Looms for cloth. Better with a sheep farm
-Webteppich|Woven rug
-Weide mit Zaun. Tiere vom Hof oder der Schäferei grasen hier, wenn sie nah genug ist|Fenced pasture. Animals from the farm or sheep farm graze here if it's close enough
-Weihnachtsfest|Christmas
-Weiler|Hamlet
-Weiter|Continue
-Wem Freunde wichtig sind, der verträgt mit zwei Freunden einen halben Arbeitstag mehr. Wem Familie wichtig ist, dem hilft ein Partner|Those who value friends cope with more work once they have two friends. Those who value family are helped by a partner
-Wer hier übt, kommt an Werktagen abends von 17:30 bis 19:30 Uhr und wird langsam besser, aber nur bis an sein Talent heran. Das Alter zählt mit: Am besten ist man zwischen|Trainees come on workday evenings from 5:30 to 7:30 pm and slowly improve, but only up to their talent. Age matters too: people are best between the ages of
-Wer seinen Stil zu Hause wiederfindet, verträgt mehr Arbeit: 4 passende Stücke bringen +0,3 Arbeitstage. Zusammen mit Betten, Traumberuf, Familie oder Freunden geht es bis zu einem fünften Tag. Feinere Stile brauchen erst die passenden Handwerker im Dorf|People who find their style at home cope with more work: 4 matching pieces give +0.3 workdays. Together with beds, a dream job, family or friends this adds up to a fifth day. Finer styles first need the right craftsmen in the village
-Wertung|Standings
-Wettkämpfe|Contests
-Wettkampf|Contest
-Wichtig|Important
-Wieder aufbauen|Rebuild
-Wieder eröffnen|Reopen
-Wieder möglich in|Possible again in
-Wiederaufbau|rebuild
-Willkommen in|Welcome to
-Willkommen zurück|Welcome back
-Winterfest|Winter festival
-Wirklich abreißen|Really demolish
-Wochen bezahlt|weeks
-Wochen schließen|weeks`;
+Weber|Weaver`;
