@@ -30,11 +30,11 @@ function renderPanel(){if(panel==='bauen')buildPanel();else if(panel==='leute')l
 function needTxt(d){const a=[];if(d.need==='water')a.push('am Wasser');if(d.need==='mount')a.push('nah am Berg');if(d.need==='forest')a.push('im Wald');if(d.road)a.push(`braucht ${LVL[d.road]}`);return a.length?' · '+a.join(', '):''}
 function kindTxt(k){const d=BT[k];if(d.kind==='house')return`Wohnhaus für ${d.cap} · ${d.w}×${d.h} Felder`;if(d.kind==='work')return`${d.job[0]}/in · ${d.min} bis ${d.slots} Leute · ca. ${Math.round(d.rate*9)} Punkte pro Kopf und Tag${needTxt(d)}`;if(d.kind==='deco')return d.d;return`${d.w}×${d.h} Felder · ${d.d}`}
 function buildPanel(){$('pT').textContent='Bauen';const tabs=[['house','Wohnen'],['work','Gewerbe'],['meet','Treffpunkte'],['misc','Sonstiges']];
- let h=`<div class="tabs">${tabs.map(([k,l])=>`<button data-btab="${k}" class="${bauTab===k?'on':''}">${l}</button>`).join('')}</div>`;
+ let h=`<div class="tabs">${tabs.map(([k,l])=>`<button data-btab="${k}" class="${bauTab===k?'on':''}">${l}</button>`).join('')}</div>`+resHtml();
  if(bauTab==='misc'){h+=`<button class="opt" data-bridge><canvas width="152" height="128" data-k="bruecke"></canvas><div><b>Brücke</b><span>Führt Wege über Fluss oder Weiher. Tippe danach aufs Wasser. 12 Punkte pro Feld.</span><span class="pr">ab 24 Punkte</span></div></button>`}
  const list=BUILDABLE.filter(k=>bauTab==='misc'?BT[k].kind==='deco':BT[k].kind===bauTab);
- for(const k of list){const d=BT[k],lk=reqMsg(k),ex=unique(k)&&S.b.some(b=>b.type===k),c=costOf(k),no=S.pts<c;
-  h+=`<button class="opt${lk||ex?' lock':''}${no?' no':''}" data-k="${k}"><canvas width="152" height="128" data-k="${k}"></canvas><div><b>${d.n}</b><span>${esc(kindTxt(k))}${d.qual?' · braucht Ausbildung':''}</span><span class="pr">${ex?'gibt es schon':lk?esc(lk):`${c} Punkte`}</span></div></button>`}
+ for(const k of list){const d=BT[k],lk=reqMsg(k),ex=unique(k)&&S.b.some(b=>b.type===k),c=costOf(k),rc=resCost(k),no=S.pts<c||resMissing(k).length>0;
+  h+=`<button class="opt${lk||ex?' lock':''}${no?' no':''}" data-k="${k}"><canvas width="152" height="128" data-k="${k}"></canvas><div><b>${d.n}</b><span>${esc(kindTxt(k))}${d.qual?' · braucht Ausbildung':''}</span><span class="pr">${ex?'gibt es schon':lk?esc(lk):`${c} Punkte${rc?' + '+Object.entries(rc).map(([r,n])=>`${n} ${RES[r].n}`).join(' + '):''}`}</span></div></button>`}
  if(bauTab==='misc'){const c=expCost();h+=`<h3>Land erschließen</h3><p>Die Karte ist ${GW}×${GH} Felder groß. Jede Erschließung macht 12 Reihen in eine Richtung sichtbar und bebaubar. Kosten: ${c} Punkte.</p><div class="row">${[['nw','Nordwesten'],['ne','Nordosten'],['sw','Südwesten'],['se','Südosten']].map(([k,l])=>`<button class="btn light" data-exp="${k}"${S.pts<c?' disabled':''}>${l}</button>`).join('')}</div>`+villageHtml()}
  if(bauTab==='house')h+='<p>Neue Häuser ziehst du auf eine freie Stelle. Bäume musst du vorher roden. Ein Pfad zum Dorf entsteht von selbst.</p>';
  if(bauTab==='work')h+='<p>Jedes Gewerbe braucht eine Mindestzahl an Leuten. Mit weniger steht es still, nach etwa sechs Wochen muss es schließen. Manche Gewerbe brauchen andere Gewerbe im Dorf, bevor du sie bauen kannst.</p>';
@@ -46,7 +46,7 @@ $('pB').addEventListener('click',e=>{const bt=e.target.closest('[data-btab]');if
  if(e.target.closest('[data-bridge]')){closePanel();mode='bridge';showBar('Tippe auf das Wasser, wo die Brücke hin soll.',false,null);return}
  const o=e.target.closest('.opt[data-k]');if(o&&panel==='bauen'){const k=o.dataset.k,d=BT[k];
   {const lk=reqMsg(k);if(lk){toast(`${d.n}: ${lk}.`);return}}if(unique(k)&&S.b.some(b=>b.type===k)){toast(`${d.n} gibt es schon im Dorf.`);return}
-  if(S.pts<costOf(k)){toast(`Dafür fehlen noch ${costOf(k)-Math.floor(S.pts)} Punkte.`);return}startPlace(k,null);return}
+  if(S.pts<costOf(k)){toast(`Dafür fehlen noch ${costOf(k)-Math.floor(S.pts)} Punkte.`);return}{const mr=resMissing(k);if(mr.length){toast('Dafür fehlen noch '+mr.map(([r,n])=>`${n} ${RES[r].n}`).join(', ')+'.');return}}startPlace(k,null);return}
  sideClick(e,'p')});
 $('pB').addEventListener('change',e=>sideChange(e));
 
@@ -66,7 +66,7 @@ function evalGhost(){const g=ghost,d=BT[g.type],self=g.mv?g.mv.id:0;const msg=ca
  else showBar(`<b>${nm}:</b> ${esc(msg)} Zum Verschieben ziehen.`,null,null)}
 $('mOK').onclick=()=>{if(mode!=='place'||!ghost||!ghost.ok)return;const g=ghost;
  if(g.mv){if(!pay(demoCost(g.mv)))return;moveB(g.mv,g.x,g.y);toast(`${BT[g.type].n} wird versetzt.`)}
- else{if(reqMsg(g.type))return;if(!pay(costOf(g.type)))return;placeB(g.type,g.x,g.y);toast(`${BT[g.type].n} wird gebaut …`)}
+ else{if(reqMsg(g.type))return;{const mr=resMissing(g.type);if(mr.length){toast('Dafür fehlen noch '+mr.map(([r,n])=>`${n} ${RES[r].n}`).join(', ')+'.');return}}if(S.pts<costOf(g.type)){toast(`Dafür fehlen noch ${Math.ceil(costOf(g.type)-S.pts)} Punkte.`);return}payRes(g.type);pay(costOf(g.type));placeB(g.type,g.x,g.y);toast(`${BT[g.type].n} wird gebaut …`)}
  const c=W2(g.x+BT[g.type].w/2,g.y+BT[g.type].h/2);puff(c[0],c[1]-10,14);endMode();save()};
 function startRoden(){closePanel();mode='roden';railOn('roden');showBar('<b>Roden:</b> Tippe einzelne Bäume oder Felsen an. Baum 1 Punkt, Fels 3 Punkte. Ziehen bewegt die Karte.',false,null);$('mOK').hidden=true}
 function rodeAt(sx,sy){const[x,y]=w2t(...s2w(sx,sy));if(!inMap(x,y))return;const i=ix(x,y);if(!TREE[i])return;const c=TREE[i]===4?3:1;if(S.pts<c){toast('Keine Punkte mehr zum Roden.');return}
@@ -102,50 +102,35 @@ function rerender(){if(panel)renderPanel();if(roomB&&!$('room').hidden)renderRoo
 // Personen
 function personRow(p){const open=openP===p.id;const jb=p.kid?jobName(p):p.job?`${jobName(p)} · ${nDays(p)} ${nDays(p)===1?'Tag':'Tage'}`:jobName(p);
  return`<div class="ppl"><button data-tog="${p.id}"><div class="av" style="background:${p.look.c}">${esc(p.first[0])}</div><div><b>${esc(p.first)} ${esc(p.sur)}, ${ageOf(p)}${p.sick?' · krank':''}</b><span>${esc(jb)}</span></div><div class="bar" title="Zufriedenheit"><i style="width:${p.sat}%;background:${satCol(p.sat)}"></i></div></button>${open?detail(p):''}</div>`}
-function detail(p){const tp=tolParts(p),t=tol(p),nm=id=>{const q=S.p.find(x=>x.id===id);return q?esc(q.first):''};const fam=S.p.filter(q=>q!==p&&q.fam===p.fam);let h=`<div class="det"><ul>`;
- if(p.sick)h+=`<li><em>!</em><span>${['','Leicht','Ernsthaft','Schwer'][p.sick.sev]} krank, noch etwa ${Math.max(1,Math.ceil((p.sick.until-gNow())/24))} Tage. ${arztOn()?'Der Arzt kümmert sich.':'Ein Arzt würde helfen.'}</span></li>`;
- h+=`<li><em>${Math.round(p.sat)}</em><span>Zufriedenheit ${p.sat>=65?'gut':p.sat>=40?'mittel':'schlecht'}${p.kid?'':` · arbeitet mit ${Math.round(eff(p)*100)} % Kraft`}</span></li>`;
- if(p.kid){const a=ageOf(p);h+=`<li><em>${a}</em><span>Jahre alt · ${a<careAge()?'braucht ständig jemanden aus der Familie zu Hause':a<15?`wird in ${15-a} ${15-a===1?'Jahr':'Jahren'} erwachsen`:''}</span></li>`}
- if(!p.kid){const pc=v=>`+${fmt(v)}`;h+=`<li><em>4</em><span>Arbeitstage verträgt jede und jeder. Dazu kommen bis zu +1 durch ein gutes Leben (jetzt ${pc(tp.com)}) und bis zu +1 durch Feste (jetzt ${pc(tp.fest)}).</span></li>`;
-  h+=`<li><em>${tp.int>=.3?'✓':tp.int?'½':'·'}</em><span>Mag Einrichtung <span class="tag" style="background:${STY[p.style].c}">${STY[p.style].n}</span> · ${tp.n} passende Stücke zu Hause (${pc(tp.int)})</span></li>`;
-  h+=`<li><em>${tp.soc>=.2?'✓':tp.soc?'½':'·'}</em><span>Wichtig: ${p.social==='Familie'?(tp.soc?'Familie, und sie ist da':'Familie, lebt aber allein'):`Freunde, hat ${p.friends.length}`} (${pc(tp.soc)})</span></li>`;
-  h+=`<li><em>${tp.job?'✓':'·'}</em><span>Traumberuf: ${esc(favName(p))}${reqMsg(p.fav)?` (${esc(reqMsg(p.fav))})`:''} (${pc(tp.job)})</span></li>`;
-  h+=`<li><em>${tp.edu?'✓':'·'}</em><span>Ausbildung: ${p.edu?esc(eduName(p.edu)):'keine'}${p.train?` · lernt gerade ${esc(eduName(p.train.k))} (noch ${Math.max(1,p.train.until-curW())} Wochen)`:''} (${pc(tp.edu)})</span></li>`;
-  const bd=bedOf(p);if(bd)h+=`<li><em>${bd.lvl}</em><span>Schläft auf: ${BEDL[bd.lvl][0]}${bd.o.length>1?' (Ehebett)':''} (${pc(tp.bed)})</span></li>`;
-  h+=`<li><em>${tp.fest>=.5?'✓':tp.fest?'½':'·'}</em><span>Festschwung ${pc(tp.fest)}${tp.fest?`, verfliegt in etwa ${Math.ceil(tp.fest*28/7)} Wochen`:' · ein Fest bringt ihn zurück'}</span></li>`;
+let DTAB='job';
+function detail(p){const tp=tolParts(p),t=tol(p),nm=id=>{const q=S.p.find(x=>x.id===id);return q?esc(q.first):''},fam=S.p.filter(q=>q!==p&&q.fam===p.fam),pc=v=>`+${fmt(v)}`;
+ const tabs=p.kid?[['sat','Laune'],['comp','Wettkampf'],['soc','Soziales']]:[['job','Beruf'],['sat','Laune'],['comp','Wettkampf'],['soc','Soziales']];
+ let tb=tabs.some(x=>x[0]===DTAB)?DTAB:tabs[0][0];let h=`<div class="det"><div class="tabs dtabs">${tabs.map(([k,l])=>`<button data-dtab="${k}" class="${tb===k?'on':''}">${l}</button>`).join('')}</div>`;
+ if(p.sick)h+=`<p style="color:var(--acc)">${['','Leicht','Ernsthaft','Schwer'][p.sick.sev]} krank, noch etwa ${Math.max(1,Math.ceil((p.sick.until-gNow())/24))} Tage. ${arztOn()?'Der Arzt kümmert sich.':'Ein Arzt würde helfen.'}</p>`;
+ h+='<ul>';
+ if(tb==='job'){h+=`<li><em>${Math.round(eff(p)*100)}%</em><span>arbeitet mit ${Math.round(eff(p)*100)} % Kraft</span></li>`;
+  h+=`<li><em>${tp.job?'✓':'·'}</em><span>Traumberuf: ${esc(favName(p))}${reqMsg(p.fav)?` (${esc(reqMsg(p.fav))})`:''}</span></li>`;
+  h+=`<li><em>${tp.edu?'✓':'·'}</em><span>Ausbildung: ${p.edu?esc(eduName(p.edu)):'keine'}${p.train?` · lernt gerade ${esc(eduName(p.train.k))} (noch ${Math.max(1,p.train.until-curW())} Wochen)`:''}</span></li>`;
   if(offName(p))h+=`<li><em>★</em><span>${offName(p)}: stärkt den eigenen Berufszweig im Dorf, arbeitet selbst aber etwas weniger (${Math.round((1-offMul(p))*100)} %).</span></li>`;
-  h+=`<li><em>${Math.round((p.spend||.17)*100)}%</em><span>${p.spend>=.2?'Lebt freigiebig':p.spend<=.13?'Lebt sparsam':'Lebt bescheiden'}: so viel vom Lohn geht für Essen und Alltag drauf.</span></li>`;
-  const wk=p.job?7*(t-nDays(p)):7*t;h+=`<li><em>${fmt(t)}</em><span>Arbeitstage, die ${p.sex==='f'?'sie':'er'} gut verträgt · Laune ${!p.job?'steigt (keine Arbeit)':wk>.5?'steigt':wk<-.5?'sinkt':'bleibt stabil'}</span></li>`}
- if(ageOf(p)>=8)h+=`<li><em>${p.wins||'·'}</em><span>${DISC.map(D=>`${D.n} <b>${abil(p,D.id)}</b>/${talCap(p,D.id)}`).join(' · ')}${p.wins?` · ${p.wins} ${p.wins===1?'Sieg':'Siege'}`:''}${groundOf(p)?` · übt am ${esc(BT[groundOf(p).type].n)}`:''}</span></li>`;
- h+='</ul>';const rel=[];if(p.partner)rel.push('Partner: '+nm(p.partner));const fk=fam.filter(q=>q.id!==p.partner);if(fk.length)rel.push('Familie: '+fk.map(q=>esc(q.first)).join(', '));if(p.friends.length)rel.push('Freunde: '+p.friends.map(nm).filter(Boolean).join(', '));const rl=relsOf(p);if(rl.length)rel.push('Verwandte: '+rl.map(r=>`${esc(r.p.first)} (${r.t})`).join(', '));
- if(rel.length)h+=`<p>${rel.join(' · ')}</p>`;
- if(!p.kid&&!p.retired){const ws=S.b.filter(b=>BT[b.type].kind==='work'&&built(b));
-  h+=`<div class="row"><select data-job="${p.id}" aria-label="Arbeitsstelle"><option value="">keine Arbeit</option>${ws.map(b=>{const full=workers(b).length>=BT[b.type].slots&&p.job!==b.id,nq=BT[b.type].qual===2&&p.edu!==b.type;return`<option value="${b.id}"${p.job===b.id?' selected':''}${full||nq?' disabled':''}>${esc(BT[b.type].n)}${b.type===p.fav?' ★':''}${full?' (voll)':nq?' (Ausbildung nötig)':''}</option>`}).join('')}</select></div>`;
-  if(p.job){h+=`<div class="row wdays">${WD.map((d,k)=>`<button data-wd="${p.id},${k}" class="${p.wd[k]?'on':''}" aria-pressed="${!!p.wd[k]}">${d}</button>`).join('')}</div><p>${nDays(p)} Arbeitstage pro Woche. Antippen schaltet einen Tag um.</p>`;
-   const st=[0,1,2,3,4,5,6].filter(k=>careStay(k).has(p.id));if(st.length)h+=`<p style="color:var(--acc)">Bleibt am ${st.map(k=>WD[k]).join(', ')} zu Hause, weil sonst niemand bei den Kleinen ist. Verteilt die Tage in der Familie anders, damit alle arbeiten können.</p>`}}
+  const wk=p.job?7*(t-nDays(p)):7*t;h+=`<li><em>${fmt(t)}</em><span>Arbeitstage, die ${p.sex==='f'?'sie':'er'} gut verträgt · Laune ${!p.job?'steigt (keine Arbeit)':wk>.5?'steigt':wk<-.5?'sinkt':'bleibt stabil'}</span></li></ul>`;
+  if(!p.retired){const ws=S.b.filter(b=>BT[b.type].kind==='work'&&built(b));
+   h+=`<div class="row"><select data-job="${p.id}" aria-label="Arbeitsstelle"><option value="">keine Arbeit</option>${ws.map(b=>{const full=workers(b).length>=BT[b.type].slots&&p.job!==b.id,nq=BT[b.type].qual===2&&p.edu!==b.type;return`<option value="${b.id}"${p.job===b.id?' selected':''}${full||nq?' disabled':''}>${esc(BT[b.type].n)}${b.type===p.fav?' ★':''}${full?' (voll)':nq?' (Ausbildung nötig)':''}</option>`}).join('')}</select></div>`;
+   if(p.job){h+=`<div class="row wdays">${WD.map((d,k)=>`<button data-wd="${p.id},${k}" class="${p.wd[k]?'on':''}" aria-pressed="${!!p.wd[k]}">${d}</button>`).join('')}</div><p>${nDays(p)} Arbeitstage pro Woche. Antippen schaltet einen Tag um.</p>`;
+    const st=[0,1,2,3,4,5,6].filter(k=>careStay(k).has(p.id));if(st.length)h+=`<p style="color:var(--acc)">Bleibt am ${st.map(k=>WD[k]).join(', ')} zu Hause, weil sonst niemand bei den Kleinen ist. Verteilt die Tage in der Familie anders, damit alle arbeiten können.</p>`}}
+  else h+='<p>Im Ruhestand.</p>'}
+ else if(tb==='sat'){h+=`<li><em>${Math.round(p.sat)}</em><span>Zufriedenheit ${p.sat>=65?'gut':p.sat>=40?'mittel':'schlecht'}</span></li>`;
+  if(p.kid){const a=ageOf(p);h+=`<li><em>${a}</em><span>Jahre alt · ${a<careAge()?'braucht ständig jemanden aus der Familie zu Hause':a<15?`wird in ${15-a} ${15-a===1?'Jahr':'Jahren'} erwachsen`:''}</span></li>`}
+  else{h+=`<li><em>3</em><span>Drei Arbeitstage verträgt jede und jeder. Ein gutes Leben bringt bis zu +2 (jetzt ${pc(tp.com)}), Feste bis zu +1 (jetzt ${pc(tp.fest)}).</span></li>`;
+   h+=`<li><em>${tp.int>=.6?'✓':tp.int?'½':'·'}</em><span>Mag Einrichtung <span class="tag" style="background:${STY[p.style].c}">${STY[p.style].n}</span> · ${tp.n} passende Stücke zu Hause (${pc(tp.int)})</span></li>`;
+   h+=`<li><em>${tp.soc>=.4?'✓':tp.soc?'½':'·'}</em><span>Wichtig: ${p.social==='Familie'?(tp.soc?'Familie, und sie ist da':'Familie, lebt aber allein'):`Freunde, hat ${p.friends.length}`} (${pc(tp.soc)})</span></li>`;
+   h+=`<li><em>${tp.job?'✓':'·'}</em><span>Traumberuf (${pc(tp.job)}) · Ausbildung passt (${pc(tp.edu)})</span></li>`;
+   const bd=bedOf(p);if(bd)h+=`<li><em>${bd.lvl}</em><span>Schläft auf: ${BEDL[bd.lvl][0]}${bd.o.length>1?' (Ehebett)':''} (${pc(tp.bed)})</span></li>`;
+   h+=`<li><em>${tp.fest>=.5?'✓':tp.fest?'½':'·'}</em><span>Festschwung ${pc(tp.fest)}${tp.fest?`, verfliegt in etwa ${Math.ceil(tp.fest*28/7)} Wochen`:' · ein Fest bringt ihn zurück'}</span></li>`;
+   h+=`<li><em>${Math.round((p.spend||.17)*100)}%</em><span>${p.spend>=.2?'Lebt freigiebig':p.spend<=.13?'Lebt sparsam':'Lebt bescheiden'}: so viel vom Lohn geht für Essen und Alltag drauf.</span></li>`}
+  h+='</ul>'}
+ else if(tb==='comp'){h+='</ul>';if(ageOf(p)<8)h+='<p>Noch zu jung für Wettkämpfe.</p>';else{h+=`<table class="skt"><tr><th></th><th>jetzt</th><th>Talent</th><th>Training</th></tr>${DISC.map(D=>`<tr><td>${D.n}</td><td><b>${abil(p,D.id)}</b></td><td>${talCap(p,D.id)}</td><td>${Math.round(((p.sk||{})[D.id]||0)*100)} %</td></tr>`).join('')}</table>`;
+   h+=`<p>${p.wins?`${p.wins} ${p.wins===1?'Sieg':'Siege'}. `:''}${groundOf(p)?`Übt am ${esc(BT[groundOf(p).type].n)}.`:'Übt gerade nirgends.'}</p>`}}
+ else{const rel=[];if(p.partner)rel.push(['Partner',nm(p.partner)]);const fk=fam.filter(q=>q.id!==p.partner);if(fk.length)rel.push(['Familie',fk.map(q=>esc(q.first)).join(', ')]);
+  const rl=relsOf(p);if(rl.length)rel.push(['Verwandte',rl.map(r=>`${esc(r.p.first)} (${r.t})`).join(', ')]);rel.push(['Freunde',p.friends.map(nm).filter(Boolean).join(', ')||'noch keine']);
+  h+=rel.map(([k,v])=>`<li><em>·</em><span><b>${k}:</b> ${v}</span></li>`).join('')+`<li><em>·</em><span>Wichtig ist ${p.sex==='f'?'ihr':'ihm'}: ${p.social==='Familie'?'Familie':'Freunde'}</span></li></ul>`}
  return h+'</div>'}
-function sideClick(e,where){if(bldAct(e))return;const G=sel=>e.target.closest(sel);
- const tg=G('[data-tog]');if(tg){const id=+tg.dataset.tog;openP=openP===id?null:id;rerender();return}
- const wd=G('[data-wd]');if(wd){const[id,k]=wd.dataset.wd.split(',').map(Number),p=S.p.find(q=>q.id===id);p.wd[k]=p.wd[k]?0:1;save();rerender();return}
- const hi=G('[data-hire]');if(hi){const p=S.p.find(q=>q.id===+hi.dataset.hire),b=byId(roomB);if(workers(b).length>=BT[b.type].slots){toast('Alle Stellen sind besetzt.');return}if(BT[b.type].qual===2&&p.edu!==b.type){toast('Dafür braucht es eine Ausbildung.');return}p.job=b.id;p.wd=[1,1,1,1,0,0,0];openP=p.id;save();rerender();toast(`${p.first} arbeitet jetzt hier, Mo bis Do.`);return}
- const tb=G('[data-tab]');if(tb){if(where==='p')leuteTab=tb.dataset.tab;else{roomTab=tb.dataset.tab;cancelPreview()}rerender();return}
- const fe=G('[data-fest]');if(fe){startFest(festById(fe.dataset.fest));rerender();updHud();save();return}
- const de=G('[data-dec]');if(de){const d=DECOR.find(x=>x.id===de.dataset.dec);if(!pay(decorPrice(d)))return;S.decor.push(d.id);toast(`${d.n} steht jetzt auf dem Dorfplatz.`);rerender();save();return}
- const it=G('[data-item]');if(it){const b=byId(roomB),x=ITEM[it.dataset.item];if(b.items[x.slot]===x.id)return;const lk=itemLock(x);if(lk){toast(`${x.n}: ${lk}.`);return}
-  if(S.pts<itemPrice(x)){toast(`Dafür fehlen noch ${Math.ceil(itemPrice(x)-S.pts)} Punkte.`);return}previewItem(b,x);return}
- if(G('[data-col]')){const r=$('rc').getBoundingClientRect();collect(byId(roomB),r.left+r.width/2,r.top+r.height/2);rerender();return}
- if(G('[data-up]')){segOp(true);return}if(G('[data-down]')){segOp(false);return}
- const go=G('[data-goto]');if(go){const b=byId(+go.dataset.goto);if(b&&built(b)){closeCard();openRoom(b)}return}
- const ex=G('[data-exp]');if(ex){const c=expCost();if(!pay(c))return;expandMap(ex.dataset.exp,12);S.exp=(S.exp||0)+1;DEER.length=0;toast('Neues Land erschlossen.');save();rerender();return}
- const wu=G('[data-wup]');if(wu){const b=byId(roomB),k=wu.dataset.wup;if(upLvl(b,k)>=3)return;if(!pay(upCostOf(b,k)))return;b.up=b.up||{};b.up[k]=upLvl(b,k)+1;toast('Ausstattung verbessert.');rerender();save();return}
- const an=G('[data-anim]');if(an){const b=byId(roomB),a=an.dataset.anim;b.animals=b.animals||[];if(b.animals.length>=animCap(b)){toast('Kein Platz mehr. Eine Koppel in der Nähe schafft Platz.');return}if(!pay(animPrice(a)))return;const o=animObj(a);b.animals.push(o);toast(`${ANIM[a].n}${o.n?' '+o.n:''} ist eingezogen.`);rerender();save();return}
- const ar=G('[data-arem]');if(ar){const b=byId(roomB),a=(b.animals||[]).find(x=>x.id===+ar.dataset.arem);if(!a)return;const v=Math.round(animPrice(a.t)/3);b.animals=b.animals.filter(x=>x!==a);S.pts+=v;toast(`${ANIM[a.t].n}${a.n?' '+a.n:''} an einen Nachbarhof verkauft: +${v}`);updHud();rerender();save();return}
- const rv=G('[data-resv]');if(rv){const b=byId(roomB);b.resv=+rv.dataset.resv;rerender();save();return}
- if(G('[data-mkt]')){const r=holdMarket();if(!r)toast(mktCool()>0?'Der nächste Markttag ist noch nicht möglich.':S.pts<mktFee()?'Für das Standgeld fehlen noch Punkte.':mktStock()*1.4<=mktFee()?'Noch zu wenig Ware für das Standgeld.':festActive()?'Gerade läuft ein Fest.':'Es gibt noch nicht genug Ware für den Markt.');rerender();updHud();save();return}
- if(lateClick(G))return;
- const gm=G('[data-crem]');if(gm){S.council=S.council.filter(id=>id!==+gm.dataset.crem);rerender();save();return}
- if(G('[data-mrem]')){S.mayor=null;rerender();save();return}
- const tr=G('[data-train]');if(tr){const b=byId(roomB),[pid,k]=tr.dataset.train.split(','),p=S.p.find(q=>q.id===+pid);if(!p)return;const capT=workers(b).length*3,cur=S.p.filter(q=>q.train).length;if(cur>=capT){toast('Die Schule hat keinen Platz mehr.');return}if(!pay(40))return;p.train={k,until:curW()+6};toast(`${p.first} beginnt die Ausbildung (6 Wochen).`);news(`${p.first} lernt jetzt ${eduName(k)}.`);rerender();save();return}
- const bu=G('[data-bedup]');if(bu){bedUp(+bu.dataset.bedup);return}const bm=G('[data-bedmar]');if(bm){bedMarry(+bm.dataset.bedmar);return}
- if(G('[data-mvreset]')){const b=byId(roomB);b.pos={};rerender();save();return}
- if(G('[data-plaza]')){const b=plazaB();if(!b)return;roomB=b.id;closePanel();mode='plaza';showBar(`<b>Dorfplatz vergrößern:</b> Tippe gelbe Felder an. ${plazaExtCost(b)} Punkte pro Feld.`,false,null);$('mOK').hidden=true;$('mX').textContent='Fertig';return}}
