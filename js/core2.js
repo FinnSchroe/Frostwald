@@ -1,11 +1,12 @@
 function news(s){const g=S.simGh!=null?S.simGh:gNow();S.news.unshift({g,s});if(S.news.length>60)S.news.length=60}
 function earn(dow,dt,st){for(const b of S.b){const d=BT[b.type];if(d.kind!=='work'||!built(b))continue;const pi=prodInfo(b,dow,st);if(!pi.m)continue;let r=0;
- const dg=S.dg||(S.dg={gross:0,food:0});for(const p of workers(b))if(worksOn(p,dow,st)){const v=d.rate*eff(p)*eduMul(p,b)*pi.m*dt,fd=v*(p.spend||.17);r+=v-fd;dg.gross+=v;dg.food+=fd}b.wip=(b.wip||0)+r}}
+ const dg=S.dg||(S.dg={gross:0,food:0});for(const p of workers(b))if(worksOn(p,dow,st)){const v=d.rate*eff(p)*eduMul(p,b)*pi.m*dt,fd=v*(p.spend||.17);r+=v-fd;dg.gross+=v;dg.food+=fd;b.wh=(b.wh||0)+dt}b.wip=(b.wip||0)+r}}
 function flush(){const bs=[];let N=0,an=0;for(const b of S.b){const d=BT[b.type];if(d.kind!=='work'||!built(b))continue;const ad=animDay(b);const v=(b.wip||0)+ad.pts;b.wip=0;an+=ad.pts;
   if(ad.pts)for(const a of b.animals)a.e=(a.e||0)+(ad.per[a.id]||0);bs.push([b,v]);N+=v}
  const F=dayFixed(),owe=(S.owe||0)+F.total,pay=Math.min(owe,N);S.owe=Math.min(owe-pay,F.total*3);const k=N>0?(N-pay)/N:0,dg=S.dg||{gross:0,food:0};
  S.book={gross:dg.gross+an,food:dg.food,dep:F.dep,maint:F.maint,paid:pay,net:N-pay,owe:S.owe,tax:(S.book&&S.book.tax)||0};S.dg={gross:0,food:0};
- for(const[b,v0]of bs){const v=v0*k;b.today=v;if(v<=0)continue;let rest=v;
+ for(const[b,v0]of bs){consume(b);const v=v0*k;b.today=v;if(v<=0)continue;let rest=v;
+  if(INPUT[b.type]&&(b.fund||0)<fundTarget(b)){const put=Math.min(rest*.25,fundTarget(b)-(b.fund||0));b.fund=(b.fund||0)+put;rest-=put}
   const rk=resOf(b.type);if(rk&&b.keep){const want=v*b.keep/RES[rk].v,room=Math.max(0,resCap(rk)-(S.res[rk]||0)),got=Math.min(want,room);S.res[rk]=(S.res[rk]||0)+got;rest-=got*RES[rk].v;b.kept=got}else b.kept=0;
   const rs=b.resv||0,mk=Math.min(rest*rs,Math.max(0,mktCap(b)-(b.mkt||0)));b.mkt=(b.mkt||0)+mk;b.pend=Math.min(cap(b),(b.pend||0)+rest-mk)}}
 const resOf=t=>RESK.find(k=>RES[k].src===t);
@@ -86,6 +87,7 @@ const festById=id=>FESTS.find(f=>f.id===id)||FESTS_S.find(f=>f.id===id)||({markt
 
 // Bauen, Abreißen, Versetzen
 function placeB(type,x,y){const d=BT[type],b={id:S.nid++,type,x,y,v:rnd()*5|0,pend:0,items:{},beds:[],ext:[],done:now()+(d.kind==='deco'?1500:d.kind==='house'?20000:30000),moved:d.kind!=='house',dec:0,under:0};
+ if(typeof resOf==='function'&&resOf(type))b.keep=.25;if(INPUT[type]){b.inv={};for(const k in INPUT[type])b.inv[k]=INPUT[type][k]*10}
  b.dur=b.done-now();const en=entOf(type,x,y,b.id);occupy(b,true);if(en){b.ent=en.e;b.face=en.face}S.b.push(b);rebuildNet();return b}
 function moveB(b,x,y){occupy(b,false);const dx=x-b.x,dy=y-b.y;b.x=x;b.y=y;b.ext=(b.ext||[]).map(([a,c])=>[a+dx,c+dy]).filter(([a,c])=>inMap(a,c)&&!OCC[ix(a,c)]&&!TT[ix(a,c)]&&!ELEV[ix(a,c)]);
  const en=entOf(b.type,x,y,b.id);occupy(b,true);if(en){b.ent=en.e;b.face=en.face}b.done=now()+8000;b.dur=8000;rebuildNet()}
