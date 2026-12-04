@@ -1,6 +1,71 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
 const I18N_A=`% Kraft|% strength
+Drei Arbeitstage verträgt jede und jeder. Ein gutes Leben bringt bis zu +2 (jetzt|Everyone copes with three workdays. A good life adds up to +2 (now
+), Feste bis zu +1 (jetzt|), festivals up to +1 (now
+) · Ausbildung passt (|) · matching training (
+Noch zu jung für Wettkämpfe.|Too young for contests.
+Übt gerade nirgends.|Not training anywhere right now.
+Übt am|Trains at the
+Wichtig ist ihr|What matters to her
+Wichtig ist ihm|What matters to him
+noch keine|none yet
+Im Ruhestand.|Retired.
+Beruf|Job
+Soziales|Social
+zurückhalten|keep back
+Ein Teil der Arbeit kann als|Part of the work can go into storage as
+ins Lager gehen statt als Punkte in die Kasse.|instead of points into the till.
+braucht das Dorf für größere Bauten. Lager im Dorf:|is needed for larger buildings. Village storage:
+Bessere Lager &amp; Regale bringen mehr Platz.|Better storage & shelves give more space.
+Bessere Lager & Regale bringen mehr Platz.|Better storage & shelves give more space.
+Was zurückgelegt wird, kommt nicht in die Kasse, sondern wartet im Lager auf den nächsten Markttag am Dorfplatz. Dort bringt es 40 % mehr. Lager:|What is set aside doesn't go into the till but waits in storage for the next market day on the square. There it fetches 40 % more. Storage:
+Jede Stufe bringt +2 % Leistung. Lager & Regale schaffen außerdem mehr Platz für Markt­waren|Each level adds +2 % output. Storage & shelves also make room for market goods
+Rohstoffe: Holz, Bretter, Stein, Ziegel und Eisen kommen aus den passenden Gewerben. Größere Bauten brauchen sie.|Resources: wood, planks, stone, bricks and iron come from the matching trades. Larger buildings need them.
+Holz|wood
+Bretter|planks
+Stein|stone
+Ziegel|bricks
+Eisen|iron
+Die Redaktion wartet noch auf Neuigkeiten.|The editors are still waiting for news.
+Zeitung|Newspaper
+Dorfzeitung|Village newspaper
+Redakteurin|Editor
+Redakteur|Editor
+Druckerpresse und Redaktion. Berichtet über Feste, Wettkämpfe, Neubauten und Klatsch im Dorf.|Printing press and newsroom. Reports on festivals, contests, new buildings and village gossip.
+Stube|Parlour
+Schlafkammer|Bedchamber
+Salon|Salon
+Schlafzimmer|Bedroom
+Küche|Kitchen
+Gerade niemand im Zimmer|Nobody in this room right now
+Hochzeit in der Dorfkirche|Wedding in the village church
+haben sich das Jawort gegeben. Das ganze Dorf gratuliert.|have said "I do". The whole village congratulates them.
+Nachwuchs im Dorf|A new arrival in the village
+freuen sich über|are delighted about
+Nachruf|Obituary
+Jahren friedlich eingeschlafen. Das Dorf trauert.|years. The village mourns.
+ist mit|passed away peacefully at
+begeistert das Dorf|delights the village
+Auf dem Dorfplatz wurde gefeiert. Die Stimmung ist bestens.|There was a celebration on the village square. Spirits are high.
+Markttag auf dem Dorfplatz|Market day on the village square
+Stände boten ihre Waren an und nahmen|stalls offered their goods and took
+Punkte ein|points
+siegt|wins
+Beim Wettkampf auf dem Dorfplatz gewann|At the contest on the village square the winner was
+der Konkurrenz|the competition
+gewinnt den Dorfwettkampf!|wins the village contest!
+Sieg für|Victory for
+Gewertet wurden Holzhacken, Schlittenrennen, Eisstockschießen und Gesang. Preisgeld:|Scored disciplines: wood chopping, sledge race, ice stock sport and singing. Prize money:
+Nachbardörfern feierten in|neighbouring villages celebrated in
+Neu im Dorf:|New in the village:
+Skandal im Dorf! Eine Affäre ist aufgeflogen.|Scandal in the village! An affair has been exposed.
+Skandal im Dorf!|Scandal in the village!
+Skandal! Die Affäre von|Scandal! The affair between
+ist aufgeflogen|has been exposed
+hat sich von|has left
+getrennt|
+zieht aus|moves out
 Spielzeit|Playtime
 Stunden gespielt|hours played
 Dorf gegründet am|village founded on
@@ -255,48 +320,4 @@ Festschwung|Festive spirit
 Fischerhütte|Fishing hut
 Fischerin|Fisher
 Fischer|Fisher
-Flickenteppich|Rag rug
-Freie Plätze locken Zuzug an, wenn die Laune im Dorf gut ist|Free places attract newcomers when the village mood is good
-Freunde, hat|friends, has
-Freunde|Friends
-Frühling|Spring
-Fällt Bäume im Wald ringsum. Braucht viel Wald in der Nähe|Fells trees in the surrounding forest. Needs plenty of forest nearby
-Führt Wege über Fluss oder Weiher. Tippe danach aufs Wasser. 12 Punkte pro Feld|Carries paths over rivers or ponds. Then tap the water. 12 points per tile
-Für das Standgeld fehlen noch Punkte|Not enough points for the stall fee
-Für den Markttag zurücklegen|Set aside for market day
-Gasthaus|Inn
-Gebäude|Building
-Geld will also ausgegeben werden|So money wants to be spent
-Gemeinderat|Village council
-Gemeinde|Council
-Gepflasterte Straße für Kutschen und Fuhrwerke|Paved road for coaches and carts
-Gerade ist hier niemand|Nobody is here right now
-Gerade ist niemand frei|Nobody is free right now
-Gerade keine Leistung|No output right now
-Gerade läuft ein Fest|A festival is running
-Gerade nicht möglich|Not possible right now
-Gerade niemand bei der Arbeit|Nobody at work right now
-Gerade niemand zu Hause|Nobody at home right now
-Geschlossen|Closed
-Gestern|Yesterday
-Gewerbe|Trades
-Gibt es später mehrere Dörfer, treten sie hier auch gegeneinander an|Once there are several villages, they compete against each other here too
-Glasperlenlampe|Glass-bead lamp
-Glockengeläut, Hochzeiten und Gemeinschaft|Church bells, weddings and community
-Glück|Happiness
-Glühweinstand|Mulled wine stall
-Grammophon|Gramophone
-Gründerzeit|Gründerzeit
-Gusseisenofen|Cast-iron stove
-Gutshaus|Manor house
-Hackklötze und Holzstapel. Hier üben die Leute für den Holzhack-Wettkampf|Chopping blocks and woodpiles. People practise here for the wood-chopping contest
-Hackplatz|Chopping yard
-Harfe|Harp
-Haushaltsbuch|Household ledger
-Herbst|Autumn
-Herrschaftliches Gutshaus aus Stein|Stately stone manor house
-Heute bisher erarbeitet|Earned so far today
-Hier geht keine Brücke: auf beiden Seiten braucht es freies Ufer, höchstens 6 Felder Wasser|No bridge possible here: both sides need free shore, at most 6 tiles of water
-Hier ist schon eine Brücke|There's already a bridge here
-Hier schläft|Sleeping here:
-Hierbleiben|Stay here`;
+Flickenteppich|Rag rug`;
