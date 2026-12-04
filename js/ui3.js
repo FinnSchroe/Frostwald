@@ -1,3 +1,26 @@
+function collect(b,sx,sy){const amt=Math.floor(b.pend||0);if(amt<1){toast(b.wip>=1?`Noch nichts in der Kasse. ${Math.floor(b.wip)} Punkte kommen um 17 Uhr dazu.`:'Die Kasse ist noch leer.');return}S.pts+=amt;b.pend-=amt;
+ const r=$('hPts').getBoundingClientRect();for(let i=0;i<Math.min(9,3+amt/8|0);i++)parts.push({k:1,x:sx+(rnd()-.5)*30,y:sy+(rnd()-.5)*20,tx:r.left+6,ty:r.top+r.height/2,l:-i*.06,ml:.9});
+ toast(`+${amt} Punkte abgeholt`);updHud();save()}
+$('rc').addEventListener('click',e=>{const r=$('rc').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,b=byId(roomB);
+ if(rcDragged){rcDragged=false;return}
+ let best=null,bd=1e9;for(const h of RHIT){const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h}}if(best&&bd<60){openCard(best.p);return}
+ if(b&&BT[b.type].kind==='house'){let bb=null,d3=1e9;for(const h of BHIT){const d=Math.hypot(h.x-x,h.y-y);if(d<d3){d3=d;bb=h}}if(bb&&d3<90)bedCard(b.beds.indexOf(bb.bd))}});
+
+// Modal
+function modal(h){$('mC').innerHTML=h;$('modal').hidden=false}
+$('mC').addEventListener('click',e=>{if(e.target.closest('[data-close]'))$('modal').hidden=true});
+function intro(){modal(`<h1>Frostwald</h1>
+ <h3>Einstellungen</h3>
+ <div class="row" style="align-items:center"><b style="min-width:6em">Sprache</b><button class="btn ${LANG==='de'?'':'light'}" data-lang="de">Deutsch</button><button class="btn ${LANG==='en'?'':'light'}" data-lang="en">English</button></div>
+ <div class="row" style="align-items:center"><b style="min-width:6em">Spielstand</b><button class="btn light" data-expf>Exportieren</button><button class="btn light" data-impf>Importieren</button></div>
+ ${(()=>{const pi=playInfo(),d=new Date(pi.st);return`<div class="row" style="align-items:center"><b style="min-width:6em">Spielzeit</b><span>${fmt(Math.round(pi.h*10)/10)} Stunden gespielt · Dorf gegründet am ${d.toLocaleDateString(LANG==='en'?'en-GB':'de-DE')}</span></div>`})()}
+ <h3>Kurzanleitung</h3>
+ <p>Ein Dorf um 1900: ein kleiner Hof in einer Lichtung, ringsum Wald, Berge und ein Fluss. Mit <b>Punkten</b> rodest du Wald, baust Häuser, Gewerbe, Treffpunkte, Brücken und Wege und richtest alles ein.</p>
+ <p><b>Zeit:</b> 1 echter Tag sind 2 Spielwochen, ein Jahr hat 52 Wochen und vier Jahreszeiten. Kinder werden mit 15 erwachsen, Paare bekommen Kinder, Leute werden krank und alt.</p>
+ <p><b>Bauen:</b> Gebäude wählen und an eine freie Stelle ziehen. Bäume vorher roden (antippen). Ein Pfad entsteht von selbst. Wege antippen, um sie auszubauen. Mehr Land gibt es unter Bauen → Sonstiges.</p>
+ <p><b>Arbeit:</b> Tagsüber wird gearbeitet, nach Feierabend um 17 Uhr kommt der Tageslohn in die Kasse der Arbeitsstelle. Dort holst du ihn ab. Ein Teil kann für den Markttag zurückgelegt werden. Jede Person hat feste Wochentage. Kleine Kinder brauchen immer jemanden aus der Familie zu Hause. Gewerbe brauchen eine Mindestbelegschaft, sonst schließen sie nach einigen Wochen.</p>
+ <p><b>Glück:</b> Vier Arbeitstage verträgt jede und jeder. Traumberuf, Ausbildung, Einrichtung im Lieblingsstil, gute Betten, Familie und Freunde bringen bis zu einen fünften Tag. Den sechsten gibt es nur mit Festen, und er verfliegt wieder. Je größer das Dorf, desto teurer wird alles. Leute auf der Karte oder im Haus kannst du antippen.</p>
+ <div class="row"><button class="btn" data-close>Ins Dorf</button></div>`);try{localStorage.setItem(KEY+'i','1')}catch(e){}}
 function saveBlob(){save();const m=metaGet(),vs={};for(const v of m.vs){const s=localStorage.getItem(vKey(v.id));if(s)vs[v.id]=s}
  return JSON.stringify({game:'frostwald',ver:1,at:new Date().toISOString(),meta:m,villages:vs,lang:LANG})}
 function exportModal(){const txt=saveBlob(),kb=Math.round(txt.length/1024);const d=new Date(),name=`Frostwald ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
@@ -76,7 +99,7 @@ centerCam();updHud();save();
 let last=performance.now(),hudT=0,saveT=5,sideT=1,skip=0;
 function frame(ms){const dt=Math.min(.1,(ms-last)/1000);last=ms;FDT=dt;const t=ms/1000,g=gNow();
  advance(g);updSeason();
- for(const b of S.b)if(!b.ann&&built(b)){b.ann=1;if(BT[b.type].kind==='house'&&!b.moved){b.moved=true;moveInFamily(b);save()}else if(b.dur&&BT[b.type].kind!=='deco')toast(`${BT[b.type].n} ist fertig!`)}
+ for(const b of S.b)if(!b.ann&&built(b)){b.ann=1;if(BT[b.type].kind==='house'&&!b.moved){b.moved=true;moveInFamily(b);save()}else if(b.dur&&BT[b.type].kind!=='deco'){toast(`${BT[b.type].n} ist fertig!`);if(b.dur>10000)press(`Neu im Dorf: ${BT[b.type].n}`,BT[b.type].d)}}
  updAgents(dt,g);updTraffic(dt);updDeer(dt);updParts(dt);
  if(roomB&&!$('room').hidden){const r=$('rc').getBoundingClientRect(),c=$('rc');if(c.width!==Math.round(r.width*DPR)){c.width=Math.round(r.width*DPR);c.height=Math.round(r.height*DPR)}const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);const b=byId(roomB);if(b)drawRoom(x,r.width,r.height,b,t,roomTab==='b'&&BT[b.type].kind==='house'?'kammer':'');
   sideT-=dt;if(sideT<0){sideT=1;const pe=$('rPend');if(b&&pe){pe.textContent=Math.floor(b.pend||0);const wi=$('rWip');if(wi)wi.textContent=Math.floor(b.wip||0);$('rBar').style.width=(b.pend||0)/cap(b)*100+'%'}}}
@@ -87,12 +110,13 @@ requestAnimationFrame(frame);
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 
 let moveSel=null;
-function bedUp(i){const b=byId(roomB),bd=b.beds[i];if(!bd||bd.lvl>=3)return;if(!pay(BEDL[bd.lvl+1][1]))return;bd.lvl++;toast(`Neues ${BEDL[bd.lvl][0]}.`);rerender();save()}
+const bedCost=bd=>Math.round(BEDL[Math.min(3,bd.lvl+1)][1]*(bd.o.length>1?1.5:1)*priceI());
+function bedUp(i){const b=byId(roomB),bd=b.beds[i];if(!bd||bd.lvl>=3)return;if(!pay(bedCost(bd)))return;bd.lvl++;toast(`Neues ${BEDL[bd.lvl][0]}.`);rerender();save()}
 function bedMarry(i){const b=byId(roomB),bd=b.beds[i];const p=S.p.find(q=>q.id===bd.o[0]),o=p&&b.beds.find(x=>x!==bd&&x.o.includes(p.partner));if(!o){toast('Der Partner wohnt nicht hier.');return}if(!pay(20))return;bd.o=[...bd.o,...o.o];bd.lvl=Math.max(bd.lvl,o.lvl);b.beds=b.beds.filter(x=>x!==o);toast('Ehebett gebaut. Beide schlafen jetzt zufriedener.');rerender();save()}
 function bedCard(i){const b=byId(roomB),bd=b.beds[i];if(!bd)return;roomTab='b';const own=bd.o.map(id=>S.p.find(p=>p.id===id)).filter(Boolean);
  cardP=null;$('pc').hidden=false;$('pcA').textContent='';$('pcA').style.background='#8a5a36';$('pcT').textContent=BEDL[bd.lvl][0]+(bd.o.length>1?' (Ehebett)':'');
  let h=`<p>Hier schläft ${own.map(p=>esc(p.first)).join(' und ')}. Ein besseres Bett schenkt jede Nacht etwas Zufriedenheit${bd.o.length>1?', das Ehebett noch ein wenig mehr':''}.</p><div class="row">`;
- if(bd.lvl<3)h+=`<button class="btn" data-bedup="${i}">${BEDL[bd.lvl+1][0]} · ${BEDL[bd.lvl+1][1]}</button>`;
+ if(bd.lvl<3)h+=`<button class="btn" data-bedup="${i}">${BEDL[bd.lvl+1][0]} · ${bedCost(bd)}</button>`;
  const p=own[0];if(bd.o.length===1&&p&&p.partner&&b.beds.some(x=>x!==bd&&x.o.includes(p.partner)))h+=`<button class="btn light" data-bedmar="${i}">Zum Ehebett zusammenstellen · 20</button>`;
  $('pcB').innerHTML=h+'</div>'}
 
@@ -108,22 +132,3 @@ function govHtml(){const n=pop(),cm=councilMax(),ad=adults().filter(p=>!p.kid);l
  for(const id of S.council){const p=S.p.find(q=>q.id===id);if(!p)continue;h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(pName(p))}</b><span>${esc(jobName(p))}</span></div><button class="btn light" data-crem="${p.id}">Entlassen</button></div>`}
  if(S.council.length<cm)h+=`<div class="row"><select data-gov="c" aria-label="Ratsmitglied wählen">${opt('Jemanden in den Rat holen …',[S.mayor,...S.council])}</select></div>`;
  return h}
-function marketHtml(){const st=mktStock(),cool=mktCool(),fee=mktFee(),n=mktStalls();
- let h=`<h3>Markttag</h3><p>Betriebe können bis zu 30 % ihrer Ware für den Markt zurücklegen (einstellbar im Betrieb). Auf dem Markt bringt sie 40 % mehr, alle freuen sich und bekommen ein wenig Festschwung. Das Standgeld wächst mit dem Dorf. Höchstens ein Markttag pro echtem Tag.</p>`;
- h+=`<div class="kasse"><b>${n} ${n===1?'Stand':'Stände'} mit Ware für ${Math.floor(st)} Punkte</b><p>Verkauf bringt ${Math.round(st*1.4)}, abzüglich ${fee} Standgeld: <b>${st>=5?(Math.round(st*1.4)-fee>=0?'+':'')+(Math.round(st*1.4)-fee):'zu wenig Ware'}</b>.${cool>0?` Nächster Markttag in ${dur(realMin(cool))}.`:''}</p><button class="btn" data-mkt${cool>0||st<5||S.pts<fee||festActive()||st*1.4<=fee?' disabled':''}>Markttag abhalten</button>${st>=5&&st*1.4<=fee?'<p>Noch zu wenig Ware, das Standgeld wäre höher als der Gewinn.</p>':''}</div>`;
- return h}
-const MOVABLE=['ofen','sitz','tisch','musik','schrank'];
-function previewItem(b,x){cancelPreview();RPREV={b:b.id,sl:x.slot,id:x.id,old:b.pos&&b.pos[x.slot]?[...b.pos[x.slot]]:null};const mv=MOVABLE.includes(x.slot)||x.id==='licht_M';
- $('rbuyT').innerHTML=`<b>${esc(x.n)}</b><br><span>${mv?'Im Bild verschieben, dann':'Vorschau,'} ${itemPrice(x)} Punkte</span>`;$('rbuyOK').textContent='Kaufen';$('rbuy').hidden=false}
-function cancelPreview(){if(!RPREV)return;const b=byId(RPREV.b);if(b&&b.pos){if(RPREV.old)b.pos[RPREV.sl]=RPREV.old;else delete b.pos[RPREV.sl]}RPREV=null;$('rbuy').hidden=true}
-$('rbuyX').onclick=()=>{cancelPreview();rerender()};
-$('rbuyOK').onclick=()=>{if(!RPREV)return;const b=byId(RPREV.b),x=ITEM[RPREV.id];if(!b){cancelPreview();return}if(!pay(itemPrice(x)))return;b.items[x.slot]=x.id;RPREV=null;$('rbuy').hidden=true;toast(`${x.n} steht jetzt im Haus.`);rerender();save()};
-let RDRAG=null,RD0=null,rcDragged=false;
-const rcv=$('rc');
-rcv.addEventListener('pointerdown',e=>{const b=byId(roomB);if(!b||BT[b.type].kind!=='house'||!FLOORM)return;if(roomTab!=='e'&&!RPREV)return;const r=rcv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
- let bs=null,bd=1e9;for(const h of IHIT){if(RPREV&&h.sl!==RPREV.sl&&roomTab!=='e')continue;const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;bs=h}}
- if(bs&&bd<Math.max(36,FLOORM.u*1.1)){RD0={sl:bs.sl,x,y,ox:bs.x-x,oy:bs.y-y};try{rcv.setPointerCapture(e.pointerId)}catch(_){}}});
-rcv.addEventListener('pointermove',e=>{if(!RD0)return;const b=byId(roomB),r=rcv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(!RDRAG&&Math.hypot(x-RD0.x,y-RD0.y)<8)return;RDRAG={sl:RD0.sl};
- const{u,ox,oy}=FLOORM,sx=x+RD0.ox,sy=y+RD0.oy+u*.5,a=(sx-ox)/u,c2=(sy-oy)*2/u,fx=clamp((a+c2)/2,.4,BEDX-.55),fy=clamp((c2-a)/2,.4,RY-.4);b.pos=b.pos||{};b.pos[RD0.sl]=[fx,fy]});
-function rcUp(){if(RDRAG){rcDragged=true;if(!RPREV)save()}RDRAG=null;RD0=null}
-rcv.addEventListener('pointerup',rcUp);rcv.addEventListener('pointercancel',rcUp);
