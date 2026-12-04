@@ -41,6 +41,7 @@ const BT={
  eislauf:{req:['dorfplatz'],n:'Eisweiher',kind:'meet',w:3,h:3,cost:180,u:10,f:.32,c:.07,d:'Schlittschuhlaufen bei Laternenlicht. Gut für Freundschaften und Paare.'},
  tanzsaal:{req:['gasthaus'],n:'Tanzsaal',kind:'meet',w:3,h:2,cost:300,u:14,f:.3,c:.13,d:'Musik und Tanz am Abend. Hier finden sich Paare.'},
  kirche:{req:['dorfplatz'],n:'Dorfkirche',kind:'meet',w:3,h:3,cost:2000,u:18,f:.25,c:.16,d:'Glockengeläut, Hochzeiten und Gemeinschaft.'},
+ papiermuehle:{req:['saege'],n:'Papiermühle',kind:'work',w:2,h:2,job:['Papiermacher','Papiermacherin'],slots:2,min:1,rate:2.6,cost:220,u:16,need:'water',d:'Schöpft Papier aus Holzbrei. Muss am Wasser stehen.'},
  zeitung:{req:['kraemer','schule'],n:'Dorfzeitung',kind:'work',w:2,h:2,job:['Redakteur','Redakteurin'],slots:2,min:1,rate:2.6,cost:260,u:20,d:'Druckerpresse und Redaktion. Berichtet über Feste, Wettkämpfe, Neubauten und Klatsch im Dorf.'},
  hackplatz:{req:['holzf'],n:'Hackplatz',kind:'meet',ground:'holz',w:3,h:2,cost:150,u:12,f:.12,c:.02,d:'Hackklötze und Holzstapel. Hier üben die Leute für den Holzhack-Wettkampf.'},
  rodelhang:{n:'Rodelhang',kind:'meet',ground:'lauf',w:3,h:3,cost:170,u:15,f:.15,c:.03,d:'Ein kleiner Hang mit Schlitten. Hier üben die Leute für das Schlittenrennen.'},
@@ -49,7 +50,7 @@ const BT={
  koppel:{req:['hof'],n:'Koppel',kind:'deco',w:3,h:2,cost:30,u:0,d:'Weide mit Zaun. Tiere vom Hof oder der Schäferei grasen hier, wenn sie nah genug ist.'},
  laterne:{n:'Laterne',kind:'deco',w:1,h:1,cost:8,u:0,d:'Petroleumlaterne für die langen Nächte.'}
 };
-const BUILDABLE=['kate','fachwerk','gutshaus','hof','holzf','fischer','imker','muehle','baecker','koehler','schaefer','abriss','schmiede','saege','schreiner','toepfer','kraemer','steinbruch','arzt','brauerei','weberei','schule','apotheke','post','zeitung','dorfplatz','gasthaus','eislauf','tanzsaal','kirche','hackplatz','rodelhang','stockbahn','liederhalle','koppel','laterne'];
+const BUILDABLE=['kate','fachwerk','gutshaus','hof','holzf','fischer','imker','muehle','baecker','koehler','schaefer','abriss','schmiede','saege','schreiner','toepfer','kraemer','steinbruch','arzt','brauerei','weberei','schule','apotheke','post','papiermuehle','zeitung','dorfplatz','gasthaus','eislauf','tanzsaal','kirche','hackplatz','rodelhang','stockbahn','liederhalle','koppel','laterne'];
 const WORKS=Object.keys(BT).filter(k=>BT[k].kind==='work');
 for(const k of WORKS)BT[k].rate/=2;
 const QUALS=WORKS.filter(k=>BT[k].qual);
@@ -117,9 +118,14 @@ const DIRN={nw:'Nordwesten',ne:'Nordosten',sw:'Südwesten',se:'Südosten'},OPP={
 const MAXPOP0=250,MAXPOPN=150;
 
 // Rohstoffe: Wert pro Einheit in Punkten, Herkunft
-const RES={holz:{n:'Holz',src:'holzf',v:1,c:'#a8784e'},bretter:{n:'Bretter',src:'saege',v:1.5,c:'#d9b27a'},stein:{n:'Stein',src:'steinbruch',v:1.5,c:'#9aa0ad'},ziegel:{n:'Ziegel',src:'toepfer',v:2,c:'#c4583a'},eisen:{n:'Eisen',src:'schmiede',v:3,c:'#5a6170'}};
+const RES={holz:{n:'Holz',src:'holzf',v:1,c:'#a8784e'},bretter:{n:'Bretter',src:'saege',v:1.5,c:'#d9b27a'},stein:{n:'Stein',src:'steinbruch',v:1.5,c:'#9aa0ad'},ziegel:{n:'Ziegel',src:'toepfer',v:2,c:'#c4583a'},eisen:{n:'Eisen',src:'schmiede',v:3,c:'#5a6170'},
+ kohle:{n:'Kohle',src:'koehler',v:1.2,c:'#3a3640'},mehl:{n:'Mehl',src:'muehle',v:1,c:'#c9b28a'},wolle:{n:'Wolle',src:'schaefer',v:1.2,c:'#9a8a9a'},honig:{n:'Honig',src:'imker',v:1.5,c:'#d9a32b'},papier:{n:'Papier',src:'papiermuehle',v:1.5,c:'#8fa0b0'}};
 const RESK=Object.keys(RES);
 const RCOST={fachwerk:{holz:10,bretter:15},gutshaus:{stein:40,bretter:25,ziegel:20},muehle:{holz:15},baecker:{holz:10},koehler:{holz:10},schaefer:{holz:15},abriss:{bretter:10},
  schmiede:{holz:20},saege:{holz:20},schreiner:{holz:15,bretter:10},toepfer:{holz:15},kraemer:{bretter:20},steinbruch:{holz:20,bretter:10},brauerei:{bretter:25,stein:20},
- weberei:{bretter:30},schule:{holz:10,bretter:20},arzt:{bretter:15,stein:10},apotheke:{stein:20,ziegel:10},post:{stein:40,bretter:30,eisen:10},zeitung:{bretter:20,eisen:10},
+ weberei:{bretter:30},schule:{holz:10,bretter:20},arzt:{bretter:15,stein:10},apotheke:{stein:20,ziegel:10},post:{stein:40,bretter:30,eisen:10},zeitung:{bretter:20,eisen:10},papiermuehle:{holz:15,bretter:10},
  eislauf:{holz:15},tanzsaal:{bretter:30},kirche:{stein:80,bretter:30,ziegel:20},hackplatz:{holz:20},rodelhang:{holz:10},stockbahn:{bretter:20},liederhalle:{bretter:25,ziegel:10}};
+
+// Was Gewerbe für ihre Arbeit brauchen: Einheiten pro voll besetztem Arbeitstag
+const INPUT={baecker:{mehl:2},brauerei:{mehl:3,holz:2},schreiner:{bretter:1.5},saege:{holz:4},koehler:{holz:2},schmiede:{kohle:2},weberei:{wolle:4},toepfer:{holz:2},zeitung:{papier:1.5},papiermuehle:{holz:2},apotheke:{honig:2},kraemer:{mehl:1,honig:1},schule:{papier:1}};
+const TRADER=1.6;
