@@ -1,6 +1,40 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
 const I18N_A=`% Kraft|% strength
+Papiermühle|Paper mill
+Papiermacherin|Papermaker
+Papiermacher|Papermaker
+Schöpft Papier aus Holzbrei. Muss am Wasser stehen.|Makes paper from wood pulp. Must be by the water.
+Kohle|charcoal
+Mehl|flour
+Honig|honey
+Papier|paper
+Rohstoffe für die Arbeit|Materials for work
+pro Arbeitstag|per workday
+Nachschub gibt es nur am Markttag: erst aus dem Lager des Dorfs, sonst teurer bei fremden Händlern. Dafür legt der Betrieb automatisch einen Teil seines Lohns zurück:|Supplies only come on market day: first from the village stores, otherwise at a higher price from outside traders. For this the business automatically sets aside part of its earnings:
+Lager leer|Storage empty
+Lager fast leer|Storage almost empty
+nur|only
+% Leistung|% output
+Rohstoffe fehlen|Materials missing
+Rohstoffe knapp|Materials running low
+Auf dem Markt füllen die Gewerbe ihre Rohstofflager auf, etwa Mehl für die Bäckerei oder Papier für die Zeitung. Was das Dorf selbst herstellt und zurückhält, kaufen sie hier billig, den Rest teurer bei fremden Händlern. Ohne Markttag werden die Lager nach einigen Wochen leer, dann arbeiten die Betriebe nur noch mit halber Kraft. Betriebe können außerdem bis zu 30 % ihrer Ware zum Verkauf zurücklegen, die bringt hier 40 % mehr. Höchstens ein Markttag pro echtem Tag.|At the market the trades restock their materials, such as flour for the bakery or paper for the newspaper. What the village makes and keeps back they buy cheaply here, the rest at a higher price from outside traders. Without market days the stores run empty after a few weeks, and businesses work at only half strength. Businesses can also set aside up to 30 % of their goods for sale, which fetch 40 % more here. At most one market day per real day.
+Betrieb hat|business has
+Betriebe haben|businesses have
+fast leere Lager|almost empty stores
+Die Lager der Betriebe sind gut gefüllt|The businesses' stores are well stocked
+Gebraucht wird:|Needed:
+im Dorf|in the village
+Rücklagen der Betriebe:|Businesses' reserves:
+Gerade braucht niemand etwas.|Nobody needs anything right now.
+Verkauf bringt|sales bring
+Standgeld:|Stall fee:
+Die Gewerbe kaufen Rohstoffe:|The trades buy materials:
+Punkte im Dorf,|points in the village,
+Punkte bei fremden Händlern.|points from outside traders.
+Es fehlte noch Ware für|Goods were still missing for
+Einheiten.|units.
+Punkte für das Dorf, Zufriedenheit +|points for the village, happiness +
 Drei Arbeitstage verträgt jede und jeder. Ein gutes Leben bringt bis zu +2 (jetzt|Everyone copes with three workdays. A good life adds up to +2 (now
 ), Feste bis zu +1 (jetzt|), festivals up to +1 (now
 ) · Ausbildung passt (|) · matching training (
@@ -297,27 +331,4 @@ Es zieht niemand mehr zu. Unter Bauen → Sonstiges können bis zu 5 Leute ein n
 Essen für Kinder, Alte und Leute ohne Arbeit: −|Food for children, elderly and unemployed: −
 Essen und Alltag der Arbeitenden: −|Food and daily needs of workers: −
 Expedition nach|Expedition to the
-Fachwerkhaus|Timber-frame house
-Fahrstraße|Carriage road
-Familie, lebt aber allein|family, but lives alone
-Familie, und sie ist da|family, and they are here
-Familie|Family
-Fastnacht|Carnival
-Favoriten|Favourites
-Federbett|Feather bed
-Feierabend. Heute kamen|Work is done. Today
-Felder groß. Jede Erschließung macht 12 Reihen in eine Richtung sichtbar und bebaubar. Kosten|tiles. Each expansion reveals 12 rows in one direction for building. Cost
-Felder|tiles
-Feld|tile
-Fertig|Done
-Feste & Dorfplatz|Festivals & square
-Feste brauchen einen|Festivals need a
-Feste im Jahreslauf|Festivals through the year
-Feste machen alle zufriedener, stiften Freundschaften und geben|Festivals make everyone happier, create friendships and give
-Feste zwischendurch|Extra festivals
-Feste|Festivals
-Festschwung|Festive spirit
-Fischerhütte|Fishing hut
-Fischerin|Fisher
-Fischer|Fisher
-Flickenteppich|Rag rug`;
+Fachwerkhaus|Timber-frame house`;
