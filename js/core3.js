@@ -39,7 +39,7 @@ function animDay(b){const an=b.animals||[],per={};let pts=0;const pf=pastF(b);fo
 function goodsOf(b){const m={},pf=pastF(b);for(const a of b.animals||[]){const A0=ANIM[a.t];if(!A0.good)continue;m[A0.good]=m[A0.good]||{n:0,u:A0.unit,pts:0};m[A0.good].n+=A0.per*pf;m[A0.good].pts+=A0.per*A0.price*pf}return m}
 function fixState(){S.council=S.council||[];if(S.mayor===undefined)S.mayor=null;if(S.lastMkt==null)S.lastMkt=-999;
  for(const p of S.p){if(!p.clans)p.clans=[p.fam];if(p.native==null)p.native=false;if(!p.tal)p.tal=mkTal();if(!p.sk)p.sk={holz:0,lauf:0,eis:0,sang:0};if(p.spend==null)p.spend=Math.round((.1+rnd()*.15)*100)/100;if(p.wins==null)p.wins=0}
- S.res=S.res||{};S.paper=S.paper||[];if(S.vid==null)S.vid=0;if(!S.vname)S.vname='Frostwald';if(!S.max)S.max=S.vid?MAXPOPN:MAXPOP0;S.nb=S.nb||{};S.team=S.team||{};if(S.lastComp==null)S.lastComp=-999;
+ S.res=S.res||{};S.paper=S.paper||[];if(!S.inv0){S.inv0=1;for(const b of S.b)if(INPUT[b.type]&&!b.inv){b.inv={};for(const k in INPUT[b.type])b.inv[k]=INPUT[b.type][k]*10}}if(S.vid==null)S.vid=0;if(!S.vname)S.vname='Frostwald';if(!S.max)S.max=S.vid?MAXPOPN:MAXPOP0;S.nb=S.nb||{};S.team=S.team||{};if(S.lastComp==null)S.lastComp=-999;
  for(const b of S.b){if(!b.animals)continue;b.animals=b.animals.filter(a=>typeof a!=='string'||ANIM[a]).map(a=>typeof a==='string'?animObj(a):a)}
  const hof=S.b.find(b=>b.type==='hof');if(hof&&!S.cows0){S.cows0=1;hof.animals=hof.animals||[];if(!hof.animals.some(a=>a.t==='kuh'))hof.animals.unshift(animObj('kuh',4),animObj('kuh',2))}}
 
@@ -72,10 +72,10 @@ const MKT_COOL=336;
 const mktCool=()=>Math.max(0,S.lastMkt+MKT_COOL-gNow());
 const mktStock=()=>S.b.reduce((s,b)=>s+(b.mkt||0),0);
 const mktStalls=()=>S.b.filter(b=>(b.mkt||0)>=1).length;
-function holdMarket(){const pz=plazaB(),st=mktStock(),fee=mktFee();if(!pz||mktCool()>0||st<5||festActive()||S.pts<fee||st*1.4<=fee)return false;const n=mktStalls(),rev=Math.round(st*1.4);
- for(const b of S.b)b.mkt=0;S.pts+=rev-fee;const g=gNow();S.lastMkt=g;S.fest={id:'markttag',until:g+4};const bon=Math.min(12,3+n*1.5)|0;
+function holdMarket(){const pz=plazaB(),st=mktStock(),fee=mktFee();if(!pz||mktCool()>0||festActive()||S.pts<fee)return false;const n=mktStalls(),rev=Math.round(st*1.4);
+ for(const b of S.b)b.mkt=0;S.pts+=rev-fee;const mb=marketBuy();const g=gNow();S.lastMkt=g;S.fest={id:'markttag',until:g+4};const bon=Math.min(12,3+n*1.5)|0;
  for(const p of S.p){p.sat=clamp(p.sat+bon,0,100);p.fb=Math.max(p.fb||0,.25)}for(let k=0;k<3;k++)tryFriend(.5,'auf dem Markt');
- press('Markttag auf dem Dorfplatz',`${n} Stände boten ihre Waren an und nahmen ${rev} Punkte ein.`);news(`Markttag: ${n} Stände verkaufen Waren für ${rev} Punkte (Standgeld ${fee}). Alle +${bon} Zufriedenheit.`);toast(`Markttag! ${rev-fee} Punkte Gewinn, Zufriedenheit +${bon}`);return{rev,bon}}
+ press('Markttag auf dem Dorfplatz',`${n} Stände boten ihre Waren an und nahmen ${rev} Punkte ein.`);news(`Markttag: ${n} Stände verkaufen Waren für ${rev} Punkte (Standgeld ${fee}). Die Gewerbe kaufen Rohstoffe: ${mb.local} Punkte im Dorf, ${mb.trade} Punkte bei fremden Händlern.${mb.miss?` Es fehlte noch Ware für ${mb.miss} Einheiten.`:''} Alle +${bon} Zufriedenheit.`);{const net=rev-fee+mb.local;toast(`Markttag! ${net>=0?'+':''}${net} Punkte, Zufriedenheit +${bon}`)};return{rev,bon,mb,fee}}
 
 // Affären (selten) und Drama (noch seltener)
 function affairs(){for(const p of S.p){if(p.kid||!p.partner)continue;
@@ -89,3 +89,17 @@ function drama(p,q){p.aff=null;q.aff=null;const wp=S.p.find(x=>x.id===p.partner)
  let s=`Skandal! Die Affäre von ${pName(p)} und ${pName(q)} ist aufgeflogen.`;const split=[];
  for(const[x,w]of[[p,wp],[q,wq]])if(w&&rnd()<.55){x.partner=null;w.partner=null;split.push(`${w.first} hat sich von ${x.first} getrennt`);const h=byId(x.home);if(h&&w.home===x.home){const nh=freeBed();if(nh&&nh!==h){x.home=nh.id;split.push(`${x.first} zieht aus`)}}}
  if(split.length)s+=' '+split.join(', ')+'.';news(s);toast('Skandal im Dorf! Eine Affäre ist aufgeflogen.');press('Skandal im Dorf!',s);ensureBeds()}
+
+// Lieferketten: Rohstofflager der Gewerbe, Rücklage, Einkauf am Markttag
+const invCap=(b,k)=>Math.round(INPUT[b.type][k]*14*(1+.5*upLvl(b,'lager')));
+function inputAvail(b){const I=INPUT[b.type];if(!I)return 1;if(!b.inv)b.inv={};let a=1;for(const k in I)a=Math.min(a,(b.inv[k]||0)/I[k]);return clamp(a,0,1)}
+function consume(b){const I=INPUT[b.type],wh=b.wh||0;b.wh=0;if(!I||!wh)return;b.inv=b.inv||{};const fr=Math.min(1,wh/(9*BT[b.type].slots));for(const k in I)b.inv[k]=Math.max(0,(b.inv[k]||0)-I[k]*fr)}
+const fundTarget=b=>{const I=INPUT[b.type];if(!I)return 0;let s=0;for(const k in I)s+=invCap(b,k)*RES[k].v*1.25;return Math.round(s)};
+function marketBuy(){let local=0,trade=0,miss=0;const want={};
+ for(const b of S.b){const I=INPUT[b.type];if(!I||!built(b)||b.dec)continue;b.inv=b.inv||{};b.fund=b.fund||0;
+  for(const k in I){let def=Math.max(0,invCap(b,k)-(b.inv[k]||0));if(def<.5)continue;want[k]=(want[k]||0)+def;
+   const loc=Math.min(def,S.res[k]||0,b.fund/RES[k].v);if(loc>0){b.inv[k]=(b.inv[k]||0)+loc;S.res[k]-=loc;const p=loc*RES[k].v;b.fund-=p;S.pts+=p;local+=p;def-=loc}
+   const tr=Math.min(def,b.fund/(RES[k].v*TRADER));if(tr>0){b.inv[k]=(b.inv[k]||0)+tr;const p=tr*RES[k].v*TRADER;b.fund-=p;trade+=p;def-=tr}
+   if(def>.5)miss+=def}}
+ return{local:Math.round(local),trade:Math.round(trade),miss:Math.round(miss),want}}
+function supplyInfo(){const need={};let fund=0,low=0;for(const b of S.b){const I=INPUT[b.type];if(!I||!built(b)||b.dec)continue;fund+=b.fund||0;if(inputAvail(b)<1)low++;for(const k in I)need[k]=(need[k]||0)+Math.max(0,invCap(b,k)-((b.inv||{})[k]||0))}return{need,fund:Math.round(fund),low}}
