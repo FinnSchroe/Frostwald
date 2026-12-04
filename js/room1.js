@@ -1,5 +1,5 @@
 // ---------- Innenansichten ----------
-let RX=6,RY=5;const RZ=3.4,BEDX=5.65;let RHIT=[],RPREV=null;
+let RX=6,RY=5,BEDX=5.65,FURNMAX=5.1,RV='one';const RZ=3.4;let RHIT=[],RPREV=null;
 const roomItems=b=>RPREV&&RPREV.b===b.id?Object.assign({},b.items,{[RPREV.sl]:RPREV.id}):(b.items||{});
 const SC={G:{w:'#8a5a36',f:'#b0503e',a:'#3e7a52'},B:{w:'#c08a5a',f:'#e8c87a',a:'#2f6f8f'},M:{w:'#6a4126',f:'#3e7a52',a:'#c98f2b'},H:{w:'#4a2a22',f:'#8a2f4a',a:'#e8c86a'},E:{w:'#a8845a',f:'#8fb09a',a:'#d9a0b8'}};
 const TAPC={G:['#f3e3c8','#e8d4b2'],B:['#eef0e2','#dde2cc'],M:['#c9a27a','#b08a62'],H:['#a8485e','#913a50'],E:['#dfe8cf','#c9d6b6']};
@@ -7,7 +7,8 @@ const ORG={ofen:[.7,.6],sitz:[.7,2.9],tisch:[2.8,2.9],musik:[5.3,1.7],schrank:[4
 const DEFPOS={ofen:[.7,.6],sitz:[.7,3.5],tisch:[2.6,3.5],musik:[4.55,5.4],schrank:[3.9,.4],licht:[1.7,1.7]};
 let IHIT=[],BHIT=[],FLOORM=null;
 function drawRoom(c,w,h,b,t,mode){
- if(BT[b.type].kind==='house'){RX=9;RY=6.4}else{RX=6;RY=5}
+ RV=BT[b.type].kind==='house'&&typeof ROOMS!=='undefined'&&ROOMS[b.type]?RVIEW:'one';
+ if(RV==='one'&&BT[b.type].kind==='house'){RX=9;RY=6.4;BEDX=5.65;FURNMAX=BEDX-.55}else if(RV==='stube'){RX=7;RY=6;BEDX=99;FURNMAX=RX-.5}else if(RV==='kammer'){RX=7;RY=6.6;BEDX=.35;FURNMAX=RX-.5}else if(RV==='kueche'){RX=6;RY=5}else{RX=6;RY=5}
  const g=gNow(),hr=g%24,n=1-daylight(hr),wx=weather(g),u=Math.min(w/(RX+RY+.8),h/((RX+RY)/2+RZ+.9)),ox=w/2+(RY-RX)*u/2,oy=RZ*u+(h-((RX+RY)/2+RZ)*u)/2+u*.1;
  const R=(x,y,z)=>[ox+(x-y)*u,oy+(x+y)*u/2-z*u];FLOORM={u,ox,oy};
  const oLW=LW;LW=Math.max(1.6,u/20);
@@ -21,8 +22,8 @@ function drawRoom(c,w,h,b,t,mode){
  if(b.type==='tanzsaal'){for(let y=0;y<RY;y++)for(let x=0;x<RX;x++)if((x+y)%2){c.fillStyle='#2b2238';c.fillRect(x,y,1,1)}}
  else if(['baecker','kraemer','post','apotheke','arzt','kirche','brauerei'].includes(b.type)){for(let y=0;y<RY*2;y++)for(let x=0;x<RX*2;x++)if((x+y)%2){c.fillStyle='rgba(60,40,30,.18)';c.fillRect(x/2,y/2,.5,.5)}}
  else if(b.type!=='eislauf'){c.strokeStyle='rgba(70,40,20,.28)';c.lineWidth=.03;for(let y=.5;y<RY;y+=.5){c.beginPath();c.moveTo(0,y);c.lineTo(RX,y);c.stroke()}}
- if(k==='house'&&it.boden){const tp=(b.pos&&b.pos.tisch)||DEFPOS.tisch;c.save();c.translate(tp[0]-2.8,tp[1]-3);rug(c,ITEM[it.boden].s,t);c.restore()}
- if(k==='house'){c.fillStyle='rgba(70,40,20,.22)';c.fillRect(BEDX-.12,0,.06,RY)}
+ if(k==='house'&&it.boden&&RV!=='kammer'&&RV!=='kueche'){const tp=(b.pos&&b.pos.tisch)||DEFPOS.tisch;c.save();c.translate(tp[0]-2.8,tp[1]-3);rug(c,ITEM[it.boden].s,t);c.restore()}
+ if(k==='house'&&RV==='one'){c.fillStyle='rgba(70,40,20,.22)';c.fillRect(BEDX-.12,0,.06,RY)}
  c.restore();
  pf(c,[R(0,0,0),R(0,RY,0),R(0,RY,RZ),R(0,0,RZ)],wl);pf(c,[R(0,0,0),R(RX,0,0),R(RX,0,RZ),R(0,0,RZ)],wr);
  if(tap||b.type==='tanzsaal'){wallPat(c,u,ox,oy,'L',tap||'K');wallPat(c,u,ox,oy,'R',tap||'K')}
@@ -45,11 +46,14 @@ function drawRoom(c,w,h,b,t,mode){
  if(k==='house'&&it.vorhang)curtains(c,R,u,ITEM[it.vorhang].s,W0,W1,Z0,Z1);
  {const D=RY-1.3;pf(c,[R(0,D,0),R(0,D+.9,0),R(0,D+.9,2.1),R(0,D,2.1)],'#8a5236');pf(c,[R(0,D+.15,.2),R(0,D+.75,.2),R(0,D+.75,.95),R(0,D+.15,.95)],'#7a4630');pf(c,[R(0,D+.15,1.15),R(0,D+.75,1.15),R(0,D+.75,1.9),R(0,D+.15,1.9)],'#7a4630');el(c,...R(0,D+.8,1.05),u*.06,u*.06,'#e8b84a',false)}
  const ob=[],L=[];const add=(k2,f)=>ob.push([k2,f]);
- const here=S.p.filter(p=>{const a=A.get(p.id);if(!a||a.path.length)return false;if(k==='house')return p.home===b.id&&a.hide&&a.key==='h'+b.id;return a.hide&&(a.key===(k==='work'?'w':'m')+b.id||(b.type==='schule'&&a.key==='s'))||(b.type==='eislauf'&&a.key==='m'+b.id)});
+ const here=S.p.filter(p=>{const a=A.get(p.id);if(!a||a.path.length)return false;if(k==='house')return a.hide&&(a.key==='h'+b.id&&p.home===b.id||a.key==='v'+b.id);return a.hide&&(a.key===(k==='work'?'w':'m')+b.id||(b.type==='schule'&&a.key==='s'))||(b.type==='eislauf'&&a.key==='m'+b.id)});
  const asleep=hr<SUNT[SEA][0]-.5||hr>=22;let shown=here;
- if(k==='house'){const sl=drawBeds(c,R,u,b,t,add,asleep?here:[]);shown=here.filter(p=>!sl.includes(p.id));houseItems(c,R,u,b,t,n,add,L,it)}
+ if(k==='house'){if(RV==='kueche'){kitchen(c,R,u,b,t,n,add,L);shown=asleep?[]:here.slice(0,3)}
+  else if(RV==='kammer'){const sl=drawBeds(c,R,u,b,t,add,asleep?here:[]);bedroomDecor(c,R,u,b,t,add,L);shown=[]}
+  else if(RV==='stube'){houseItems(c,R,u,b,t,n,add,L,it);houseDecor(c,R,u,b,t,add,L);shown=asleep?[]:here}
+  else{const sl=drawBeds(c,R,u,b,t,add,asleep?here:[]);shown=here.filter(p=>!sl.includes(p.id));houseItems(c,R,u,b,t,n,add,L,it);houseDecor(c,R,u,b,t,add,L)}}
 else workRoom(c,R,u,b,t,n,add,L);
- const spots=k==='house'?[[2.1,5.4],[3.3,5.3],[4.2,3.3],[1.5,5.9],[2.8,6],[4.4,2.2],[3.6,1.6]]:b.type==='schule'?[[1.8,4.3],[2.6,4.4],[3.4,4.5],[4.2,4.4],[5,4.3],[1.4,3.6]]:b.type==='eislauf'?null:[[2.2,4.2],[3.6,4.4],[4.8,3.6],[1.5,4.6],[5.2,4.6],[2.9,3.9]];
+ const spots=k==='house'?(RV==='kueche'?[[2.6,3.4],[3.6,3.6],[1.8,3.8]]:RV==='stube'?[[2.1,5.1],[3.3,5.0],[4.6,3.3],[1.5,5.5],[2.8,5.6],[5.6,2.2],[5.2,4.6]]:[[2.1,5.4],[3.3,5.3],[4.2,3.3],[1.5,5.9],[2.8,6],[4.4,2.2],[3.6,1.6]]):b.type==='schule'?[[1.8,4.3],[2.6,4.4],[3.4,4.5],[4.2,4.4],[5,4.3],[1.4,3.6]]:b.type==='eislauf'?null:[[2.2,4.2],[3.6,4.4],[4.8,3.6],[1.5,4.6],[5.2,4.6],[2.9,3.9]];
  shown.slice(0,8).forEach((p,i)=>{let x,y,an=null;if(b.type==='eislauf'){const a=t*.5+i*1.3;x=3+Math.cos(a)*1.6;y=2.7+Math.sin(a)*1.3;an=SNO()?'skate':'chat'}else{const s=spots[i%spots.length];x=s[0]+(i>=spots.length?.4:0);y=s[1];
    an=b.type==='tanzsaal'?'dance':k==='work'&&BT[b.type].out?BT[b.type].out:'chat'}const q=R(x,y,0);RHIT.push({p,x:q[0],y:q[1]-u});add(x+y,()=>person(c,p,q[0],q[1],u/13,an,t,false,0,true))});
  ob.sort((a,b2)=>a[0]-b2[0]);for(const o of ob)o[1]();
@@ -58,10 +62,10 @@ else workRoom(c,R,u,b,t,n,add,L);
  const outside=k==='work'&&BT[b.type].out?workers(b).filter(p=>{const a=A.get(p.id);return a&&!a.hide&&a.key==='w'+b.id}).length:0;
  const lamps=L.length;c.fillStyle=`rgba(20,20,60,${.42*n})`;c.fillRect(0,0,w,h);
  if(n>.05||lamps){c.globalCompositeOperation='lighter';for(const[x,y,r,s,col]of L){const cc=col?hex(col):[255,180,100];const gr=c.createRadialGradient(x,y,0,x,y,r*u/30);gr.addColorStop(0,`rgba(${cc},${.35*s})`);gr.addColorStop(1,`rgba(${cc},0)`);c.fillStyle=gr;c.fillRect(x-r*u/30,y-r*u/30,r*u/15,r*u/15)}c.globalCompositeOperation='source-over'}
- if(asleep&&k==='house'&&here.length){c.font=`600 ${u*.4}px Fredoka`;c.fillStyle='rgba(255,255,255,.8)';for(const hb of BHIT){if(!hb.sleep)continue;const f=(t*.4+hb.x*.01)%1;c.globalAlpha=1-f;c.fillText('z',hb.x+u*.3+f*u*.4,hb.y-u*.6-f*u*.8);c.fillText('Z',hb.x+u*.55+f*u*.5,hb.y-u*.9-f*u);c.globalAlpha=1}}
+ if(asleep&&k==='house'&&here.length&&(RV==='one'||RV==='kammer')){c.font=`600 ${u*.4}px Fredoka`;c.fillStyle='rgba(255,255,255,.8)';for(const hb of BHIT){if(!hb.sleep)continue;const f=(t*.4+hb.x*.01)%1;c.globalAlpha=1-f;c.fillText('z',hb.x+u*.3+f*u*.4,hb.y-u*.6-f*u*.8);c.fillText('Z',hb.x+u*.55+f*u*.5,hb.y-u*.9-f*u);c.globalAlpha=1}}
  c.font=`500 ${Math.max(13,u*.36)}px Fredoka,sans-serif`;c.textAlign='center';c.fillStyle='rgba(255,255,255,.8)';
  if(outside)c.fillText(LANG==='en'?`${outside} working outside the building right now`:`${outside} ${outside===1?'arbeitet':'arbeiten'} gerade draußen vor dem Gebäude`,w/2,h-12);
- else if(!here.length)c.fillText(tr(k==='house'?'Gerade niemand zu Hause':k==='work'?'Gerade niemand bei der Arbeit':'Gerade ist hier niemand'),w/2,h-12);
+ else if(!here.length||(k==='house'&&RV==='kammer'&&!asleep))c.fillText(tr(k==='house'?(here.length?'Gerade niemand im Zimmer':'Gerade niemand zu Hause'):k==='work'?'Gerade niemand bei der Arbeit':'Gerade ist hier niemand'),w/2,h-12);
  c.textAlign='left';LW=oLW}
 function drawTreeR(c,p,s){const o=LW;drawTree(c,p[0],p[1],s,.8,false);LW=o}
 function wallPat(c,u,ox,oy,side,s){c.save();c.beginPath();const P=side==='L'?[[0,0],[RY,0],[RY,RZ],[0,RZ]]:[[0,0],[RX,0],[RX,RZ],[0,RZ]];
