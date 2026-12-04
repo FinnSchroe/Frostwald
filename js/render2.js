@@ -1,0 +1,5 @@
+function spark(x,y,s,a){ctx.fillStyle=`rgba(255,255,240,${a})`;ctx.beginPath();ctx.moveTo(x,y-s);ctx.quadraticCurveTo(x,y,x+s,y);ctx.quadraticCurveTo(x,y,x,y+s);ctx.quadraticCurveTo(x,y,x-s,y);ctx.quadraticCurveTo(x,y,x,y-s);ctx.fill()}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function coin(x,y,r){ctx.fillStyle=OUT;ctx.beginPath();ctx.arc(x+1,y+1,r,0,6.283);ctx.fill();ctx.fillStyle='#ffcf4a';ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.fill();ctx.strokeStyle=OUT;ctx.lineWidth=1.6;ctx.stroke();ctx.fillStyle='#e6a21f';ctx.beginPath();ctx.arc(x,y,r*.55,0,6.283);ctx.fill()}
+function updParts(dt){for(const q of parts){q.l+=dt;if(q.k===0||q.k===2){q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.k===0)q.r+=dt*2.4;else q.vy+=60*dt}}parts=parts.filter(q=>q.l<q.ml)}
+function puff(wx,wy,n){for(let i=0;i<n;i++)parts.push({k:2,x:wx+(Math.random()-.5)*20,y:wy+(Math.random()-.5)*10,vx:(Math.random()-.5)*50,vy:-30-Math.random()*30,l:0,ml:.7,r:1.8})}
