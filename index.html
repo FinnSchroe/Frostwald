@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b2b52">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Frostwald 1900</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, verspielt, ein Comic-Bilderbuch über ein Winterdorf um 1900
+   IDEA: eine Schneekugel-Insel als Spielbrett, jedes Haus ein Puppenhaus zum Hineinschauen
+   PICTURE: die isometrische Comic-Karte bildschirmfüllend, Innenräume als aufgeschnittene Stuben
+   COLOUR and TYPE: Schnee, Fichtengrün, Fachwerk und Holz, Tinte #2b2238 für Konturen, Senfgelb für Punkte; Fredoka
+   LAYOUT: Querformat; Leiste links, Vorräte oben, Seitenblatt rechts, Innenraum links groß */
+:root{color-scheme:light;--ink:#2b2238;--paper:#fff8ec;--card:#f6ead2;--mute:#6b5f73;--acc:#e0483e;--gold:#ffcf4a;--mint:#3e9a86;--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b2b52;color:var(--ink);font:16px/1.35 Fredoka,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pan{background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink)}
+.btn{border:2.5px solid var(--ink);border-radius:12px;background:var(--gold);box-shadow:2px 2px 0 var(--ink);font-weight:600;min-height:44px;padding:0 14px}
+.btn:active{transform:translate(2px,2px);box-shadow:none}
+.btn.red{background:var(--acc);color:#fff}.btn.light{background:#fff}.btn:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Das Dorf"></canvas>
+
+<style>
+#hud{position:fixed;top:calc(var(--st) + 8px);left:calc(var(--sl) + 82px);right:calc(var(--sr) + 8px);display:flex;gap:7px;flex-wrap:wrap;pointer-events:none}
+.chip{display:flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:999px;font-weight:600;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip svg{width:24px;height:24px;flex:none}
+.chip small{font-weight:500;font-size:13px;color:var(--mute)}
+#rail{position:fixed;left:calc(var(--sl) + 8px);top:calc(var(--st) + 8px);bottom:calc(var(--sb) + 8px);display:flex;flex-direction:column;gap:6px;justify-content:center}
+.rb{width:64px;min-height:56px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0;font-weight:600;font-size:13px}
+.rb svg{width:26px;height:26px}
+.rb.on{background:var(--gold)}
+#toast{position:fixed;left:50%;top:calc(var(--st) + 58px);transform:translate(-50%,12px);opacity:0;transition:.25s;padding:8px 16px;font-weight:500;max-width:min(80vw,520px);text-align:center;pointer-events:none;z-index:30}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#mbar{position:fixed;left:50%;bottom:calc(var(--sb) + 10px);transform:translateX(-50%);display:none;align-items:center;gap:10px;padding:6px 6px 6px 16px;font-weight:500;z-index:6;max-width:calc(100vw - 100px)}
+#mbar.on{display:flex}#mbar .btn{flex:none}#mT{flex:1;font-size:15px;line-height:1.25}#mT b{font-weight:600}#mT.bad{color:var(--acc)}
+#pc{position:fixed;left:calc(var(--sl) + 82px);bottom:calc(var(--sb) + 8px);width:min(380px,48vw);max-height:calc(100% - 70px - var(--st));display:flex;flex-direction:column;z-index:36}#pc[hidden]{display:none}#pc .ph h2{font-size:19px}
+</style>
+<div id="hud">
+ <div class="chip pan" title="Punkte"><svg viewBox="0 0 24 24"><circle cx="12.6" cy="12.6" r="9" fill="#2b2238"/><circle cx="11.5" cy="11.5" r="9" fill="#ffcf4a" stroke="#2b2238" stroke-width="2"/><circle cx="11.5" cy="11.5" r="5" fill="#e6a21f"/></svg><span id="hPts">0</span></div>
+ <div class="chip pan" title="Einwohner"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6" fill="#f2c9a5" stroke="#2b2238" stroke-width="1.6"/><path d="M3 21c0-6 2.6-8.6 6-8.6s6 2.6 6 8.6z" fill="#3f6fb5" stroke="#2b2238" stroke-width="1.6"/><circle cx="16.5" cy="9" r="3" fill="#f2c9a5" stroke="#2b2238" stroke-width="1.6"/><path d="M12.5 21c0-5 1.8-7.4 4-7.4s4.6 2.4 4.6 7.4z" fill="#d9473e" stroke="#2b2238" stroke-width="1.6"/></svg><span id="hPop">0</span></div>
+ <div class="chip pan" title="Zufriedenheit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffcf4a" stroke="#2b2238" stroke-width="2"/><circle cx="9" cy="10" r="1.2" fill="#2b2238"/><circle cx="15" cy="10" r="1.2" fill="#2b2238"/><path id="hMouth" d="M8 14.5q4 3.5 8 0" fill="none" stroke="#2b2238" stroke-width="1.8" stroke-linecap="round"/></svg><span id="hSat">0</span></div>
+ <div class="chip pan"><svg viewBox="0 0 24 24" id="hIco"></svg><span id="hTime"></span><small id="hWeek"></small></div>
+</div>
+<nav id="rail">
+ <button class="rb pan" data-p="bauen"><svg viewBox="0 0 32 32"><path d="M5 27 17 15" stroke="#2b2238" stroke-width="5" stroke-linecap="round"/><path d="M5 27 17 15" stroke="#b07a4e" stroke-width="2.4" stroke-linecap="round"/><path d="M14 9l6-5 8 8-5 6z" fill="#9aa0ad" stroke="#2b2238" stroke-width="2" stroke-linejoin="round"/></svg>Bauen</button>
+ <button class="rb pan" data-p="roden"><svg viewBox="0 0 32 32"><path d="M10 4 3 22h14z" fill="#2c6650" stroke="#2b2238" stroke-width="2" stroke-linejoin="round"/><rect x="8.5" y="22" width="3" height="5" fill="#6b4630" stroke="#2b2238" stroke-width="1.6"/><path d="M28 6 16 22" stroke="#2b2238" stroke-width="4.4" stroke-linecap="round"/><path d="M28 6 16 22" stroke="#b07a4e" stroke-width="2" stroke-linecap="round"/><path d="M22 7l6 4-2 4-6-3z" fill="#9aa0ad" stroke="#2b2238" stroke-width="1.8" stroke-linejoin="round"/></svg>Roden</button>
+ <button class="rb pan" data-p="leute"><svg viewBox="0 0 32 32"><circle cx="11" cy="10" r="4.5" fill="#f2c9a5" stroke="#2b2238" stroke-width="2"/><path d="M3 28c0-8 3.6-11 8-11s8 3 8 11z" fill="#3e7a52" stroke="#2b2238" stroke-width="2"/><circle cx="22" cy="12" r="3.8" fill="#f2c9a5" stroke="#2b2238" stroke-width="2"/><path d="M16 28c0-6.5 2.8-9.4 6-9.4s6.4 2.9 6.4 9.4z" fill="#c98f2b" stroke="#2b2238" stroke-width="2"/></svg>Leute</button>
+ <button class="rb pan" data-p="feste"><svg viewBox="0 0 32 32"><path d="M16 3 6 21h20z" fill="#3e7a52" stroke="#2b2238" stroke-width="2" stroke-linejoin="round"/><path d="M16 3l-4 7q4 2 8 0z" fill="#fff" stroke="#2b2238" stroke-width="1.6"/><rect x="13.5" y="21" width="5" height="6" fill="#8a5236" stroke="#2b2238" stroke-width="2"/><circle cx="11" cy="16" r="1.8" fill="#e0483e"/><circle cx="20" cy="17" r="1.8" fill="#ffcf4a"/></svg>Feste</button>
+ <button class="rb pan" data-p="hilfe"><svg viewBox="0 0 32 32"><g stroke="#2b2238" stroke-width="2.2" stroke-linejoin="round"><rect x="13.5" y="3" width="5" height="7" rx="1.2" fill="#ffcf4a" transform="rotate(0 16 16)"/><rect x="13.5" y="3" width="5" height="7" rx="1.2" fill="#ffcf4a" transform="rotate(45 16 16)"/><rect x="13.5" y="3" width="5" height="7" rx="1.2" fill="#ffcf4a" transform="rotate(90 16 16)"/><rect x="13.5" y="3" width="5" height="7" rx="1.2" fill="#ffcf4a" transform="rotate(135 16 16)"/><rect x="13.5" y="3" width="5" height="7" rx="1.2" fill="#ffcf4a" transform="rotate(180 16 16)"/><rect x="13.5" y="3" width="5" height="7" rx="1.2" fill="#ffcf4a" transform="rotate(225 16 16)"/><rect x="13.5" y="3" width="5" height="7" rx="1.2" fill="#ffcf4a" transform="rotate(270 16 16)"/><rect x="13.5" y="3" width="5" height="7" rx="1.2" fill="#ffcf4a" transform="rotate(315 16 16)"/><circle cx="16" cy="16" r="9" fill="#ffcf4a"/><circle cx="16" cy="16" r="3.6" fill="#fff"/></g></svg>Menü</button>
+</nav>
+<div id="mbar" class="pan"><span id="mT"></span><button class="btn" id="mOK">Hier bauen</button><button class="btn light" id="mX">Abbrechen</button></div>
+<div id="pc" class="pan" hidden><div class="ph"><div class="av" id="pcA"></div><h2 id="pcT"></h2><button class="x" id="pcX" aria-label="Schließen">×</button></div><div class="pb" id="pcB"></div></div>
+<div id="toast" class="pan" role="status"></div>
+
+<style>
+#panel{position:fixed;top:calc(var(--st) + 8px);bottom:calc(var(--sb) + 8px);right:calc(var(--sr) + 8px);width:min(400px,50vw);display:flex;flex-direction:column;z-index:10}
+#panel[hidden],#room[hidden],#modal[hidden],#rot[hidden]{display:none}
+.ph{display:flex;align-items:center;gap:10px;padding:10px 10px 8px 16px;border-bottom:2.5px solid var(--ink)}
+.ph h2{margin:0;font-size:22px;font-weight:700;line-height:1.05;flex:1}
+.x{width:44px;height:44px;border-radius:12px;border:2.5px solid var(--ink);background:#fff;font-weight:700;font-size:20px;box-shadow:2px 2px 0 var(--ink);flex:none}
+.pb{overflow-y:auto;padding:12px 14px 16px;flex:1;-webkit-overflow-scrolling:touch}
+.pb h3{margin:16px 0 6px;font-size:17px;font-weight:600}.pb h3:first-child{margin-top:0}
+.pb p{margin:4px 0;color:var(--mute);font-size:15px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;min-height:40px;font-size:15px;padding:0 4px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;font-weight:600}
+.tabs button.on{background:var(--gold)}
+.opt{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;padding:8px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;margin-bottom:8px;width:100%;text-align:left}
+.opt canvas{width:76px;height:64px}
+.opt b{display:block;font-size:16px;font-weight:600}
+.opt span{display:block;font-size:13px;color:var(--mute);line-height:1.3}
+.opt .pr{color:var(--ink);font-weight:600;font-size:14px}
+.opt.lock{opacity:.5}.opt.no .pr{color:var(--acc)}
+.ppl{border:2.5px solid var(--ink);border-radius:14px;background:#fff;margin-bottom:8px;overflow:hidden}
+.ppl>button{display:grid;grid-template-columns:36px minmax(0,1fr) 62px;gap:10px;align-items:center;width:100%;border:0;background:none;padding:8px 10px;text-align:left}
+.av{width:36px;height:36px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px}
+.ppl b{font-weight:600;font-size:16px;display:block}
+.ppl span{font-size:13px;color:var(--mute);display:block}
+.ppl .tag{display:inline-block;color:#fff}
+.bar{height:10px;border:2px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden}
+.bar i{display:block;height:100%}
+.det{padding:4px 12px 12px;border-top:2px dashed rgba(43,34,56,.25);font-size:14px}
+.det ul{list-style:none;margin:6px 0;padding:0}.det li{padding:3px 0;display:flex;gap:8px}
+.det li em{font-style:normal;font-weight:600;min-width:16px;text-align:center}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.step{display:flex;align-items:center;border:2.5px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.step button{width:42px;height:40px;border:0;background:#fff;font-weight:700;font-size:20px}
+.step output{min-width:94px;text-align:center;font-weight:600;font-size:14px}
+select{font:inherit;font-size:16px;min-height:42px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:0 8px;max-width:100%}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;color:#fff;font-size:13px;font-weight:600}
+.news{font-size:14px;padding:6px 0;border-bottom:1.5px dashed rgba(43,34,56,.2)}.news small{color:var(--mute);display:block;font-size:13px}
+.slot{margin-bottom:12px}.slot>b{font-weight:600;font-size:15px}
+.ch3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:5px}
+.ch3 button{border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:6px 6px 7px;text-align:left;min-height:64px}
+.ch3 button.own{background:#e6f5ee;box-shadow:inset 0 0 0 2px var(--mint)}
+.ch3 button b{display:block;font-size:13px;font-weight:600;line-height:1.15}
+.ch3 button span{display:block;font-size:13px;color:var(--mute)}.ch3 .tag,.ch3 span .tag{display:inline-block;color:#fff;margin:3px 0 1px}
+.wdays{gap:4px}.wdays button{flex:1;min-width:0;min-height:40px;border:2.5px solid var(--ink);border-radius:10px;background:#fff;font-weight:600;font-size:14px;padding:0}.wdays button.on{background:var(--gold)}
+.kasse{border:2.5px solid var(--ink);border-radius:14px;background:#fff6d8;padding:10px 12px;margin-bottom:10px}
+.kasse .big{font-size:26px;font-weight:700}
+</style>
+<aside id="panel" class="pan" hidden><div class="ph"><h2 id="pT"></h2><button class="x" id="pX" aria-label="Schließen">×</button></div><div class="pb" id="pB"></div></aside>
+
+<style>
+#room{position:fixed;inset:0;z-index:20;display:flex;background:#241d33}
+#room .rl{position:relative;flex:1}
+#rc{position:absolute;inset:0;width:100%;height:100%}
+#rc{touch-action:none}
+#rbuy{position:absolute;left:50%;bottom:calc(var(--sb) + 8px);transform:translateX(-50%);padding:6px 8px 6px 12px;width:max-content;max-width:calc(100% - 16px);display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.25;z-index:2}
+#rbuy[hidden]{display:none}
+#rbuy span{font-size:12px;opacity:.75}
+#rbuy .row{margin:0!important;flex-wrap:nowrap;gap:6px}
+#rbuy .btn{padding:5px 10px;font-size:14px;min-height:0;flex:none;width:auto}
+#rbuyT{min-width:0;flex:1 1 auto}
+#rBack{position:absolute;left:calc(var(--sl) + 10px);top:calc(var(--st) + 10px)}
+#room .rs{width:min(400px,50vw);margin:calc(var(--st) + 8px) calc(var(--sr) + 8px) calc(var(--sb) + 8px) 0;display:flex;flex-direction:column}
+#modal{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(20,16,40,.5);z-index:40}
+#modal .card{max-width:560px;width:100%;max-height:calc(100% - 10px);overflow:auto;padding:18px 20px 16px}
+#modal h1{margin:0 0 6px;font-size:34px;line-height:1.05;font-weight:700}
+#modal p{margin:7px 0;font-size:16px;color:var(--mute)}#modal p b{color:var(--ink);font-weight:600}
+#rot{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#1b2b52;color:#fff;text-align:center;padding:24px}
+#rot svg{width:90px;height:90px}#rot p{font-size:20px;margin:10px 0 18px}
+@media (orientation:portrait){#pc{left:8px;right:8px;width:auto;bottom:80px}#panel,#room .rs{width:auto;left:8px;top:auto;height:58vh}#room{flex-direction:column}#room .rs{width:auto;margin:0 8px 8px;height:52vh}#hud{left:8px;top:calc(var(--st) + 8px)}#rail{top:auto;flex-direction:row;bottom:calc(var(--sb) + 8px);left:8px}}
+</style>
+<div id="room" hidden><div class="rl"><canvas id="rc"></canvas><div id="rbuy" class="pan" hidden><div id="rbuyT"></div><div class="row" style="margin:6px 0 0"><button class="btn" id="rbuyOK">Kaufen</button><button class="btn light" id="rbuyX">Abbrechen</button></div></div><button class="btn light" id="rBack">← Zurück ins Dorf</button></div><aside class="rs pan"><div class="ph"><h2 id="rT"></h2></div><div class="pb" id="rB"></div></aside></div>
+<div id="modal" hidden><div class="card pan" id="mC"></div></div>
+<div id="rot" hidden><div><svg viewBox="0 0 90 90"><rect x="28" y="10" width="34" height="62" rx="6" fill="none" stroke="#fff" stroke-width="4"/><path d="M14 64a32 32 0 0 0 20 16" fill="none" stroke="#ffcf4a" stroke-width="4" stroke-linecap="round"/><path d="m30 74 5 6-7 3" fill="none" stroke="#ffcf4a" stroke-width="4" stroke-linecap="round"/></svg><p>Dreh dein Handy ins Querformat.</p><button class="btn" id="rotX">Trotzdem hochkant spielen</button></div></div>
+
+<script src="js/i18n1.js"></script>
+<script src="js/i18n2.js"></script>
+<script src="js/i18n3.js"></script>
+<script src="js/data.js"></script>
+<script src="js/core1.js"></script>
+<script src="js/core2.js"></script>
+<script src="js/core3.js"></script>
+<script src="js/world1.js"></script>
+<script src="js/world2.js"></script>
+<script src="js/world3.js"></script>
+<script src="js/render1.js"></script>
+<script src="js/render2.js"></script>
+<script src="js/room1.js"></script>
+<script src="js/room2.js"></script>
+<script src="js/late.js"></script>
+<script src="js/ui1.js"></script>
+<script src="js/ui2.js"></script>
+<script src="js/ui3.js"></script>
+<script src="js/ui4.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
