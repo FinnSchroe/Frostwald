@@ -76,7 +76,7 @@ function needOK(type,x,y){const d=BT[type];if(!d.need)return'';
  return forestAt(x+d.w/2,y+d.h/2)>=8?'':'Zu wenig Wald in der Nähe (mindestens 8 Bäume).'}
 function canPlace(type,x,y,self){const d=BT[type];
  for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++){if(!inMap(x+i,y+j))return'Außerhalb der Karte.';const k=ix(x+i,y+j);
-  if(ELEV[k])return'Am Berg kann man nicht bauen.';if(TT[k])return BRIDGE[k]?'Auf der Brücke kann man nicht bauen.':'Nicht aufs Wasser.';
+  if(ELEV[k]&&type!=='steinbruch')return'Am Berg kann man nicht bauen.';if(TT[k])return BRIDGE[k]?'Auf der Brücke kann man nicht bauen.':'Nicht aufs Wasser.';
   if(OCC[k]&&OCC[k]!==self)return'Hier steht schon etwas.';if(TREE[k])return'Hier stehen noch Bäume oder Felsen. Erst roden.';if(ROAD[k]>=3&&!d.plaza)return'Hier verläuft eine Fahrstraße. Erst zurückbauen.'}
  if(d.kind!=='deco'&&!entOf(type,x,y,self))return'Kein Platz für einen Eingang.';return needOK(type,x,y)}
 
@@ -133,7 +133,7 @@ const curW=()=>weekAbs(gNow());
 function mkP(o){const sex=o.sex||(rnd()<.5?'m':'f'),kid=!!o.kid,used=usedNames();
  const pool=(kid?(sex==='m'?KM_NAMES:KF_NAMES):(sex==='m'?M_NAMES:F_NAMES)).filter(n=>!used.has(n));
  const age=o.age!=null?o.age:kid?2+(rnd()*11|0):19+(rnd()*40|0);delete o.age;
- const P0=Object.assign({id:S.nid++,first:pick(pool.length?pool:(sex==='m'?M_NAMES:F_NAMES)),sur:'Neu',sex,kid,born:curW()-age*52-(rnd()*51|0),fam:0,home:null,job:null,wd:[1,1,1,1,0,0,0],sat:72,
+ const P0=Object.assign({id:S.nid++,first:pick(pool.length?pool:(sex==='m'?M_NAMES:F_NAMES)),sur:'Neu',sex,kid,born:curW()-age*52-(rnd()*51|0),fam:0,home:null,job:null,wd:[1,1,1,0,0,0,0],sat:72,
   style:pick(STYK),social:rnd()<.5?'Familie':'Freunde',fav:pick(WORKS),edu:null,train:null,sick:null,partner:null,friends:[],native:false,tal:mkTal(),sk:{holz:0,lauf:0,eis:0,sang:0},spend:Math.round((.1+rnd()*.15)*100)/100,wins:0,look:{c:pick(COATS),h:pick(HATS),r:pick(HAIR),hs:rnd()*3|0}},o,{sex,kid});if(!P0.clans)P0.clans=[P0.fam];return P0}
 function freeSur(){const u=new Set(S.p.map(p=>p.sur));const f=SURN.filter(s=>!u.has(s));return pick(f.length?f:SURN)}
 function family(h,size){const sur=freeSur(),fam=S.nid++,a=mkP({sur,fam,home:h.id});if(rnd()<.25)a.edu=pick(QUALS);S.p.push(a);const out=[a];
@@ -152,11 +152,11 @@ const bedOf=p=>{const h=byId(p.home);return h&&h.beds?h.beds.find(bd=>bd.o.inclu
 function removePerson(p,why){S.p=S.p.filter(q=>q!==p);for(const q of S.p){q.friends=q.friends.filter(id=>id!==p.id);if(q.partner===p.id)q.partner=null}A.delete(p.id);if(S.mayor===p.id)S.mayor=null;if(S.council)S.council=S.council.filter(id=>id!==p.id);ensureBeds();if(why)news(why)}
 
 // Zufriedenheit & Arbeit
-function tolParts(p){const b=p.job&&byId(p.job),h=byId(p.home);const job=b&&b.type===p.fav?.3:0,n=h?Object.values(h.items||{}).filter(id=>ITEM[id]&&ITEM[id].s===p.style).length:0;
- const soc=p.social==='Familie'?((p.partner||S.p.some(q=>q!==p&&q.fam===p.fam&&q.home===p.home))?.2:0):(p.friends.length>=2?.2:p.friends.length?.1:0);
- const edu=b&&p.edu&&p.edu===b.type?.2:0,bd=bedOf(p),bed=bd?[0,.1,.2,.3][bd.lvl]+(bd.o.length>1?.1:0):0,int=Math.min(.3,n*.075);
- const com=Math.min(1,job+int+soc+edu+bed);return{job,int,n,soc,edu,bed,com,fest:Math.min(1,p.fb||0)}}
-const tol=p=>{const t=tolParts(p);return Math.min(6,4+t.com+t.fest)};
+function tolParts(p){const b=p.job&&byId(p.job),h=byId(p.home);const job=b&&b.type===p.fav?.6:0,n=h?Object.values(h.items||{}).filter(id=>ITEM[id]&&ITEM[id].s===p.style).length:0;
+ const soc=p.social==='Familie'?((p.partner||S.p.some(q=>q!==p&&q.fam===p.fam&&q.home===p.home))?.4:0):(p.friends.length>=3?.4:p.friends.length>=2?.3:p.friends.length?.15:0);
+ const edu=b&&p.edu&&p.edu===b.type?.4:0,bd=bedOf(p),bed=bd?[0,.2,.4,.6][bd.lvl]+(bd.o.length>1?.2:0):0,int=Math.min(.6,n*.15);
+ const com=Math.min(2,job+int+soc+edu+bed);return{job,int,n,soc,edu,bed,com,fest:Math.min(1,p.fb||0)}}
+const tol=p=>{const t=tolParts(p);return Math.min(6,3+t.com+t.fest)};
 const offMul=p=>S.mayor===p.id?.85:(S.council||[]).includes(p.id)?.92:1;
 const eff=p=>(p.sat>=50?1+(p.sat-50)/250:.35+.65*p.sat/50)*(p.train?.8:1)*offMul(p);
 const eduMul=(p,b)=>BT[b.type].qual&&p.edu!==b.type?(BT[b.type].qual===2?0:.5):1;
