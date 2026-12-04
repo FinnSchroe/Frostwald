@@ -1,4 +1,15 @@
-const I18N_C=`Webstühle für Tuch. Mit einer Schäferei besser|Looms for cloth. Better with a sheep farm
+const I18N_C=`Versetzen|Move
+Verwandte|Relatives
+Vier Arbeitstage verträgt jede und jeder. Traumberuf, Ausbildung, Einrichtung im Lieblingsstil, gute Betten, Familie und Freunde bringen bis zu einen fünften Tag. Den sechsten gibt es nur mit Festen, und er verfliegt wieder. Je größer das Dorf, desto teurer wird alles. Leute auf der Karte oder im Haus kannst du antippen|Everyone copes with four workdays. A dream job, training, furniture in their favourite style, good beds, family and friends add up to a fifth day. The sixth only comes from festivals, and it fades again. The bigger the village, the more expensive everything gets. You can tap people on the map or in houses
+Vitrine|Display cabinet
+Vorhänge|Curtains
+Wandschmuck|Wall decoration
+Was zurückgelegt wird, kommt nicht in die Kasse, sondern wartet auf den nächsten Markttag am Dorfplatz. Dort bringt es 40 % mehr|What is set aside doesn't go into the till but waits for the next market day on the square. There it fetches 40 % more
+Wassermühle|Water mill
+Weberei|Weaving mill
+Weberin|Weaver
+Weber|Weaver
+Webstühle für Tuch. Mit einer Schäferei besser|Looms for cloth. Better with a sheep farm
 Webteppich|Woven rug
 Weide mit Zaun. Tiere vom Hof oder der Schäferei grasen hier, wenn sie nah genug ist|Fenced pasture. Animals from the farm or sheep farm graze here if it's close enough
 Weihnachtsfest|Christmas
