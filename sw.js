@@ -1,6 +1,6 @@
 // Frostwald: zuerst aus dem Netz (damit Updates ankommen), ohne Netz aus dem Speicher
-const C='frostwald-v2';
-const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','js/i18n1.js','js/i18n2.js','js/i18n3.js','js/data.js','js/core1.js','js/core2.js','js/core3.js','js/world1.js','js/world2.js','js/world3.js','js/render1.js','js/render2.js','js/room1.js','js/room2.js','js/late.js','js/ui1.js','js/ui2.js','js/ui3.js','js/ui4.js'];
+const C='frostwald-v3';
+const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','js/i18n1.js','js/i18n2.js','js/i18n3.js','js/data.js','js/core1.js','js/core2.js','js/core3.js','js/world1.js','js/world2.js','js/world3.js','js/render1.js','js/render2.js','js/room1.js','js/room2.js','js/room3.js','js/late.js','js/ui1.js','js/ui2.js','js/ui3.js','js/ui4.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
