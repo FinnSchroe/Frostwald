@@ -5,7 +5,16 @@ function flush(){const bs=[];let N=0,an=0;for(const b of S.b){const d=BT[b.type]
   if(ad.pts)for(const a of b.animals)a.e=(a.e||0)+(ad.per[a.id]||0);bs.push([b,v]);N+=v}
  const F=dayFixed(),owe=(S.owe||0)+F.total,pay=Math.min(owe,N);S.owe=Math.min(owe-pay,F.total*3);const k=N>0?(N-pay)/N:0,dg=S.dg||{gross:0,food:0};
  S.book={gross:dg.gross+an,food:dg.food,dep:F.dep,maint:F.maint,paid:pay,net:N-pay,owe:S.owe,tax:(S.book&&S.book.tax)||0};S.dg={gross:0,food:0};
- for(const[b,v0]of bs){const v=v0*k;b.today=v;if(v<=0)continue;const rs=b.resv||0,mk=v*rs;b.mkt=Math.min(cap(b),(b.mkt||0)+mk);b.pend=Math.min(cap(b),(b.pend||0)+v-mk)}}
+ for(const[b,v0]of bs){const v=v0*k;b.today=v;if(v<=0)continue;let rest=v;
+  const rk=resOf(b.type);if(rk&&b.keep){const want=v*b.keep/RES[rk].v,room=Math.max(0,resCap(rk)-(S.res[rk]||0)),got=Math.min(want,room);S.res[rk]=(S.res[rk]||0)+got;rest-=got*RES[rk].v;b.kept=got}else b.kept=0;
+  const rs=b.resv||0,mk=Math.min(rest*rs,Math.max(0,mktCap(b)-(b.mkt||0)));b.mkt=(b.mkt||0)+mk;b.pend=Math.min(cap(b),(b.pend||0)+rest-mk)}}
+const resOf=t=>RESK.find(k=>RES[k].src===t);
+const resCap=k=>S.b.filter(b=>b.type===RES[k].src&&built(b)).reduce((s,b)=>s+40+40*upLvl(b,'lager'),0);
+const mktCap=b=>Math.round(cap(b)*.4*(1+.5*upLvl(b,'lager')));
+function resCost(t){const r=RCOST[t];if(!r)return null;const m=1+pop()/80,o={};for(const k in r)o[k]=Math.ceil(r[k]*m);return o}
+function resMissing(t){const r=resCost(t);if(!r)return[];return Object.keys(r).filter(k=>(S.res[k]||0)<r[k]).map(k=>[k,r[k]-Math.floor(S.res[k]||0)])}
+function payRes(t){const r=resCost(t);if(!r)return true;if(resMissing(t).length)return false;for(const k in r)S.res[k]-=r[k];return true}
+function press(h,t){if(!operating('zeitung'))return;const g=S.simGh!=null?S.simGh:gNow();(S.paper=S.paper||[]).unshift({g,h,t:t||''});if(S.paper.length>40)S.paper.length=40}
 function maintOf(b){const d=BT[b.type];if(!built(b)||d.kind==='deco'&&b.type!=='koppel')return d.kind==='deco'?.01:0;let m=d.cost*.002*({gutshaus:1.5,fachwerk:1.2,kirche:1.2}[b.type]||1);
  if(d.kind==='house'){for(const id of Object.values(b.items||{}))if(ITEM[id])m+=ITEM[id].p*.003;for(const bd of b.beds||[])m+=bd.lvl*.04}
  if(d.kind==='work')m+=WUP.reduce((s,[k])=>s+upLvl(b,k),0)*.12;return m}
@@ -36,7 +45,7 @@ function daily(day){const dow=day%7,W=Math.floor(day/7),st=careStay(dow),ar=arzt
    else{b.closed=(b.closed||0)+1;const o=b.dec;if(b.closed>=70)b.dec=3;else if(b.closed>=28)b.dec=2;if(b.dec>o)news(`${d.n} verfällt weiter.`)}}
   if(d.kind==='meet'){const f=d.f*(b.type==='eislauf'&&SEA!==0?.5:1);for(let k=0;k<2;k++)tryFriend(f,WHERE[b.type]);
    if(rnd()<d.c*3){const sg=adults().filter(p=>!p.partner&&ageOf(p)<60),a=pick(sg);if(a){const fr=sg.filter(q=>q!==a&&a.friends.includes(q.id)&&!kin(a,q));if(fr.length){const b2=pick(fr);a.partner=b2.id;b2.partner=a.id;
-    news(b.type==='kirche'?`Hochzeit! ${a.first} und ${b2.first} haben geheiratet.`:`${a.first} und ${b2.first} sind jetzt ein Paar.`);
+    news(b.type==='kirche'?`Hochzeit! ${a.first} und ${b2.first} haben geheiratet.`:`${a.first} und ${b2.first} sind jetzt ein Paar.`);if(b.type==='kirche')press('Hochzeit in der Dorfkirche',`${pName(a)} und ${pName(b2)} haben sich das Jawort gegeben. Das ganze Dorf gratuliert.`);
     const ha=byId(a.home),hb=byId(b2.home);if(ha&&hb&&ha!==hb){const la=dwellers(ha).length,lb=dwellers(hb).length;if(la===1&&lb<BT[hb.type].cap){a.home=hb.id;news(`${a.first} zieht zu ${b2.first}.`)}else if(lb===1&&la<BT[ha.type].cap){b2.home=ha.id;news(`${b2.first} zieht zu ${a.first}.`)}}ensureBeds()}}}}}
  // Zuzug
  const avg=S.p.reduce((s,p)=>s+p.sat,0)/Math.max(1,S.p.length);
@@ -44,19 +53,19 @@ function daily(day){const dow=day%7,W=Math.floor(day/7),st=careStay(dow),ar=arzt
   if(free>0&&avg>=45&&pop()<vMax()&&rnd()<.11){if(rnd()<.28&&relative(h))continue;const sur=freeSur(),fam=S.nid++,a=mkP({sur,fam,home:h.id});if(rnd()<.25)a.edu=pick(QUALS);a.arr=1;S.p.push(a);
    if(free>=2&&rnd()<.4){const b2=mkP({sur,fam,home:h.id,sex:a.sex==='m'?'f':'m'});b2.arr=1;a.partner=b2.id;b2.partner=a.id;S.p.push(b2);
     if(free>=3&&rnd()<.5){const c=mkP({sur,fam,home:h.id,kid:true});c.arr=1;S.p.push(c)}news(`Das Ehepaar ${sur} zieht ins Dorf.`)}else news(`${pName(a)} zieht neu ins Dorf.`);ensureBeds()}}
- govTrim();trainDay();
+ govTrim();trainDay();affairs();
  if(dow===6)weekly(W+1)}
 function weekly(W){const ar=arztOn();{const th=taxFree();if(S.pts>th){const tx=Math.round((S.pts-th)*.12);S.pts-=tx;S.book=S.book||{};S.book.tax=tx;S.taxSum=(S.taxSum||0)+tx}else if(S.book)S.book.tax=0}
  for(const b of S.b){if(!b.animals||!b.animals.length)continue;for(const a of[...b.animals])if(W>=a.die){b.animals=b.animals.filter(x=>x!==a);const yr=Math.round((W-a.born)/52);
   news(`${ANIM[a.t].n}${a.n?' '+a.n:''} vom ${BT[b.type].n} ist mit ${yr} Jahren gestorben.${a.e?` Sie hat ${Math.round(a.e)} Punkte eingebracht.`:''}`)}}
  for(const p of[...S.p]){const a=ageOf(p);
-  if(p.kid&&a>=15){p.kid=false;p.wd=[1,1,1,1,0,0,0];news(`${p.first} ist jetzt erwachsen und kann arbeiten.`)}
+  if(p.kid&&a>=15){p.kid=false;p.wd=[1,1,1,0,0,0,0];news(`${p.first} ist jetzt erwachsen und kann arbeiten.`)}
   if(!p.kid&&a>=67&&!p.retired){p.retired=true;p.job=null;news(`${pName(p)} geht in den Ruhestand.`)}
-  if(a>=76&&rnd()<.0025*(a-75)){removePerson(p,`${pName(p)} ist im Alter von ${a} Jahren friedlich eingeschlafen.`);continue}
+  if(a>=76&&rnd()<.0025*(a-75)){press('Nachruf',`${pName(p)} ist mit ${a} Jahren friedlich eingeschlafen. Das Dorf trauert.`);removePerson(p,`${pName(p)} ist im Alter von ${a} Jahren friedlich eingeschlafen.`);continue}
   if(p.train&&W>=p.train.until){p.edu=p.train.k;p.train=null;news(`${p.first} hat die Ausbildung zum ${BT[p.edu].job[0]} abgeschlossen.`)}}
  for(const m of S.p.filter(p=>p.sex==='f'&&!p.kid&&p.partner&&pop()<vMax()*1.04)){const a=ageOf(m),f=S.p.find(q=>q.id===m.partner);if(!f||f.home!==m.home||a<18||a>42)continue;const h=byId(m.home);if(!h||dwellers(h).length>=BT[h.type].cap)continue;
   const kids=S.p.filter(q=>q.fam===m.fam&&q.kid).length;if(rnd()<.05/(1+kids*.6)){const sex=rnd()<.5?'m':'f',c=mkP({sur:m.sur,fam:m.fam,home:m.home,kid:true,sex,age:0,native:true,clans:[...new Set([...(m.clans||[m.fam]),...(f.clans||[f.fam])])].slice(-6)});c.born=W;for(const k of DISCK)c.tal[k]=clamp(((m.tal?m.tal[k]:.5)+(f.tal?f.tal[k]:.5))/2+(rnd()-.5)*.5,.08,1);S.p.push(c);
-   news(`${m.first} und ${f.first} haben ${sex==='m'?'einen Sohn':'eine Tochter'} bekommen: ${c.first}.`);toast(`Ein Baby im Dorf: ${c.first} ${c.sur}`);
+   news(`${m.first} und ${f.first} haben ${sex==='m'?'einen Sohn':'eine Tochter'} bekommen: ${c.first}.`);toast(`Ein Baby im Dorf: ${c.first} ${c.sur}`);press('Nachwuchs im Dorf',`${m.first} und ${f.first} ${m.sur} freuen sich über ${sex==='m'?'einen Sohn':'eine Tochter'}: ${c.first}.`);
    if(rnd()<(ar?.012:.05)){m.sick={sev:2,until:(W*7+7)*24+sickDays(m,2)*24};news(`${m.first} geht es nach der Geburt nicht gut. Sie braucht Ruhe.`)}
    if(rnd()<(ar?.0005:.004))removePerson(c,`${c.first} hat die ersten Tage leider nicht überstanden.`);ensureBeds()}}}
 function advance(to){if(S.simGh==null)S.simGh=to;if(to-S.simGh>24*7*60)S.simGh=to-24*7*60;let g=S.simGh,day=-1,st=null;
@@ -70,7 +79,7 @@ const yearOf=w=>Math.floor((w+S.yoff)/52);
 function seasonFestOpen(f){const w=curW(),yw=yWeek(w);return SEASONS[f.s]&&Math.floor(yw/13)===f.s&&yw%13>=f.w[0]&&yw%13<=f.w[1]&&(S.sf[f.id]!==yearOf(w))}
 function startFest(f){const seasonal=!!FESTS_S.includes(f),fp=festPrice(f);if(!plazaB()||S.pts<fp||(!seasonal&&(festCool()>0||pop()<f.u))||(seasonal&&!seasonFestOpen(f)))return;S.pts-=fp;const g=gNow();S.fest={id:f.id,until:g+4};
  if(seasonal)S.sf[f.id]=yearOf(curW());else S.lastFest=g;const bon=festBonus(f),sw=festSwing(f);for(const p of S.p){p.sat=clamp(p.sat+bon,0,100);p.fb=Math.max(p.fb||0,sw)}
- for(let k=0;k<(seasonal?6:4);k++)tryFriend(.6,'auf dem Fest');news(`${f.n} auf dem Dorfplatz: alle +${bon} Zufriedenheit, Festschwung für ${fmtD(sw)} Extratag.`);toast(`${f.n} beginnt! Zufriedenheit +${bon}`)}
+ for(let k=0;k<(seasonal?6:4);k++)tryFriend(.6,'auf dem Fest');news(`${f.n} auf dem Dorfplatz: alle +${bon} Zufriedenheit, Festschwung für ${fmtD(sw)} Extratag.`);press(`${f.n} begeistert das Dorf`,`Auf dem Dorfplatz wurde gefeiert. Die Stimmung ist bestens.`);toast(`${f.n} beginnt! Zufriedenheit +${bon}`)}
 const festSwing=f=>{const c=plazaCap();return Math.round((FESTS_S.includes(f)?1:(f.sw||.5))*Math.min(1,c/Math.max(1,pop()))*100)/100};
 const fmtD=v=>String(Math.round(v*10)/10).replace('.',',');
 const festById=id=>FESTS.find(f=>f.id===id)||FESTS_S.find(f=>f.id===id)||({markttag:{id,n:'Markttag'},wettkampf:{id,n:'Wettkampf'},regional:{id,n:'Regionalfest'},cup:{id,n:'Dorfwettkampf'}}[id]||null);
@@ -97,7 +106,7 @@ function migrate3(s){S=s;const L=legacyGen(s.seed);S.ph=L.ph;S.pond=L.pond;POND=
  for(const b of S.b){b.ext=b.ext||[];b.beds=[];const it={};for(const[k,v]of Object.entries(b.items||{})){const m={tap_g:'tapete_G',tap_m:'tapete_M',tap_e:'tapete_E',bod_g:'boden_G',bod_m:'boden_B',bod_e:'boden_H',sof_g:'sitz_M',sof_m:'sitz_B',sof_e:'sitz_E',tis_g:'tisch_G',tis_m:'tisch_M',tis_e:'tisch_H',lam_g:'licht_G',lam_m:'licht_M',lam_e:'licht_H',ofe_g:'ofen_G',ofe_m:'ofen_M',ofe_e:'ofen_H',med_g:'musik_G',med_m:'musik_M',med_e:'musik_H',dek_g:'wand_G',dek_m:'wand_M',dek_e:'wand_H'}[v];if(m)it[ITEM[m].slot]=m}b.items=it}
  S.v=4;restore()}
 function load(){try{const M=metaGet(),cv=M.vs.find(v=>v.id===M.cur)?M.cur:0;const s=JSON.parse(localStorage.getItem(vKey(cv))||localStorage.getItem(KEY));if(s&&s.v===4&&s.tt){S=s;restore();return'ok'}if(s&&s.v===3&&s.tree){migrate3(s);return'mig'}}catch(e){console.error(e)}return false}
-function newGame(o){o=o||{};const seed=rnd()*1e9|0;S={v:4,seed,ph:(seed%1000)/159,pts:180,b:[],p:[],nid:o.nid||1,decor:[],fest:null,lastFest:-999,lastMkt:-999,lastComp:-999,news:[],simGh:null,sf:{},exp:0,mayor:null,council:[],vid:0,vname:'Frostwald',max:MAXPOP0,nb:{},team:{},dg:{gross:0,food:0}};
+function newGame(o){o=o||{};const seed=rnd()*1e9|0;S={v:4,seed,ph:(seed%1000)/159,pts:180,b:[],p:[],nid:o.nid||1,decor:[],fest:null,lastFest:-999,lastMkt:-999,lastComp:-999,news:[],simGh:null,sf:{},exp:0,mayor:null,council:[],res:{},paper:[],vid:0,vname:'Frostwald',max:MAXPOP0,nb:{},team:{},dg:{gross:0,food:0}};
  POND=[13+(seed%4),38+((seed>>3)%4)];S.pond=POND;GX0=0;GY0=0;GW=N;GH=N;alloc();for(let i=0;i<NN;i++)TV[i]=h2(seed+5,tX(i),tY(i));fillTiles(0,0,N,N);
  const g=gNow();S.simGh=g;S.week0=weekAbs(g);S.yoff=(52-S.week0%52+1)%52;
  const hof=placeB('hof',19,24);hof.done=0;hof.pend=12;const hs=placeB('bauernhaus',23,26);hs.done=0;hs.moved=true;
@@ -106,7 +115,7 @@ function newGame(o){o=o||{};const seed=rnd()*1e9|0;S={v:4,seed,ph:(seed%1000)/15
  const a=mkP({first:'Johann',sur,fam,sex:'m',age:38,home:hs.id,fav:'hof',style:'G',social:'Familie'});S.p.push(a);
  const b=mkP({first:'Anna',sur,fam,sex:'f',age:35,home:hs.id,fav:'baecker',style:'B',social:'Freunde'});S.p.push(b);
  const c=mkP({first:'Fritz',sur,fam,sex:'m',kid:true,age:9,home:hs.id});S.p.push(c);
- a.partner=b.id;b.partner=a.id;a.job=hof.id;b.job=hof.id;a.wd=[1,1,1,1,0,0,0];b.wd=[1,1,1,1,0,0,0];
+ a.partner=b.id;b.partner=a.id;a.job=hof.id;b.job=hof.id;a.wd=[1,1,1,0,0,0,0];b.wd=[1,1,1,0,0,0,0];
  a.look={c:'#3f6596',h:'#5a4636',r:'#6b4a2e',hs:1};b.look={c:'#b8433a',h:'#c98f2b',r:'#9a5a32',hs:0};c.look={c:'#3e7a52',h:'#b8433a',r:'#c99a4a',hs:0};
  S.cows0=1;hof.animals=[animObj('kuh',4),animObj('kuh',2)];ensureBeds();news('Familie Brandt bewirtschaftet einen kleinen Hof im verschneiten Wald.')}
 
@@ -126,14 +135,10 @@ function targetOf(p,g){const h=g%24,day=Math.floor(g/24),dow=day%7,sl=hsh(p.id,3
  if(!p.kid&&worksOn(p,dow,CARE)&&h>=7.3+sl*.6&&h<17+sl*.5){const b=byId(p.job);if(b&&built(b)&&!b.dec&&b.ent){const o=BT[b.type].out;if(p.train&&h>=13&&h<16){const sc=S.b.find(x=>x.type==='schule'&&x.ent);if(sc)return{key:'s',tile:sc.ent,hide:true}}return{key:'w'+b.id,tile:b.ent,hide:!o,anim:o}}}
  if(p.kid){if(a<3)return homeT;const sc=S.b.find(b=>b.type==='schule'&&built(b)&&!b.dec&&b.ent);if(sc&&schoolOn()&&dow<5&&h>=8&&h<13)return{key:'s',tile:sc.ent,hide:true};if(h>=8.5&&h<16.5&&home&&home.ent)return{key:'play',tile:home.ent,anim:'play'};return homeT}
  if(h>=17.3&&h<19.8&&dow<6){const tg=S.b.find(b=>b.tr&&b.tr.includes(p.id)&&built(b)&&b.ent);if(tg){const D=DISC.find(x=>x.id===BT[tg.type].ground);return tg.type==='liederhalle'?{key:'t'+tg.id,tile:tg.ent,hide:true}:{key:'t'+tg.id,tile:tg.ent,anim:D.an}}}
+ if(!p.kid&&h>=10&&h<17.3&&(p.friends.length||p.aff)&&hsh(p.id*7,day*9+Math.floor(h/2))<(p.aff?.35:.22)){const fid=p.aff&&hsh(p.id,day)<.5?p.aff:p.friends[(hsh(p.id,day+Math.floor(h/2))*p.friends.length)|0],f=S.p.find(x=>x.id===fid),fh=f&&byId(f.home);
+  if(fh&&fh.ent&&built(fh)&&fh.id!==p.home)return{key:'v'+fh.id,tile:fh.ent,hide:true}}
  if(h>=17.5){const ms=S.b.filter(b=>BT[b.type].kind==='meet'&&built(b));if(ms.length&&hsh(p.id,day)<.65){const m=ms[(hsh(day,p.id)*ms.length)|0];
   if(BT[m.type].plaza)return{key:'m'+m.id,tile:plazaSpot(m,p.id,1),anim:'chat'};return m.type==='eislauf'?{key:'m'+m.id,tile:m.ent,skate:SEA===0?m:null,anim:SEA===0?null:'chat'}:{key:'m'+m.id,tile:m.ent,hide:true}}}
  const blk=Math.floor(h/1.5);if(hsh(p.id,day*20+blk)<.5&&ROADS.length){if(pz&&hsh(p.id,blk+day)<.6)return{key:'st'+blk,tile:plazaSpot(pz,blk,p.id),anim:'chat'};
   const r=ROADS[(hsh(p.id*3,blk+day)*ROADS.length)|0];return{key:'st'+blk,tile:[tX(r),tY(r)],anim:'chat'}}
  return homeT}
-function updAgents(dt,g){for(const p of S.p){let a=A.get(p.id);const tg=targetOf(p,g);
- if(!a){const ar=p.arr&&ROADS.length;delete p.arr;const st=ar?[tX(ROADS[0]),tY(ROADS[0])]:tg.tile;a={x:st[0]+.5,y:st[1]+.5,tx:st[0],ty:st[1],path:[],key:ar?'':tg.key,hide:ar?false:!!tg.hide,anim:ar?null:tg.anim||null,skate:ar?null:tg.skate||null,ph:rnd()*6,o:(hsh(p.id,9)-.5)*.45,mv:false};A.set(p.id,a)}
- if(tg.key!==a.key||a.nv!==netVer&&a.path.length){a.key=tg.key;a.nv=netVer;a.path=bfs([a.tx,a.ty],tg.tile);a.goal=tg;a.hide=false;a.anim=null;a.skate=null}
- a.mv=false;if(a.path.length){const w=a.path[0],gx=w[0]+.5+a.o*.6,gy=w[1]+.5-a.o*.6,dx=gx-a.x,dy=gy-a.y,d=Math.hypot(dx,dy),st=1.6*dt;a.mv=true;a.ph+=dt*11;
-  if(d<=st||d>6){a.x=gx;a.y=gy;a.tx=w[0];a.ty=w[1];a.path.shift();if(!a.path.length&&a.goal){a.hide=!!a.goal.hide;a.anim=a.goal.anim||null;a.skate=a.goal.skate||null}}else{a.x+=dx/d*st;a.y+=dy/d*st}}}
- for(const id of A.keys())if(!S.p.some(p=>p.id===id))A.delete(id)}
