@@ -1,3 +1,30 @@
+function sideClick(e,where){if(bldAct(e))return;const G=sel=>e.target.closest(sel);
+ const dt=G('[data-dtab]');if(dt){DTAB=dt.dataset.dtab;rerender();return}
+ const tg=G('[data-tog]');if(tg){const id=+tg.dataset.tog;openP=openP===id?null:id;rerender();return}
+ const wd=G('[data-wd]');if(wd){const[id,k]=wd.dataset.wd.split(',').map(Number),p=S.p.find(q=>q.id===id);p.wd[k]=p.wd[k]?0:1;save();rerender();return}
+ const hi=G('[data-hire]');if(hi){const p=S.p.find(q=>q.id===+hi.dataset.hire),b=byId(roomB);if(workers(b).length>=BT[b.type].slots){toast('Alle Stellen sind besetzt.');return}if(BT[b.type].qual===2&&p.edu!==b.type){toast('Dafür braucht es eine Ausbildung.');return}p.job=b.id;p.wd=[1,1,1,0,0,0,0];openP=p.id;save();rerender();toast(`${p.first} arbeitet jetzt hier, Mo bis Mi.`);return}
+ const tb=G('[data-tab]');if(tb){if(where==='p')leuteTab=tb.dataset.tab;else{roomTab=tb.dataset.tab;cancelPreview();const rb=byId(roomB);if(rb&&ROOMS[rb.type]){if(roomTab==='b')RVIEW='kammer';else if(roomTab==='e')RVIEW='stube';roomViews()}}rerender();return}
+ const fe=G('[data-fest]');if(fe){startFest(festById(fe.dataset.fest));rerender();updHud();save();return}
+ const de=G('[data-dec]');if(de){const d=DECOR.find(x=>x.id===de.dataset.dec);if(!pay(decorPrice(d)))return;S.decor.push(d.id);toast(`${d.n} steht jetzt auf dem Dorfplatz.`);rerender();save();return}
+ const it=G('[data-item]');if(it){const b=byId(roomB),x=ITEM[it.dataset.item];if(b.items[x.slot]===x.id)return;const lk=itemLock(x);if(lk){toast(`${x.n}: ${lk}.`);return}
+  if(S.pts<itemPrice(x)){toast(`Dafür fehlen noch ${Math.ceil(itemPrice(x)-S.pts)} Punkte.`);return}previewItem(b,x);return}
+ if(G('[data-col]')){const r=$('rc').getBoundingClientRect();collect(byId(roomB),r.left+r.width/2,r.top+r.height/2);rerender();return}
+ if(G('[data-up]')){segOp(true);return}if(G('[data-down]')){segOp(false);return}
+ const go=G('[data-goto]');if(go){const b=byId(+go.dataset.goto);if(b&&built(b)){closeCard();openRoom(b)}return}
+ const ex=G('[data-exp]');if(ex){const c=expCost();if(!pay(c))return;expandMap(ex.dataset.exp,12);S.exp=(S.exp||0)+1;DEER.length=0;toast('Neues Land erschlossen.');save();rerender();return}
+ const wu=G('[data-wup]');if(wu){const b=byId(roomB),k=wu.dataset.wup;if(upLvl(b,k)>=3)return;if(!pay(upCostOf(b,k)))return;b.up=b.up||{};b.up[k]=upLvl(b,k)+1;toast('Ausstattung verbessert.');rerender();save();return}
+ const an=G('[data-anim]');if(an){const b=byId(roomB),a=an.dataset.anim;b.animals=b.animals||[];if(b.animals.length>=animCap(b)){toast('Kein Platz mehr. Eine Koppel in der Nähe schafft Platz.');return}if(!pay(animPrice(a)))return;const o=animObj(a);b.animals.push(o);toast(`${ANIM[a].n}${o.n?' '+o.n:''} ist eingezogen.`);rerender();save();return}
+ const ar=G('[data-arem]');if(ar){const b=byId(roomB),a=(b.animals||[]).find(x=>x.id===+ar.dataset.arem);if(!a)return;const v=Math.round(animPrice(a.t)/3);b.animals=b.animals.filter(x=>x!==a);S.pts+=v;toast(`${ANIM[a.t].n}${a.n?' '+a.n:''} an einen Nachbarhof verkauft: +${v}`);updHud();rerender();save();return}
+ const kp=G('[data-keep]');if(kp){const b=byId(roomB);b.keep=+kp.dataset.keep;rerender();save();return}
+ const rv=G('[data-resv]');if(rv){const b=byId(roomB);b.resv=+rv.dataset.resv;rerender();save();return}
+ if(G('[data-mkt]')){const r=holdMarket();if(!r)toast(mktCool()>0?'Der nächste Markttag ist noch nicht möglich.':S.pts<mktFee()?'Für das Standgeld fehlen noch Punkte.':mktStock()*1.4<=mktFee()?'Noch zu wenig Ware für das Standgeld.':festActive()?'Gerade läuft ein Fest.':'Es gibt noch nicht genug Ware für den Markt.');rerender();updHud();save();return}
+ if(lateClick(G))return;
+ const gm=G('[data-crem]');if(gm){S.council=S.council.filter(id=>id!==+gm.dataset.crem);rerender();save();return}
+ if(G('[data-mrem]')){S.mayor=null;rerender();save();return}
+ const tr=G('[data-train]');if(tr){const b=byId(roomB),[pid,k]=tr.dataset.train.split(','),p=S.p.find(q=>q.id===+pid);if(!p)return;const capT=workers(b).length*3,cur=S.p.filter(q=>q.train).length;if(cur>=capT){toast('Die Schule hat keinen Platz mehr.');return}if(!pay(40))return;p.train={k,until:curW()+6};toast(`${p.first} beginnt die Ausbildung (6 Wochen).`);news(`${p.first} lernt jetzt ${eduName(k)}.`);rerender();save();return}
+ const bu=G('[data-bedup]');if(bu){bedUp(+bu.dataset.bedup);return}const bm=G('[data-bedmar]');if(bm){bedMarry(+bm.dataset.bedmar);return}
+ if(G('[data-mvreset]')){const b=byId(roomB);b.pos={};rerender();save();return}
+ if(G('[data-plaza]')){const b=plazaB();if(!b)return;roomB=b.id;closePanel();mode='plaza';showBar(`<b>Dorfplatz vergrößern:</b> Tippe gelbe Felder an. ${plazaExtCost(b)} Punkte pro Feld.`,false,null);$('mOK').hidden=true;$('mX').textContent='Fertig';return}}
 function sideChange(e){const gs=e.target.closest('[data-gov]');if(gs){const v=+gs.value;if(!v)return;if(gs.dataset.gov==='m'){S.mayor=v;S.council=S.council.filter(id=>id!==v);const p=S.p.find(q=>q.id===v);news(`${pName(p)} ist jetzt ${p.sex==='f'?'Bürgermeisterin':'Bürgermeister'}.`);toast(`${pName(p)} führt jetzt das Dorf.`)}
   else if(S.council.length<councilMax()&&v!==S.mayor){S.council.push(v);const p=S.p.find(q=>q.id===v);news(`${pName(p)} sitzt jetzt im Gemeinderat.`)}rerender();save();return}
  if(lateChange(e))return;
@@ -12,7 +39,8 @@ function renderCard(){const p=S.p.find(q=>q.id===cardP);if(!p){closeCard();retur
 $('pcB').addEventListener('click',e=>{sideClick(e,'c');if(e.target.closest('[data-bedup],[data-bedmar]'))$('pc').hidden=true});$('pcB').addEventListener('change',sideChange);
 
 function leutePanel(){$('pT').textContent='Leute';const ad=adults(),jl=ad.filter(p=>!p.job).length;
- let h=`<div class="tabs"><button data-tab="b" class="${leuteTab==='b'?'on':''}">Bewohner</button><button data-tab="g" class="${leuteTab==='g'?'on':''}">Gemeinde</button><button data-tab="n" class="${leuteTab==='n'?'on':''}">Neuigkeiten</button></div>`;
+ let h=`<div class="tabs"><button data-tab="b" class="${leuteTab==='b'?'on':''}">Bewohner</button><button data-tab="g" class="${leuteTab==='g'?'on':''}">Gemeinde</button>${operating('zeitung')?`<button data-tab="z" class="${leuteTab==='z'?'on':''}">Zeitung</button>`:''}<button data-tab="n" class="${leuteTab==='n'?'on':''}">Neuigkeiten</button></div>`;
+ if(leuteTab==='z'){$('pB').innerHTML=h+paperHtml();return}
  if(leuteTab==='g'){$('pB').innerHTML=h+bookHtml()+govHtml();return}
  if(leuteTab==='n')h+=S.news.map(n=>`<div class="news">${esc(n.s)}<small>${gLabel(n.g)} · Woche ${weekOf(n.g)}</small></div>`).join('')||'<p>Noch nichts passiert.</p>';
  else{h+=`${pop()>=vMax()?`<div class="kasse"><b>Das Dorf ist voll: ${pop()} von ${vMax()} Einwohnern.</b><p>Es zieht niemand mehr zu. Unter Bauen → Sonstiges können bis zu 5 Leute ein neues Dorf gründen.</p></div>`:''}<p>${pop()} von höchstens ${vMax()} Leuten, ${ad.length} Erwachsene${jl?`, ${jl} ohne Arbeit`:''}. Tippe auf jemanden für Details, Arbeitsstelle und Arbeitstage. Leute auf der Karte kannst du auch direkt antippen.</p>`;
@@ -33,8 +61,8 @@ function festPanel(){$('pT').textContent='Feste & Dorfplatz';const pz=plazaB(),c
  roomB=pz.id;h+=bldActions(pz);$('pB').innerHTML=h}
 // Innenraum
 function openRoom(b){const d=BT[b.type];if(d.plaza){roomB=b.id;openPanel('feste');return}if(d.kind==='deco'||d.ground){roomB=b.id;openPanel('bld');return}
- roomB=b.id;roomTab='a';openP=null;delArm=null;closePanel();$('room').hidden=false;renderRoomSide();$('rB').scrollTop=0}
-$('rBack').onclick=()=>{cancelPreview();roomB=null;$('room').hidden=true;closeCard()};
+ roomB=b.id;roomTab='a';openP=null;delArm=null;RVIEW='stube';closePanel();$('room').hidden=false;renderRoomSide();roomViews();$('rB').scrollTop=0}
+$('rBack').onclick=()=>{cancelPreview();roomB=null;$('room').hidden=true;closeCard();roomViews()};
 $('rB').addEventListener('click',e=>sideClick(e,'r'));$('rB').addEventListener('change',sideChange);
 function renderRoomSide(){const b=byId(roomB);if(!b){$('room').hidden=true;roomB=null;return}const d=BT[b.type];let h='';
  if(d.kind==='house'){const dw=dwellers(b);$('rT').textContent=`${d.n}${dw.length?' · '+[...new Set(dw.map(p=>p.sur))].join(' & '):''}`;
@@ -42,7 +70,7 @@ function renderRoomSide(){const b=byId(roomB);if(!b){$('room').hidden=true;roomB
   if(roomTab==='a'){h+=`<p>${dw.length} von ${d.cap} Plätzen belegt.${dw.length<d.cap?' Freie Plätze locken Zuzug an, wenn die Laune im Dorf gut ist.':''}${b.cut?' Achtung: kein Weg ins Dorf.':''}</p>`+dw.map(personRow).join('')+bldActions(b)}
   else if(roomTab==='b'){h+=`<p>Jede Person bekommt beim Einzug einen Strohsack. Bessere Betten schenken jede Nacht etwas Zufriedenheit. Ehepaare können zwei Betten zu einem Ehebett zusammenstellen. Tippe ein Bett im Bild an oder nutze die Liste.</p>`;
    (b.beds||[]).forEach((bd,i)=>{const own=bd.o.map(id=>S.p.find(p=>p.id===id)).filter(Boolean),p=own[0],mar=bd.o.length===1&&p&&p.partner&&b.beds.some(x=>x!==bd&&x.o.includes(p.partner));
-    h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${own.map(q=>esc(q.first)).join(' & ')}</b><span>${BEDL[bd.lvl][0]}${bd.o.length>1?' · Ehebett':''}</span></div><div class="row" style="margin:0">${bd.lvl<3?`<button class="btn" data-bedup="${i}">${BEDL[bd.lvl+1][0]} · ${BEDL[bd.lvl+1][1]}</button>`:''}${mar?`<button class="btn light" data-bedmar="${i}">Ehebett · 20</button>`:''}</div></div>`})}
+    h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${own.map(q=>esc(q.first)).join(' & ')}</b><span>${BEDL[bd.lvl][0]}${bd.o.length>1?' · Ehebett':''}</span></div><div class="row" style="margin:0">${bd.lvl<3?`<button class="btn" data-bedup="${i}">${BEDL[bd.lvl+1][0]} · ${bedCost(bd)}</button>`:''}${mar?`<button class="btn light" data-bedmar="${i}">Ehebett · 20</button>`:''}</div></div>`})}
   else{const ad=dw.filter(p=>!p.kid);h+=`<p>Wer seinen Stil zu Hause wiederfindet, verträgt mehr Arbeit: 4 passende Stücke bringen +0,3 Arbeitstage. Zusammen mit Betten, Traumberuf, Familie oder Freunden geht es bis zu einem fünften Tag. Feinere Stile brauchen erst die passenden Handwerker im Dorf.</p><div class="row" style="margin:0 0 10px">${ad.map(p=>`<span class="tag" style="background:${STY[p.style].c}">${esc(p.first)}: ${STY[p.style].n}</span>`).join(' ')}</div>`;
    h+=`<p><b>Verschieben:</b> Möbel im Bild mit dem Finger an eine neue Stelle ziehen. Neues zeigt sich erst als Vorschau, bezahlt wird erst beim Bestätigen.</p><div class="row" style="margin:0 0 10px"><button class="btn light" data-mvreset>Ordnung zurücksetzen</button></div>`;
    for(const[sl,lab]of SLOTS)h+=`<div class="slot"><b>${lab}</b><div class="ch3">${ITEMS[sl].map(x=>{const lk=itemLock(x),own=b.items[sl]===x.id;return`<button data-item="${x.id}" class="${own?'own':''}"${lk&&!own?' style="opacity:.5"':''}><b>${x.n}</b><span><span class="tag" style="background:${STY[x.s].c}">${STY[x.s].n}</span></span><span>${own?'steht hier':lk?esc(lk):itemPrice(x)+' Punkte'}</span></button>`}).join('')}</div></div>`}}
@@ -59,12 +87,13 @@ function renderRoomSide(){const b=byId(roomB);if(!b){$('room').hidden=true;roomB
   h+=`<div class="kasse"><span class="big" id="rPend">${Math.floor(b.pend||0)}</span> von ${cap(b)} Punkten in der Kasse<div class="bar" style="margin:6px 0"><i id="rBar" style="width:${(b.pend||0)/cap(b)*100}%;background:#ffcf4a"></i></div>
    <p>${hr<17?`Heute bisher erarbeitet: <b id="rWip">${Math.floor(b.wip||0)}</b>. Nach Feierabend, ab <b>17:00 Uhr</b>, kommt es in die Kasse.`:`Feierabend. Heute kamen ${Math.floor(b.today||0)} Punkte in die Kasse.`} Mehr als fünf volle Tage passen nicht hinein.</p>
    <p><b>Produktion:</b> etwa ${Math.round(est.work)} Punkte pro Arbeitstag${est.anim?` und ${fmt(est.anim)} Punkte täglich von den Tieren (${Object.entries(gd).map(([g,v])=>`${fmt(v.n)} ${v.u?v.u+' ':''}${g}`).join(', ')})`:''}.</p><button class="btn" data-col>Punkte abholen</button></div>`;
-  h+=`<div class="kasse"><b>Für den Markttag zurücklegen</b><p>Was zurückgelegt wird, kommt nicht in die Kasse, sondern wartet auf den nächsten Markttag am Dorfplatz. Dort bringt es 40 % mehr. ${b.mkt>=1?`Schon zurückgelegt: ${Math.floor(b.mkt)} Punkte.`:''}</p><div class="row" style="margin:0">${[0,.1,.2,.3].map(v=>`<button class="btn ${(b.resv||0)===v?'':'light'}" data-resv="${v}">${v*100} %</button>`).join('')}</div></div>`;
+  {const rk=resOf(b.type);if(rk){const R0=RES[rk];h+=`<div class="kasse"><b>${R0.n} zurückhalten</b><p>Ein Teil der Arbeit kann als ${R0.n} ins Lager gehen statt als Punkte in die Kasse. ${R0.n} braucht das Dorf für größere Bauten. Lager im Dorf: ${Math.floor(S.res[rk]||0)} von ${resCap(rk)} ${R0.n}. Bessere Lager &amp; Regale bringen mehr Platz.${b.kept?` Gestern: ${fmt(Math.round(b.kept*10)/10)} ${R0.n}.`:''}</p><div class="row" style="margin:0">${[0,.25,.5,.75,1].map(v=>`<button class="btn ${(b.keep||0)===v?'':'light'}" data-keep="${v}">${v*100} %</button>`).join('')}</div></div>`}}
+  h+=`<div class="kasse"><b>Für den Markttag zurücklegen</b><p>Was zurückgelegt wird, kommt nicht in die Kasse, sondern wartet im Lager auf den nächsten Markttag am Dorfplatz. Dort bringt es 40 % mehr. Lager: ${Math.floor(b.mkt||0)} von ${mktCap(b)} Punkten.</p><div class="row" style="margin:0">${[0,.1,.2,.3].map(v=>`<button class="btn ${(b.resv||0)===v?'':'light'}" data-resv="${v}">${v*100} %</button>`).join('')}</div></div>`;
   h+=`<p>${esc(d.d)}</p><p><b>Belegschaft:</b> mindestens ${d.min}, am besten ${d.slots}. ${pi.m?`Leistung etwa ${Math.round(pi.m*100)} %`:'Gerade keine Leistung'}${pi.f.length?': '+pi.f.map(esc).join(' · '):''}.</p>`;
   h+=`<h3>Arbeiter (${ws.length} von ${d.slots})</h3>`+(ws.map(personRow).join('')||'<p>Noch niemand arbeitet hier.</p>');
   if(ws.length<d.slots){const cand=adults().filter(p=>p.job!==b.id&&!p.retired).sort((a,c)=>(!!a.job-!!c.job)||((c.fav===b.type)-(a.fav===b.type)));
    h+='<h3>Jemanden einstellen</h3>'+(cand.map(p=>{const nq=d.qual===2&&p.edu!==b.type;return`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(pName(p))}${p.fav===b.type?' ★':''}</b><span>${p.job?'arbeitet bisher als '+esc(jobName(p)):'ohne Arbeit'}${p.fav===b.type?' · Traumberuf!':''}${d.qual?(p.edu===b.type?' · ausgebildet':' · ohne Ausbildung'):''}</span></div><button class="btn light" data-hire="${p.id}"${nq?' disabled':''}>Einstellen</button></div>`}).join('')||'<p>Gerade ist niemand frei.</p>')}
-  h+=`<h3>Ausstattung</h3><p>Jede Stufe bringt +2 % Leistung.</p>`;for(const[k,l]of WUP){const lv=upLvl(b,k);h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${l}</b><span>Stufe ${lv} von 3</span></div>${lv<3?`<button class="btn light" data-wup="${k}"${S.pts<upCostOf(b,k)?' disabled':''}>Verbessern · ${upCostOf(b,k)}</button>`:''}</div>`}
+  h+=`<h3>Ausstattung</h3><p>Jede Stufe bringt +2 % Leistung. Lager &amp; Regale schaffen außerdem mehr Platz für Markt­waren${resOf(b.type)?' und '+RES[resOf(b.type)].n:''}.</p>`;for(const[k,l]of WUP){const lv=upLvl(b,k);h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${l}</b><span>Stufe ${lv} von 3</span></div>${lv<3?`<button class="btn light" data-wup="${k}"${S.pts<upCostOf(b,k)?' disabled':''}>Verbessern · ${upCostOf(b,k)}</button>`:''}</div>`}
   const at=animTypes(b.type);if(at.length){const an=b.animals||[],cp=animCap(b),pa=pastures(b).length,W=curW();
    h+=`<h3>Tiere (${an.length} von ${cp})</h3><p>Tiere liefern jeden Tag Waren, die abends in die Kasse kommen. Im Stall ist Platz für 3, jede Koppel in der Nähe für 4 weitere. Auf der Koppel geben sie außerhalb des Winters 25 % mehr, im Winter stehen alle im Stall und geben 20 % weniger. Ein Pferd hilft bei der Arbeit (+5 %, höchstens +20 %). Tiere werden alt und sterben irgendwann, bis dahin haben sie ihren Preis aber mehrfach eingebracht. ${pa?`${pa} Koppel${pa>1?'n':''} in der Nähe.`:'Noch keine Koppel in der Nähe (Bauen → Sonstiges).'}</p>`;
    for(const a of an){const A0=ANIM[a.t],ag=Math.max(0,Math.floor((W-a.born)/52)),left=Math.max(0,Math.round((a.die-W)/52));h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${A0.n}${a.n?' '+esc(a.n):''}</b><span>${ag} Jahre alt, lebt noch etwa ${left<1?'ein paar Wochen':left+(left===1?' Jahr':' Jahre')}</span><span class="pr">${A0.good?`${fmt(A0.per)} ${A0.unit?A0.unit+' ':''}${A0.good} am Tag · hat ${Math.round(a.e||0)} Punkte eingebracht`:'hilft bei der Arbeit'}</span></div><button class="btn light" data-arem="${a.id}">Verkaufen · ${Math.round(animPrice(a.t)/3)}</button></div>`}
@@ -73,26 +102,3 @@ function renderRoomSide(){const b=byId(roomB);if(!b){$('room').hidden=true;roomB
  else{$('rT').textContent=d.n;const fr=S.p.reduce((s,p)=>s+p.friends.length,0)/2,pr=S.p.filter(p=>p.partner).length/2;
   h+=`<p>${esc(d.d)}</p>${b.type==='eislauf'&&SEA!==0?'<p>Außerhalb des Winters ist der Weiher nicht gefroren. Man trifft sich trotzdem am Ufer, nur seltener.</p>':''}<p>Abends kommen Leute vorbei. Jeden Tag können hier Freundschaften entstehen${d.c>.1?', und oft auch Paare':''}.</p><div class="kasse"><b>Im Dorf gibt es ${fr} Freundschaften und ${pr} Paare.</b><p>Wem Freunde wichtig sind, der verträgt mit zwei Freunden einen halben Arbeitstag mehr. Wem Familie wichtig ist, dem hilft ein Partner.</p></div>`+bldActions(b)}
  $('rB').innerHTML=h}
-function collect(b,sx,sy){const amt=Math.floor(b.pend||0);if(amt<1){toast(b.wip>=1?`Noch nichts in der Kasse. ${Math.floor(b.wip)} Punkte kommen um 17 Uhr dazu.`:'Die Kasse ist noch leer.');return}S.pts+=amt;b.pend-=amt;
- const r=$('hPts').getBoundingClientRect();for(let i=0;i<Math.min(9,3+amt/8|0);i++)parts.push({k:1,x:sx+(rnd()-.5)*30,y:sy+(rnd()-.5)*20,tx:r.left+6,ty:r.top+r.height/2,l:-i*.06,ml:.9});
- toast(`+${amt} Punkte abgeholt`);updHud();save()}
-$('rc').addEventListener('click',e=>{const r=$('rc').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,b=byId(roomB);
- if(rcDragged){rcDragged=false;return}
- let best=null,bd=1e9;for(const h of RHIT){const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h}}if(best&&bd<60){openCard(best.p);return}
- if(b&&BT[b.type].kind==='house'){let bb=null,d3=1e9;for(const h of BHIT){const d=Math.hypot(h.x-x,h.y-y);if(d<d3){d3=d;bb=h}}if(bb&&d3<90)bedCard(b.beds.indexOf(bb.bd))}});
-
-// Modal
-function modal(h){$('mC').innerHTML=h;$('modal').hidden=false}
-$('mC').addEventListener('click',e=>{if(e.target.closest('[data-close]'))$('modal').hidden=true});
-function intro(){modal(`<h1>Frostwald</h1>
- <h3>Einstellungen</h3>
- <div class="row" style="align-items:center"><b style="min-width:6em">Sprache</b><button class="btn ${LANG==='de'?'':'light'}" data-lang="de">Deutsch</button><button class="btn ${LANG==='en'?'':'light'}" data-lang="en">English</button></div>
- <div class="row" style="align-items:center"><b style="min-width:6em">Spielstand</b><button class="btn light" data-expf>Exportieren</button><button class="btn light" data-impf>Importieren</button></div>
- ${(()=>{const pi=playInfo(),d=new Date(pi.st);return`<div class="row" style="align-items:center"><b style="min-width:6em">Spielzeit</b><span>${fmt(Math.round(pi.h*10)/10)} Stunden gespielt · Dorf gegründet am ${d.toLocaleDateString(LANG==='en'?'en-GB':'de-DE')}</span></div>`})()}
- <h3>Kurzanleitung</h3>
- <p>Ein Dorf um 1900: ein kleiner Hof in einer Lichtung, ringsum Wald, Berge und ein Fluss. Mit <b>Punkten</b> rodest du Wald, baust Häuser, Gewerbe, Treffpunkte, Brücken und Wege und richtest alles ein.</p>
- <p><b>Zeit:</b> 1 echter Tag sind 2 Spielwochen, ein Jahr hat 52 Wochen und vier Jahreszeiten. Kinder werden mit 15 erwachsen, Paare bekommen Kinder, Leute werden krank und alt.</p>
- <p><b>Bauen:</b> Gebäude wählen und an eine freie Stelle ziehen. Bäume vorher roden (antippen). Ein Pfad entsteht von selbst. Wege antippen, um sie auszubauen. Mehr Land gibt es unter Bauen → Sonstiges.</p>
- <p><b>Arbeit:</b> Tagsüber wird gearbeitet, nach Feierabend um 17 Uhr kommt der Tageslohn in die Kasse der Arbeitsstelle. Dort holst du ihn ab. Ein Teil kann für den Markttag zurückgelegt werden. Jede Person hat feste Wochentage. Kleine Kinder brauchen immer jemanden aus der Familie zu Hause. Gewerbe brauchen eine Mindestbelegschaft, sonst schließen sie nach einigen Wochen.</p>
- <p><b>Glück:</b> Vier Arbeitstage verträgt jede und jeder. Traumberuf, Ausbildung, Einrichtung im Lieblingsstil, gute Betten, Familie und Freunde bringen bis zu einen fünften Tag. Den sechsten gibt es nur mit Festen, und er verfliegt wieder. Je größer das Dorf, desto teurer wird alles. Leute auf der Karte oder im Haus kannst du antippen.</p>
- <div class="row"><button class="btn" data-close>Ins Dorf</button></div>`);try{localStorage.setItem(KEY+'i','1')}catch(e){}}
