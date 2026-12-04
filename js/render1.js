@@ -77,7 +77,7 @@ function render(t){
  // Objekte
  const ob=[],L=[];
  if(mode==='plaza'){const pz=byId(roomB);if(pz)for(let y=TY0;y<TY1;y++)for(let x=TX0;x<TX1;x++)if(plazaCanAdd(pz,x,y)){const a=W2(x,y),b=W2(x+1,y),c=W2(x+1,y+1),e=W2(x,y+1);pf(ctx,[a,b,c,e],`rgba(255,207,74,${.35+.2*Math.sin(t*5)})`,false)}}
- for(let y=TY0;y<TY1;y++)for(let x=TX0;x<TX1;x++){const i=ix(x,y);if(ELEV[i]){if(!vis(x+.5,y+.5,120))continue;const c=W2(x+.5,y+.5),e=ELEV[i];
+ for(let y=TY0;y<TY1;y++)for(let x=TX0;x<TX1;x++){const i=ix(x,y);if(ELEV[i]){if(OCC[i])continue;if(!vis(x+.5,y+.5,120))continue;const c=W2(x+.5,y+.5),e=ELEV[i];
    ob.push([x+y,()=>drawMount(ctx,c[0],c[1],e,TV[i],det)]);continue}
   const tr=TREE[i];if(!tr||!vis(x+.5,y+.5,40))continue;const c=W2(x+.5,y+.5),v=TV[i];
   if(tr===4)ob.push([x+y,()=>drawRock(ctx,c[0],c[1],v)]);else ob.push([x+y,tr===2?()=>drawBirch(ctx,c[0],c[1],.9+v*.3,v,det):()=>drawTree(ctx,c[0],c[1],.9+v*.35,v,det)])}
