@@ -1,3 +1,23 @@
+function marketHtml(){const st=mktStock(),cool=mktCool(),fee=mktFee(),n=mktStalls();
+ let h=`<h3>Markttag</h3><p>Betriebe können bis zu 30 % ihrer Ware für den Markt zurücklegen (einstellbar im Betrieb). Auf dem Markt bringt sie 40 % mehr, alle freuen sich und bekommen ein wenig Festschwung. Das Standgeld wächst mit dem Dorf. Höchstens ein Markttag pro echtem Tag.</p>`;
+ h+=`<div class="kasse"><b>${n} ${n===1?'Stand':'Stände'} mit Ware für ${Math.floor(st)} Punkte</b><p>Verkauf bringt ${Math.round(st*1.4)}, abzüglich ${fee} Standgeld: <b>${st>=5?(Math.round(st*1.4)-fee>=0?'+':'')+(Math.round(st*1.4)-fee):'zu wenig Ware'}</b>.${cool>0?` Nächster Markttag in ${dur(realMin(cool))}.`:''}</p><button class="btn" data-mkt${cool>0||st<5||S.pts<fee||festActive()||st*1.4<=fee?' disabled':''}>Markttag abhalten</button>${st>=5&&st*1.4<=fee?'<p>Noch zu wenig Ware, das Standgeld wäre höher als der Gewinn.</p>':''}</div>`;
+ return h}
+const MOVABLE=['ofen','sitz','tisch','musik','schrank'];
+function previewItem(b,x){cancelPreview();RPREV={b:b.id,sl:x.slot,id:x.id,old:b.pos&&b.pos[x.slot]?[...b.pos[x.slot]]:null};const mv=MOVABLE.includes(x.slot)||x.id==='licht_M';
+ $('rbuyT').innerHTML=`<b>${esc(x.n)}</b><br><span>${mv?'Im Bild verschieben, dann':'Vorschau,'} ${itemPrice(x)} Punkte</span>`;$('rbuyOK').textContent='Kaufen';$('rbuy').hidden=false}
+function cancelPreview(){if(!RPREV)return;const b=byId(RPREV.b);if(b&&b.pos){if(RPREV.old)b.pos[RPREV.sl]=RPREV.old;else delete b.pos[RPREV.sl]}RPREV=null;$('rbuy').hidden=true}
+$('rbuyX').onclick=()=>{cancelPreview();rerender()};
+$('rbuyOK').onclick=()=>{if(!RPREV)return;const b=byId(RPREV.b),x=ITEM[RPREV.id];if(!b){cancelPreview();return}if(!pay(itemPrice(x)))return;b.items[x.slot]=x.id;RPREV=null;$('rbuy').hidden=true;toast(`${x.n} steht jetzt im Haus.`);rerender();save()};
+let RDRAG=null,RD0=null,rcDragged=false;
+const rcv=$('rc');
+rcv.addEventListener('pointerdown',e=>{const b=byId(roomB);if(!b||BT[b.type].kind!=='house'||!FLOORM)return;if(roomTab!=='e'&&!RPREV)return;const r=rcv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ let bs=null,bd=1e9;for(const h of IHIT){if(RPREV&&h.sl!==RPREV.sl&&roomTab!=='e')continue;const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;bs=h}}
+ if(bs&&bd<Math.max(36,FLOORM.u*1.1)){RD0={sl:bs.sl,x,y,ox:bs.x-x,oy:bs.y-y};try{rcv.setPointerCapture(e.pointerId)}catch(_){}}});
+rcv.addEventListener('pointermove',e=>{if(!RD0)return;const b=byId(roomB),r=rcv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(!RDRAG&&Math.hypot(x-RD0.x,y-RD0.y)<8)return;RDRAG={sl:RD0.sl};
+ const{u,ox,oy}=FLOORM,sx=x+RD0.ox,sy=y+RD0.oy+u*.5,a=(sx-ox)/u,c2=(sy-oy)*2/u,fx=clamp((a+c2)/2,.4,FURNMAX),fy=clamp((c2-a)/2,.4,RY-.4);b.pos=b.pos||{};b.pos[RD0.sl]=[fx,fy]});
+function rcUp(){if(RDRAG){rcDragged=true;if(!RPREV)save()}RDRAG=null;RD0=null}
+rcv.addEventListener('pointerup',rcUp);rcv.addEventListener('pointercancel',rcUp);
+
 // Spätspiel-Oberfläche
 function bookHtml(){const B=S.book;let h='<h3>Haushaltsbuch</h3>';if(!B)return h+'<p>Nach dem ersten Feierabend steht hier, was der Tag gebracht und gekostet hat.</p>';
  h+=`<div class="kasse"><b>Gestern: ${Math.round(B.net)} Punkte übrig von ${Math.round(B.gross)} erarbeiteten</b><p>Essen und Alltag der Arbeitenden: −${Math.round(B.food)} · Essen für Kinder, Alte und Leute ohne Arbeit: −${fmt(B.dep)} · Instandhaltung der Gebäude: −${fmt(B.maint)}${B.owe>=1?` · noch offen: ${Math.round(B.owe)}`:''}</p>
@@ -48,3 +68,14 @@ function goVillage(id){if(!switchVillage(id)){toast('Dieses Dorf lässt sich ger
 
 i18nStart();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+function resHtml(){const ks=RESK.filter(k=>resCap(k)>0||(S.res[k]||0)>=1);if(!ks.length)return'<p class="resl">Rohstoffe: Holz, Bretter, Stein, Ziegel und Eisen kommen aus den passenden Gewerben. Größere Bauten brauchen sie.</p>';
+ return`<div class="resl">${ks.map(k=>`<span class="tag" style="background:${RES[k].c}">${RES[k].n} ${Math.floor(S.res[k]||0)}/${resCap(k)}</span>`).join(' ')}</div>`}
+function paperHtml(){const P=S.paper||[];let h=`<div class="paper"><div class="mast">${esc(S.vname)}er Dorfbote</div>`;if(!P.length)return h+'<p>Die Redaktion wartet noch auf Neuigkeiten.</p></div>';
+ return h+P.map(a=>`<article><h4>${esc(a.h)}</h4><p>${esc(a.t)}</p><small>${gLabel(a.g)} · Woche ${weekOf(a.g)}</small></article>`).join('')+'</div>'}
+// Räume in größeren Häusern
+const ROOMS={fachwerk:[['stube','Stube'],['kammer','Schlafkammer']],gutshaus:[['stube','Salon'],['kammer','Schlafzimmer'],['kueche','Küche']]};
+let RVIEW='stube';
+function roomViews(){const b=byId(roomB),el=$('rvw');const rs=b&&ROOMS[b.type];if(!rs||$('room').hidden){el.hidden=true;return}if(!rs.some(r=>r[0]===RVIEW))RVIEW=rs[0][0];
+ el.innerHTML=rs.map(([k,l])=>`<button class="btn ${RVIEW===k?'':'light'}" data-rv="${k}">${l}</button>`).join('');el.hidden=false}
+$('rvw').addEventListener('click',e=>{const bt=e.target.closest('[data-rv]');if(bt){RVIEW=bt.dataset.rv;roomViews()}});
