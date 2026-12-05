@@ -1,4 +1,27 @@
-const I18N_C=`Hebekran|Lifting crane
+const I18N_C=`Brechstangen|Crowbars
+Materiallager|Material store
+Flaschenzug|Pulley
+Schwerer Amboss|Heavy anvil
+Eisenregal|Iron rack
+Rauchabzug und Fenster|Chimney hood and windows
+Großer Blasebalg|Big bellows
+Neue Sägeblätter|New saw blades
+Bretterstapelplatz|Plank yard
+Wasserradantrieb|Water wheel drive
+Neue Hobelbank|New workbench
+Holzlager|Wood store
+Drechselbank|Lathe
+Neue Töpferscheibe|New potter's wheel
+Trockenregale|Drying racks
+Größerer Brennofen|Bigger kiln
+Waage und Kasse|Scales and till
+Vorratskeller|Storage cellar
+Schaufenster|Shop window
+Lieferwagen|Delivery cart
+Bessere Meißel|Better chisels
+Steinlager|Stone yard
+Grubenlampen|Pit lamps
+Hebekran|Lifting crane
 Neue Kupferkessel|New copper kettles
 Fasskeller|Barrel cellar
 Eigenes Festbier|House festival beer
@@ -722,10 +745,10 @@ const I18N={};for(const ln of I18N_RAW.split('\n')){const i=ln.indexOf('|');if(i
 const I18N_RE=(()=>{const ks=Object.keys(I18N).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return new RegExp('(?<![A-Za-zÄÖÜäöüß])('+ks.join('|')+')(?![A-Za-zÄÖÜäöüß])','g')})();
 const DEU={'ä':'ae','ö':'oe','ü':'ue','Ä':'Ae','Ö':'Oe','Ü':'Ue','ß':'ss'};const deU=s=>s.replace(/[äöüÄÖÜß]/g,c=>DEU[c]);
 function tr(s){if(LANG!=='en'||!s)return s;return deU(String(s).replace(I18N_RE,m=>I18N[m]).replace(/(\d),(\d)/g,'$1.$2').replace(/  +/g,' ').replace(/ +([.,!?])/g,'$1'))}
-{const P=CanvasRenderingContext2D.prototype,ft=P.fillText,st=P.strokeText,mt=P.measureText;P.fillText=function(t,...a){return ft.call(this,LANG==='en'?deU(String(t)):t,...a)};P.strokeText=function(t,...a){return st.call(this,LANG==='en'?deU(String(t)):t,...a)};P.measureText=function(t){return mt.call(this,LANG==='en'?deU(String(t)):t)}}
+{const P=CanvasRenderingContext2D.prototype,ft=P.fillText,st=P.strokeText,mt=P.measureText,CM=new Map(),cT=t=>{t=String(t);let r=CM.get(t);if(r===undefined){r=/[A-Za-zÄÖÜäöüß]{2}/.test(t)?tr(t):t;if(CM.size>4000)CM.clear();CM.set(t,r)}return r};P.fillText=function(t,...a){return ft.call(this,LANG==='en'?cT(t):t,...a)};P.strokeText=function(t,...a){return st.call(this,LANG==='en'?cT(t):t,...a)};P.measureText=function(t){return mt.call(this,LANG==='en'?cT(t):t)}}
 const TRDONE=new WeakMap();
-function trNode(n){if(n.nodeType===3){if(!n.data.trim()||TRDONE.get(n)===n.data)return;const o=tr(n.data);if(o!==n.data)n.data=o;TRDONE.set(n,n.data);return}
- if(n.nodeType===1){if(n.tagName==='SCRIPT'||n.tagName==='STYLE'||n.tagName==='CANVAS')return;for(const c of n.childNodes)trNode(c)}}
+function trNode(n){if(n.nodeType===3){if(!n.data.trim()||TRDONE.get(n)===n.data||n.parentElement&&n.parentElement.closest('[data-notr]'))return;const o=tr(n.data);if(o!==n.data)n.data=o;TRDONE.set(n,n.data);return}
+ if(n.nodeType===1){if(n.hasAttribute&&n.hasAttribute('data-notr'))return;if(n.tagName==='SCRIPT'||n.tagName==='STYLE'||n.tagName==='CANVAS')return;for(const c of n.childNodes)trNode(c)}}
 let I18N_OBS=null;
 function i18nStart(){if(I18N_OBS){I18N_OBS.disconnect();I18N_OBS=null}if(LANG!=='en')return;trNode(document.body);
  I18N_OBS=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trNode(m.target);else for(const n of m.addedNodes)trNode(n)}});

@@ -1,4 +1,50 @@
-const I18N_B=`Vitrine|Display cabinet
+const I18N_B=`Stattliches Fachwerkhaus mit zwei Stockwerken|Handsome two-storey timber-frame house
+Steinbruch|Quarry
+Steinhauerin|Stonemason
+Steinhauer|Stonemason
+Stell mindestens|Hire at least
+Streifentapete|Striped wallpaper
+Strohsack|Straw mattress
+Stufe|Level
+Stände|stalls
+Stand|stall
+Sägemühle|Sawmill
+Sägerin|Sawyer
+Säger|Sawyer
+Sägt Bretter. Braucht Wald, mit Holzfällern besser|Saws planks. Needs forest, better with woodcutters
+Sängerwettstreit|Singing contest
+Südosten|southeast
+Südwesten|southwest
+Tage/Woche|days/week
+Tagsüber wird gearbeitet, nach Feierabend um 17 Uhr kommt der Tageslohn in die Kasse der Arbeitsstelle. Dort holst du ihn ab. Ein Teil kann für den Markttag zurückgelegt werden. Jede Person hat feste Wochentage. Kleine Kinder brauchen immer jemanden aus der Familie zu Hause. Gewerbe brauchen eine Mindestbelegschaft, sonst schließen sie nach einigen Wochen|People work during the day; after work at 5 pm the day's wages go into the workplace till. You collect them there. Part can be set aside for market day. Everyone has fixed weekdays. Small children always need someone from the family at home. Trades need a minimum staff, otherwise they close after a few weeks
+Tanzabend|Dance evening
+Tanzsaal|Dance hall
+Tapete|Wallpaper
+Teetisch mit Intarsien|Inlaid tea table
+Teppich|Rug
+Tier kaufen|Buy an animal
+Tippe auf das Wasser, wo die Brücke hin soll|Tap the water where the bridge should go
+Tippe auf jemanden für Details, Arbeitsstelle und Arbeitstage. Leute auf der Karte kannst du auch direkt antippen|Tap someone for details, workplace and workdays. You can also tap people directly on the map
+Tippe direkt aufs Wasser|Tap directly on the water
+Tippe einzelne Bäume oder Felsen an. Baum 1 Punkt, Fels 3 Punkte. Ziehen bewegt die Karte|Tap single trees or rocks. Tree 1 point, rock 3 points. Dragging moves the map
+Tippe gelbe Felder an|Tap yellow tiles
+Tisch|Table
+Trainingsgruppe|Training group
+Trampelpfad|Footpath
+Traumberuf|Dream job
+Treffpunkte|Meeting places
+Töpferei|Pottery
+Töpferin|Potter
+Töpfer|Potter
+Verfällt|Decaying
+Verkauf bringt|Sales bring
+Verkaufen|Sell
+Verkleidung, Krapfen und Umzug durchs Dorf|Costumes, doughnuts and a parade through the village
+Verschieben|Moving
+Versetzen|Move
+Verwandte|Relatives
+Drei Arbeitstage verträgt jede und jeder. Traumberuf, Ausbildung, Einrichtung im Lieblingsstil, gute Betten, Familie und Freunde bringen bis zu zwei Tage mehr. Den sechsten gibt es nur mit Festen, und er verfliegt wieder. Je größer das Dorf, desto teurer wird alles. Leute auf der Karte oder im Haus kannst du antippen|Everyone copes with three workdays. A dream job, training, furniture in their favourite style, good beds, family and friends add up to two more days. The sixth only comes from festivals, and it fades again. The bigger the village, the more expensive everything gets. You can tap people on the map or in houses
+Vitrine|Display cabinet
 Vorhänge|Curtains
 Wandschmuck|Wall decoration
 Was zurückgelegt wird, kommt nicht in die Kasse, sondern wartet auf den nächsten Markttag am Dorfplatz. Dort bringt es 40 % mehr|What is set aside doesn't go into the till but waits for the next market day on the square. There it fetches 40 % more
@@ -693,27 +739,4 @@ Kohlenschuppen|Charcoal shed
 Großer Meiler|Big charcoal pile
 Neue Scheren|New shears
 Wollspeicher|Wool store
-Größerer Pferch|Bigger pen
-Brechstangen|Crowbars
-Materiallager|Material store
-Flaschenzug|Pulley
-Schwerer Amboss|Heavy anvil
-Eisenregal|Iron rack
-Rauchabzug und Fenster|Chimney hood and windows
-Großer Blasebalg|Big bellows
-Neue Sägeblätter|New saw blades
-Bretterstapelplatz|Plank yard
-Wasserradantrieb|Water wheel drive
-Neue Hobelbank|New workbench
-Holzlager|Wood store
-Drechselbank|Lathe
-Neue Töpferscheibe|New potter's wheel
-Trockenregale|Drying racks
-Größerer Brennofen|Bigger kiln
-Waage und Kasse|Scales and till
-Vorratskeller|Storage cellar
-Schaufenster|Shop window
-Lieferwagen|Delivery cart
-Bessere Meißel|Better chisels
-Steinlager|Stone yard
-Grubenlampen|Pit lamps`;
+Größerer Pferch|Bigger pen`;

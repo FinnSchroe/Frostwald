@@ -3,7 +3,7 @@ let OFF=0;
 const now=()=>Date.now()+OFF;
 const gOf=t=>(t-new Date(t).getTimezoneOffset()*60000)/GHMS;
 const gNow=()=>gOf(now());
-const rnd=Math.random,pick=a=>a[rnd()*a.length|0];
+let RNGF=Math.random;const rnd=()=>RNGF(),pick=a=>a[rnd()*a.length|0];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const hsh=(a,b)=>{const s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -68,18 +68,19 @@ function updSeason(){const g=gNow(),yw=yWeek(weekAbs(g)),fr=(g/168)%1;SEA=Math.f
  COLDV=y<13?1:y<21?1-(y-13)/8:y<38?0:clamp((y-38)/12,0,1);const k=yw%13+fr,f=k>=9?clamp((k-9)/4,0,1):0,nx=(SEA+1)%4;GBL=[0,1].map(j=>{const A=hex(GRASS[SEA][j]),B=hex(GRASS[nx][j]);return A.map((v,i)=>v+(B[i]-v)*f)})}
 const walkable=i=>ROAD[i]>0||PLZ[i]===1;
 const WET=i=>TT[i]===1||TT[i]===3||TT[i]===4;
-const passable=(x,y)=>{if(!inMap(x,y))return false;const i=ix(x,y);return ELEV[i]===0&&(!WET(i)||BRIDGE[i])&&(!OCC[i]||PLZ[i])&&!yardAt(i)};
+const passable=(x,y)=>{if(!inMap(x,y))return false;const i=ix(x,y);return ELEV[i]===0&&(!TT[i]||BRIDGE[i])&&(!OCC[i]||PLZ[i])&&!yardAt(i)};
 function bTiles(b){const d=DB(b),t=[];for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++)t.push([b.x+i,b.y+j]);for(const e of b.ext||[])t.push(e);return t}
 function occupy(b,on){const d=DB(b);for(const[x,y]of bTiles(b)){if(!inMap(x,y))continue;const k=ix(x,y);OCC[k]=on?b.id:0;PLZ[k]=on&&d.plaza?1:0;if(on){TREE[k]=0;if(ROAD[k]<3&&!d.plaza)ROAD[k]=0}}}
 function entOf(type,x,y,self,rot){rot=rot||0;const d=DT(type,rot);if(d.kind==='deco')return null;const c=[];
  const ord=n=>{const o=[];const m=Math.floor((n-1)/2);for(let k=0;k<n;k++){const a=m+(k%2?-(k+1)/2:k/2);if(a>=0&&a<n&&!o.includes(a))o.push(a)}for(let a=0;a<n;a++)if(!o.includes(a))o.push(a);return o};
  const G={L:ord(d.w).map(i=>[x+i,y+d.h,'L']),R:ord(d.h).map(j=>[x+d.w,y+j,'R']),T:ord(d.w).map(i=>[x+i,y-1,'B']),K:ord(d.h).map(j=>[x-1,y+j,'B'])},pref=[['L','R','T','K'],['R','L','K','T'],['T','K','L','R'],['K','T','R','L']][rot&3];
- const okT=([a,b])=>{if(!inMap(a,b))return false;const k=ix(a,b);return ELEV[k]===0&&(!WET(k)||BRIDGE[k])&&(!OCC[k]||OCC[k]===self||PLZ[k])&&!yardAt(k)};
+ const okT=([a,b])=>{if(!inMap(a,b))return false;const k=ix(a,b);return ELEV[k]===0&&(!TT[k]||BRIDGE[k])&&(!OCC[k]||OCC[k]===self||PLZ[k])&&!yardAt(k)};
  for(const sd of pref){const ok=G[sd].filter(okT);if(ok.length){const r=ok.find(([a,b])=>ROAD[ix(a,b)]>0)||ok[0];return{e:[r[0],r[1]],face:r[2],side:sd}}}return null}
 function forestAt(cx,cy){let n=0;for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){const x=Math.floor(cx+i),y=Math.floor(cy+j);if(inMap(x,y)&&Math.hypot(i,j)<=5.5&&(TREE[ix(x,y)]===1||TREE[ix(x,y)]===2))n++}return n}
 function needOK(type,x,y,rot){const d=DT(type,rot||0);if(!d.need)return'';
  if(d.need==='water'){for(let j=-1;j<=d.h;j++)for(let i=-1;i<=d.w;i++)if(inMap(x+i,y+j)&&WET(ix(x+i,y+j)))return'';return'Muss direkt am Wasser stehen. Ein Bach reicht nicht, erst ein Flussarm.'}
  if(d.need==='coast'){if(!nearSea(x,y,d.w,d.h))return'Muss direkt am Meer stehen.'}
+ if(d.need==='nearsea'){for(let j=-6;j<d.h+6;j++)for(let i=-6;i<d.w+6;i++)if(inMap(x+i,y+j)&&TT[ix(x+i,y+j)]===4)return'';return'Muss in der Nähe vom Meer stehen (höchstens 6 Felder).'}
  if(d.need==='pferd')return horseCount()>0?'':'Braucht mindestens ein Pferd im Dorf (am Bauernhof unter Tiere).';
  if(d.need==='glaube')return S.b.some(b=>(b.type==='kirche'||b.type==='pfarrhaus')&&built(b))?'':'Braucht eine Kirche oder ein Pfarrhaus im Dorf.';
  if(d.need==='koppel'){for(let j=-1;j<=d.h;j++)for(let i=-1;i<=d.w;i++){if(!inMap(x+i,y+j))continue;const o=OCC[ix(x+i,y+j)],k=o&&byId(o);if(k&&k.type==='koppel')return''}return'Muss direkt an eine Koppel grenzen.'}
@@ -89,6 +90,7 @@ function canPlace(type,x,y,self,rot){const d=DT(type,rot||0);
  for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++){if(!inMap(x+i,y+j))return'Außerhalb der Karte.';const k=ix(x+i,y+j);
   if(ELEV[k]&&type!=='steinbruch')return'Am Berg kann man nicht bauen.';if(typeof yardAt==='function'&&yardAt(k))return'Hier steht etwas im Garten.';if(TT[k])return BRIDGE[k]?'Auf der Brücke kann man nicht bauen.':TT[k]===2?'Hier fließt ein Bach.':'Nicht aufs Wasser.';
   if(OCC[k]&&OCC[k]!==self)return'Hier steht schon etwas.';if(TREE[k])return'Hier stehen noch Bäume oder Felsen. Erst roden.';if(ROAD[k]>=3&&!d.plaza)return'Hier verläuft eine Fahrstraße. Erst zurückbauen.'}
+ for(const o of S.b){if(o.id===self||!o.ent)continue;const[ex,ey]=o.ent;if(ex>=x&&ex<x+d.w&&ey>=y&&ey<y+d.h)return`Hier ist der Eingang von ${DB(o).n}.`}
  if(d.kind!=='deco'&&!entOf(type,x,y,self,rot))return'Kein Platz für einen Eingang.';return needOK(type,x,y,rot)}
 
 // Wegenetz
@@ -116,7 +118,7 @@ function rebuildNet(){const r=rootTile();if(!r){ROADS=[];return}const ri=ix(r[0]
 function segment(i0){const L=ROAD[i0],seg=[i0],seen=new Set([i0]);const deg=i=>NB.filter(([a,b])=>{const x=tX(i)+a,y=tY(i)+b;return inMap(x,y)&&(ROAD[ix(x,y)]||PLZ[ix(x,y)])}).length;
  const q=[i0];while(q.length&&seg.length<40){const c=q.shift();if(c!==i0&&deg(c)!==2)continue;const x=tX(c),y=tY(c);
   for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!seen.has(n)&&ROAD[n]===L&&!OCC[n]){seen.add(n);seg.push(n);q.push(n)}}}return seg}
-function bridgeAt(x,y){const runs=[];for(const[dx,dy]of[[1,0],[0,1]]){let a=0,b=0;while(inMap(x-(a+1)*dx,y-(a+1)*dy)&&WET(ix(x-(a+1)*dx,y-(a+1)*dy)))a++;while(inMap(x+(b+1)*dx,y+(b+1)*dy)&&WET(ix(x+(b+1)*dx,y+(b+1)*dy)))b++;
+function bridgeAt(x,y){const runs=[];for(const[dx,dy]of[[1,0],[0,1]]){let a=0,b=0;while(inMap(x-(a+1)*dx,y-(a+1)*dy)&&TT[ix(x-(a+1)*dx,y-(a+1)*dy)])a++;while(inMap(x+(b+1)*dx,y+(b+1)*dy)&&TT[ix(x+(b+1)*dx,y+(b+1)*dy)])b++;
   const s=[x-(a+1)*dx,y-(a+1)*dy],e=[x+(b+1)*dx,y+(b+1)*dy];if(!passable(...s)||!passable(...e))continue;const t=[];for(let k=-a;k<=b;k++)t.push(ix(x+k*dx,y+k*dy));if(t.length<=6)runs.push({t,dir:dx?'x':'y'})}
  runs.sort((p,q)=>p.t.length-q.t.length);return runs[0]||null}
 const workers=b=>S.p.filter(p=>p.job===b.id);
@@ -158,7 +160,3 @@ const favName=p=>BT[p.fav].job[p.sex==='f'?1:0];
 const eduName=k=>BT[k].job[0]+'/in';
 function freeBed(){const s=freeSlot();return s&&s.h}
 function freeSlot(ex,need,emerg){need=need||1;let best=null,bc=1e9,any=null;for(const b of S.b){if(DB(b).kind!=='house'||!built(b)||!b.moved||b.dec||b===ex)continue;const cs=aptCaps(b);for(let i=0;i<cs.length;i++){const l=aptLoad(b,i);if(!l&&cs[i]>=need&&cs[i]<bc){bc=cs[i];best={h:b,i}}else if(emerg&&l+need<=cs[i]&&!any)any={h:b,i}}}return best||any}
-function ensureBeds(){for(const h of S.b){if(DB(h).kind!=='house')continue;h.beds=h.beds||[];const dw=dwellers(h).map(p=>p.id);
- for(const bd of h.beds)bd.o=bd.o.filter(id=>dw.includes(id));h.beds=h.beds.filter(bd=>bd.o.length);
- for(const id of dw)if(!h.beds.some(bd=>bd.o.includes(id)))h.beds.push({o:[id],lvl:0})}}
-const bedOf=p=>{const h=byId(p.home);return h&&h.beds?h.beds.find(bd=>bd.o.includes(p.id)):null};

@@ -100,8 +100,7 @@ function render(t){
    if(d.kind!=='deco'){for(const[a,bb]of[[-hw,hh],[hw,hh],[hw,-hh]])ln(ctx,P(a,bb,0),P(a,bb,48),'#8a6a48',LW*1.4);for(const z of[16,32])pf(ctx,[P(-hw,hh,z),P(hw,hh,z),P(hw,-hh,z),P(hw,-hh,z+2),P(hw,hh,z+2),P(-hw,hh,z+2)],'#b08a5a')}
    const sp=w2s(c[0],c[1]-70);BUBBLES.push({k:'bau',x:sp[0],y:sp[1],fr:clamp(1-(b.done-now())/(b.dur||20000),0,1)})}]);continue}
   const lit=litOf(b,h,n),occ=occupied(b)||d.kind==='work'&&workers(b).length&&h>=7&&h<17;
-  if(b.yard&&b.yard.length)for(const y of b.yard){const yc=W2(y.x+.5,y.y+.5);ob.push([y.x+y.y,()=>drawYard(ctx,y.t,yc[0],yc[1],t,lit,L)])}
-  if(b.type==='fischerei'&&built(b))for(const bo of boatsOf(b)){const bc=W2(bo.x,bo.y);ob.push([bo.x+bo.y,()=>drawBoat(ctx,bc[0],bc[1],t,bo.k,bo.out)])}
+  if(b.yard&&b.yard.length)for(const y of b.yard){const yc=W2(y.x+.5,y.y+.5);ob.push([y.x+y.y,()=>drawYard(ctx,y.t,yc[0],yc[1],t,lit,L,{b,y})])}
   ob.push([bKey(b),b.type==='friedhof'?()=>drawFriedhof(ctx,b,c[0],c[1],t):b.type==='rennbahn'?()=>drawTrack(ctx,b,c[0],c[1],t):b.type==='koppel'?()=>drawKoppel(ctx,b,c[0],c[1],t):b.type==='feld'?()=>drawField(ctx,b,c[0],c[1],t):b.type==='unterstand'?()=>drawShelter(ctx,b,c[0],c[1],t):()=>{if(d.kind==='house')drawKlo(ctx,b,c[0],c[1]);drawBldg(ctx,b.type,b.v,c[0],c[1],lit,L,t,det,occ?emitSmoke:null,b.face,b.dec,b.rot);if(b.hd&&b.hd.length||HDPV&&HDPV.b===b.id)hdecoDraw(ctx,b,c[0],c[1],t,lit,L)}]);
   if(d.kind==='work'){const top=w2s(c[0],c[1]-(d.w===3?96:84));if((b.pend||0)>=1)BUBBLES.push({k:'coin',x:top[0],y:top[1],b,full:b.pend>=cap(b)});
    else if(b.dec||b.cut||workers(b).length<d.min)BUBBLES.push({k:'warn',x:top[0],y:top[1],b,txt:b.dec?DECN[b.dec]:b.cut?'kein Weg':`${workers(b).length}/${d.min} Leute`})}else if(d.kind==='house'&&b.dec){const top=w2s(c[0],c[1]-(d.w===3?96:84));BUBBLES.push({k:'warn',x:top[0],y:top[1],b,txt:DECN[b.dec]})}}

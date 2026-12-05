@@ -1,6 +1,76 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`Expeditionen brechen immer vom Ursprungsdorf auf. Dafür braucht es dort mindestens|Expeditions always set out from the founding village. That needs at least
+const I18N_A=`Muss in der Nähe vom Meer stehen (höchstens 6 Felder).|Must stand near the sea (at most 6 tiles).
+Holzsteg ins Meer mit zwei Liegeplätzen für Boote. Antippen, um ihn zu verlängern.|Wooden pier into the sea with two berths for boats. Tap it to extend it.
+Große Fischerei am Meer. Jeder Fischer braucht ein Boot und am Steg einen Liegeplatz. Morgens fahren sie hinaus, am Nachmittag kommen sie zurück.|Large fishery by the sea. Every fisher needs a boat and a berth at the pier. They head out in the morning and come back in the afternoon.
+Baut Ruderboote für Fischerei und Bootsverleih, ab 120 Einwohnern auch Kutter. Ein Teil vom Bootspreis landet in seiner Kasse.|Builds rowing boats for the fishery and the boat hire, and from 120 inhabitants also cutters. Part of each boat price goes into his till.
+Ruderboote für Ausflüge aufs Meer und, wenn nichts zugefroren ist, den Fluss hinauf. Braucht eigene Boote und freie Liegeplätze am Steg.|Rowing boats for trips out to sea and, when nothing is frozen, up the river. Needs its own boats and free berths at the pier.
+Bootsverleih|Boat hire
+Bootsverschlag mit Ruderboot|Boat shed with rowing boat
+Bootsverschlag mit Boot|Boat shed with boat
+Bootsverschlag|Boat shed
+Bootsverschlag der Fischerei.|The fishery's boat shed.
+Winter: Das Meer ist vereist, die Fischer flicken Netze: ×45 %|Winter: the sea is frozen, the fishers mend nets: ×45 %
+Keine Boote oder keine freien Liegeplätze: Die Fischerei steht still|No boats or no free berths: the fishery stands still
+Boote für|Boats for
+Fischern|fishers
+Nur in der Nähe der Fischerei (bis 4 Felder).|Only near the fishery (up to 4 tiles).
+Hier ist ein Eingang.|This is an entrance.
+Tippe ein grünes Feld nahe der Fischerei an. Im Verschlag steht gleich ein Ruderboot.|Tap a green tile near the fishery. A rowing boat comes with the shed.
+Kaufen ·|Buy ·
+kaufen?|buy?
+Der Bootsverschlag steht, das Boot liegt bereit.|The boat shed is up, the boat is ready.
+Jeder Fischer braucht einen Platz im Boot. Ruderboote stehen in einem|Every fisher needs a seat in a boat. Rowing boats sit in a
+bei der Fischerei. Morgens tragen die Fischer ihr Boot zum Steg und fahren hinaus. Wer am nächsten Tag wieder fährt, lässt sein Boot am Steg liegen, sonst kommt es zurück in den Verschlag. Im Winter ist das Meer vereist, dann werden Netze geflickt.|by the fishery. In the morning the fishers carry their boat to the pier and head out. Whoever goes out again the next day leaves the boat at the pier, otherwise it goes back into the shed. In winter the sea is frozen and nets get mended.
+Heute:|Today:
+Fischern haben ein Boot|fishers have a boat
+Ruderboote|rowing boats
+Ruderboot|rowing boat
+Kutter|cutter
+Leute, liegt fest am Steg|people, stays at the pier
+je|each
+Liegeplätze an allen Stegen:|Berths at all piers:
+Gerade ist das Meer vereist.|The sea is frozen right now.
+Es gibt noch keinen Steg. Ohne Steg können die Boote nirgends ablegen.|There is no pier yet. Without a pier the boats cannot moor anywhere.
+Am Steg ist kein Platz mehr frei. Verlängere den Steg oder baue einen weiteren.|There is no free berth left. Extend the pier or build another one.
+Kutter bestellen|Order a cutter
+Boote baut der Bootsbauer. Er braucht mindestens eine Person.|Boats are built by the boatbuilder. He needs at least one person.
+Ein|A
+fasst|holds
+Fischer und belegt zwei Liegeplätze.|fishers and takes two berths.
+Der Bootsbauer kann ihn bauen.|The boatbuilder can build it.
+Geht ab|Possible from
+Einwohnern, wenn beim Bootsbauer mindestens zwei Leute arbeiten.|inhabitants, once at least two people work at the boatbuilder.
+Letzten Verschlag verkaufen|Sell the last shed
+Liegeplätze:|Berths:
+frei|free
+Leihboot|rental boat
+Boote liegen immer am nächsten Steg mit freiem Platz. Ein Kutter braucht zwei Plätze hintereinander. Ruderboote der Fischerei liegen nur hier, wenn ihr Fischer gerade fährt.|Boats always moor at the nearest pier with a free berth. A cutter needs two berths in a row. The fishery's rowing boats only lie here while their fisher is out.
+Steg verlängern (+2 Plätze)|Extend pier (+2 berths)
+Länger geht dieser Steg nicht. Baue einfach einen weiteren.|This pier cannot get any longer. Just build another one.
+Leihboote:|Rental boats:
+am Steg:|at the pier:
+Ohne Boot und freien Liegeplatz kommt niemand. Mit zwei Booten ist der Verleih voll in Betrieb. Wenn nichts zugefroren ist, rudern die Leute aufs Meer oder den Fluss hinauf.|Without a boat and a free berth nobody comes. With two boats the hire runs at full capacity. When nothing is frozen, people row out to sea or up the river.
+Es gibt noch keinen Steg.|There is no pier yet.
+Am Steg fehlen Liegeplätze. Verlängere den Steg oder baue einen weiteren.|The pier lacks berths. Extend it or build another one.
+Leihboot kaufen|Buy a rental boat
+Ein Boot verkaufen|Sell a boat
+Boote baut der Bootsbauer.|Boats are built by the boatbuilder.
+Der Kutter ist fertig und liegt am Steg.|The cutter is finished and lies at the pier.
+Der Bootsbauer hat einen Kutter für die|The boatbuilder has built a cutter for the
+gebaut.|.
+Verschlag und Boot verkauft.|Shed and boat sold.
+Der Steg ist länger: zwei Liegeplätze mehr.|The pier is longer: two more berths.
+Neues Leihboot am Steg.|New rental boat at the pier.
+Leihboot verkauft.|Rental boat sold.
+Wirklich kaufen?|Really buy?
+Wirklich verkaufen?|Really sell?
+Ja|Yes
+beim Rudern|while rowing
+Boote|Boats
+Zurück|Back
+Hier ist der Eingang von|This is the entrance of
+Expeditionen brechen immer vom Ursprungsdorf auf. Dafür braucht es dort mindestens|Expeditions always set out from the founding village. That needs at least
 Einwohner, und jedes Nachbardorf, auch dieses hier, braucht mindestens| inhabitants there, and every neighbouring village, this one included, needs at least
 Hat das Dorf mindestens|If the village has at least
 Einwohner (jetzt|inhabitants (now
@@ -410,7 +480,7 @@ Freunde, hat|friends, has
 Freunde|Friends
 Frühling|Spring
 Fällt Bäume im Wald ringsum. Braucht viel Wald in der Nähe|Fells trees in the surrounding forest. Needs plenty of forest nearby
-Führt Wege über Fluss oder Weiher. Tippe danach aufs Wasser. 12 Punkte pro Feld|Carries paths over rivers or ponds. Then tap the water. 12 points per tile
+Führt Wege über Fluss, Weiher, Flussarm oder Bach. Tippe danach aufs Wasser. 12 Punkte pro Feld|Carries paths over rivers, ponds, river arms or streams. Then tap the water. 12 points per tile
 Für das Standgeld fehlen noch Punkte|Not enough points for the stall fee
 Für den Markttag zurücklegen|Set aside for market day
 Gasthaus|Inn
@@ -671,50 +741,4 @@ Spieltage|game days
 Spieluhr|Music box
 Spitzengardinen|Lace curtains
 Stall und Scheune. Kühe melken, Heu schleppen|Barn and stable. Milking cows, hauling hay
-Standgeld|stall fee
-Stattliches Fachwerkhaus mit zwei Stockwerken|Handsome two-storey timber-frame house
-Steinbruch|Quarry
-Steinhauerin|Stonemason
-Steinhauer|Stonemason
-Stell mindestens|Hire at least
-Streifentapete|Striped wallpaper
-Strohsack|Straw mattress
-Stufe|Level
-Stände|stalls
-Stand|stall
-Sägemühle|Sawmill
-Sägerin|Sawyer
-Säger|Sawyer
-Sägt Bretter. Braucht Wald, mit Holzfällern besser|Saws planks. Needs forest, better with woodcutters
-Sängerwettstreit|Singing contest
-Südosten|southeast
-Südwesten|southwest
-Tage/Woche|days/week
-Tagsüber wird gearbeitet, nach Feierabend um 17 Uhr kommt der Tageslohn in die Kasse der Arbeitsstelle. Dort holst du ihn ab. Ein Teil kann für den Markttag zurückgelegt werden. Jede Person hat feste Wochentage. Kleine Kinder brauchen immer jemanden aus der Familie zu Hause. Gewerbe brauchen eine Mindestbelegschaft, sonst schließen sie nach einigen Wochen|People work during the day; after work at 5 pm the day's wages go into the workplace till. You collect them there. Part can be set aside for market day. Everyone has fixed weekdays. Small children always need someone from the family at home. Trades need a minimum staff, otherwise they close after a few weeks
-Tanzabend|Dance evening
-Tanzsaal|Dance hall
-Tapete|Wallpaper
-Teetisch mit Intarsien|Inlaid tea table
-Teppich|Rug
-Tier kaufen|Buy an animal
-Tippe auf das Wasser, wo die Brücke hin soll|Tap the water where the bridge should go
-Tippe auf jemanden für Details, Arbeitsstelle und Arbeitstage. Leute auf der Karte kannst du auch direkt antippen|Tap someone for details, workplace and workdays. You can also tap people directly on the map
-Tippe direkt aufs Wasser|Tap directly on the water
-Tippe einzelne Bäume oder Felsen an. Baum 1 Punkt, Fels 3 Punkte. Ziehen bewegt die Karte|Tap single trees or rocks. Tree 1 point, rock 3 points. Dragging moves the map
-Tippe gelbe Felder an|Tap yellow tiles
-Tisch|Table
-Trainingsgruppe|Training group
-Trampelpfad|Footpath
-Traumberuf|Dream job
-Treffpunkte|Meeting places
-Töpferei|Pottery
-Töpferin|Potter
-Töpfer|Potter
-Verfällt|Decaying
-Verkauf bringt|Sales bring
-Verkaufen|Sell
-Verkleidung, Krapfen und Umzug durchs Dorf|Costumes, doughnuts and a parade through the village
-Verschieben|Moving
-Versetzen|Move
-Verwandte|Relatives
-Vier Arbeitstage verträgt jede und jeder. Traumberuf, Ausbildung, Einrichtung im Lieblingsstil, gute Betten, Familie und Freunde bringen bis zu einen fünften Tag. Den sechsten gibt es nur mit Festen, und er verfliegt wieder. Je größer das Dorf, desto teurer wird alles. Leute auf der Karte oder im Haus kannst du antippen|Everyone copes with four workdays. A dream job, training, furniture in their favourite style, good beds, family and friends add up to a fifth day. The sixth only comes from festivals, and it fades again. The bigger the village, the more expensive everything gets. You can tap people on the map or in houses`;
+Standgeld|stall fee`;

@@ -1,4 +1,4 @@
-const FWVER='5.11 · 5. Dezember';
+const FWVER='5.14 · 5. Dezember';
 // ---------- Konstanten & Kataloge (um 1900) ----------
 const N=56,HW=32,HH=16; // N = Startgröße der Karte
 const DAYMS=86400000,GHMS=DAYMS/336; // 1 echter Tag = 2 Spielwochen
@@ -39,11 +39,12 @@ const BT={
  kindergarten:{n:'Kindergarten',kind:'work',w:2,h:2,job:['Kindergärtner','Kindergärtnerin'],slots:3,min:1,rate:0,cost:160,u:10,d:'Betreut Kinder von 2½ bis 6 Jahren an Werktagen vormittags (8 Plätze je Betreuungskraft). Bringt kein Geld, aber die Eltern können arbeiten.'},
  pfarrhaus:{n:'Pfarrhaus',kind:'work',w:2,h:2,job:['Pfarrer','Gemeindeschwester'],slots:2,min:1,rate:.6,cost:220,u:100,d:'Seelsorge, Gottesdienst und ein offenes Haus. Gläubige Leute sind zufriedener, sonntags kommen sie hierher.'},
  spielplatz:{req:['schreiner'],n:'Spielplatz',kind:'meet',open:1,w:2,h:2,cost:70,u:30,f:.12,c:0,sea:[.4,1,1.3,1],d:'Schaukel, Wippe und Sandkasten für alle Kinder des Dorfes. Nachmittags spielen hier die Kinder.'},
- steg:{req:['fischer'],n:'Bootssteg',kind:'deco',w:1,h:1,cost:40,u:30,need:'coast',d:'Holzsteg ins Meer. Hier legen die Boote der Fischerei an.'},
- fischerei:{req:['steg'],n:'Fischerei',kind:'work',w:3,h:2,job:['Fischer','Fischerin'],slots:5,min:2,rate:2.44,cost:260,u:40,need:'coast',d:'Große Fischerei am Meer. Mit Booten fahren die Fischer morgens hinaus und kommen am Nachmittag zurück.'},
- raeucherei:{req:['fischerei'],n:'Räucherei',kind:'work',w:2,h:2,job:['Räucherer','Räucherin'],slots:2,min:1,rate:2.88,cost:150,u:50,d:'Räuchert den Fang über Buchenholz. Duftet bis ins Dorf.'},
- bootsbauer:{req:['fischerei','saege'],n:'Bootsbauer',kind:'work',w:3,h:2,job:['Bootsbauer','Bootsbauerin'],slots:3,min:1,rate:2.88,cost:240,u:90,need:'coast',d:'Baut Ruderboote und kleine Kutter. Jeder Bootsbauer bringt der Fischerei ein Boot mehr.'},
+ steg:{req:['fischer'],n:'Bootssteg',kind:'deco',w:1,h:1,cost:40,u:30,need:'coast',d:'Holzsteg ins Meer mit zwei Liegeplätzen für Boote. Antippen, um ihn zu verlängern.'},
+ fischerei:{req:['bootsbauer'],n:'Fischerei',kind:'work',w:3,h:2,job:['Fischer','Fischerin'],slots:5,min:2,rate:2.44,cost:260,u:40,need:'coast',d:'Große Fischerei am Meer. Jeder Fischer braucht ein Boot und am Steg einen Liegeplatz. Morgens fahren sie hinaus, am Nachmittag kommen sie zurück.'},
+ raeucherei:{req:['fischerei'],need:'nearsea',n:'Räucherei',kind:'work',w:2,h:2,job:['Räucherer','Räucherin'],slots:2,min:1,rate:2.88,cost:150,u:50,d:'Räuchert den Fang über Buchenholz. Duftet bis ins Dorf.'},
+ bootsbauer:{req:['steg','saege'],n:'Bootsbauer',kind:'work',w:3,h:2,job:['Bootsbauer','Bootsbauerin'],slots:3,min:1,rate:2.56,cost:240,u:35,need:'coast',d:'Baut Ruderboote für Fischerei und Bootsverleih, ab 120 Einwohnern auch Kutter. Ein Teil vom Bootspreis landet in seiner Kasse.'},
  leuchtturm:{req:['fischerei'],n:'Leuchtturm',kind:'deco',w:1,h:1,cost:300,u:150,need:'coast',d:'Weist nachts den Booten den Weg. Das ganze Dorf ist stolz darauf (etwas mehr Laune).'},
+ bootsverleih:{req:['steg','bootsbauer'],n:'Bootsverleih',kind:'meet',w:2,h:2,cost:150,u:45,f:.25,c:.06,sea:[0,1,1.4,.8],need:'coast',d:'Ruderboote für Ausflüge aufs Meer und, wenn nichts zugefroren ist, den Fluss hinauf. Braucht eigene Boote und freie Liegeplätze am Steg.'},
  hafenschenke:{req:['fischerei'],n:'Hafenschenke',kind:'meet',w:2,h:2,cost:180,u:50,f:.3,c:.05,sea:[1.1,1,1.3,1],need:'coast',d:'Fischer, Seemannsgarn und ein Krug Bier mit Blick aufs Meer.'},
  arzt:{req:['schule'],n:'Arztpraxis',kind:'work',w:2,h:2,job:['Arzt','Ärztin'],slots:1,min:1,rate:2.84,cost:260,u:45,qual:2,d:'Kranke werden schneller gesund, Geburten sind sicherer. Nur mit ausgebildetem Arzt.'},
  apotheke:{req:['arzt'],n:'Apotheke',qual:1,kind:'work',w:2,h:2,job:['Apotheker','Apothekerin'],slots:2,min:1,rate:3.08,cost:340,u:85,d:'Salben und Tinkturen aus Kräutern.'},
@@ -67,7 +68,7 @@ const BT={
  koppel:{req:['hof'],n:'Koppel',kind:'deco',w:3,h:2,cost:30,u:0,d:'Weide mit Zaun. Tiere vom Hof oder der Schäferei grasen hier, wenn sie nah genug ist.'},
  laterne:{n:'Laterne',kind:'deco',w:1,h:1,cost:8,u:0,d:'Petroleumlaterne für die langen Nächte.'}
 };
-const BUILDABLE=['friedhof','jaeger','rennbahn','kindergarten','pfarrhaus','spielplatz','steg','fischerei','raeucherei','bootsbauer','leuchtturm','hafenschenke','ackerhof','feld','biergarten','kate','bauernhaus','fachwerk','gutshaus','hof','holzf','fischer','imker','muehle','baecker','koehler','schaefer','abriss','schmiede','saege','schreiner','toepfer','kraemer','steinbruch','arzt','brauerei','weberei','schule','apotheke','post','papiermuehle','zeitung','dorfplatz','gasthaus','eislauf','tanzsaal','kirche','hackplatz','rodelhang','stockbahn','liederhalle','koppel','unterstand','laterne'];
+const BUILDABLE=['friedhof','jaeger','rennbahn','kindergarten','pfarrhaus','spielplatz','steg','fischerei','raeucherei','bootsbauer','leuchtturm','bootsverleih','hafenschenke','ackerhof','feld','biergarten','kate','bauernhaus','fachwerk','gutshaus','hof','holzf','fischer','imker','muehle','baecker','koehler','schaefer','abriss','schmiede','saege','schreiner','toepfer','kraemer','steinbruch','arzt','brauerei','weberei','schule','apotheke','post','papiermuehle','zeitung','dorfplatz','gasthaus','eislauf','tanzsaal','kirche','hackplatz','rodelhang','stockbahn','liederhalle','koppel','unterstand','laterne'];
 const WORKS=Object.keys(BT).filter(k=>BT[k].kind==='work');
 for(const k of WORKS)BT[k].rate/=2;
 const QUALS=WORKS.filter(k=>BT[k].qual);
