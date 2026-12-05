@@ -47,7 +47,7 @@ function churchGoer(p,g){const h=g%24,dow=Math.floor(g/24)%7,doy=doyOf(g),hol=ho
 const ageFr=(p,g)=>Math.max(0,(weekAbs(g==null?(S.simGh!=null?S.simGh:gNow()):g)-p.born)/52);
 // Plätze: Kindergarten 12/20/28/36, Schule 20/32/44/56 (Ausbaustufen); je Kraft 8 bzw. 12 Kinder
 const kgPlaces=b=>12+8*(b.cl||0),scPlaces=b=>20+12*(b.cl||0),CLMAX=3;
-const slotsOf=b=>BT[b.type].slots+((b.type==='kindergarten'||b.type==='schule')?(b.cl||0):0);
+const slotsOf=b=>DB(b).slots+((b.type==='kindergarten'||b.type==='schule')?(b.cl||0):0);
 const staffOK=b=>workers(b).filter(p=>!p.sick&&!p.retired).length;
 const kgCap=()=>S.b.filter(b=>b.type==='kindergarten'&&built(b)&&!b.dec).reduce((s,b)=>s+Math.min(kgPlaces(b),staffOK(b)*8),0);
 const scCap=()=>S.b.filter(b=>b.type==='schule'&&built(b)&&!b.dec).reduce((s,b)=>s+Math.min(scPlaces(b),staffOK(b)*12),0);
@@ -74,7 +74,7 @@ const jobDay=(p,dow)=>!!(p.job&&p.wd[dow]&&!p.retired&&!mschutz(p)&&(!isTeen(p)|
 // Wer passt an diesem Wochentag auf welches Kind auf? Kinder gehen immer vor: notfalls bleibt ein Elternteil per Los zu Hause.
 function careCalc(dow){careSets(dow);const st=new Set(),by=new Map(),prob=[],W=curW();
  for(const id of dutyMap()[dow]){const p=S.p.find(q=>q.id===id);if(p&&!p.sick)st.add(id)}
- for(const h of S.b){if(BT[h.type].kind!=='house')continue;for(let ai=0;ai<aptCaps(h).length;ai++){const m=aptMem(h,ai),ks=m.filter(q=>q.kid&&ageFr(q)<10);if(!ks.length)continue;
+ for(const h of S.b){if(DB(h).kind!=='house')continue;for(let ai=0;ai<aptCaps(h).length;ai++){const m=aptMem(h,ai),ks=m.filter(q=>q.kid&&ageFr(q)<10);if(!ks.length)continue;
   const adOk=m.filter(p=>!p.kid&&!isTeen(p)&&!p.sick),need=ks.filter(q=>needsCare(q,dow));
   for(const k of ks)if(!need.includes(k))by.set(k.id,{how:CKG.has(k.id)?'kg':'sc'});
   if(!need.length)continue;
@@ -138,7 +138,7 @@ const yPrice=k=>Math.round(YARD[k].p*priceI());
 let YSET=new Map(),YVER='';
 function yardIdx(){const v=S.b.map(b=>b.yard?b.id+':'+b.yard.length:'').join();if(v===YVER)return YSET;YVER=v;YSET=new Map();for(const h of S.b)for(const y of h.yard||[])YSET.set(ix(y.x,y.y),{h,y});return YSET}
 const yardAt=i=>yardIdx().get(i);
-function yardOK(h,x,y){if(!inMap(x,y))return'Außerhalb der Karte.';const d=BT[h.type];if(x<h.x-2||y<h.y-2||x>=h.x+d.w+2||y>=h.y+d.h+2)return'Nur direkt am Haus (bis 2 Felder entfernt).';
+function yardOK(h,x,y){if(!inMap(x,y))return'Außerhalb der Karte.';const d=DB(h);if(x<h.x-2||y<h.y-2||x>=h.x+d.w+2||y>=h.y+d.h+2)return'Nur direkt am Haus (bis 2 Felder entfernt).';
  const i=ix(x,y);if(OCC[i])return'Hier steht ein Gebäude.';if(ROAD[i])return'Nicht auf den Weg.';if(TT[i])return'Nicht ins Wasser.';if(ELEV[i])return'Zu steil.';if(TREE[i])return'Hier steht ein Baum. Erst roden.';if(yardAt(i))return'Hier steht schon etwas.';return''}
 function yardSpots(h,kid){const s=[];for(const y of h.yard||[])if(!YARD[y.t].hide&&!!YARD[y.t].kid===!!kid)s.push([y.x+.5,y.y+.65]);if(kid||!s.length)for(const q of homeSpots(h))s.push(q);return s}
 function yardBonus(h){return Math.min(.12,.03*(h.yard||[]).filter(y=>!YARD[y.t].hide).length)+[0,.05,.12][h.klo||0]}

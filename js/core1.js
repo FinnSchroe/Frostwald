@@ -54,6 +54,9 @@ const built=b=>now()>=b.done;
 const pop=()=>S.p.length;
 const adults=()=>S.p.filter(p=>!p.kid);
 const pName=p=>`${p.first} ${p.sur}`;
+// Drehung: ungerade Drehungen tauschen Breite und Tiefe
+const DTC={};function DT(type,rot){if(!(rot&1))return BT[type];let o=DTC[type];if(!o){const d=BT[type];o=Object.create(d);o.w=d.h;o.h=d.w;DTC[type]=o}return o}
+const DB=b=>DT(b.type,b.rot||0);
 const stage=()=>{let s=STAGES[0][1];for(const[n,t]of STAGES)if(pop()>=n)s=t;return s};
 const weekAbs=g=>Math.floor(g/168);
 const yWeek=w=>((w+S.yoff)%52+52)%52;
@@ -66,15 +69,15 @@ function updSeason(){const g=gNow(),yw=yWeek(weekAbs(g)),fr=(g/168)%1;SEA=Math.f
 const walkable=i=>ROAD[i]>0||PLZ[i]===1;
 const WET=i=>TT[i]===1||TT[i]===3||TT[i]===4;
 const passable=(x,y)=>{if(!inMap(x,y))return false;const i=ix(x,y);return ELEV[i]===0&&(!WET(i)||BRIDGE[i])&&(!OCC[i]||PLZ[i])&&!yardAt(i)};
-function bTiles(b){const d=BT[b.type],t=[];for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++)t.push([b.x+i,b.y+j]);for(const e of b.ext||[])t.push(e);return t}
-function occupy(b,on){const d=BT[b.type];for(const[x,y]of bTiles(b)){if(!inMap(x,y))continue;const k=ix(x,y);OCC[k]=on?b.id:0;PLZ[k]=on&&d.plaza?1:0;if(on){TREE[k]=0;if(ROAD[k]<3&&!d.plaza)ROAD[k]=0}}}
-function entOf(type,x,y,self){const d=BT[type];if(d.kind==='deco')return null;const c=[];
+function bTiles(b){const d=DB(b),t=[];for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++)t.push([b.x+i,b.y+j]);for(const e of b.ext||[])t.push(e);return t}
+function occupy(b,on){const d=DB(b);for(const[x,y]of bTiles(b)){if(!inMap(x,y))continue;const k=ix(x,y);OCC[k]=on?b.id:0;PLZ[k]=on&&d.plaza?1:0;if(on){TREE[k]=0;if(ROAD[k]<3&&!d.plaza)ROAD[k]=0}}}
+function entOf(type,x,y,self,rot){rot=rot||0;const d=DT(type,rot);if(d.kind==='deco')return null;const c=[];
  const ord=n=>{const o=[];const m=Math.floor((n-1)/2);for(let k=0;k<n;k++){const a=m+(k%2?-(k+1)/2:k/2);if(a>=0&&a<n&&!o.includes(a))o.push(a)}for(let a=0;a<n;a++)if(!o.includes(a))o.push(a);return o};
- for(const i of ord(d.w))c.push([x+i,y+d.h,'L']);for(const j of ord(d.h))c.push([x+d.w,y+j,'R']);for(const i of ord(d.w))c.push([x+i,y-1,'B']);for(const j of ord(d.h))c.push([x-1,y+j,'B']);
- const ok=c.filter(([a,b])=>{if(!inMap(a,b))return false;const k=ix(a,b);return ELEV[k]===0&&(!WET(k)||BRIDGE[k])&&(!OCC[k]||OCC[k]===self||PLZ[k])&&!yardAt(k)});
- if(!ok.length)return null;const r=ok.find(([a,b])=>ROAD[ix(a,b)]>0)||ok[0];return{e:[r[0],r[1]],face:r[2]}}
+ const G={L:ord(d.w).map(i=>[x+i,y+d.h,'L']),R:ord(d.h).map(j=>[x+d.w,y+j,'R']),T:ord(d.w).map(i=>[x+i,y-1,'B']),K:ord(d.h).map(j=>[x-1,y+j,'B'])},pref=[['L','R','T','K'],['R','L','K','T'],['T','K','L','R'],['K','T','R','L']][rot&3];
+ const okT=([a,b])=>{if(!inMap(a,b))return false;const k=ix(a,b);return ELEV[k]===0&&(!WET(k)||BRIDGE[k])&&(!OCC[k]||OCC[k]===self||PLZ[k])&&!yardAt(k)};
+ for(const sd of pref){const ok=G[sd].filter(okT);if(ok.length){const r=ok.find(([a,b])=>ROAD[ix(a,b)]>0)||ok[0];return{e:[r[0],r[1]],face:r[2],side:sd}}}return null}
 function forestAt(cx,cy){let n=0;for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){const x=Math.floor(cx+i),y=Math.floor(cy+j);if(inMap(x,y)&&Math.hypot(i,j)<=5.5&&(TREE[ix(x,y)]===1||TREE[ix(x,y)]===2))n++}return n}
-function needOK(type,x,y){const d=BT[type];if(!d.need)return'';
+function needOK(type,x,y,rot){const d=DT(type,rot||0);if(!d.need)return'';
  if(d.need==='water'){for(let j=-1;j<=d.h;j++)for(let i=-1;i<=d.w;i++)if(inMap(x+i,y+j)&&WET(ix(x+i,y+j)))return'';return'Muss direkt am Wasser stehen. Ein Bach reicht nicht, erst ein Flussarm.'}
  if(d.need==='coast'){if(!nearSea(x,y,d.w,d.h))return'Muss direkt am Meer stehen.'}
  if(d.need==='pferd')return horseCount()>0?'':'Braucht mindestens ein Pferd im Dorf (am Bauernhof unter Tiere).';
@@ -82,11 +85,11 @@ function needOK(type,x,y){const d=BT[type];if(!d.need)return'';
  if(d.need==='koppel'){for(let j=-1;j<=d.h;j++)for(let i=-1;i<=d.w;i++){if(!inMap(x+i,y+j))continue;const o=OCC[ix(x+i,y+j)],k=o&&byId(o);if(k&&k.type==='koppel')return''}return'Muss direkt an eine Koppel grenzen.'}
  if(d.need==='mount'){for(let j=-3;j<d.h+3;j++)for(let i=-3;i<d.w+3;i++)if(inMap(x+i,y+j)&&ELEV[ix(x+i,y+j)])return'';return'Muss nah am Berg stehen.'}
  return forestAt(x+d.w/2,y+d.h/2)>=8?'':'Zu wenig Wald in der Nähe (mindestens 8 Bäume).'}
-function canPlace(type,x,y,self){const d=BT[type];
+function canPlace(type,x,y,self,rot){const d=DT(type,rot||0);
  for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++){if(!inMap(x+i,y+j))return'Außerhalb der Karte.';const k=ix(x+i,y+j);
   if(ELEV[k]&&type!=='steinbruch')return'Am Berg kann man nicht bauen.';if(typeof yardAt==='function'&&yardAt(k))return'Hier steht etwas im Garten.';if(TT[k])return BRIDGE[k]?'Auf der Brücke kann man nicht bauen.':TT[k]===2?'Hier fließt ein Bach.':'Nicht aufs Wasser.';
   if(OCC[k]&&OCC[k]!==self)return'Hier steht schon etwas.';if(TREE[k])return'Hier stehen noch Bäume oder Felsen. Erst roden.';if(ROAD[k]>=3&&!d.plaza)return'Hier verläuft eine Fahrstraße. Erst zurückbauen.'}
- if(d.kind!=='deco'&&!entOf(type,x,y,self))return'Kein Platz für einen Eingang.';return needOK(type,x,y)}
+ if(d.kind!=='deco'&&!entOf(type,x,y,self,rot))return'Kein Platz für einen Eingang.';return needOK(type,x,y,rot)}
 
 // Wegenetz
 function rootTile(){const b=S.b.find(b=>b.type==='hof'&&b.ent)||S.b.find(b=>b.ent);return b?b.ent:null}
@@ -119,15 +122,17 @@ function bridgeAt(x,y){const runs=[];for(const[dx,dy]of[[1,0],[0,1]]){let a=0,b=
 const workers=b=>S.p.filter(p=>p.job===b.id);
 const dwellers=b=>S.p.filter(p=>p.home===b.id);
 const abrissOn=()=>S.b.some(b=>b.type==='abriss'&&built(b)&&!b.dec&&workers(b).length>=BT.abriss.min);
-const demoCost=b=>{const c=Math.max(8,Math.round(BT[b.type].cost*.25));return abrissOn()?Math.ceil(c/2):c};
+const demoCost=b=>{const c=Math.max(8,Math.round(DB(b).cost*.25));return abrissOn()?Math.ceil(c/2):c};
 const upCost=L=>[0,0,4,10][L+1]||0;
 const downCost=L=>{const c=[0,0,2,3][L]||0;return abrissOn()?Math.max(1,Math.ceil(c/2)):c};
 function typeCount(t){return S.b.filter(b=>b.type===t).length}
 const priceT=()=>1+pop()/12, priceI=()=>1+pop()/60;
-function costOf(t){const d=BT[t];if(d.kind==='house'){const n=S.b.filter(b=>BT[b.type].kind==='house').length;return Math.round((d.cost+(t==='kate'?20:30)*Math.max(0,n-1))*(1+pop()/24))}
+function costOf(t){const d=BT[t];if(d.kind==='house'){const n=S.b.filter(b=>DB(b).kind==='house').length;return Math.round((d.cost+(t==='kate'?20:30)*Math.max(0,n-1))*(1+pop()/24))}
  if(t==='laterne')return Math.round(d.cost*priceI());if(d.kind==='work')return Math.round(d.cost*(1+.25*typeCount(t))*priceT());return Math.round(d.cost*priceT())}
 const itemPrice=x=>Math.round(x.p*priceI());const decorPrice=d=>Math.round(d.p*priceT());const animPrice=a=>Math.round(ANIM[a].p*priceI());
-const festPrice=f=>Math.round(f.p+(f.h||0)*pop());const reopenCost=b=>Math.round(BT[b.type].cost*priceT()*[0,.2,.5,.8][b.dec]);
+const DECAY=[28,28,84],DECN=['','verfällt','verfällt stark','Ruine'],DECM=[0,.15,.4,.75];
+function decayStep(b,d){b.closed=(b.closed||0)+1;const o=b.dec;if(b.closed>=DECAY[2])b.dec=3;else if(b.closed>=DECAY[1])b.dec=2;if(b.dec>o)news(`${d.n} ${b.dec===3?'ist nur noch eine Ruine':'verfällt weiter'}.`)}
+const festPrice=f=>Math.round(f.p+(f.h||0)*pop());const reopenCost=b=>Math.round(DB(b).cost*(DB(b).kind==='house'?1+pop()/24:priceT())*DECM[b.dec||0]);
 const mktFee=()=>Math.round(20+2*pop());
 const unique=t=>BT[t].kind==='meet';
 const plazaB=()=>S.b.find(b=>b.type==='dorfplatz'&&built(b));
@@ -147,20 +152,13 @@ function freeSur(){const u=new Set(S.p.map(p=>p.sur));const f=SURN.filter(s=>!u.
 function family(h,size){const sur=freeSur(),fam=S.nid++,a=mkP({sur,fam,home:h.id});if(rnd()<.25)a.edu=pick(QUALS);S.p.push(a);const out=[a];
  if(size>=2){const b=mkP({sur,fam,home:h.id,sex:a.sex==='m'?'f':'m',age:clamp(ageOf(a)+(rnd()*10-5|0),19,60)});a.partner=b.id;b.partner=a.id;S.p.push(b);out.push(b)}
  for(let k=2;k<size;k++){const c=mkP({sur,fam,home:h.id,kid:true});S.p.push(c);out.push(c)}return out}
-function moveInFamily(h){if(pop()+1>vMax()){news(`${BT[h.type].n} ist fertig, aber das Dorf ist voll.`);return}news(`${BT[h.type].n} ist fertig und steht leer. Im Haus legst du fest, ob ein Single oder eine Familie gesucht wird.`);toast(`${BT[h.type].n} ist fertig: Wer soll einziehen? (im Haus)`)}
-const jobName=p=>{if(p.kid){if(typeof CSC!=='undefined'){if(CSC.has(p.id))return'Schulkind';if(CKG.has(p.id))return'Kindergartenkind'}return ageOf(p)<3?'Kleinkind':'Kind'}if(p.retired)return'im Ruhestand';const b=p.job&&byId(p.job);if(typeof isTeen==='function'&&isTeen(p))return b?BT[b.type].job[p.sex==='f'?1:0]+' (Aushilfe)':p.sex==='f'?'Jugendliche':'Jugendlicher';return b?BT[b.type].job[p.sex==='f'?1:0]:'ohne Arbeit'};
+function moveInFamily(h){if(pop()+1>vMax()){news(`${DB(h).n} ist fertig, aber das Dorf ist voll.`);return}news(`${DB(h).n} ist fertig und steht leer. Im Haus legst du fest, ob ein Single oder eine Familie gesucht wird.`);toast(`${DB(h).n} ist fertig: Wer soll einziehen? (im Haus)`)}
+const jobName=p=>{if(p.kid){if(typeof CSC!=='undefined'){if(CSC.has(p.id))return'Schulkind';if(CKG.has(p.id))return'Kindergartenkind'}return ageOf(p)<3?'Kleinkind':'Kind'}if(p.retired)return'im Ruhestand';const b=p.job&&byId(p.job);if(typeof isTeen==='function'&&isTeen(p))return b?DB(b).job[p.sex==='f'?1:0]+' (Aushilfe)':p.sex==='f'?'Jugendliche':'Jugendlicher';return b?DB(b).job[p.sex==='f'?1:0]:'ohne Arbeit'};
 const favName=p=>BT[p.fav].job[p.sex==='f'?1:0];
 const eduName=k=>BT[k].job[0]+'/in';
 function freeBed(){const s=freeSlot();return s&&s.h}
-function freeSlot(ex,need,emerg){need=need||1;let best=null,bc=1e9,any=null;for(const b of S.b){if(BT[b.type].kind!=='house'||!built(b)||!b.moved||b===ex)continue;const cs=aptCaps(b);for(let i=0;i<cs.length;i++){const l=aptLoad(b,i);if(!l&&cs[i]>=need&&cs[i]<bc){bc=cs[i];best={h:b,i}}else if(emerg&&l+need<=cs[i]&&!any)any={h:b,i}}}return best||any}
-function ensureBeds(){for(const h of S.b){if(BT[h.type].kind!=='house')continue;h.beds=h.beds||[];const dw=dwellers(h).map(p=>p.id);
+function freeSlot(ex,need,emerg){need=need||1;let best=null,bc=1e9,any=null;for(const b of S.b){if(DB(b).kind!=='house'||!built(b)||!b.moved||b.dec||b===ex)continue;const cs=aptCaps(b);for(let i=0;i<cs.length;i++){const l=aptLoad(b,i);if(!l&&cs[i]>=need&&cs[i]<bc){bc=cs[i];best={h:b,i}}else if(emerg&&l+need<=cs[i]&&!any)any={h:b,i}}}return best||any}
+function ensureBeds(){for(const h of S.b){if(DB(h).kind!=='house')continue;h.beds=h.beds||[];const dw=dwellers(h).map(p=>p.id);
  for(const bd of h.beds)bd.o=bd.o.filter(id=>dw.includes(id));h.beds=h.beds.filter(bd=>bd.o.length);
  for(const id of dw)if(!h.beds.some(bd=>bd.o.includes(id)))h.beds.push({o:[id],lvl:0})}}
 const bedOf=p=>{const h=byId(p.home);return h&&h.beds?h.beds.find(bd=>bd.o.includes(p.id)):null};
-function removePerson(p,why){S.p=S.p.filter(q=>q!==p);for(const q of S.p){q.friends=q.friends.filter(id=>id!==p.id);if(q.partner===p.id)q.partner=null}A.delete(p.id);if(S.mayor===p.id)S.mayor=null;if(S.council)S.council=S.council.filter(id=>id!==p.id);if(S.wl)S.wl=S.wl.filter(e=>S.p.some(q=>q.fam===e.fam));ensureBeds();if(why)news(why);fixOrphans()}
-
-// Zufriedenheit & Arbeit
-function tolParts(p){const b=p.job&&byId(p.job),h=byId(p.home);const job=b&&b.type===p.fav?.6:0,n=h?Object.values(((p.apt||0)===1?h.items2:h.items)||{}).filter(id=>ITEM[id]&&ITEM[id].s===p.style).length:0;
- const soc=p.social==='Familie'?((p.partner||S.p.some(q=>q!==p&&q.fam===p.fam&&q.home===p.home))?.4:0):(p.friends.length>=3?.4:p.friends.length>=2?.3:p.friends.length?.15:0);
- const edu=b&&p.edu&&p.edu===b.type?.4:0,bd=bedOf(p),bed=bd?[0,.2,.4,.6][bd.lvl]+(bd.o.length>1?.2:0):0,int=Math.min(.6,n*.15);
- const sp=spaceBonus(p),com=Math.min(2,job+int+soc+edu+bed+sp);return{job,int,n,soc,edu,bed,sp,com,fest:Math.min(1,p.fb||0)}}

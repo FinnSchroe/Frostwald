@@ -3,7 +3,7 @@
 function focusB(b,z){const c=bCenter(b),pw=$('panel').hidden?0:$('panel').getBoundingClientRect().width;zoom=Math.max(zoom,z||1.6);cam.x=c[0]+pw/2/zoom*.9;cam.y=c[1]-10;clampCam()}
 function openGarden(b){cancelPreview();GBACK=roomTab==='g'?'a':roomTab;roomB=b.id;$('room').hidden=true;roomViews();closeCard();mode='yard';ghost=null;YPL={h:b.id,t:null,at:null,klo:null};
  panel='garten';railOn(null);$('panel').hidden=false;renderPanel();$('pB').scrollTop=0;focusB(b,1.7);gardenBar()}
-function gardenPanel(){const b=byId(roomB);if(!b||!YPL){closePanel();return}$('pT').textContent=`Garten · ${BT[b.type].n}`;$('pB').innerHTML=gardenHtml(b)+`<div class="row"><button class="btn light" data-gback>← Zurück ins Haus</button></div>`}
+function gardenPanel(){const b=byId(roomB);if(!b||!YPL){closePanel();return}$('pT').textContent=`Garten · ${DB(b).n}`;$('pB').innerHTML=gardenHtml(b)+`<div class="row"><button class="btn light" data-gback>← Zurück ins Haus</button></div>`}
 function gardenBar(){if(!YPL)return;const b=byId(YPL.h);$('mX').textContent=YPL.at||YPL.klo!=null||YPL.fence?'Abbrechen':'Zurück ins Haus';
  if(YPL.fence){showBar(`<b>Gartenzaun</b> · Vorschau am Haus. ${Math.round(FENCEP*priceI())} Punkte`,false,'Kaufen');return}
  if(YPL.klo!=null){const k=KLO[YPL.klo];showBar(`<b>${esc(k.n)}</b> · Vorschau am Haus. ${Math.round(k.p*priceI())} Punkte`,false,'Kaufen');return}

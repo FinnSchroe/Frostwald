@@ -1,4 +1,21 @@
-const I18N_C=`Paketlager|Parcel store
+const I18N_C=`Hebekran|Lifting crane
+Neue Kupferkessel|New copper kettles
+Fasskeller|Barrel cellar
+Eigenes Festbier|House festival beer
+Bessere Webstühle|Better looms
+Garnlager|Yarn store
+Spinnrad|Spinning wheel
+Neue Schiefertafeln|New slates
+Bücherschrank|Bookcase
+Lehrerzimmer|Staff room
+Bessere Instrumente|Better instruments
+Arzneischrank|Medicine cabinet
+Krankenzimmer|Sickroom
+Waagen und Mörser|Scales and mortars
+Kräuterschrank|Herb cabinet
+Labor|Laboratory
+Postsäcke und Stempel|Mail bags and stamps
+Paketlager|Parcel store
 Zweite Kutsche|Second coach
 Neue Schöpfsiebe|New paper moulds
 Papierlager|Paper store
@@ -703,7 +720,9 @@ holt die Kinder von der Schule ab|is picking the children up from school`;
 const I18N_RAW=I18N_A+"\n"+I18N_B+"\n"+I18N_C;
 const I18N={};for(const ln of I18N_RAW.split('\n')){const i=ln.indexOf('|');if(i>0)I18N[ln.slice(0,i)]=ln.slice(i+1)}
 const I18N_RE=(()=>{const ks=Object.keys(I18N).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return new RegExp('(?<![A-Za-zÄÖÜäöüß])('+ks.join('|')+')(?![A-Za-zÄÖÜäöüß])','g')})();
-function tr(s){if(LANG!=='en'||!s)return s;return String(s).replace(I18N_RE,m=>I18N[m]).replace(/(\d),(\d)/g,'$1.$2').replace(/  +/g,' ').replace(/ +([.,!?])/g,'$1')}
+const DEU={'ä':'ae','ö':'oe','ü':'ue','Ä':'Ae','Ö':'Oe','Ü':'Ue','ß':'ss'};const deU=s=>s.replace(/[äöüÄÖÜß]/g,c=>DEU[c]);
+function tr(s){if(LANG!=='en'||!s)return s;return deU(String(s).replace(I18N_RE,m=>I18N[m]).replace(/(\d),(\d)/g,'$1.$2').replace(/  +/g,' ').replace(/ +([.,!?])/g,'$1'))}
+{const P=CanvasRenderingContext2D.prototype,ft=P.fillText,st=P.strokeText,mt=P.measureText;P.fillText=function(t,...a){return ft.call(this,LANG==='en'?deU(String(t)):t,...a)};P.strokeText=function(t,...a){return st.call(this,LANG==='en'?deU(String(t)):t,...a)};P.measureText=function(t){return mt.call(this,LANG==='en'?deU(String(t)):t)}}
 const TRDONE=new WeakMap();
 function trNode(n){if(n.nodeType===3){if(!n.data.trim()||TRDONE.get(n)===n.data)return;const o=tr(n.data);if(o!==n.data)n.data=o;TRDONE.set(n,n.data);return}
  if(n.nodeType===1){if(n.tagName==='SCRIPT'||n.tagName==='STYLE'||n.tagName==='CANVAS')return;for(const c of n.childNodes)trNode(c)}}

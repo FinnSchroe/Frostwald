@@ -1,6 +1,56 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`% Kraft|% strength
+const I18N_A=`Expeditionen brechen immer vom Ursprungsdorf auf. Dafür braucht es dort mindestens|Expeditions always set out from the founding village. That needs at least
+Einwohner, und jedes Nachbardorf, auch dieses hier, braucht mindestens| inhabitants there, and every neighbouring village, this one included, needs at least
+Hat das Dorf mindestens|If the village has at least
+Einwohner (jetzt|inhabitants (now
+) und jedes Nachbardorf mindestens|) and every neighbouring village at least
+, kannst du eine Expedition ausrüsten:|, you can equip an expedition:
+Einwohner bis zur nächsten Expedition.|inhabitants until the next expedition.
+Noch zu klein:|Still too small:
+In alle Richtungen gibt es schon Nachbardörfer.|There are already neighbouring villages in every direction.
+Das Dorf ist groß genug: Unter Bauen → Sonstiges kann jetzt eine Expedition ein neues Dorf gründen.|The village is big enough: under Build → Other an expedition can now found a new village.
+Ab jetzt ist eine Expedition möglich.|An expedition is now possible.
+Einwohnern (jetzt|inhabitants (now
+kannst du eine Expedition ausrüsten:|you can equip an expedition:
+Schließt in|Closes in
+Tagen und beginnt zu verfallen.|days and starts to decay.
+Tag und beginnt zu verfallen.|day and starts to decay.
+Nach vier Wochen ohne genug Leute schließt es und beginnt zu verfallen.|After four weeks without enough people it closes and starts to decay.
+auf dem Friedhof|at the cemetery
+an der Rennbahn|at the racetrack
+Das Dorf wächst: Ab jetzt kannst du bauen:|The village is growing: you can now build:
+Neu baubar:|Now buildable:
+Was vier Wochen leer steht, beginnt zu verfallen: Dann kannst du es abreißen oder renovieren.|Whatever stands empty for four weeks starts to decay: then you can tear it down or renovate it.
+verfällt in|decays in
+geschlossen,|closed,
+Mit weniger steht es still, nach vier Wochen schließt es und beginnt zu verfallen.|With fewer it stands still; after four weeks it closes and starts to decay.
+Ab|From
+verfällt stark|badly decayed
+verfällt|decaying
+steht seit vier Wochen ohne Leute da und hat geschlossen. Es beginnt zu verfallen: abreißen oder wieder eröffnen?|has had no staff for four weeks and has closed. It is starting to decay: demolish or reopen?
+steht seit vier Wochen leer und beginnt zu verfallen: abreißen oder renovieren?|has stood empty for four weeks and is starting to decay: demolish or renovate?
+hat geschlossen und verfällt.|has closed and is decaying.
+steht leer und verfällt.|stands empty and is decaying.
+ist nur noch eine Ruine|is nothing but a ruin
+verfällt weiter|keeps decaying
+Das Haus ist eine Ruine|The house is a ruin
+Das Haus verfällt|The house is decaying
+Es stand zu lange leer. Renoviere es (|It stood empty for too long. Renovate it (
+Punkte) oder reiß es ab. Erst danach kann jemand einziehen.| points) or tear it down. Only then can someone move in.
+Wieder aufbauen|Rebuild
+Renovieren|Renovate
+ist renoviert.|is renovated.
+wurde renoviert und kann wieder bezogen werden.|has been renovated and can be lived in again.
+Geschlossen · |Closed · 
+Punkte), oder reiß das Gebäude ab. Je länger es leer steht, desto teurer wird es.| points), or tear the building down. The longer it stands empty, the more expensive it gets.
+⟳ Drehen|⟳ Rotate
+Eingang:|Entrance:
+vorne links|front left
+vorne rechts|front right
+hinten rechts|back right
+hinten links|back left
+% Kraft|% strength
 Papiermühle|Paper mill
 Papiermacherin|Papermaker
 Papiermacher|Papermaker
@@ -428,7 +478,7 @@ Jahrmarkt|Fair
 Je länger es geschlossen ist, desto teurer wird es|The longer it stays closed, the more expensive it gets
 Jede Person bekommt beim Einzug einen Strohsack. Bessere Betten schenken jede Nacht etwas Zufriedenheit. Ehepaare können zwei Betten zu einem Ehebett zusammenstellen. Tippe ein Bett im Bild an oder nutze die Liste|Everyone gets a straw mattress when moving in. Better beds give a little happiness every night. Married couples can push two beds together into a marriage bed. Tap a bed in the picture or use the list
 Jede Stufe bringt +2 % Leistung|Each level adds +2 % output
-Jedes Gewerbe braucht eine Mindestzahl an Leuten. Mit weniger steht es still, nach etwa sechs Wochen muss es schließen. Manche Gewerbe brauchen andere Gewerbe im Dorf, bevor du sie bauen kannst|Every trade needs a minimum number of people. With fewer it stands still and must close after about six weeks. Some trades need other trades in the village before you can build them
+Jedes Gewerbe braucht eine Mindestzahl an Leuten. Mit weniger steht es still, nach vier Wochen schließt es und beginnt zu verfallen. Manche Gewerbe brauchen andere Gewerbe im Dorf, bevor du sie bauen kannst|Every trade needs a minimum number of people. With fewer it stands still; after four weeks it closes and starts to decay. Some trades need other trades in the village before you can build them
 Jedes davon gibt es einmal im Jahr, nur in seinen Wochen|Each happens once a year, only in its weeks
 Jemand anderes wählen …|Choose someone else …
 Jemanden einstellen|Hire someone
@@ -667,38 +717,4 @@ Verkleidung, Krapfen und Umzug durchs Dorf|Costumes, doughnuts and a parade thro
 Verschieben|Moving
 Versetzen|Move
 Verwandte|Relatives
-Vier Arbeitstage verträgt jede und jeder. Traumberuf, Ausbildung, Einrichtung im Lieblingsstil, gute Betten, Familie und Freunde bringen bis zu einen fünften Tag. Den sechsten gibt es nur mit Festen, und er verfliegt wieder. Je größer das Dorf, desto teurer wird alles. Leute auf der Karte oder im Haus kannst du antippen|Everyone copes with four workdays. A dream job, training, furniture in their favourite style, good beds, family and friends add up to a fifth day. The sixth only comes from festivals, and it fades again. The bigger the village, the more expensive everything gets. You can tap people on the map or in houses
-Vitrine|Display cabinet
-Vorhänge|Curtains
-Wandschmuck|Wall decoration
-Was zurückgelegt wird, kommt nicht in die Kasse, sondern wartet auf den nächsten Markttag am Dorfplatz. Dort bringt es 40 % mehr|What is set aside doesn't go into the till but waits for the next market day on the square. There it fetches 40 % more
-Wassermühle|Water mill
-Weberei|Weaving mill
-Weberin|Weaver
-Weber|Weaver
-Webstühle für Tuch. Mit einer Schäferei besser|Looms for cloth. Better with a sheep farm
-Webteppich|Woven rug
-Weide mit Zaun. Tiere vom Hof oder der Schäferei grasen hier, wenn sie nah genug ist|Fenced pasture. Animals from the farm or sheep farm graze here if it's close enough
-Weihnachtsfest|Christmas
-Weiler|Hamlet
-Weiter|Continue
-Wem Freunde wichtig sind, der verträgt mit zwei Freunden einen halben Arbeitstag mehr. Wem Familie wichtig ist, dem hilft ein Partner|Those who value friends cope with more work once they have two friends. Those who value family are helped by a partner
-Wer hier übt, kommt an Werktagen abends von 17:30 bis 19:30 Uhr und wird langsam besser, aber nur bis an sein Talent heran. Das Alter zählt mit: Am besten ist man zwischen|Trainees come on workday evenings from 5:30 to 7:30 pm and slowly improve, but only up to their talent. Age matters too: people are best between the ages of
-Wer seinen Stil zu Hause wiederfindet, verträgt mehr Arbeit: 4 passende Stücke bringen +0,3 Arbeitstage. Zusammen mit Betten, Traumberuf, Familie oder Freunden geht es bis zu einem fünften Tag. Feinere Stile brauchen erst die passenden Handwerker im Dorf|People who find their style at home cope with more work: 4 matching pieces give +0.3 workdays. Together with beds, a dream job, family or friends this adds up to a fifth day. Finer styles first need the right craftsmen in the village
-Wertung|Standings
-Wettkämpfe|Contests
-Wettkampf|Contest
-Wichtig|Important
-Wieder aufbauen|Rebuild
-Wieder eröffnen|Reopen
-Wieder möglich in|Possible again in
-Wiederaufbau|rebuild
-Willkommen in|Welcome to
-Willkommen zurück|Welcome back
-Winterfest|Winter festival
-Wirklich abreißen|Really demolish
-Wochen bezahlt|weeks
-Wochen schließen|weeks
-Wohnen|Housing
-Wohnhaus für|Home for
-Wolle|wool`;
+Vier Arbeitstage verträgt jede und jeder. Traumberuf, Ausbildung, Einrichtung im Lieblingsstil, gute Betten, Familie und Freunde bringen bis zu einen fünften Tag. Den sechsten gibt es nur mit Festen, und er verfliegt wieder. Je größer das Dorf, desto teurer wird alles. Leute auf der Karte oder im Haus kannst du antippen|Everyone copes with four workdays. A dream job, training, furniture in their favourite style, good beds, family and friends add up to a fifth day. The sixth only comes from festivals, and it fades again. The bigger the village, the more expensive everything gets. You can tap people on the map or in houses`;

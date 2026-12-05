@@ -27,18 +27,19 @@ function graveHtml(b){const gs=(S.graves||[]).filter(x=>x.f===b.id).slice().reve
  return'<h3>Hier ruhen</h3>'+gs.map(x=>`<div class="lt"><b>${esc(x.n)}</b>, ${x.a} Jahre · vor ${Math.max(0,W-x.w)} Wochen</div>`).join('')+'<p class="lt">Angehörige trauern ein Jahr lang. Mit dem Friedhof können sie das Grab besuchen, das drückt weniger auf die Laune.</p>'}
 
 // ---------- Aufträge für leere Wohnungen (UI) ----------
-function orderHtml(h,i){const o=h.ord&&h.ord[i],W=curW(),cap=aptCaps(h)[i],nb=i>0&&aptMem(h,1-i).some(p=>!p.kid);
+function orderHtml(h,i){if(h.dec)return`<div class="kasse" style="background:#ffe1dc"><b>${DECN[h.dec]==='Ruine'?'Das Haus ist eine Ruine':'Das Haus verfällt'}</b><p>Es stand zu lange leer. Renoviere es (${reopenCost(h)} Punkte) oder reiß es ab. Erst danach kann jemand einziehen.</p><div class="row"><button class="btn" data-reopen="${h.id}">${h.dec===3?'Wieder aufbauen':'Renovieren'} · ${reopenCost(h)}</button></div></div>`;const o=h.ord&&h.ord[i],W=curW(),cap=aptCaps(h)[i],nb=i>0&&aptMem(h,1-i).some(p=>!p.kid);
  if(o&&o.offer)return`<div class="kasse"><b>${o.k==='single'?'Jemand würde kommen':'Eine Familie würde kommen'}</b><p>${o.k==='single'?'Eine alleinstehende Person':'Eine Familie'} zieht ein, wenn das Dorf beim Umzug hilft. Das Angebot gilt noch ${Math.max(1,o.offer.until-W)} ${o.offer.until-W>1?'Wochen':'Woche'}.</p><div class="row" style="margin:0"><button class="btn" data-ordpay="${h.id},${i}"${S.pts<o.offer.price?' disabled':''}>Umzug bezahlen · ${o.offer.price}</button><button class="btn light" data-ordno="${h.id},${i}">Ablehnen</button></div></div>`;
  if(o){const dd=o.at!=null?Math.max(1,Math.ceil((o.at-gNow())/24)):Math.max(1,o.until-W)*7;return`<div class="kasse"><b>Gesucht: ${o.k==='single'?'eine alleinstehende Person':'eine Familie'}</b><p>${nb?'Die Nachbarn fragen Freunde und Verwandte.':'Die Anzeige hängt im Kreisblatt.'} Antwort in etwa ${dd<7?dd+(dd===1?' Tag':' Tagen'):Math.round(dd/7)+(Math.round(dd/7)===1?' Woche':' Wochen')}.</p><div class="row" style="margin:0"><button class="btn light" data-ordstop="${h.id},${i}">Suche beenden</button></div></div>`}
  if(pop()+1>vMax())return'<p>Leer. Das Dorf ist voll, es kann niemand mehr zuziehen.</p>';
  return`<p>Leer. Wer soll einziehen?${nb?' Es kommen Freunde oder Verwandte der Familie aus der anderen Wohnung.':''}</p><div class="row" style="margin:0"><button class="btn" data-ord="${h.id},${i},single">Single suchen</button>${cap>=3?`<button class="btn" data-ord="${h.id},${i},fam">Familie suchen (${cap>=4?'3 bis 4':'3'} Leute)</button>`:''}</div><p class="lt">${nb?'Für die zweite Wohnung dauert es zwei bis acht Wochen.':'Nach einem Tag bis zwei Wochen meldet sich jemand.'} Manchmal wollen die Leute Hilfe beim Umzug, das kostet dann Punkte.</p>`}
-function vacancyHtml(){let h='<p>Leere Wohnungen bleiben leer, bis du jemanden suchst. Gewerbe ohne genug Leute stehen still.</p><h3>Leere Wohnungen</h3>';let n=0;
- for(const b of S.b){if(BT[b.type].kind!=='house'||!built(b)||!b.moved)continue;aptCaps(b).forEach((cap,i)=>{if(aptMem(b,i).length)return;n++;
-  h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(BT[b.type].n)}${aptCaps(b).length>1?(i?' · Wohnung oben':' · Wohnung unten'):''}</b><span>${cap} Plätze</span></div><button class="btn light mini" data-goto="${b.id}">Zum Haus</button></div>`+orderHtml(b,i)})}
+const decIn=b=>b.dec?'':(b.under||0)>0?` · verfällt in ${Math.max(1,DECAY[0]-b.under)} ${DECAY[0]-b.under===1?'Tag':'Tagen'}`:'';
+function vacancyHtml(){let h='<p>Leere Wohnungen bleiben leer, bis du jemanden suchst. Gewerbe ohne genug Leute stehen still. Was vier Wochen leer steht, beginnt zu verfallen: Dann kannst du es abreißen oder renovieren.</p><h3>Leere Wohnungen</h3>';let n=0;
+ for(const b of S.b){if(DB(b).kind!=='house'||!built(b)||!b.moved)continue;aptCaps(b).forEach((cap,i)=>{if(aptMem(b,i).length)return;n++;
+  h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(DB(b).n)}${aptCaps(b).length>1?(i?' · Wohnung oben':' · Wohnung unten'):''}</b><span>${cap} Plätze${b.dec?' · '+DECN[b.dec]:dwellers(b).length?'':decIn(b)}</span></div><button class="btn light mini" data-goto="${b.id}">Zum Haus</button></div>`+(b.dec&&i>0?'':orderHtml(b,i))})}
  if(!n)h+='<p>Keine. Alle Wohnungen sind bewohnt.</p>';
- const ws=S.b.filter(b=>BT[b.type].kind==='work'&&built(b)&&workers(b).length<slotsOf(b)).sort((a,c)=>(workers(a).length>=BT[a.type].min)-(workers(c).length>=BT[c.type].min));
+ const ws=S.b.filter(b=>DB(b).kind==='work'&&built(b)&&workers(b).length<slotsOf(b)).sort((a,c)=>(workers(a).length>=DB(a).min)-(workers(c).length>=DB(c).min));
  h+='<h3>Gewerbe mit freien Stellen</h3>';if(!ws.length)h+='<p>Keine. Überall sind alle Stellen besetzt.</p>';
- for(const b of ws){const n2=workers(b).length,mn=BT[b.type].min;h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto${n2<mn?';background:#ffe9e2':''}"><div><b>${esc(BT[b.type].n)}</b><span>${n2} von ${slotsOf(b)} Stellen besetzt${n2<mn?` · steht still, braucht mindestens ${mn}`:''}</span></div><button class="btn light mini" data-goto="${b.id}">Hinsehen</button></div>`}
+ for(const b of ws){const n2=workers(b).length,mn=DB(b).min;h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto${n2<mn?';background:#ffe9e2':''}"><div><b>${esc(DB(b).n)}</b><span>${n2} von ${slotsOf(b)} Stellen besetzt${b.dec?` · geschlossen, ${DECN[b.dec]}`:n2<mn?` · steht still, braucht mindestens ${mn}${decIn(b)}`:''}</span></div><button class="btn light mini" data-goto="${b.id}">Hinsehen</button></div>`}
  return h}
 
 // ---------- Kinder unter 10 sind nie allein ----------
@@ -46,7 +47,7 @@ function kidAwayNow(k,g,home){const h=g%24,dow=Math.floor(g/24)%7;{const W=instW
 function busyNow(q,g){const h=g%24,dow=Math.floor(g/24)%7;return worksOn(q,dow,CARE)&&h>=7&&h<17.6}
 function famOuting(home,ai,g,ad){const h=g%24,day=Math.floor(g/24);if(h<17.6||h>=20.3||!ad.length||hsh(home.id*5+ai,day*7)>.13)return null;if(S.dinner&&S.dinner.some(d=>d.day===day&&d.h===home.id))return null;
  const fr=[...new Set(ad.flatMap(q=>q.friends||[]))].map(id=>S.p.find(q=>q.id===id)).filter(q=>q&&q.home&&q.home!==home.id);if(!fr.length)return null;const f=fr[(hsh(home.id,day)*fr.length)|0],fh=byId(f.home);if(!fh||!fh.ent||!built(fh))return null;return{key:'v'+fh.id,tile:fh.ent,hide:true}}
-function famGuard(p,g,home,homeT){if(!home||BT[home.type].kind!=='house'||isTeen(p))return null;const h=g%24,day=Math.floor(g/24),ai=p.apt||0,m=aptMem(home,ai);
+function famGuard(p,g,home,homeT){if(!home||DB(home).kind!=='house'||isTeen(p))return null;const h=g%24,day=Math.floor(g/24),ai=p.apt||0,m=aptMem(home,ai);
  const kids=m.filter(q=>q.kid&&ageFr(q,g)<10);if(!kids.length)return null;if(p.kid&&(ageFr(p,g)>=10||kidAwayNow(p,g,home)))return null;if(kids.every(k=>kidAwayNow(k,g,home)))return null;
  const ad=m.filter(q=>!q.kid&&!isTeen(q)&&!q.sick&&!busyNow(q,g));if(!ad.length)return null;
  const out=famOuting(home,ai,g,ad);if(out)return out;
@@ -79,9 +80,9 @@ function badWx(g){const blk=Math.floor(g/3);if(blk===BWB)return BWV;BWB=blk;cons
 
 // ---------- Gartenzaun: umfasst nur den eigenen Garten, weicht anderen Häusern und ihren Gärten aus ----------
 const FENCEP=30;const FCACHE=new Map();
-const rectDist=(b,x,y)=>{const d=BT[b.type],dx=Math.max(b.x-x,0,x-(b.x+d.w-1)),dy=Math.max(b.y-y,0,y-(b.y+d.h-1));return Math.hypot(dx,dy)};
+const rectDist=(b,x,y)=>{const d=DB(b),dx=Math.max(b.x-x,0,x-(b.x+d.w-1)),dy=Math.max(b.y-y,0,y-(b.y+d.h-1));return Math.hypot(dx,dy)};
 function fenceTiles(h){const k=h.id+':'+S.b.length+':'+netVer+':'+S.b.reduce((s,b)=>s+(b.yard?b.yard.length:0),0);const c=FCACHE.get(h.id);if(c&&c.k===k)return c.v;
- const d=BT[h.type],R=2,hs=S.b.filter(b=>BT[b.type].kind==='house'&&b!==h),own=new Set((h.yard||[]).map(y=>ix(y.x,y.y))),set=new Set();
+ const d=DB(h),R=2,hs=S.b.filter(b=>DB(b).kind==='house'&&b!==h),own=new Set((h.yard||[]).map(y=>ix(y.x,y.y))),set=new Set();
  const inFoot=(x,y)=>x>=h.x&&x<h.x+d.w&&y>=h.y&&y<h.y+d.h;
  const ok=(x,y)=>{if(!inMap(x,y)||inFoot(x,y))return false;const i=ix(x,y);if(own.has(i))return true;if(OCC[i]||ROAD[i]||TT[i]||ELEV[i]||PLZ[i]||TREE[i])return false;const ya=yardAt(i);if(ya&&ya.h!==h)return false;
   const md=rectDist(h,x,y);for(const b of hs){const od=rectDist(b,x,y);if(od<md||od===md&&b.id<h.id)return false;for(const y2 of b.yard||[])if(Math.abs(y2.x-x)+Math.abs(y2.y-y)<=1)return false}return md<=R};
@@ -93,7 +94,7 @@ function fenceTiles(h){const k=h.id+':'+S.b.length+':'+netVer+':'+S.b.reduce((s,
  for(const i of set){const x=tX(i),y=tY(i);if(!inR(x,y-1))edges.push([x,y,x+1,y]);if(!inR(x,y+1))edges.push([x,y+1,x+1,y+1]);if(!inR(x-1,y))edges.push([x,y,x,y+1]);if(!inR(x+1,y))edges.push([x+1,y,x+1,y+1])}
  let gate=-1;if(h.ent){let bd=1e9;edges.forEach((e,j)=>{const mx=(e[0]+e[2])/2,my=(e[1]+e[3])/2,dd=Math.hypot(mx-(h.ent[0]+.5),my-(h.ent[1]+.5));if(dd<bd){bd=dd;gate=j}})}
  const v={tiles:set,edges:edges.filter((e,j)=>j!==gate)};FCACHE.set(h.id,{k,v});return v}
-function fenceObs(ob,vis){for(const h of S.b){const pv=YPL&&YPL.fence&&YPL.h===h.id;if(!(h.fence||pv)||BT[h.type].kind!=='house'||!built(h))continue;if(!vis(h.x+1,h.y+1,140))continue;const F=fenceTiles(h),SN=SNO();
+function fenceObs(ob,vis){for(const h of S.b){const pv=YPL&&YPL.fence&&YPL.h===h.id;if(!(h.fence||pv)||DB(h).kind!=='house'||!built(h))continue;if(!vis(h.x+1,h.y+1,140))continue;const F=fenceTiles(h),SN=SNO();
   for(const e of F.edges){const a=W2(e[0],e[1]),b=W2(e[2],e[3]),key=Math.max(e[0]+e[1],e[2]+e[3])-.6;ob.push([key,()=>{if(pv){ctx.save();ctx.globalAlpha=.65}
    const post=p=>{ln(ctx,p,[p[0],p[1]-11],OUT,LW*2.4);ln(ctx,p,[p[0],p[1]-11],'#f2ead8',LW*1.2);if(SN){ctx.fillStyle='#fbfdff';ctx.fillRect(p[0]-2,p[1]-13,4,2)}};
    post(a);const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];post(m);for(const z of[4,8]){ln(ctx,[a[0],a[1]-z],[b[0],b[1]-z],OUT,LW*1.8);ln(ctx,[a[0],a[1]-z],[b[0],b[1]-z],'#f2ead8',LW*.8)}if(pv)ctx.restore()}])}}}

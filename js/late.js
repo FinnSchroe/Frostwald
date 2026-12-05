@@ -1,12 +1,12 @@
 // ---------- Spätspiel: Talente, Wettkämpfe, mehrere Dörfer ----------
 function mkTal(){const t={};for(const k of DISCK)t[k]=Math.round((.15+.85*Math.pow(rnd(),1.3))*100)/100;return t}
 const vMax=()=>S.max||MAXPOP0;
-const taxFree=()=>2000+40*pop();
+const taxFree=()=>{const n=pop();return Math.round(2000+40*n+.4*n*n)};
 function ageF(k,a){const D=DISC.find(x=>x.id===k),[p0,p1]=D.peak;if(a<6)return .05;if(a<p0)return .12+.88*Math.pow((a-6)/(p0-6),1.2);if(a<=p1)return 1;return Math.max(.08,1-.9*Math.pow((a-p1)/(88-p1),1.3))}
 function abil(p,k){const t=(p.tal||{})[k]||.3,s=(p.sk||{})[k]||0;return Math.round(100*ageF(k,ageOf(p))*t*(.55+.45*s))}
 const talCap=(p,k)=>Math.round(100*((p.tal||{})[k]||.3));
 const talWord=v=>v>=.8?'großes Talent':v>=.6?'begabt':v>=.4?'durchschnittlich':'wenig Talent';
-function trainDay(){for(const b of S.b){const g=BT[b.type].ground;if(!g||!built(b)||!b.tr)continue;b.tr=b.tr.filter(id=>S.p.some(p=>p.id===id));
+function trainDay(){for(const b of S.b){const g=DB(b).ground;if(!g||!built(b)||!b.tr)continue;b.tr=b.tr.filter(id=>S.p.some(p=>p.id===id));
  for(const id of b.tr){const p=S.p.find(q=>q.id===id);if(p.sick)continue;p.sk[g]=Math.min(1,(p.sk[g]||0)+.012*(1-(p.sk[g]||0)));p.sat=clamp(p.sat+.25,0,100)}}}
 const groundOf=p=>S.b.find(b=>b.tr&&b.tr.includes(p.id));
 
@@ -33,7 +33,11 @@ const vData=id=>id===(S.vid||0)?S:vLoad(id);
 const totalPop=()=>villages().reduce((s,v)=>s+(v.id===(S.vid||0)?S.p.length:(v.pop||0)),0);
 const expedCost=()=>Math.round(80*pop());
 const freeDirs=()=>['nw','ne','sw','se'].filter(d=>S.nb[d]==null&&d!==S.seaDir);
-const canExped=()=>pop()>=vMax();
+const EXP_MAIN=275,EXP_NB=180;
+const isMain=()=>(S.vid||0)===0;
+const expMin=()=>EXP_MAIN;
+const nbSmall=()=>villages().filter(v=>v.id!==0&&(v.pop||0)<EXP_NB);
+const canExped=()=>isMain()&&pop()>=EXP_MAIN&&!nbSmall().length;
 function foundVillage(dir,ids){if(!canExped()||!freeDirs().includes(dir)||!ids.length||ids.length>5||S.pts<expedCost())return null;S.pts-=expedCost();
  const m=metaGet(),nid=m.nid||1,used=new Set(m.vs.map(v=>v.name)),name=VNAMES.find(n=>!used.has(n))||('Neudorf '+nid),old=S.vid||0;
  const set=ids.map(id=>S.p.find(p=>p.id===id)).filter(Boolean),copies=set.map(p=>JSON.parse(JSON.stringify(p)));
@@ -44,7 +48,7 @@ function settle(hof,hs,o){S.vid=o.vid;S.vname=o.name;S.max=MAXPOPN;S.nb={[OPP[o.
  for(const[x,y]of[[26,23],[16,27],[26,27],[22,21],[17,21],[27,20]]){for(let j=0;j<2;j++)for(let i=0;i<2;i++)if(inMap(x+i,y+j))TREE[ix(x+i,y+j)]=0;if(!canPlace('kate',x,y,0)){kate=placeB('kate',x,y);kate.done=0;kate.moved=true;break}}
  const ids=new Set(o.settlers.map(p=>p.id));const ad=[];
  for(const p of o.settlers){p.job=null;p.home=null;if(p.partner&&!ids.has(p.partner))p.partner=null;p.friends=(p.friends||[]).filter(id=>ids.has(id));p.rel=null;p.arr=1;p.native=false;S.p.push(p)}
- const houses=[hs,kate].filter(Boolean),room=h=>BT[h.type].cap-dwellers(h).length;
+ const houses=[hs,kate].filter(Boolean),room=h=>DB(h).cap-dwellers(h).length;
  for(const p of S.p){if(p.home)continue;const h=houses.find(x=>room(x)>=(p.partner&&!S.p.find(q=>q.id===p.partner).home?2:1))||houses.find(x=>room(x)>0);if(!h)continue;p.home=h.id;p.apt=0;const q=p.partner&&S.p.find(z=>z.id===p.partner);if(q&&!q.home&&room(h)>0){q.home=h.id;q.apt=0}}
  for(const p of S.p.filter(p=>!p.kid&&!p.retired).slice(0,3)){p.job=hof.id;p.wd=[1,1,1,0,0,0,0]}
  S.cows0=1;hof.animals=[animObj('kuh',3),animObj('kuh',2)];ensureBeds();news(`${S.p.map(p=>p.first).join(', ')} ${S.p.length>1?'gründen':'gründet'} ${o.name}. Alles beginnt von vorn: eigene Kasse, eigene Häuser.`)}

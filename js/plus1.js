@@ -9,12 +9,12 @@ function plusFix(){for(const b of S.b){for(const[ik,pk]of[['items','pos'],['item
  S.pets=S.pets||[];for(const h of S.b){if(!h.pets)continue;for(const x of h.pets){const L=PETS[x.t].life;S.pets.push({id:x.id,t:x.t,n:x.n,o:x.o,col:x.col,born:curW()-52*(1+(rnd()*3|0)),life:Math.round((L[0]+rnd()*(L[1]-L[0]))*52)})}delete h.pets}}
 
 // ---------- Zufriedenheit zu Hause: Küche, Haustiere ----------
-function homeBonus(p,h){if(!h||BT[h.type].kind!=='house')return 0;const ai=p.apt||0,kv=(ai?h.kue2:h.kue)||(h.type==='gutshaus'&&!ai?1:0);let s=[0,.05,.1,.16][kv]||0;
+function homeBonus(p,h){if(!h||DB(h).kind!=='house')return 0;const ai=p.apt||0,kv=(ai?h.kue2:h.kue)||(h.type==='gutshaus'&&!ai?1:0);let s=[0,.05,.1,.16][kv]||0;
  const pets=petsOf(h,ai).length;if(p.kid&&typeof CKG!=='undefined'&&CKG.has(p.id))s+=.05*spzSum('kid');s+=Math.min(2,pets)*(p.kid?.08:.05);return s}
 
 // ---------- Besuch zum Abendessen ----------
 function dinnerDay(day){S.dinner=(S.dinner||[]).filter(d=>d.day>=day);if(S.dinner.some(d=>d.day===day))return;
- for(const h of S.b){if(BT[h.type].kind!=='house'||!built(h)||!h.ent)continue;for(let ai=0;ai<aptCaps(h).length;ai++){const m=aptMem(h,ai);if(!m.length)continue;const it=(ai?h.items2:h.items)||{};if(!it.tisch)continue;
+ for(const h of S.b){if(DB(h).kind!=='house'||!built(h)||!h.ent)continue;for(let ai=0;ai<aptCaps(h).length;ai++){const m=aptMem(h,ai);if(!m.length)continue;const it=(ai?h.items2:h.items)||{};if(!it.tisch)continue;
   const tz=(ai?h.tsz2:h.tsz)||0;if(rnd()>.06+.05*tz)continue;const seats=TSZ[tz][2],host=m.find(p=>!p.kid&&!p.sick);if(!host)continue;
   const fr=(host.friends||[]).map(id=>S.p.find(q=>q.id===id)).filter(q=>q&&q.home&&!(q.home===h.id&&(q.apt||0)===ai)&&!q.sick&&!S.dinner.some(d=>d.day===day&&(d.g.includes(q.id)||d.host===q.id)));
   const fam=S.p.filter(q=>!q.kid&&q.home&&!(q.home===h.id&&(q.apt||0)===ai)&&kin(q,host)&&!q.sick);const pool=fr.length?fr:fam;if(!pool.length)continue;const f=pick(pool);
@@ -42,7 +42,7 @@ function rentAlloc(){let need=rentTotal();const m=new Map();for(const f of horse
 const rentedFrom=f=>rentAlloc().get(f.id)||0;
 const RENTFEE=.8,RENTBOOST=.07;
 function rentDay(){let over=rentTotal()-horseFarms().reduce((s,f)=>s+farmHorses(f),0);
- if(over>0)for(const b of S.b){if(over<=0)break;if(b.rent){const k=Math.min(b.rent,over);b.rent-=k;over-=k;news(`${BT[b.type].n}: ${k===1?'Ein geliehenes Pferd fehlt':k+' geliehene Pferde fehlen'} jetzt, es gibt nicht mehr genug Pferde auf den Höfen.`)}}
+ if(over>0)for(const b of S.b){if(over<=0)break;if(b.rent){const k=Math.min(b.rent,over);b.rent-=k;over-=k;news(`${DB(b).n}: ${k===1?'Ein geliehenes Pferd fehlt':k+' geliehene Pferde fehlen'} jetzt, es gibt nicht mehr genug Pferde auf den Höfen.`)}}
  const al=rentAlloc(),tot=rentTotal();if(!tot)return;let fee=0;
  for(const b of S.b){if(!b.rent||!built(b))continue;const f=b.rent*RENTFEE;b.pend=Math.max(0,(b.pend||0)-f);fee+=f}
  for(const[fid,n]of al){const f=byId(fid);if(f)f.pend=(f.pend||0)+fee*n/tot}}

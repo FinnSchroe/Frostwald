@@ -1,4 +1,4 @@
-function drawBldg(c,type,v,cx,cy,lit,L,t,det,smoke,face,dec){dec=dec||0;const P=isoP(cx,cy);c._smk=smoke&&!dec?smoke:null;
+function drawBldg(c,type,v,cx,cy,lit,L,t,det,smoke,face,dec,rot){dec=dec||0;rot=rot||0;const P=isoP(cx,cy);c._smk=smoke&&!dec?smoke:null;
  if(type==='dorfplatz'){drawPlaza(c,P,t,lit,L,det);return}
  if(type==='eislauf'){drawRink(c,P,t,lit,L);return}
  if(type==='laterne'){lantern(c,cx,cy,lit,L);return}
@@ -6,8 +6,9 @@ function drawBldg(c,type,v,cx,cy,lit,L,t,det,smoke,face,dec){dec=dec||0;const P=
  if(type==='rennbahn'){drawTrack(c,null,cx,cy,t);return}
  if(type==='friedhof'){drawFriedhof(c,null,cx,cy,t);return}
  if(type==='biergarten'){drawBier(c,P,t,lit,L);return}if(type==='steg'){drawSteg(c,null,cx,cy,t);return}if(type==='leuchtturm'){drawLighthouse(c,cx,cy,t,lit,L);return}if(type==='spielplatz'){drawPlay(c,P,t);return}if(type==='hackplatz'){drawHack(c,P,t);return}if(type==='rodelhang'){drawRodel(c,P,t);return}if(type==='stockbahn'){drawStock(c,P,t);return}
- const s=specOf(c,type,v,face,t,lit,L);if(!s)return;const post=s.post;if(post)s.post=(QL,QR)=>post(QL,QR,c,P);
- bodyB(c,P,s,lit,L,det,smoke,dec)}
+ withRot(rot,face==='B',()=>{const P=isoP(cx,cy),fc=rot&1?(face==='R'?'L':'R'):face;const s=specOf(c,type,v,fc,t,lit,L);if(!s)return;const post=s.post;if(post)s.post=(QL,QR)=>post(QL,QR,c,P);
+ bodyB(c,P,s,lit,L,det,smoke,dec)})}
+function withRot(rot,nod,fn){rot=rot||0;if(!rot&&!nod)return fn();const m=MIRV,nd=NODOOR;if(rot&1)MIRV=-MIRV;if(nod)NODOOR=true;try{return fn()}finally{MIRV=m;NODOOR=nd}}
 function drawPlaza(c,P,t,lit,L,det){const SN=SNO();
  const TE=typeof tempActive==='function'&&tempActive();if(TE)tempDraw(c,P,t,lit,L,TE.id);
  cyl(c,...P(0,0,0),11,9,'#9a94a0',SN?'#5a7aa8':'#4f8fc4');el(c,...P(0,0,9),8,4,SN?'#f6f9fe':'#6aa6d6',false);for(const a of[-.22,.22]){const p=P(a,a*-1,9);ln(c,p,[p[0],p[1]-20],OUT,LW*2.2);ln(c,p,[p[0],p[1]-20],'#8a5236',LW)}

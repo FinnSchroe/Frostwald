@@ -1,4 +1,38 @@
-const I18N_B=`Wähle bis zu 5 Erwachsene. Sie verlassen|Choose up to 5 adults. They leave
+const I18N_B=`Vitrine|Display cabinet
+Vorhänge|Curtains
+Wandschmuck|Wall decoration
+Was zurückgelegt wird, kommt nicht in die Kasse, sondern wartet auf den nächsten Markttag am Dorfplatz. Dort bringt es 40 % mehr|What is set aside doesn't go into the till but waits for the next market day on the square. There it fetches 40 % more
+Wassermühle|Water mill
+Weberei|Weaving mill
+Weberin|Weaver
+Weber|Weaver
+Webstühle für Tuch. Mit einer Schäferei besser|Looms for cloth. Better with a sheep farm
+Webteppich|Woven rug
+Weide mit Zaun. Tiere vom Hof oder der Schäferei grasen hier, wenn sie nah genug ist|Fenced pasture. Animals from the farm or sheep farm graze here if it's close enough
+Weihnachtsfest|Christmas
+Weiler|Hamlet
+Weiter|Continue
+Wem Freunde wichtig sind, der verträgt mit zwei Freunden einen halben Arbeitstag mehr. Wem Familie wichtig ist, dem hilft ein Partner|Those who value friends cope with more work once they have two friends. Those who value family are helped by a partner
+Wer hier übt, kommt an Werktagen abends von 17:30 bis 19:30 Uhr und wird langsam besser, aber nur bis an sein Talent heran. Das Alter zählt mit: Am besten ist man zwischen|Trainees come on workday evenings from 5:30 to 7:30 pm and slowly improve, but only up to their talent. Age matters too: people are best between the ages of
+Wer seinen Stil zu Hause wiederfindet, verträgt mehr Arbeit: 4 passende Stücke bringen +0,3 Arbeitstage. Zusammen mit Betten, Traumberuf, Familie oder Freunden geht es bis zu einem fünften Tag. Feinere Stile brauchen erst die passenden Handwerker im Dorf|People who find their style at home cope with more work: 4 matching pieces give +0.3 workdays. Together with beds, a dream job, family or friends this adds up to a fifth day. Finer styles first need the right craftsmen in the village
+Wertung|Standings
+Wettkämpfe|Contests
+Wettkampf|Contest
+Wichtig|Important
+Wieder aufbauen|Rebuild
+Wieder eröffnen|Reopen
+Wieder möglich in|Possible again in
+Wiederaufbau|rebuild
+Willkommen in|Welcome to
+Willkommen zurück|Welcome back
+Winterfest|Winter festival
+Wirklich abreißen|Really demolish
+Wochen bezahlt|weeks
+Wochen schließen|weeks
+Wohnen|Housing
+Wohnhaus für|Home for
+Wolle|wool
+Wähle bis zu 5 Erwachsene. Sie verlassen|Choose up to 5 adults. They leave
 Wähle mindestens eine Person|Choose at least one person
 Ziegenmilch|goat's milk
 Ziege|Goat
@@ -682,21 +716,4 @@ Schaufenster|Shop window
 Lieferwagen|Delivery cart
 Bessere Meißel|Better chisels
 Steinlager|Stone yard
-Grubenlampen|Pit lamps
-Hebekran|Lifting crane
-Neue Kupferkessel|New copper kettles
-Fasskeller|Barrel cellar
-Eigenes Festbier|House festival beer
-Bessere Webstühle|Better looms
-Garnlager|Yarn store
-Spinnrad|Spinning wheel
-Neue Schiefertafeln|New slates
-Bücherschrank|Bookcase
-Lehrerzimmer|Staff room
-Bessere Instrumente|Better instruments
-Arzneischrank|Medicine cabinet
-Krankenzimmer|Sickroom
-Waagen und Mörser|Scales and mortars
-Kräuterschrank|Herb cabinet
-Labor|Laboratory
-Postsäcke und Stempel|Mail bags and stamps`;
+Grubenlampen|Pit lamps`;

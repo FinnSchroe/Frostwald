@@ -1,6 +1,6 @@
 // ---------- Leben im Dorf: Wohnungen, Familien, Schwangerschaft, Streit, Ansehen ----------
 const APTS={kate:[3],bauernhaus:[4],fachwerk:[4,4],gutshaus:[9]};
-const aptCaps=h=>h.type==='gutshaus'&&h.split?[5,4]:(APTS[h.type]||[BT[h.type].cap]);
+const aptCaps=h=>h.type==='gutshaus'&&h.split?[5,4]:(APTS[h.type]||[DB(h).cap]);
 const aptMem=(h,i)=>S.p.filter(p=>p.home===h.id&&(p.apt||0)===i);
 const aptLoad=(h,i)=>{const m=aptMem(h,i);return m.length+m.filter(q=>q.preg||q.wish&&!q.preg).length};
 const hhOf=p=>S.p.filter(q=>q.home===p.home&&(q.apt||0)===(p.apt||0));
@@ -29,7 +29,7 @@ function kidNote(f){const ks=f.filter(p=>p.kid&&ageFr(p)<10);if(!ks.length)retur
  news(`Familie ${f[0].sur} hat ${ks.length===1?'ein kleines Kind':'kleine Kinder'} (${ks.map(k=>k.first).join(', ')}). ${op?`In ${op===1?'einer Kindergruppe ist':op+' Kindergruppen sind'} noch Platz.`:'Eine Kindergruppe hilft beim Aufpassen.'} (Leute → Kinder)`)}
 
 // Zuzug: Fremde kommen nur auf Auftrag (Single oder Familie suchen). Von selbst ziehen nur Leute von der Warteliste um.
-function zuzug(avg){for(const h of S.b){if(BT[h.type].kind!=='house'||!built(h)||!h.moved)continue;const cs=aptCaps(h);
+function zuzug(avg){for(const h of S.b){if(DB(h).kind!=='house'||!built(h)||!h.moved||h.dec)continue;const cs=aptCaps(h);
  for(let i=0;i<cs.length;i++){if(aptMem(h,i).length||(h.ord&&h.ord[i]))continue;if(wlMove(h,i))return}}}
 
 // Warteliste für größere oder kleinere Wohnungen
@@ -39,33 +39,33 @@ const singleOK=(h,i)=>h.type==='kate'||i>0&&(h.want||[])[i]==='single'||!!(h.ord
 function wlMove(h,i){if(!S.wl||!S.wl.length)return false;const cap=aptCaps(h)[i];
  for(const e of[...S.wl].filter(e=>e.pid).sort((a,b)=>wlScore(b)-wlScore(a))){const p=S.p.find(q=>q.id===e.pid);if(!p||p.kid){S.wl=S.wl.filter(x=>x!==e);continue}if(!singleOK(h,i))break;
   const pt=p.partner&&S.p.find(q=>q.id===p.partner&&q.home===p.home&&(q.apt||0)===(p.apt||0)),mv=pt?[p,pt]:[p];if(mv.length>cap)continue;for(const q of mv){q.home=h.id;q.apt=i;q.wantOwn=0}S.wl=S.wl.filter(x=>x!==e);ensureBeds();
-  news(`${mv.map(q=>q.first).join(' und ')} ${mv.length>1?'ziehen':'zieht'} in ${h.type==='kate'?'eine eigene Kate':'die freie Wohnung im '+BT[h.type].n}.`);return true}
+  news(`${mv.map(q=>q.first).join(' und ')} ${mv.length>1?'ziehen':'zieht'} in ${h.type==='kate'?'eine eigene Kate':'die freie Wohnung im '+DB(h).n}.`);return true}
  for(const e of[...S.wl].filter(e=>!e.pid).sort((a,b)=>wlScore(b)-wlScore(a))){if(i>0&&(h.want||[])[i]==='single')break;const m0=S.p.find(p=>p.fam===e.fam&&!p.kid);if(!m0){S.wl=S.wl.filter(x=>x!==e);continue}
   const oh=byId(m0.home),oi=m0.apt||0;if(!oh||oh===h&&oi===i)continue;const oc=aptCaps(oh)[oi]||0,mv=hhOf(m0);
   if(mv.length+mv.filter(q=>q.preg).length>cap||e.dir==='up'&&cap<=oc||e.dir==='down'&&cap>=oc)continue;
   for(const p of mv){p.home=h.id;p.apt=i}S.wl=S.wl.filter(x=>x!==e);ensureBeds();
-  news(`Familie ${m0.sur} zieht in ${e.dir==='up'?'ein größeres':'ein kleineres'} Zuhause (${BT[h.type].n}).`);press(`Umzug: Familie ${m0.sur}`,`Familie ${m0.sur} hat ${e.dir==='up'?'endlich mehr Platz':'sich verkleinert'}. Die alte Wohnung wird frei.`);return true}
+  news(`Familie ${m0.sur} zieht in ${e.dir==='up'?'ein größeres':'ein kleineres'} Zuhause (${DB(h).n}).`);press(`Umzug: Familie ${m0.sur}`,`Familie ${m0.sur} hat ${e.dir==='up'?'endlich mehr Platz':'sich verkleinert'}. Die alte Wohnung wird frei.`);return true}
  return false}
 function wlAuto(){S.wl=S.wl||[];const W=curW();
  for(const p of S.p){if(p.kid||isTeen(p)||p.partner||ageOf(p)<19||ageOf(p)>50||S.wl.some(e=>e.pid===p.id))continue;const hh=hhOf(p),cpl=hh.some(q=>q!==p&&q.partner&&hh.some(r=>r.id===q.partner));if(!cpl)continue;
   if(!p.wantOwn&&!(p.native&&ageOf(p)<36&&rnd()<.03))continue;S.wl.push({pid:p.id,fam:p.fam,dir:'own',since:W});p.wantOwn=1;news(`${pName(p)} möchte ein eigenes Zuhause und steht jetzt auf der Warteliste (Kate oder Wohnung für Alleinstehende).`)}
- S.wl=S.wl.filter(e=>!e.pid||S.p.some(q=>q.id===e.pid&&!q.kid&&hhOf(q).some(r=>r!==q&&r.partner&&r.id!==q.partner)));for(const h of S.b){if(BT[h.type].kind!=='house'||!built(h))continue;aptCaps(h).forEach((cap,i)=>{const m=aptMem(h,i),ad=m.filter(p=>!p.kid);if(!ad.length)return;const fam=ad[0].fam;if(S.wl.some(e=>e.fam===fam&&!e.pid))return;
+ S.wl=S.wl.filter(e=>!e.pid||S.p.some(q=>q.id===e.pid&&!q.kid&&hhOf(q).some(r=>r!==q&&r.partner&&r.id!==q.partner)));for(const h of S.b){if(DB(h).kind!=='house'||!built(h))continue;aptCaps(h).forEach((cap,i)=>{const m=aptMem(h,i),ad=m.filter(p=>!p.kid);if(!ad.length)return;const fam=ad[0].fam;if(S.wl.some(e=>e.fam===fam&&!e.pid))return;
   if(m.length>=cap&&m.some(p=>p.kid))S.wl.push({fam,dir:'up',since:W});else if(cap>=5&&m.length<=Math.floor(cap/3)&&ad.every(p=>ageOf(p)>=55))S.wl.push({fam,dir:'down',since:W})})}}
 const wlBumpCost=()=>Math.round(60*priceI());
 
 // Aufträge für leere Wohnungen: Single oder Familie suchen. Nach ein paar Wochen kommt jemand, manchmal nur mit Umzugshilfe.
 const ordSize=(h,i,k)=>k==='single'?1:Math.min(4,aptCaps(h)[i]||3);
-function orderStart(h,i,k){h.ord=h.ord||{};const g=gNow(),d=i>0?(14+rnd()*42)*24:(1+rnd()*13)*24;h.ord[i]={k,at:g+d,until:Math.floor((g+d)/168)};news(`Für ${BT[h.type].n}${aptCaps(h).length>1?(i?' (oben)':' (unten)'):''} wird ${k==='single'?'eine alleinstehende Person':'eine Familie'} gesucht. Die Anzeige hängt im Kreisblatt.`)}
-function orderTick(W){const GG=S.simGh!=null?S.simGh:gNow();for(const h of S.b){if(!h.ord)continue;for(const k of Object.keys(h.ord)){const i=+k,o=h.ord[k];if(aptMem(h,i).length||!built(h)){delete h.ord[k];continue}
-  if(o.offer){if(W>=o.offer.until){delete h.ord[k];news(`Das Umzugsangebot für ${BT[h.type].n} ist verfallen.`)}continue}
+function orderStart(h,i,k){h.ord=h.ord||{};const g=gNow(),d=i>0?(14+rnd()*42)*24:(1+rnd()*13)*24;h.ord[i]={k,at:g+d,until:Math.floor((g+d)/168)};news(`Für ${DB(h).n}${aptCaps(h).length>1?(i?' (oben)':' (unten)'):''} wird ${k==='single'?'eine alleinstehende Person':'eine Familie'} gesucht. Die Anzeige hängt im Kreisblatt.`)}
+function orderTick(W){const GG=S.simGh!=null?S.simGh:gNow();for(const h of S.b){if(!h.ord)continue;for(const k of Object.keys(h.ord)){const i=+k,o=h.ord[k];if(aptMem(h,i).length||!built(h)||h.dec){delete h.ord[k];continue}
+  if(o.offer){if(W>=o.offer.until){delete h.ord[k];news(`Das Umzugsangebot für ${DB(h).n} ist verfallen.`)}continue}
   if(o.at!=null?GG<o.at:W<o.until)continue;if(pop()+pregCount()+ordSize(h,i,o.k)>vMax()){o.at=GG+7*24;o.until=W+1;continue}const r=rnd();
   if(r<.6){delete h.ord[k];orderArrive(h,i,o.k)}
-  else if(r<.9){o.offer={price:Math.round((o.k==='single'?25+rnd()*35:50+rnd()*90)*priceI()),until:W+4};news(`${o.k==='single'?'Jemand':'Eine Familie'} würde in ${BT[h.type].n} ziehen, wenn das Dorf beim Umzug hilft (${o.offer.price} Punkte).`);toast('Ein Umzugsangebot wartet (Leute → Gemeinde → Leerstand).')}
-  else{o.at=GG+(7+rnd()*14)*24;o.until=Math.floor(o.at/168);news(`Für ${BT[h.type].n} hat sich noch niemand gemeldet. Die Anzeige läuft weiter.`)}}}}
+  else if(r<.9){o.offer={price:Math.round((o.k==='single'?25+rnd()*35:50+rnd()*90)*priceI()),until:W+4};news(`${o.k==='single'?'Jemand':'Eine Familie'} würde in ${DB(h).n} ziehen, wenn das Dorf beim Umzug hilft (${o.offer.price} Punkte).`);toast('Ein Umzugsangebot wartet (Leute → Gemeinde → Leerstand).')}
+  else{o.at=GG+(7+rnd()*14)*24;o.until=Math.floor(o.at/168);news(`Für ${DB(h).n} hat sich noch niemand gemeldet. Die Anzeige läuft weiter.`)}}}}
 function orderArrive(h,i,k){const src=aptCaps(h).length>1?aptMem(h,1-i).filter(p=>!p.kid)[0]:null,sg=k==='single',relv=src&&rnd()<.5;const f=family3(h,i,{clans:relv?src.clans:null,single:sg,famOnly:!sg,cap:aptCaps(h)[i]});
  if(relv){const kk=pick(['cousin','cousin','neffe','onkel']);f.filter(p=>!p.kid)[0].rel={id:src.id,k:kk};news(`${f[0].first} ${f[0].sur} ist mit ${pName(src)} verwandt.`)}
  else if(src){const ad=aptMem(h,1-i).filter(p=>!p.kid);for(const a of f.filter(p=>!p.kid))for(const b of ad){if(!a.friends.includes(b.id))a.friends.push(b.id);if(!b.friends.includes(a.id))b.friends.push(a.id)}news(`${f[0].first} ${f[0].sur} ist mit Familie ${src.sur} befreundet.`)}
- if(sg){news(`${pName(f[0])} zieht ins ${BT[h.type].n}.`);toast(`Neu im Dorf: ${pName(f[0])}`)}else{news(`Neue Nachbarn: Familie ${f[0].sur} zieht ins ${BT[h.type].n} (${f.length} Personen).`);toast(`Neue Nachbarn: Familie ${f[0].sur}`);kidNote(f)}}
+ if(sg){news(`${pName(f[0])} zieht ins ${DB(h).n}.`);toast(`Neu im Dorf: ${pName(f[0])}`)}else{news(`Neue Nachbarn: Familie ${f[0].sur} zieht ins ${DB(h).n} (${f.length} Personen).`);toast(`Neue Nachbarn: Familie ${f[0].sur}`);kidNote(f)}}
 // alte Spielstände: Briefe/Angebote der 2. Wohnung übernehmen
 function ordFix(){for(const h of S.b){if(h.rec){h.ord=h.ord||{};h.ord[h.rec.i]={k:(h.want||[])[h.rec.i]==='single'?'single':'fam',until:h.rec.until};h.rec=null}
  if(h.offer){h.ord=h.ord||{};h.ord[h.offer.i]={k:(h.want||[])[h.offer.i]==='single'?'single':'fam',until:0,offer:{price:h.offer.price,until:h.offer.until}};h.offer=null}}}
@@ -77,10 +77,10 @@ function wgWeek(){const W=curW();
   const pt=p.partner&&S.p.find(q=>q.id===p.partner);if(pt&&pt.home===p.home&&(pt.apt||0)===(p.apt||0)&&!m.partner){m.wg=null;p.wg=null;m.wantOwn=1;S.wl=S.wl||[];if(!S.wl.some(e=>e.pid===m.id))S.wl.push({pid:m.id,fam:m.fam,dir:'own',since:W});news(`Die WG löst sich auf: ${p.first} lebt jetzt mit ${pt.first} zusammen, ${m.first} sucht ein eigenes Zuhause.`)}}
  const free=q=>q&&!q.kid&&!isTeen(q)&&!q.partner&&!q.wg&&ageOf(q)>=19&&ageOf(q)<=45&&!S.p.some(r=>r.kid&&r.home===q.home&&(r.apt||0)===(q.apt||0)&&hhOf(q).filter(x=>!x.kid).length===1);
  for(const a of S.p){if(!free(a)||rnd()>.012)continue;const ha=byId(a.home);if(!ha||hhOf(a).length!==1||(aptCaps(ha)[a.apt||0]||0)<2||ha.ord&&ha.ord[a.apt||0])continue;
-  if(rnd()<.3&&pop()+pregCount()+1<=vMax()){const f=family3(ha,a.apt||0,{single:true}),b=f[0];b.friends.push(a.id);a.friends.push(b.id);a.wg=b.id;b.wg=a.id;news(`${b.first} ${b.sur}, ${b.sex==='f'?'eine alte Freundin':'ein alter Freund'} von ${a.first} aus einem anderen Dorf, zieht als WG mit ins ${BT[ha.type].n}.`);return}
+  if(rnd()<.3&&pop()+pregCount()+1<=vMax()){const f=family3(ha,a.apt||0,{single:true}),b=f[0];b.friends.push(a.id);a.friends.push(b.id);a.wg=b.id;b.wg=a.id;news(`${b.first} ${b.sur}, ${b.sex==='f'?'eine alte Freundin':'ein alter Freund'} von ${a.first} aus einem anderen Dorf, zieht als WG mit ins ${DB(ha).n}.`);return}
   const fr=(a.friends||[]).map(id=>S.p.find(q=>q.id===id)).filter(q=>free(q)&&q.home!==a.home&&Math.abs(ageOf(q)-ageOf(a))<=12&&(hhOf(q).length===1||q.wantOwn));if(!fr.length)continue;const b=pick(fr);
   const oh=byId(b.home);b.home=ha.id;b.apt=a.apt||0;b.wantOwn=0;a.wg=b.id;b.wg=a.id;S.wl=(S.wl||[]).filter(e=>e.pid!==b.id&&e.pid!==a.id);ensureBeds();
-  news(`${a.first} und ${b.first} ziehen als WG zusammen (${BT[ha.type].n}).${oh&&!S.p.some(q=>q.home===oh.id)?` ${BT[oh.type].n} steht jetzt leer.`:''}`);return}}
+  news(`${a.first} und ${b.first} ziehen als WG zusammen (${DB(ha).n}).${oh&&!S.p.some(q=>q.home===oh.id)?` ${DB(oh).n} steht jetzt leer.`:''}`);return}}
 
 // Schwangerschaft & Geburt
 function pregWeek(W){const ar=arztOn();
@@ -105,9 +105,9 @@ function fixOrphans(){for(const k of S.p){if(!(k.kid||isTeen(k)))continue;if(hhO
 
 // Ansehen
 function statusOf(p){if(p.kid)return 0;let s=Math.min(15,p.friends.length*3);s+=Math.min(20,Math.max(0,...DISCK.map(k=>abil(p,k)))/5);s+=Math.min(15,(p.wins||0)*5);
- const b=p.job&&byId(p.job);if(b&&BT[b.type].qual)s+=8;if(S.b.some(x=>x.ffam===p.fam&&built(x)))s+=15;if(S.mayor===p.id)s+=20;else if((S.council||[]).includes(p.id))s+=10;
+ const b=p.job&&byId(p.job);if(b&&DB(b).qual)s+=8;if(S.b.some(x=>x.ffam===p.fam&&built(x)))s+=15;if(S.mayor===p.id)s+=20;else if((S.council||[]).includes(p.id))s+=10;
  const h=byId(p.home);if(h)s+={kate:0,bauernhaus:4,fachwerk:7,gutshaus:12}[h.type]||0;return Math.round(Math.min(100,s))}
-function setFounder(b,p){if(b&&!b.founder&&BT[b.type].kind==='work'){b.founder=p.id;b.ffam=p.fam;b.fname=pName(p);news(`${pName(p)} gründet ${BT[b.type].n} und führt sie mit der Familie.`);press(`Neu gegründet: ${BT[b.type].n}`,`${pName(p)} führt den Betrieb. Die Familie ${p.sur} gewinnt an Ansehen.`)}}
+function setFounder(b,p){if(b&&!b.founder&&DB(b).kind==='work'){b.founder=p.id;b.ffam=p.fam;b.fname=pName(p);news(`${pName(p)} gründet ${DB(b).n} und führt sie mit der Familie.`);press(`Neu gegründet: ${DB(b).n}`,`${pName(p)} führt den Betrieb. Die Familie ${p.sur} gewinnt an Ansehen.`)}}
 
 // Streit: selten, legt sich immer wieder
 const FIGHT={kollegen:{h:'Streit in der Werkstatt',w:['wer die schwere Arbeit machen muss','ein verliehenes Werkzeug, das kaputt zurückkam','zu lange Pausen','einen Fehler, den keiner gewesen sein will','den besten Platz am Fenster','den Lohn','wer morgens zuerst aufschließt','ein verschwundenes Butterbrot','ungleich verteiltes Lob vom Chef','ein Schimpfwort, das gefallen sein soll']},

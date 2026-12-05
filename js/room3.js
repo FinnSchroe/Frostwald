@@ -30,7 +30,7 @@ function furnSpots(b,hr,it){const pos=b[IK()[1]]||{},P=sl=>pos[sl]||DEFPOS[sl],o
 let UPREV=null;
 const KUE=[['Kochnische',0,'Ein gemauerter Herd mit Kessel. Gehört zu jedem Haus.'],['Sparherd',30,'Eiserner Herd mit Backofen. Kochen geht schneller, die Familie ist etwas zufriedener.',null],['Küchenherd mit Wasserschiff',70,'Gekachelter Herd mit Kupferkessel für warmes Wasser.','schmiede'],['Große Küche',140,'Großer Herd, Kupfertöpfe an der Wand, Platz für Festessen.','schreiner']];
 const TSZ=[['Kleiner Tisch',0,4],['Großer Tisch',30,6],['Lange Tafel',60,8,'schreiner']];
-const herdHere=b=>BT[b.type].kind==='house'&&RV!=='kueche'&&RV!=='kammer'&&!(b.type==='gutshaus'&&RV!=='oben');
+const herdHere=b=>DB(b).kind==='house'&&RV!=='kueche'&&RV!=='kammer'&&!(b.type==='gutshaus'&&RV!=='oben');
 const aptKey=(b,k)=>IK()[0]==='items2'?k+'2':k;
 function kueOf(b,ai){const k=ai==null?aptKey(b,'kue'):(ai?'kue2':'kue');if(UPREV&&UPREV.b===b.id&&UPREV.k===k)return UPREV.v;return b[k]||0}
 function tszOf(b,ai){const k=ai==null?aptKey(b,'tsz'):(ai?'tsz2':'tsz');if(UPREV&&UPREV.b===b.id&&UPREV.k===k)return UPREV.v;return b[k]||0}
@@ -53,7 +53,7 @@ function drawHerd(c,Rs,B,u,t,L,lv,n,legs){const hr=gNow()%24,fire=hr>=5.5&&hr<8|
 
 // Mehrere Zimmer gleichzeitig: jedes Zimmer bekommt ein eigenes Feld, das aktive ist gelb umrandet
 let RPANELS=null;
-function drawRooms(c,w,h,b,t,mode){const rs=BT[b.type].kind==='house'&&typeof roomsOf==='function'&&roomsOf(b);
+function drawRooms(c,w,h,b,t,mode){const rs=DB(b).kind==='house'&&typeof roomsOf==='function'&&roomsOf(b);
  if(!rs||rs.length<2){RPANELS=null;drawRoom(c,w,h,b,t,mode);return}
  if(!rs.some(r=>r[0]===RVIEW))RVIEW=rs[0][0];const act=RVIEW,n=rs.length;RACT=act;
  const lay=n===2?[[0,0,1,.5],[0,.5,1,.5]]:n===3?[[0,0,.5,.5],[.5,0,.5,.5],[0,.5,1,.5]]:[[0,0,.5,.5],[.5,0,.5,.5],[0,.5,.5,.5],[.5,.5,.5,.5]];

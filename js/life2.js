@@ -1,7 +1,7 @@
 const fightMul=b=>{let m=1;for(const f of S.fights||[])if(f.ctx==='kollegen'&&f.job===b.id)m*=1-.06*f.str;return m};
 
 // Platzangebot macht Familien zufriedener
-function spaceBonus(p){const h=byId(p.home);if(!h)return 0;const cap=aptCaps(h)[p.apt||0]||BT[h.type].cap,n=aptMem(h,p.apt||0).length||1,r=cap/n;return r>=2?.4:r>=1.5?.25:r>=1.2?.1:0}
+function spaceBonus(p){const h=byId(p.home);if(!h)return 0;const cap=aptCaps(h)[p.apt||0]||DB(h).cap,n=aptMem(h,p.apt||0).length||1,r=cap/n;return r>=2?.4:r>=1.5?.25:r>=1.2?.1:0}
 
 // Zeitweise Attraktionen auf dem Dorfplatz
 const TEMPEV=[{id:'eisbahn',n:'Eisbahn auf dem Dorfplatz',s:[0],p:60,h:3,an:'dance',d:'Der Platz wird geflutet und friert zu. Zwei Wochen Schlittschuhlaufen bei Laternenlicht.'},
@@ -14,7 +14,7 @@ function startTemp(id){const e=TEMPEV.find(x=>x.id===id);if(!e||!plazaB()||tempA
 function tempDay(){const e=tempActive();if(!e)return;for(const p of S.p)p.sat=clamp(p.sat+.5,0,100);for(let k=0;k<2;k++)tryFriend(.4,'auf dem Dorfplatz')}
 
 // Was macht jemand gerade?
-function doingOf(p){const a=A.get(p.id),g=gNow(),h=g%24;if(!a)return'';const k=a.key||'';if(k.startsWith('br')||k.startsWith('ab')){const b=byId(+k.slice(2)),kg=b&&b.type==='kindergarten',br=k.startsWith('br');return p.kid?(br?(kg?'wird in den Kindergarten gebracht':'wird zur Schule gebracht'):'wartet darauf, abgeholt zu werden'):(br?(kg?'bringt die Kinder in den Kindergarten':'bringt die Kinder zur Schule'):(kg?'holt die Kinder vom Kindergarten ab':'holt die Kinder von der Schule ab'))}if(k.startsWith('gv'))return a.path&&a.path.length>1?'geht zum Friedhof':`besucht das Grab von ${p.mourn?p.mourn.n:'Angehörigen'}`;if(k.startsWith('cy'))return a.path&&a.path.length>1?'geht nach Hause zu den Kindern':'passt auf die Kinder der Kindergruppe auf';{const dt=!p.sick&&!(a.path&&a.path.length>1)&&(k.startsWith('v')||k.startsWith('h'))&&dinnerTxt(p,g);if(dt)return dt}if(mschutz(p)&&k.startsWith('h')&&h>=7&&h<17)return p.preg?'ist im Mutterschutz und schont sich':'ist im Mutterschutz beim Baby';if(a.path&&a.path.length>1)return k.startsWith('w')?'ist auf dem Weg zur Arbeit':k.startsWith('h')?'ist auf dem Heimweg':'ist unterwegs';const B=id=>{const b=byId(+id);return b?BT[b.type].n:''};
+function doingOf(p){const a=A.get(p.id),g=gNow(),h=g%24;if(!a)return'';const k=a.key||'';if(k.startsWith('br')||k.startsWith('ab')){const b=byId(+k.slice(2)),kg=b&&b.type==='kindergarten',br=k.startsWith('br');return p.kid?(br?(kg?'wird in den Kindergarten gebracht':'wird zur Schule gebracht'):'wartet darauf, abgeholt zu werden'):(br?(kg?'bringt die Kinder in den Kindergarten':'bringt die Kinder zur Schule'):(kg?'holt die Kinder vom Kindergarten ab':'holt die Kinder von der Schule ab'))}if(k.startsWith('gv'))return a.path&&a.path.length>1?'geht zum Friedhof':`besucht das Grab von ${p.mourn?p.mourn.n:'Angehörigen'}`;if(k.startsWith('cy'))return a.path&&a.path.length>1?'geht nach Hause zu den Kindern':'passt auf die Kinder der Kindergruppe auf';{const dt=!p.sick&&!(a.path&&a.path.length>1)&&(k.startsWith('v')||k.startsWith('h'))&&dinnerTxt(p,g);if(dt)return dt}if(mschutz(p)&&k.startsWith('h')&&h>=7&&h<17)return p.preg?'ist im Mutterschutz und schont sich':'ist im Mutterschutz beim Baby';if(a.path&&a.path.length>1)return k.startsWith('w')?'ist auf dem Weg zur Arbeit':k.startsWith('h')?'ist auf dem Heimweg':'ist unterwegs';const B=id=>{const b=byId(+id);return b?DB(b).n:''};
  if(p.sick)return'liegt krank im Bett';if(k.startsWith('fest'))return'feiert auf dem Dorfplatz';if(k.startsWith('kg'))return'ist im Kindergarten';if(k.startsWith('play'))return(+k.slice(4)&&+k.slice(4)!==p.home)?'spielt in der Kindergruppe':'spielt draußen';if(k.startsWith('pl'))return'spielt auf dem Spielplatz';if(k.startsWith('vk'))return'spielt bei Freunden im Garten';if(k.startsWith('k'))return'ist in der Kirche';if(k.startsWith('y'))return'sitzt draußen im Garten';
  {const P=S.party;if(P&&k==='v'+P.h){const ho=S.p.find(q=>q.id===P.p);if(ho)return`feiert Geburtstag bei ${ho.first}`}}if(k.startsWith('w'))return`arbeitet: ${B(k.slice(1))}`;if(k==='s')return p.kid?'ist in der Schule':'lernt in der Schule';
  if(k.startsWith('tp'))return'vergnügt sich auf dem Dorfplatz';if(k.startsWith('t'))return`trainiert: ${B(k.slice(1))}`;if(k.startsWith('v')){const b=byId(+k.slice(1)),o=b&&S.p.find(q=>q.home===b.id&&!q.kid);return`besucht ${o?o.first:'Freunde'}`}
@@ -43,7 +43,7 @@ function fieldWeek(W){for(const f of S.b){if(f.type!=='feld'||!built(f))continue
 
 // ---------- Wo sich Leute am Ziel bewegen ----------
 const SPOTC=new Map();
-function ringTiles(b,r){const d=BT[b.type],o=[];for(let y=b.y-r;y<b.y+d.h+r;y++)for(let x=b.x-r;x<b.x+d.w+r;x++){if(!inMap(x,y))continue;const i=ix(x,y);if(OCC[i]||ELEV[i]||WET(i)||TREE[i]===4)continue;o.push(i)}return o}
+function ringTiles(b,r){const d=DB(b),o=[];for(let y=b.y-r;y<b.y+d.h+r;y++)for(let x=b.x-r;x<b.x+d.w+r;x++){if(!inMap(x,y))continue;const i=ix(x,y);if(OCC[i]||ELEV[i]||WET(i)||TREE[i]===4)continue;o.push(i)}return o}
 function workSpots(b){const key=b.id+':'+netVer+':'+S.b.length+':'+(b.yard||[]).length;const c=SPOTC.get(b.id);if(c&&c.k===key)return c.s;let s=[];
  if(b.type==='ackerhof')for(const f of fieldsOf(b))for(let j=0;j<3;j++)for(let i=0;i<3;i++)s.push([f.x+i+.5,f.y+j+.5]);
  if(animTypes(b.type).length)for(const k of pastures(b)){s.push([k.x+.6,k.y+2.2],[k.x+2.4,k.y+2.2],[k.x+3.2,k.y+1],[k.x+1.5,k.y+2.3])}
@@ -60,22 +60,22 @@ const fertile=p=>{const a=ageOf(p),hi=p.sex==='f'?38+((hsh(p.id,21)*7)|0):55+((h
 const pastureOwner=k=>S.b.filter(b=>animTypes(b.type).length&&built(b)&&pastures(b).includes(k));
 
 // Freie Wege abseits der Straßen: nie durch Gebäude, Wasser oder Berge (Felder, Koppeln und Plätze sind begehbar)
-function roamPath(s,t,maxN){if(!inMap(...s))return null;maxN=maxN||900;const open=new Set();for(const b of S.b)if(b.type==='feld'||b.type==='koppel'||b.type==='friedhof'||BT[b.type].open)open.add(b.id);
+function roamPath(s,t,maxN){if(!inMap(...s))return null;maxN=maxN||900;const open=new Set();for(const b of S.b)if(b.type==='feld'||b.type==='koppel'||b.type==='friedhof'||DB(b).open)open.add(b.id);
  const ok=i=>ELEV[i]===0&&!TREE[i]&&(!WET(i)||BRIDGE[i])&&(!OCC[i]||PLZ[i]||open.has(OCC[i]));const si=ix(...s),ti=t&&inMap(...t)?ix(...t):-1;if(t&&(ti<0||!ok(ti)))return null;
  const prev=new Map([[si,si]]),q=[si];let end=-1;for(let k=0;k<q.length&&k<maxN;k++){const c=q[k];if(t?c===ti:(c!==si&&walkable(c))){end=c;break}const x=tX(c),y=tY(c);for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!prev.has(n)&&ok(n)){prev.set(n,c);q.push(n)}}}
  if(end<0)return t&&si===ti?[]:null;const p=[];for(let c=end;c!==si;c=prev.get(c))p.push([tX(c),tY(c)]);return p.reverse()}
 
 // ---------- Tiere im Winter: Stall, Unterstände an der Koppel ----------
-const touches=(a,b)=>a.x<=b.x+BT[b.type].w&&b.x<=a.x+BT[a.type].w&&a.y<=b.y+BT[b.type].h&&b.y<=a.y+BT[a.type].h;
+const touches=(a,b)=>a.x<=b.x+DB(b).w&&b.x<=a.x+DB(a).w&&a.y<=b.y+DB(b).h&&b.y<=a.y+DB(a).h;
 const sheltersOf=b=>{const ps=pastures(b);return S.b.filter(u=>u.type==='unterstand'&&built(u)&&ps.some(k=>touches(u,k)))};
 const winterCap=b=>stallCap(b)+4*sheltersOf(b).length;
 // Wo steht Tier Nummer k? 'stall', ['shelter',Unterstand] oder 'koppel' (im Winter: friert)
 function animPlace(b,k){const sc=stallCap(b);if(k<sc)return'stall';if(SEA!==0)return'koppel';const j=Math.floor((k-sc)/4),sh=sheltersOf(b);return j<sh.length?['shelter',sh[j]]:'koppel'}
 function winterAnimals(W){const yw=yWeek(W);for(const b of S.b){const an=b.animals||[];if(!an.length||!animTypes(b.type).length)continue;const ex=an.length-winterCap(b);
- if(yw===47&&ex>0)news(`${BT[b.type].n}: Für den Winter fehlen ${ex} Plätze. Baue einen Unterstand an die Koppel oder baue den Stall aus.`);
+ if(yw===47&&ex>0)news(`${DB(b).n}: Für den Winter fehlen ${ex} Plätze. Baue einen Unterstand an die Koppel oder baue den Stall aus.`);
  if(SEA!==0||ex<=0){b.cold=0;continue}b.cold=(b.cold||0)+1;
- if(b.cold===1)news(`${BT[b.type].n}: ${ex} ${ex===1?'Tier steht':'Tiere stehen'} ohne Dach in der Kälte. Nach vier Wochen überleben sie das nicht.`);
- if(b.cold>=4){const lost=an.slice(-ex);b.animals=an.slice(0,an.length-ex);b.cold=0;news(`${BT[b.type].n}: ${lost.map(a=>ANIM[a.t].n+(a.n?' '+a.n:'')).join(', ')} ${lost.length===1?'hat':'haben'} den Winter draußen nicht überlebt.`);press('Traurige Nachricht vom Hof',`Im harten Winter sind auf dem Hof ${lost.length} Tiere erfroren. Es fehlte ein Unterstand.`)}}}
+ if(b.cold===1)news(`${DB(b).n}: ${ex} ${ex===1?'Tier steht':'Tiere stehen'} ohne Dach in der Kälte. Nach vier Wochen überleben sie das nicht.`);
+ if(b.cold>=4){const lost=an.slice(-ex);b.animals=an.slice(0,an.length-ex);b.cold=0;news(`${DB(b).n}: ${lost.map(a=>ANIM[a.t].n+(a.n?' '+a.n:'')).join(', ')} ${lost.length===1?'hat':'haben'} den Winter draußen nicht überlebt.`);press('Traurige Nachricht vom Hof',`Im harten Winter sind auf dem Hof ${lost.length} Tiere erfroren. Es fehlte ein Unterstand.`)}}}
 
 // Neues Paar: Wer zieht zu wem? Alleinerziehende nehmen ihre Kinder mit.
 const agesOK=(a,b)=>{const x=ageOf(a),y=ageOf(b);return Math.abs(x-y)<=Math.max(4,Math.min(x,y)*.22)};
@@ -89,13 +89,13 @@ function coupleMove(a,b){const ha=byId(a.home),hb=byId(b.home);if(!ha||!hb||ha==
  const big=ga.length>=gb.length?a:b;S.wl=S.wl||[];if(!S.wl.some(e=>e.fam===big.fam&&!e.pid))S.wl.push({fam:big.fam,dir:'up',since:curW()});ensureBeds()}
 
 // Nach einem Abriss: passende leere Wohnung, sonst eine Woche bei Freunden oder Verwandten unterschlüpfen, dann Wegzug
-function rehouse(g,from){const need=g.length+g.filter(p=>p.preg).length;let s=null;for(const b of S.b){if(BT[b.type].kind!=='house'||!built(b)||!b.moved||b===from)continue;aptCaps(b).forEach((c,i)=>{if(!s&&!aptMem(b,i).length&&c>=need&&!(b.ord&&b.ord[i]))s={h:b,i}})}
- if(s){for(const p of g){p.home=s.h.id;p.apt=s.i;p.shel=null}news(`${g[0].sur}: neues Zuhause im ${BT[s.h.type].n}.`);ensureBeds();return true}
- const ad=g.filter(p=>!p.kid);const hosts=S.b.filter(b=>BT[b.type].kind==='house'&&built(b)&&b!==from&&S.p.some(q=>q.home===b.id&&!g.includes(q)&&(ad.some(a=>(a.friends||[]).includes(q.id)||kin(a,q)))));const host=hosts[0]||S.b.find(b=>BT[b.type].kind==='house'&&built(b)&&b!==from&&S.p.some(q=>q.home===b.id));
+function rehouse(g,from){const need=g.length+g.filter(p=>p.preg).length;let s=null;for(const b of S.b){if(DB(b).kind!=='house'||!built(b)||!b.moved||b.dec||b===from)continue;aptCaps(b).forEach((c,i)=>{if(!s&&!aptMem(b,i).length&&c>=need&&!(b.ord&&b.ord[i]))s={h:b,i}})}
+ if(s){for(const p of g){p.home=s.h.id;p.apt=s.i;p.shel=null}news(`${g[0].sur}: neues Zuhause im ${DB(s.h).n}.`);ensureBeds();return true}
+ const ad=g.filter(p=>!p.kid);const hosts=S.b.filter(b=>DB(b).kind==='house'&&built(b)&&b!==from&&S.p.some(q=>q.home===b.id&&!g.includes(q)&&(ad.some(a=>(a.friends||[]).includes(q.id)||kin(a,q)))));const host=hosts[0]||S.b.find(b=>DB(b).kind==='house'&&built(b)&&b!==from&&S.p.some(q=>q.home===b.id));
  if(!host){S.p=S.p.filter(p=>!g.includes(p));for(const p of g)A.delete(p.id);news(`${g[0].sur} ${g.length>1?'haben':'hat'} das Dorf verlassen. Es gab keinen Platz mehr.`);return false}
  const hp=S.p.find(q=>q.home===host.id);const W=curW();for(const p of g){p.home=host.id;p.apt=hp?hp.apt||0:0;p.shel={until:W+4,host:host.id}}
  news(`${g.length>1?'Familie '+g[0].sur:pName(g[0])} kommt vorübergehend bei ${hp?pName(hp):'Nachbarn'} unter. Ohne freie Wohnung ${g.length>1?'ziehen sie':'zieht '+(g[0].sex==='f'?'sie':'er')} in einer Woche weg (Leute → Gemeinde → Leerstand).`);toast('Abriss: Die Bewohner kommen eine Woche bei anderen unter.');ensureBeds();return true}
 function shelterWeek(W){const gs=new Map();for(const p of S.p)if(p.shel){const k=p.fam+':'+p.shel.host;if(!gs.has(k))gs.set(k,[]);gs.get(k).push(p)}
- for(const g of gs.values()){const need=g.length;let s=null;for(const b of S.b){if(BT[b.type].kind!=='house'||!built(b)||!b.moved)continue;aptCaps(b).forEach((c,i)=>{if(!s&&!aptMem(b,i).length&&c>=need)s={h:b,i}})}
-  if(s){for(const p of g){p.home=s.h.id;p.apt=s.i;p.shel=null}news(`${g[0].sur} ${g.length>1?'haben':'hat'} wieder ein eigenes Zuhause: ${BT[s.h.type].n}.`);ensureBeds();continue}
+ for(const g of gs.values()){const need=g.length;let s=null;for(const b of S.b){if(DB(b).kind!=='house'||!built(b)||!b.moved)continue;aptCaps(b).forEach((c,i)=>{if(!s&&!aptMem(b,i).length&&c>=need)s={h:b,i}})}
+  if(s){for(const p of g){p.home=s.h.id;p.apt=s.i;p.shel=null}news(`${g[0].sur} ${g.length>1?'haben':'hat'} wieder ein eigenes Zuhause: ${DB(s.h).n}.`);ensureBeds();continue}
   if(W>=g[0].shel.until){S.p=S.p.filter(p=>!g.includes(p));for(const p of g){A.delete(p.id);for(const q of S.p){q.friends=q.friends.filter(id=>id!==p.id);if(q.partner===p.id)q.partner=null}}news(`${g.length>1?'Familie '+g[0].sur+' hat':pName(g[0])+' hat'} keine Wohnung gefunden und das Dorf verlassen.`)}}ensureBeds()}
