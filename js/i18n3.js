@@ -1,4 +1,8 @@
-const I18N_C=`Brechstangen|Crowbars
+const I18N_C=`Großer Meiler|Big charcoal pile
+Neue Scheren|New shears
+Wollspeicher|Wool store
+Größerer Pferch|Bigger pen
+Brechstangen|Crowbars
 Materiallager|Material store
 Flaschenzug|Pulley
 Schwerer Amboss|Heavy anvil

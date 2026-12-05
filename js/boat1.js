@@ -19,7 +19,7 @@ function bplan(day){const fs=S.b.filter(b=>b.type==='fischerei'&&built(b)&&!b.de
  const free=new Map(st.map(s=>[s.id,new Array(berthsOf(s)).fill(null)])),near=b=>st.slice().sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y));
  const take1=(b,tag)=>{for(const s of near(b)){const a=free.get(s.id),k=a.indexOf(null);if(k>=0){a[k]=tag;return{st:s.id,k}}}return null};
  const take2=(b,tag)=>{for(const s of near(b)){const a=free.get(s.id);for(let k=0;k+2<a.length;k++)if(a[k]===null&&a[k+2]===null){a[k]=a[k+2]=tag;return{st:s.id,k,big:1}}}return null};
- const P={key,fish:{},rent:{},seat:{},free},ic=iced();
+ const P={key,fish:{},rent:{},seat:{},free},ic=false;
  for(const b of fs){const o={big:[],small:[],seats:0,crew:0};for(let i=0;i<(b.big||0);i++)o.big.push({i,berth:take2(b,'B'+b.id+'_'+i),crew:[]});P.fish[b.id]=o}
  for(const b of rs){const o=[];for(let i=0;i<(b.rb||0);i++)o.push({i,berth:take1(b,'R'+b.id+'_'+i)});P.rent[b.id]=o}
  for(const b of fs){const o=P.fish[b.id],sh=shedsOf(b),bigCap=o.big.filter(x=>x.berth).length*BIGCREW;
@@ -35,16 +35,16 @@ const dayNow=()=>Math.floor(gNow()/24);
 
 // Wasserwege: Boote fahren aufs Meer hinaus oder, wenn nichts zugefroren ist, den Fluss hinauf
 const WPC=new Map();
-function waterPath(sx,sy,seed){const k=sx+','+sy+','+seed;if(WPC.has(k))return WPC.get(k);if(WPC.size>200)WPC.clear();
+function waterPath(sx,sy,seed){const rivOK=!iced(),k=sx+','+sy+','+seed+','+rivOK;if(WPC.has(k))return WPC.get(k);if(WPC.size>200)WPC.clear();
  let s=null;for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const x=Math.floor(sx)+a,y=Math.floor(sy)+b;if(inMap(x,y)&&WET(ix(x,y))){s=ix(x,y);break}}
  if(s==null){WPC.set(k,null);return null}
  const prev=new Map([[s,-1]]),dist=new Map([[s,0]]),q=[s],riv=[],sea=[];
  while(q.length&&prev.size<2600){const c=q.shift(),d=dist.get(c),x=tX(c),y=tY(c);if(d>=4){if(TT[c]===4)sea.push(c);else riv.push(c)}if(d>34)continue;
   for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(prev.has(n)||!WET(n)||OCC[n])continue;prev.set(n,c);dist.set(n,d+1);q.push(n)}}
  const h=hsh(seed,7),rv=riv.filter(i=>dist.get(i)>=10);let tgt=null;
- if(rv.length&&h<.4)tgt=rv[Math.floor(hsh(seed,11)*rv.length)];
+ if(rivOK&&rv.length&&h<.4)tgt=rv[Math.floor(hsh(seed,11)*rv.length)];
  else if(sea.length){const sb=seaBand(),cand=sea.filter(i=>dist.get(i)>=4&&dist.get(i)<=10);const pool=cand.length?cand:sea;pool.sort((a,c)=>sb[c]-sb[a]);tgt=pool[Math.floor(hsh(seed,13)*Math.min(pool.length,12))]}
- else if(riv.length)tgt=riv[Math.floor(hsh(seed,11)*riv.length)];
+ else if(rivOK&&riv.length)tgt=riv[Math.floor(hsh(seed,11)*riv.length)];
  if(tgt==null){WPC.set(k,null);return null}
  const p=[];for(let c=tgt;c!==-1;c=prev.get(c))p.push([tX(c)+.5,tY(c)+.5]);p.reverse();p.unshift([sx,sy]);WPC.set(k,p);return p}
 function alongPath(p,f){if(!p||p.length<2)return p?p[0]:null;f=clamp(f,0,1);let L=0;const seg=[];for(let i=1;i<p.length;i++){const d=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);seg.push(d);L+=d}
@@ -82,8 +82,8 @@ const rentUsable=b=>{const o=bplan(dayNow()).rent[b.id]||[];return o.filter(x=>x
 
 // Leistung: jeder Fischer braucht einen Platz im Boot, im Winter ist das Meer vereist
 {const o=prodInfo;prodInfo=function(b,dow,st){const r=o(b,dow,st);if(b.type!=='fischerei'||!r.m)return r;
- if(iced()){r.m*=.45;r.f.push('Winter: Das Meer ist vereist, die Fischer flicken Netze: ×45 %');return r}
- const P=bplan(dayNow()),fo=P.fish[b.id],seats=fo?fo.seats:0,n=r.n||0;if(n&&seats<n){const f=seats/n;r.m*=f;r.f.push(seats?`Boote für ${seats} von ${n} Fischern: ×${Math.round(f*100)} %`:'Keine Boote oder keine freien Liegeplätze: Die Fischerei steht still')}return r}}
+ 
+ const P=bplan(dayNow()),fo=P.fish[b.id],seats=fo?fo.seats:0,n=r.n||0;if(n&&seats<n){const f=seats/n;r.m*=f;r.f.push(seats?`Boote für ${seats} von ${n} Fischern: ×${Math.round(f*100)} %`:'Keine Boote oder keine freien Liegeplätze: Die Fischerei steht still')}if(iced()&&r.m){r.m*=.75;r.f.push('Winter: kalt und stürmisch, weniger Fang: ×75 %')}return r}}
 
 // Treffpunkt Bootsverleih zählt nur mit Booten
 const meetW=b=>{const d=DB(b),w=(d.sea||[1,1,1,1])[SEA];if(b.type!=='bootsverleih')return w;return iced()?0:w*Math.min(1,rentUsable(b)/2)};
@@ -142,8 +142,8 @@ function bbIncome(p){const bb=S.b.filter(x=>x.type==='bootsbauer'&&built(x)&&!x.
 
 // ---------- Ansichten ----------
 function fishBoatHtml(b){const P=bplan(dayNow()),o=P.fish[b.id]||{small:[],big:[],seats:0,crew:0},sh=shedsOf(b),big=b.big||0,d=DB(b),st=stegsAll(),tot=st.reduce((s,x)=>s+berthsOf(x),0);
- let h=`<p>Jeder Fischer braucht einen Platz im Boot. Ruderboote stehen in einem <b>Bootsverschlag</b> bei der Fischerei. Morgens tragen die Fischer ihr Boot zum Steg und fahren hinaus. Wer am nächsten Tag wieder fährt, lässt sein Boot am Steg liegen, sonst kommt es zurück in den Verschlag. Im Winter ist das Meer vereist, dann werden Netze geflickt.</p>`;
- h+=`<div class="kasse"><b>Heute: ${o.seats} von ${o.crew} Fischern haben ein Boot</b><p>${sh.length} ${sh.length===1?'Ruderboot':'Ruderboote'}${big?` · ${big} ${big===1?'Kutter':'Kutter'} (je ${BIGCREW} Leute, liegt fest am Steg)`:''} · Liegeplätze an allen Stegen: ${tot}.${iced()?' Gerade ist das Meer vereist.':''}</p></div>`;
+ let h=`<p>Jeder Fischer braucht einen Platz im Boot. Ruderboote stehen in einem <b>Bootsverschlag</b> bei der Fischerei. Morgens tragen die Fischer ihr Boot zum Steg und fahren hinaus. Wer am nächsten Tag wieder fährt, lässt sein Boot am Steg liegen, sonst kommt es zurück in den Verschlag. Im Winter fahren sie nur aufs Meer, der Fluss ist zugefroren, und der Fang ist kleiner.</p>`;
+ h+=`<div class="kasse"><b>Heute: ${o.seats} von ${o.crew} Fischern haben ein Boot</b><p>${sh.length} ${sh.length===1?'Ruderboot':'Ruderboote'}${big?` · ${big} ${big===1?'Kutter':'Kutter'} (je ${BIGCREW} Leute, liegt fest am Steg)`:''} · Liegeplätze an allen Stegen: ${tot}.${iced()?' Gerade ist Winter: nur aufs Meer, weniger Fang.':''}</p></div>`;
  const noB=o.small.filter(x=>!x.berth&&x.pid===null).length;if(!st.length)h+='<p style="color:var(--acc)">Es gibt noch keinen Steg. Ohne Steg können die Boote nirgends ablegen.</p>';
  else if(!iced()&&o.seats<o.crew&&o.crew<=sh.length+big*BIGCREW)h+='<p style="color:var(--acc)">Am Steg ist kein Platz mehr frei. Verlängere den Steg oder baue einen weiteren.</p>';
  h+='<div class="row" style="margin:6px 0">';if(sh.length+big*BIGCREW<d.slots)h+=`<button class="btn" data-shed${smallBuilder()?'':' disabled'}>Bootsverschlag mit Boot · ${shedPrice()}</button>`;

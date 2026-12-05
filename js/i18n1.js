@@ -1,6 +1,16 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`Muss in der Nähe vom Meer stehen (höchstens 6 Felder).|Must stand near the sea (at most 6 tiles).
+const I18N_A=`Kein Weg ins Dorf möglich, auch nicht mit einer neuen Brücke (höchstens 6 Felder Wasser).|No path to the village possible, not even with a new bridge (at most 6 tiles of water).
+neue Brücke über|new bridge over
+Die Brücke gleich mit.|The bridge too.
+Winter: kalt und stürmisch, weniger Fang: ×75 %|Winter: cold and stormy, smaller catch: ×75 %
+Im Winter fahren sie nur aufs Meer, der Fluss ist zugefroren, und der Fang ist kleiner.|In winter they only go out to sea, the river is frozen, and the catch is smaller.
+Gerade ist Winter: nur aufs Meer, weniger Fang.|It is winter: sea only, smaller catch.
+Antwort kommt voraussichtlich heute oder morgen.|An answer should come today or tomorrow.
+Dazu liegen noch|Plus
+von früheren Tagen drin.|from earlier days.
+Schließt in|Closes in
+Muss in der Nähe vom Meer stehen (höchstens 6 Felder).|Must stand near the sea (at most 6 tiles).
 Holzsteg ins Meer mit zwei Liegeplätzen für Boote. Antippen, um ihn zu verlängern.|Wooden pier into the sea with two berths for boats. Tap it to extend it.
 Große Fischerei am Meer. Jeder Fischer braucht ein Boot und am Steg einen Liegeplatz. Morgens fahren sie hinaus, am Nachmittag kommen sie zurück.|Large fishery by the sea. Every fisher needs a boat and a berth at the pier. They head out in the morning and come back in the afternoon.
 Baut Ruderboote für Fischerei und Bootsverleih, ab 120 Einwohnern auch Kutter. Ein Teil vom Bootspreis landet in seiner Kasse.|Builds rowing boats for the fishery and the boat hire, and from 120 inhabitants also cutters. Part of each boat price goes into his till.
@@ -734,11 +744,4 @@ Siege|wins
 Sieg|win
 Sitzecke|Seating
 Solange er arbeitet, kostet Abreißen und Rückbau nur die Hälfte|While it operates, demolishing and downgrading cost only half
-Sommerfest mit Johannisfeuer|Midsummer festival with bonfire
-Sommer|Summer
-Sonstiges|Other
-Spieltage|game days
-Spieluhr|Music box
-Spitzengardinen|Lace curtains
-Stall und Scheune. Kühe melken, Heu schleppen|Barn and stable. Milking cows, hauling hay
-Standgeld|stall fee`;
+Sommerfest mit Johannisfeuer|Midsummer festival with bonfire`;

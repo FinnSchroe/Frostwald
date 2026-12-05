@@ -1,4 +1,11 @@
-const I18N_B=`Stattliches Fachwerkhaus mit zwei Stockwerken|Handsome two-storey timber-frame house
+const I18N_B=`Sommer|Summer
+Sonstiges|Other
+Spieltage|game days
+Spieluhr|Music box
+Spitzengardinen|Lace curtains
+Stall und Scheune. Kühe melken, Heu schleppen|Barn and stable. Milking cows, hauling hay
+Standgeld|stall fee
+Stattliches Fachwerkhaus mit zwei Stockwerken|Handsome two-storey timber-frame house
 Steinbruch|Quarry
 Steinhauerin|Stonemason
 Steinhauer|Stonemason
@@ -735,8 +742,4 @@ Vorratskammer|Pantry
 Ladenfenster|Shop window
 Festgebäck-Ofen|Festive bakery oven
 Bessere Schaufeln|Better shovels
-Kohlenschuppen|Charcoal shed
-Großer Meiler|Big charcoal pile
-Neue Scheren|New shears
-Wollspeicher|Wool store
-Größerer Pferch|Bigger pen`;
+Kohlenschuppen|Charcoal shed`;

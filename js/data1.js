@@ -1,4 +1,4 @@
-const FWVER='5.14 · 5. Dezember';
+const FWVER='5.17 · 5. Dezember';
 // ---------- Konstanten & Kataloge (um 1900) ----------
 const N=56,HW=32,HH=16; // N = Startgröße der Karte
 const DAYMS=86400000,GHMS=DAYMS/336; // 1 echter Tag = 2 Spielwochen

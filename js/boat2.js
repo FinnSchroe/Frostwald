@@ -34,3 +34,7 @@ addEventListener('click',e=>{if(CFOK)return;const t=e.target;if(!t.closest||t.cl
  const sell=el.matches(CF_SELL)||el.id==='rbuyOK'&&typeof RREM!=='undefined'&&!!RREM;e.stopImmediatePropagation();e.preventDefault();
  const attrs=[...el.attributes].filter(a=>a.name.startsWith('data-')).map(a=>`[${a.name}${a.value?`="${CSS.escape(a.value)}"`:''}]`).join(''),sel=el.id?'#'+el.id:attrs;
  cfAsk(cfLabel(el,sell),()=>{const e2=(sel&&document.querySelector(sel))||el;CFOK=true;try{e2.click()}finally{CFOK=false}})},true);
+
+// Offene Ansichten einmal pro Spieltag auffrischen (Wartezeiten, Kassen, Verfall)
+let LDAY=-1;setInterval(()=>{const d=Math.floor(gNow()/24);if(d===LDAY)return;const first=LDAY<0;LDAY=d;if(first||window.TUT)return;
+ try{if(!$('room').hidden&&roomB&&typeof RD0!=='undefined'&&!RD0&&!RPREV&&!UPREV&&!RREM)renderRoomSide();if(panel&&panel!=='bauen'&&!mode)renderPanel()}catch(e){}},4000);

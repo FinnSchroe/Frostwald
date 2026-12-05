@@ -5,7 +5,8 @@ function meetInfo(b){const d=DB(b);if(d.ground)return'';const sw=(d.sea||[1,1,1,
  return`<div class="kasse"><b>${cur<.9?'In dieser Jahreszeit ist hier wenig los':cur>1.1?'Gerade ist hier Hochbetrieb':'Gut besucht'}</b><p>Hebt die Laune im ganzen Dorf um ${fmt(Math.round(.05*cur*7*10)/10)} pro Woche. Alle Treffpunkte zusammen bringen gerade +${fmt(Math.round(tot*7*10)/10)} pro Woche (höchstens +2,1). Freundschaften und Paare entstehen hier ${cur<.9?'seltener':cur>1.1?'öfter':'normal oft'}.</p><p>Über das Jahr: ${SEASONS.map((s,i)=>`${s} ${sw[i]>=1.25?'●●●':sw[i]>=.9?'●●○':sw[i]>=.4?'●○○':'○○○'}`).join(' · ')}</p></div>`}
 
 // Neue Pfade kosten pro Feld etwas, gefällte Bäume und Felsen wie beim Roden
-function pathCost(p){const o={n:0,t:0,r:0,c:0};if(!p)return o;for(const i of p){if(ROAD[i]||PLZ[i])continue;o.n++;if(TREE[i]===4)o.r++;else if(TREE[i])o.t++}o.c=Math.round(o.n*2*priceI())+o.t+o.r*3;return o}
+function bridgeRunsOK(p){let run=0;for(const i of p){if(TT[i]&&!BRIDGE[i]){run++;if(run>6)return false}else run=0}return true}
+function pathCost(p){const o={n:0,t:0,r:0,c:0,b:0};if(!p)return o;for(const i of p){if(TT[i]&&!BRIDGE[i]){o.b++;continue}if(ROAD[i]||PLZ[i])continue;o.n++;if(TREE[i]===4)o.r++;else if(TREE[i])o.t++}o.c=Math.round(o.n*2*priceI())+o.t+o.r*3+o.b*12;return o}
 
 function fieldHtml(f){const s=fState(f),C=CROPS[s.crop],h=farmOf(f);let o='';
  o+=h?`<p>Gehört zum <b>Ackerhof</b>${h.fname?' von '+esc(h.fname):''}. <button class="btn light mini" data-goto="${h.id}">Zum Ackerhof</button></p>`:'<p style="color:var(--acc)">Kein Ackerhof in der Nähe (höchstens 8 Felder entfernt). Ohne ihn bestellt niemand das Feld.</p>';

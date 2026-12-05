@@ -97,12 +97,12 @@ function canPlace(type,x,y,self,rot){const d=DT(type,rot||0);
 function rootTile(){const b=S.b.find(b=>b.type==='hof'&&b.ent)||S.b.find(b=>b.ent);return b?b.ent:null}
 function comp(r){const m=new Uint8Array(NN);if(!r||!inMap(r[0],r[1]))return m;const s=ix(r[0],r[1]);if(!walkable(s))return m;const q=[s];m[s]=1;
  for(let k=0;k<q.length;k++){const c=q[k],x=tX(c),y=tY(c);for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!m[n]&&walkable(n)){m[n]=1;q.push(n)}}}return m}
-function route(from,mark,dry){const fi=ix(from[0],from[1]);if(mark[fi])return[fi];const M=NN*5,dist=new Float32Array(M).fill(1e9),prev=new Int32Array(M).fill(-1),H=[];
+function route(from,mark,dry,wb){const fi=ix(from[0],from[1]);if(mark[fi])return[fi];const M=NN*5,dist=new Float32Array(M).fill(1e9),prev=new Int32Array(M).fill(-1),H=[];
  const push=(d,i)=>{H.push([d,i]);let k=H.length-1;while(k){const p=(k-1)>>1;if(H[p][0]<=H[k][0])break;[H[p],H[k]]=[H[k],H[p]];k=p}};
  const pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let k=0;for(;;){const a=2*k+1,b=a+1;let m=k;if(a<H.length&&H[a][0]<H[m][0])m=a;if(b<H.length&&H[b][0]<H[m][0])m=b;if(m===k)break;[H[m],H[k]]=[H[k],H[m]];k=m}}return t};
  const s0=fi*5+4;dist[s0]=0;push(0,s0);let end=-1;
  while(H.length){const[d,s]=pop();if(d>dist[s])continue;const c=s/5|0,dr=s%5;if(mark[c]){end=s;break}const x=tX(c),y=tY(c);
-  for(let k=0;k<4;k++){const nx=x+NB[k][0],ny=y+NB[k][1];if(!passable(nx,ny))continue;const n=ix(nx,ny);const w=(ROAD[n]||PLZ[n]?1:TREE[n]===4?14:TREE[n]?7:3)+(dr!==4&&dr!==k?2:0),ns=n*5+k;if(d+w<dist[ns]){dist[ns]=d+w;prev[ns]=s;push(d+w,ns)}}}
+  const cw=wb&&TT[c]&&!BRIDGE[c];for(let k=0;k<4;k++){const nx=x+NB[k][0],ny=y+NB[k][1];if(cw&&k!==dr)continue;let wt=false;if(!passable(nx,ny)){if(!wb||!inMap(nx,ny))continue;const q=ix(nx,ny);if(!(TT[q]&&TT[q]!==4&&!BRIDGE[q]&&!ELEV[q]&&!OCC[q]))continue;wt=true}const n=ix(nx,ny);const w=(wt?30:ROAD[n]||PLZ[n]?1:TREE[n]===4?14:TREE[n]?7:3)+(dr!==4&&dr!==k?2:0),ns=n*5+k;if(d+w<dist[ns]){dist[ns]=d+w;prev[ns]=s;push(d+w,ns)}}}
  if(end<0)return null;const p=[];for(let s=end;s>=0;s=prev[s])p.push(s/5|0);
  if(!dry)for(const i of p){if(!ROAD[i]&&!PLZ[i])ROAD[i]=1;TREE[i]=0}return p}
 function rebuildNet(){const r=rootTile();if(!r){ROADS=[];return}const ri=ix(r[0],r[1]);if(!walkable(ri))ROAD[ri]=1;

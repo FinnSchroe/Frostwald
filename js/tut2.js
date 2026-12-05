@@ -63,3 +63,27 @@ function tutTap(sx,sy){if(!TS)return false;const s=TS.steps[TS.i];if(!s||!s.tb)r
 function tutFirst(){const o=tutGet();if(o.offered)return;o.offered=1;tutSet(o);tutOffer('main')}
 if(typeof seen!=='undefined'&&!seen&&typeof hasLang!=='undefined'&&hasLang)tutFirst();
 $('mC').addEventListener('click',e=>{if(e.target.closest('[data-lang1]'))setTimeout(()=>{if(!$('modal').hidden)tutFirst()},0)});
+// ---------- Installationsanleitung beim allerersten Öffnen (nur auf der echten Webseite, nicht als App) ----------
+let BIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;const b=document.getElementById('instGo');if(b)b.hidden=false});
+function instGuide(force){let done=false;try{done=!!localStorage.getItem('fw_inst')}catch(e){}
+ const app=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+ if(!force&&(done||app||location.protocol!=='https:'||window.top!==window))return;if(!$('instCss')){const st=document.createElement('style');st.id='instCss';st.textContent='#inst ol{padding-left:22px;margin:6px 0}#inst li{margin:6px 0;line-height:1.35}#inst .ik{display:inline-block;padding:0 6px;border:1.5px solid currentColor;border-radius:6px;font-weight:600;line-height:1.3}';document.head.appendChild(st)}
+ const de=(localStorage.getItem('frostwald_lang')||navigator.language||'de').toLowerCase().startsWith('de'),T=(a,b)=>de?a:b,ua=navigator.userAgent,
+  ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),safari=ios&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+ let steps;
+ if(ios)steps=T(`<ol><li>${safari?'':'Öffne diese Seite am besten in <b>Safari</b>. '}Tippe unten auf <b>Teilen</b> <span class="ik">□↑</span>. In neueren iOS-Versionen erst auf <b>•••</b>, dann auf <b>Teilen</b>.</li><li>Scrolle nach unten und wähle <b>„Zum Home-Bildschirm“</b>.</li><li>Lass <b>„Als Web-App öffnen“</b> eingeschaltet und tippe auf <b>Hinzufügen</b>.</li><li>Starte Frostwald ab jetzt über das neue Symbol auf dem Home-Bildschirm.</li></ol>`,
+  `<ol><li>${safari?'':'Ideally open this page in <b>Safari</b>. '}Tap <b>Share</b> <span class="ik">□↑</span> at the bottom. On newer iOS versions tap <b>•••</b> first, then <b>Share</b>.</li><li>Scroll down and choose <b>“Add to Home Screen”</b>.</li><li>Keep <b>“Open as Web App”</b> switched on and tap <b>Add</b>.</li><li>From now on, start Frostwald from the new icon on your home screen.</li></ol>`);
+ else if(and)steps=T(`<ol><li>Tippe oben rechts auf das Menü <span class="ik">⋮</span>.</li><li>Wähle <b>„App installieren“</b> oder <b>„Zum Startbildschirm hinzufügen“</b> und bestätige.</li><li>Starte Frostwald ab jetzt über das neue Symbol.</li></ol>`,
+  `<ol><li>Tap the menu <span class="ik">⋮</span> at the top right.</li><li>Choose <b>“Install app”</b> or <b>“Add to Home screen”</b> and confirm.</li><li>From now on, start Frostwald from the new icon.</li></ol>`);
+ else steps=T('<p>Am Computer kannst du in Chrome oder Edge rechts in der Adressleiste auf das Installieren-Symbol klicken. Am schönsten spielt es sich aber auf dem Handy.</p>','<p>On a computer you can click the install icon on the right of the address bar in Chrome or Edge. It plays best on a phone, though.</p>');
+ const o=document.createElement('div');o.id='inst';o.setAttribute('data-notr','');
+ o.style.cssText='position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:#1b2b52;padding:16px;overflow:auto';
+ o.innerHTML=`<div class="pan" style="max-width:520px;width:100%;padding:16px 18px;max-height:100%;overflow:auto"><h1 style="margin:0 0 6px">${T('Frostwald installieren','Install Frostwald')}</h1>
+  <p>${T('Frostwald läuft am besten als App auf dem Startbildschirm: im Vollbild, ohne Browserleiste und mit sicherem Spielstand. Das dauert eine halbe Minute.','Frostwald works best as an app on your home screen: full screen, no browser bar, and a safer save. It takes half a minute.')}</p>
+  <h3 style="margin:10px 0 4px">${ios?'iPhone / iPad':and?'Android':T('Computer','Computer')}</h3>${steps}
+  <p style="font-size:13px;opacity:.75">${T('Wichtig: Spielstand im Browser und in der App sind getrennt. Am besten gleich installieren und dann nur noch die App benutzen.','Important: the browser and the app keep separate saves. Best install right away and then only use the app.')}</p>
+  <div class="row" style="margin:8px 0 0"><button class="btn" id="instGo" hidden>${T('Jetzt installieren','Install now')}</button><button class="btn light" id="instX">${T('Im Browser weiterspielen','Keep playing in the browser')}</button></div></div>`;
+ document.body.appendChild(o);if(BIP)$('instGo').hidden=false;
+ $('instGo').onclick=async()=>{if(!BIP)return;BIP.prompt();try{const r=await BIP.userChoice;if(r&&r.outcome==='accepted'){try{localStorage.setItem('fw_inst','1')}catch(e){}o.remove()}}catch(e){}BIP=null;$('instGo').hidden=true};
+ $('instX').onclick=()=>{try{localStorage.setItem('fw_inst','1')}catch(e){}o.remove()}}
+instGuide();
