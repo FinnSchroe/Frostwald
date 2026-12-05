@@ -96,7 +96,7 @@ function hdecoDraw(c,b,cx,cy,t,lit,L){if(b.rot&&!hdecoDraw.in){hdecoDraw.in=1;tr
  for(const x of act){
   if(x.sl===0){const pts=[P(e2+.03,e1,eh-3),P(e2+.03,e3+.03,eh-3),P(e0,e3+.03,eh-3)];c.strokeStyle='rgba(43,34,56,.7)';c.lineWidth=LW*.6;c.beginPath();c.moveTo(...pts[0]);c.lineTo(...pts[1]);c.lineTo(...pts[2]);c.stroke();
    for(let s=0;s<2;s++)for(let k=1;k<8;k++){const q=lerp(pts[s],pts[s+1],k/8),j=k+s*8;
-    if(x.id==='lichter'){const on=lit>.05||Math.sin(t*2+j)>0;el(c,q[0],q[1]+2,1.6,2,on?['#ffe08a','#ff8a6a','#8ad0ff','#a8f08a'][j%4]:'#d8d0c0',false);if(on&&k%2)glow([q[0],q[1]+2],16)}
+    if(x.id==='lichter'){const on=lit>.05,fl=on?.8+.2*Math.sin(t*7+j*1.7):0;ln(c,q,[q[0],q[1]+2],OUT,LW*.6);pf(c,[[q[0]-1.8,q[1]+2],[q[0]+1.8,q[1]+2],[q[0]+1.5,q[1]+6],[q[0]-1.5,q[1]+6]],on?`rgba(255,${200+fl*30|0},120,1)`:'#e8dcc0');ln(c,[q[0]-1.8,q[1]+2],[q[0]+1.8,q[1]+2],'#3a2e28',LW*.8);if(on){el(c,q[0],q[1]+4,.7,1.1,'#fff6c8',false);if(k%2)glow([q[0],q[1]+4],12*fl)}}
     else if(x.id==='laub')el(c,q[0],q[1]+2,2.4,1.6,['#d9792a','#c4442e','#e8a83a'][j%3],false);
     else{const col=x.id==='wimpel_s'?['#d9473e','#f6f2ea','#2f6f8f'][j%3]:['#e8a0c0','#a8d27a','#ffe08a','#8ad0ff'][j%4];if(x.id==='wimpel_s')pf(c,[[q[0]-2.5,q[1]],[q[0]+2.5,q[1]],[q[0],q[1]+6]],col,false);else ln(c,q,[q[0]+Math.sin(t*3+j),q[1]+7],col,LW*1.1)}}}
   else if(x.sl===1){const p=P((e0+e2)/2+.18,e3+.02,eh*.55);

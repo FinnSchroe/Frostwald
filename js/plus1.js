@@ -10,7 +10,7 @@ function plusFix(){for(const b of S.b){for(const[ik,pk]of[['items','pos'],['item
 
 // ---------- Zufriedenheit zu Hause: Küche, Haustiere ----------
 function homeBonus(p,h){if(!h||DB(h).kind!=='house')return 0;const ai=p.apt||0,kv=(ai?h.kue2:h.kue)||(h.type==='gutshaus'&&!ai?1:0);let s=[0,.05,.1,.16][kv]||0;
- const pets=petsOf(h,ai).length;if(p.kid&&typeof CKG!=='undefined'&&CKG.has(p.id))s+=.05*spzSum('kid');s+=Math.min(2,pets)*(p.kid?.08:.05);return s}
+ if(h.type==='gutshaus'&&!h.split)s+=.04;const pets=petsOf(h,ai).length;if(p.kid&&typeof CKG!=='undefined'&&CKG.has(p.id))s+=.05*spzSum('kid');s+=Math.min(2,pets)*(p.kid?.08:.05);return s}
 
 // ---------- Besuch zum Abendessen ----------
 function dinnerDay(day){S.dinner=(S.dinner||[]).filter(d=>d.day>=day);if(S.dinner.some(d=>d.day===day))return;
@@ -111,7 +111,7 @@ function petsUpd(t){const dt=clamp(t-PAT,0,.25);PAT=t;for(const x of S.pets||[])
   else{s.tr=[];const pk=()=>{if(T.at)return[T.at[0]+(rnd()-.5)*T.r*2,T.at[1]+(rnd()-.5)*T.r*2];const q=T.spots[(rnd()*T.spots.length)|0];return[q[0]+(rnd()-.5)*.5,q[1]+(rnd()-.5)*.5]};
    if(!s.g||s.mode!==(T.at?'a':'s')){s.g=pk();s.mode=T.at?'a':'s'}s.pk=pk;gx=s.g[0];gy=s.g[1]}
   const dx=gx-s.x,dy=gy-s.y,d=Math.hypot(dx,dy);if(d>12){s.x=gx;s.y=gy;s.mv=false;continue}
-  if(d>.06){const st=Math.min(d,sp*dt);s.x+=dx/d*st;s.y+=dy/d*st;s.mv=true;const sx=(dx-dy)*MIRV;if(Math.abs(sx)>.02)s.f=sx>0?1:-1}else{s.mv=false;if(!T.follow){s.w-=dt;if(s.w<=0){s.w=2+rnd()*6;if(s.pk&&rnd()<.6)s.g=s.pk()}}}}}}
+  if(d>.06){const st=Math.min(d,sp*dt),nx=s.x+dx/d*st,ny=s.y+dy/d*st;const X0=Math.floor(s.x),Y0=Math.floor(s.y),X1=Math.floor(nx),Y1=Math.floor(ny);if(fCross(X0,Y0,X1,Y1)){if(T.follow){s.mv=false;continue}s.g=s.pk?s.pk():null;s.mv=false;s.w=1;continue}if(T.follow&&(X0!==X1||Y0!==Y1))gateTouch(X0,Y0,X1,Y1);s.x=nx;s.y=ny;s.mv=true;const sx=(dx-dy)*MIRV;if(Math.abs(sx)>.02)s.f=sx>0?1:-1}else{s.mv=false;if(!T.follow){s.w-=dt;if(s.w<=0){s.w=2+rnd()*6;if(s.pk&&rnd()<.6)s.g=s.pk()}}}}}}
 function drawDog(c,x,y,f,mv,t,col,sc){c.save();c.translate(x,y);c.scale(f*(sc||1),sc||1);el(c,0,1,7,2.2,'rgba(50,60,100,.22)',false);const r=mv?Math.sin(t*14):0;
  for(const[lx,o]of[[-4,r],[-2,-r],[3,-r],[5,r]])ln(c,[lx,-5],[lx+o*1.5,0],OUT,1.8);el(c,0,-6.5,6.5,3.4,col);c.beginPath();c.moveTo(-6,-7);c.quadraticCurveTo(-10,-12+(mv?Math.sin(t*20)*2:0),-9,-13);c.strokeStyle=col;c.lineWidth=2;c.stroke();
  el(c,6.5,-10,3.4,3,col);el(c,9.5,-9.4,1.8,1.4,mix(col,'#000000',.3));el(c,5.2,-12.6,1.4,2.2,mix(col,'#000000',.35));el(c,7.4,-10.6,.6,.6,OUT,false);c.restore()}

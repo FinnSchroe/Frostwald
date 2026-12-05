@@ -1,3 +1,30 @@
+// Querformat-Hinweis
+let rotOK=false;try{rotOK=!!sessionStorage.getItem('fwrot')}catch(e){}
+function rotCheck(){$('rot').hidden=rotOK||innerWidth>=innerHeight}
+addEventListener('resize',rotCheck);$('rotX').onclick=()=>{rotOK=true;try{sessionStorage.setItem('fwrot','1')}catch(e){}rotCheck()};rotCheck();
+function centerCam(){const b=S.b.find(x=>x.type==='bauernhaus')||S.b[0];const c=b?bCenter(b):W2(START[0],START[1]);cam.x=c[0]-40;cam.y=c[1]-30}
+
+// Start
+const ld=load();let first=!ld;if(first)newGame();updSeason();if(ld==='mig')setTimeout(()=>modal(`<h1>Neue Version</h1><p>Dein Dorf ist übernommen. Neu sind Jahreszeiten, Betten, Kinder, die erwachsen werden, Geburten, Krankheit und Ärzte, Ausbildung, Koppeln mit Tieren, Ausstattung für Gewerbe, Möbel zum Verschieben, ein größerer Dorfplatz und mehr Land zum Erschließen.</p><p>Die Zeit läuft jetzt doppelt so schnell: <b>1 echter Tag sind 2 Spielwochen</b>. Arbeitstage stellst du jetzt pro Wochentag ein.</p><div class="row"><button class="btn" data-close>Ins Dorf</button></div>`),400);
+{const g0=gNow(),old=S.simGh,pb=S.b.reduce((s,b)=>s+(b.pend||0),0),nb=S.news.length?S.news[0].g:0;advance(g0);
+ const elp=g0-old;if(S.noWelcome){delete S.noWelcome}else if(!first&&elp>1){const gain=S.b.reduce((s,b)=>s+(b.pend||0),0)-pb,full=S.b.some(b=>DB(b).kind==='work'&&b.pend>=cap(b)),nw=S.news.filter(n=>n.g>nb).slice(0,6);
+  modal(`<h1>Willkommen zurück</h1><p>Seit deinem letzten Besuch sind <b>${fmt(elp/24)} Spieltage</b> vergangen.</p>
+   <p>${gain>=1?`Deine Leute haben <b>${Math.floor(gain)} Punkte</b> erarbeitet. Sie liegen in den Kassen der Arbeitsstellen bereit.`:'In der Zwischenzeit wurde kaum gearbeitet.'}${full?' Mindestens eine Kasse ist voll.':''}</p>
+   ${nw.length?'<p><b>Was passiert ist:</b></p>'+nw.map(n=>`<div class="news">${esc(n.s)}</div>`).join(''):''}<div class="row"><button class="btn" data-close>Ins Dorf</button></div>`)}}
+let seen=false,hasLang=true;try{seen=!!localStorage.getItem(KEY+'i');hasLang=!!localStorage.getItem('frostwald_lang')}catch(e){}
+if(!hasLang)modal(`<h1>Frostwald</h1><p>Sprache wählen · Choose your language</p><div class="row"><button class="btn" data-lang1="de">Deutsch</button><button class="btn" data-lang1="en">English</button></div><p style="font-size:13px;opacity:.7">Später änderbar im Menü · You can change this later in the menu.</p>`);else if(!seen)intro();
+centerCam();updHud();save();
+let last=performance.now(),hudT=0,saveT=5,sideT=1,skip=0;
+function frame(ms){const dt=Math.min(.1,(ms-last)/1000);last=ms;FDT=dt;const t=ms/1000,g=gNow();
+ advance(g);updSeason();
+ for(const b of S.b)if(!b.ann&&built(b)){b.ann=1;if(DB(b).kind==='house'&&!b.moved){b.moved=true;moveInFamily(b);save()}else if(b.dur&&DB(b).kind!=='deco'){toast(`${DB(b).n} ist fertig!`);if(b.dur>10000)press(`Neu im Dorf: ${DB(b).n}`,DB(b).d)}}
+ updAgents(dt,g);updTraffic(dt);updDeer(dt);updParts(dt);
+ if(roomB&&!$('room').hidden){const r=$('rc').getBoundingClientRect(),c=$('rc');if(c.width!==Math.round(r.width*DPR)){c.width=Math.round(r.width*DPR);c.height=Math.round(r.height*DPR)}const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);const b=byId(roomB);if(b)drawRooms(x,r.width,r.height,b,t,roomTab==='b'&&DB(b).kind==='house'?'kammer':'');
+  sideT-=dt;if(sideT<0){sideT=1;const pe=$('rPend');if(b&&pe){pe.textContent=fmtP(b.pend||0);const wi=$('rWip');if(wi)wi.textContent=fmtP(b.wip||0);$('rBar').style.width=(b.pend||0)/cap(b)*100+'%'}}}
+ else if(zoom>=.7||(skip=1-skip))render(t);
+ hudT-=dt;if(hudT<0){hudT=.5;updHud()}saveT-=dt;if(saveT<0){saveT=5;save()}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 
 let moveSel=null;
@@ -24,7 +51,7 @@ function govHtml(){const n=pop(),cm=councilMax(),ad=adults().filter(p=>!p.kid);l
  if(S.council.length<cm)h+=`<div class="row"><select data-gov="c" aria-label="Ratsmitglied wählen">${opt('Jemanden in den Rat holen …',[S.mayor,...S.council])}</select></div>`;
  return h}
 function marketHtml(){const st=mktStock(),cool=mktCool(),fee=mktFee(),n=mktStalls(),si=supplyInfo();
- let h=`<h3>Markttag</h3><p>Auf dem Markt füllen die Gewerbe ihre Rohstofflager auf, etwa Mehl für die Bäckerei oder Papier für die Zeitung. Was das Dorf selbst herstellt und zurückhält, kaufen sie hier billig, den Rest teurer bei fremden Händlern. Ohne Markttag werden die Lager nach einigen Wochen leer, dann arbeiten die Betriebe nur noch mit halber Kraft. Betriebe können außerdem bis zu 30 % ihrer Ware zum Verkauf zurücklegen, die bringt hier 40 % mehr. Höchstens ein Markttag pro echtem Tag.</p>`;
+ let h=`<h3>Markttag</h3><p>Am Markttag füllen die Gewerbe ihre Rohstofflager auf, etwa Mehl für die Bäckerei. Was das Dorf selbst herstellt, gibt es hier billig, den Rest teurer bei fremden Händlern. Ohne Markttag werden die Lager leer, dann arbeiten die Betriebe nur mit halber Kraft. Zurückgelegte Ware bringt hier 40 % mehr. Ein Markttag pro Tag.</p>`;
  const nk=Object.keys(si.need).filter(k=>si.need[k]>=1);
  h+=`<div class="kasse"><b>${si.low?`${si.low} ${si.low===1?'Betrieb hat':'Betriebe haben'} fast leere Lager`:'Die Lager der Betriebe sind gut gefüllt'}</b><p>${nk.length?'Gebraucht wird: '+nk.map(k=>`${Math.ceil(si.need[k])} ${RES[k].n} (im Dorf ${Math.floor(S.res[k]||0)})`).join(', ')+`. Rücklagen der Betriebe: ${si.fund} Punkte.`:'Gerade braucht niemand etwas.'}</p>
   <p>${n} ${n===1?'Stand':'Stände'} mit Ware für ${Math.floor(st)} Punkte, Verkauf bringt ${Math.round(st*1.4)}. Standgeld: ${fee}.${cool>0?` Nächster Markttag in ${dur(realMin(cool))}.`:''}</p><button class="btn" data-mkt${cool>0||S.pts<fee||festActive()?' disabled':''}>Markttag abhalten</button></div>`;
@@ -64,7 +91,7 @@ rcv.addEventListener('pointerup',rcUp);rcv.addEventListener('pointercancel',rcUp
 // Spätspiel-Oberfläche
 function bookHtml(){const B=S.book;let h='<h3>Haushaltsbuch</h3>';if(!B)return h+'<p>Nach dem ersten Feierabend steht hier, was der Tag gebracht und gekostet hat.</p>';
  h+=`<div class="kasse"><b>Gestern: ${Math.round(B.net)} Punkte übrig von ${Math.round(B.gross)} erarbeiteten</b><p>Essen und Alltag der Arbeitenden: −${Math.round(B.food)} · Essen für Kinder, Alte und Leute ohne Arbeit: −${fmt(B.dep)} · Instandhaltung der Gebäude: −${fmt(B.maint)}${B.owe>=1?` · noch offen: ${Math.round(B.owe)}`:''}</p>
-  <p>Die Kosten werden abends vom Tageslohn abgezogen, bevor er in die Kassen kommt. Unter null kann das Dorf nicht fallen. Schöne Häuser, gute Möbel und Ausstattung kosten mehr Instandhaltung.</p>
+  <p>Die Kosten gehen abends vom Tageslohn ab, bevor er in die Kassen kommt. Schöne Häuser, gute Möbel und Ausstattung kosten mehr Instandhaltung.</p>
   <p><b>Kreisabgabe:</b> Erspartes über ${taxFree()} Punkten verliert jede Woche 12 % an den Landkreis.${B.tax?` Letzte Woche: −${B.tax}.`:''} Geld will also ausgegeben werden.</p></div>`;return h}
 function villageHtml(){const vs=villages(),cost=expedCost(),fd=freeDirs(),ok=canExped();
  let h=`<h3>Neue Dörfer</h3>`;
@@ -81,20 +108,3 @@ function groundHtml(b){const D=DISC.find(x=>x.id===DB(b).ground),tr=(b.tr||[]).m
  for(const p of tr)h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(pName(p))}, ${ageOf(p)}</b><span>Jetzt ${abil(p,D.id)} · Talent ${talCap(p,D.id)} (${talWord(p.tal[D.id])}) · Training ${Math.round((p.sk[D.id]||0)*100)} %</span></div><button class="btn light" data-trrem="${p.id}">Raus</button></div>`;
  if(tr.length<6){const cand=S.p.filter(p=>ageOf(p)>=8&&!tr.includes(p)).sort((a,c2)=>c2.tal[D.id]-a.tal[D.id]);h+=`<div class="row"><select data-tradd="${b.id}" aria-label="In die Trainingsgruppe"><option value="">Jemanden zum Training holen …</option>${cand.map(p=>`<option value="${p.id}">${esc(pName(p))}, ${ageOf(p)} · jetzt ${abil(p,D.id)}, Talent ${talCap(p,D.id)}${groundOf(p)?' · übt woanders':''}</option>`).join('')}</select></div>`}
  return h}
-function compHtml(){const cool=compCool(),fee=compFee();let h=`<h3>Wettkämpfe</h3><p>Vier Disziplinen. Die acht Besten des Dorfs treten an, aber auch die Tagesform zählt: Nicht immer gewinnt die oder der Stärkste. Jeder Mensch hat eigene Talente, das Alter spielt mit, und auf den Trainingsplätzen (Bauen → Treffpunkte) werden die Leute besser. Startgeld ${fee} Punkte.${cool>0?` Nächster Wettkampf in ${dur(realMin(cool))}.`:''}</p>`;
- for(const D of discs()){const best=S.p.filter(p=>ageOf(p)>=8).sort((a,b)=>abil(b,D.id)-abil(a,D.id)).slice(0,3);h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${D.n}</b><span>Favoriten: ${best.map(p=>`${esc(p.first)} ${abil(p,D.id)}`).join(', ')||'niemand'}</span></div><button class="btn" data-comp="${D.id}"${cool>0||S.pts<fee||festActive()?' disabled':''}>Austragen</button></div>`}
- if(!multi())return h+'<p>Gibt es später mehrere Dörfer, treten sie hier auch gegeneinander an.</p>';
- const t=teamOf(S);h+=`<h3>Region: ${villages().length} Dörfer</h3><p>Beim Dorfwettkampf schickt jedes Dorf eine Person pro Disziplin. Das stärkere Team hat bessere Chancen, aber Glück gehört dazu. Das Siegerdorf bekommt ${cupPrize()} Punkte in seine eigene Kasse. Die Teams der anderen Dörfer stellst du dort auf.</p>`;
- for(const D of discs()){const opts=S.p.filter(p=>ageOf(p)>=8).sort((a,b)=>abil(b,D.id)-abil(a,D.id)).slice(0,25);h+=`<div class="row" style="align-items:center"><b style="min-width:9em">${D.n}</b><select data-team="${D.id}" aria-label="Team ${D.n}"><option value="">Automatisch: ${t[D.id]?esc(t[D.id].first)+' '+abil(t[D.id],D.id):'niemand'}</option>${opts.map(p=>`<option value="${p.id}"${S.team[D.id]===p.id?' selected':''}>${esc(pName(p))} · ${abil(p,D.id)}</option>`).join('')}</select></div>`}
- const cc=cupCool();h+=`<div class="kasse"><b>Dorfwettkampf</b><p>Höchstens einmal pro echtem Tag.${cc>0?` Wieder möglich in ${dur(realMin(cc))}.`:''}</p><button class="btn" data-cup${cc>0||festActive()?' disabled':''}>Dorfwettkampf austragen</button></div>`;
- const rc=regCool(),rf=regFee();if((S.vid||0)===0)h+=`<div class="kasse"><b>Regionalfest</b><p>Einmal im Monat lädt das Ursprungsdorf alle Dörfer ein. Alle werden zufriedener und bekommen vollen Festschwung. Kosten: ${rf} Punkte.${rc>0?` Wieder möglich in ${dur(realMin(rc))}.`:''}</p><button class="btn" data-reg${rc>0||S.pts<rf||festActive()?' disabled':''}>Regionalfest feiern</button></div>`;
- else h+=`<p>Das Regionalfest richtet ${esc(villages().find(v=>v.id===0).name)} aus, einmal im Monat.</p>`;return h}
-function lateClick(G){
- const cp=G('[data-comp]');if(cp){const r=holdComp(cp.dataset.comp);if(!r){toast('Gerade nicht möglich.');return true}modal(`<h1>${r.D.n}</h1>${r.top.slice(0,6).map((o,i)=>`<p>${i<3?['1.','2.','3.'][i]:(i+1)+'.'} <b>${esc(pName(o.p))}</b>, ${ageOf(o.p)} Jahre · ${o.s} Punkte</p>`).join('')}<p>Das ganze Dorf hat zugeschaut: alle +3 Zufriedenheit.</p><div class="row"><button class="btn" data-close>Weiter</button></div>`);rerender();updHud();save();return true}
- if(G('[data-reg]')){if(!holdRegional())toast('Gerade nicht möglich.');rerender();updHud();save();return true}
- if(G('[data-cup]')){const r=holdCup();if(!r){toast('Gerade nicht möglich.');return true}
-  modal(`<h1>Dorfwettkampf</h1>${r.disc.map(x=>`<p><b>${x.D.n}:</b> ${x.rows.map(o=>`${esc(o.name)} (${o.p?esc(o.p.first):'—'}, ${o.s})`).join(' · ')}</p>`).join('')}<h3>Wertung</h3>${r.rank.map((o,i)=>`<p>${i+1}. <b>${esc(o.name)}</b> · ${o.pts} Punkte</p>`).join('')}<p><b>${esc(r.win.name)}</b> gewinnt ${r.prize} Punkte Preisgeld für die eigene Kasse.</p><div class="row"><button class="btn" data-close>Weiter</button></div>`);rerender();updHud();save();return true}
- const tr=G('[data-trrem]');if(tr){const b=byId(roomB);b.tr=(b.tr||[]).filter(id=>id!==+tr.dataset.trrem);rerender();save();return true}
- const ex=G('[data-exped]');if(ex){expedModal(ex.dataset.exped);return true}
- const vg=G('[data-vgo]');if(vg){goVillage(+vg.dataset.vgo);return true}
- return false}

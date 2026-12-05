@@ -14,18 +14,22 @@ function intro(){modal(`<h1>Frostwald</h1>
  <h3>Einstellungen</h3>
  <div class="row" style="align-items:center"><b style="min-width:6em">Sprache</b><button class="btn ${LANG==='de'?'':'light'}" data-lang="de">Deutsch</button><button class="btn ${LANG==='en'?'':'light'}" data-lang="en">English</button></div>
  <div class="row" style="align-items:center"><b style="min-width:6em">Spielstand</b><button class="btn light" data-expf>Exportieren</button><button class="btn light" data-impf>Importieren</button><button class="btn light" data-newg>Neues Spiel</button></div>
+ <div class="row" style="align-items:center"><b style="min-width:6em">Sicherung</b><button class="btn light" data-bkrem>${lsGet('fw_bkoff')?'Erinnerung aus':'Erinnerung jede Woche'}</button><span class="lt" id="persTxt"></span></div>
  <div class="row" style="align-items:center"><b style="min-width:6em">Version</b><span>${FWVER}</span></div>
- ${(()=>{const W=curW(),yw=yWeek(W),left=13-(yw%13);return`<div class="row" style="align-items:center"><b style="min-width:6em">Kalender</b><span>${dateTxt(doyOf(gNow()))} · ${SEASONS[SEA]}, noch ${left} ${left===1?'Woche':'Wochen'} · Woche ${W+1} im Spiel (Jahr ${Math.floor(W/52)+1})</span></div>`})()}
+ ${(()=>{const W=curW(),yw=yWeek(W),left=13-(yw%13);return`<div class="row" style="align-items:center"><b style="min-width:6em">Kalender</b><span>${dateTxt(doyOf(gNow()))} · ${SEASONS[SEA]}, noch ${left} ${left===1?'Woche':'Wochen'} · Woche ${W-(S.week0!=null?S.week0:W)+1} im Spiel (Jahr ${yearOf(W)-yearOf(S.week0!=null?S.week0:W)+1})</span></div>`})()}
  ${(()=>{const pi=playInfo(),d=new Date(pi.st);return`<div class="row" style="align-items:center"><b style="min-width:6em">Spielzeit</b><span>${fmt(Math.round(pi.h*10)/10)} Stunden gespielt · Dorf gegründet am ${d.toLocaleDateString(LANG==='en'?'en-GB':'de-DE')}</span></div>`})()}
  ${typeof tutMenuHtml==='function'?tutMenuHtml():''}
  <h3>Kurzanleitung</h3>
  <p>Ein Dorf um 1900: ein kleiner Hof in einer Lichtung, ringsum Wald, Berge und ein Fluss. Mit <b>Punkten</b> rodest du Wald, baust Häuser, Gewerbe, Treffpunkte, Brücken und Wege und richtest alles ein.</p>
  <p><b>Zeit:</b> 1 echter Tag sind 2 Spielwochen, ein Jahr hat 52 Wochen und vier Jahreszeiten. Mit 16 dürfen Jugendliche einen Tag pro Woche arbeiten, mit 18 sind sie volljährig. Paare bekommen Kinder (mit Mutterschutz), Leute werden krank und alt.</p>
- <p><b>Wohnen:</b> Ein neues Haus steht erst leer. Im Haus legst du fest, ob ein Single oder eine Familie (3 bis 4 Leute) gesucht wird; nach ein bis drei Wochen kommt jemand. Freie Plätze in bewohnten Wohnungen bleiben frei. Unter Leute → Gemeinde → Leerstand siehst du alle leeren Wohnungen und Gewerbe mit freien Stellen. Fachwerkhaus und geteiltes Gutshaus haben zwei Wohnungen. Familien können sich auf die Warteliste für ein größeres oder kleineres Zuhause setzen lassen. Tippe oben auf die Punkte für eine Übersicht über Einnahmen und Kosten.</p>
- <p><b>Bauen:</b> Gebäude wählen und an eine freie Stelle ziehen. Bäume vorher roden (antippen). Ein Pfad entsteht von selbst. Wege antippen, um sie auszubauen. Mehr Land gibt es unter Bauen → Sonstiges.</p>
+ <p><b>Feuer:</b> Selten bricht ein Brand aus, sehr selten greift er auf ein Nachbarhaus über. Abgebrannte Häuser und Gewerbe bleiben als Ruine stehen und lassen sich gegen Punkte wieder aufbauen. Bis dahin kommen die Bewohner bei anderen unter, Angestellte bleiben eingetragen und warten. Eine freiwillige Feuerwehr (Feuerwehrhaus) löscht manchmal rechtzeitig und mindert sonst den Schaden, umso mehr mit mehr Mitgliedern und besserer Ausrüstung.</p>
+ <p><b>Flusshafen:</b> Steht direkt am Fluss. Die Schiffer fahren mit eigenen Booten flussab zum Meer und verkaufen dort Waren der Gewerbe ringsum: bis 10 Felder entfernt bringen diese bis zu 20 % mehr, je mehr Boote fahren und je besser die Wege sind. Im Winter ist der Fluss zu.</p>
+ <p><b>Wohnen:</b> Ein neues Haus steht erst leer. Im Haus legst du fest, ob ein Single oder eine Familie (3 bis 4 Leute) gesucht wird. Ins erste selbst gebaute Haus zieht sofort jemand ein, ins zweite und dritte nach wenigen Tagen. Danach dauert es Tage bis Wochen, in einem zufriedenen Dorf kürzer. Freie Plätze in bewohnten Wohnungen bleiben frei. Unter Leute → Gemeinde → Leerstand siehst du alle leeren Wohnungen und Gewerbe mit freien Stellen. Fachwerkhaus und geteiltes Gutshaus haben zwei Wohnungen. Familien können sich auf die Warteliste für ein größeres oder kleineres Zuhause setzen lassen. Tippe oben auf die Punkte für eine Übersicht über Einnahmen und Kosten.</p>
+ <p><b>Bauen:</b> Gebäude wählen und an eine freie Stelle ziehen. Bäume vorher roden (antippen). Ein Pfad entsteht von selbst. Unter Gelände legst du Wege selbst an oder nimmst sie weg. Wege und Brücken antippen, um sie auszubauen. Mehr Land gibt es unter Bauen → Sonstiges.</p>
  <p><b>Arbeit:</b> Tagsüber wird gearbeitet, nach Feierabend um 17 Uhr kommt der Tageslohn in die Kasse der Arbeitsstelle. Dort holst du ihn ab. Ein Teil kann für den Markttag zurückgelegt werden. Jede Person hat feste Wochentage. Kleine Kinder brauchen immer jemanden aus der Familie zu Hause. Gewerbe brauchen eine Mindestbelegschaft, sonst schließen sie nach einigen Wochen.</p>
  <p><b>Glück:</b> Drei Arbeitstage verträgt jede und jeder. Traumberuf, Ausbildung, Einrichtung im Lieblingsstil, gute Betten, Familie und Freunde bringen bis zu zwei Tage mehr. Den sechsten gibt es nur mit Festen, und er verfliegt wieder. Je größer das Dorf, desto teurer wird alles. Leute auf der Karte oder im Haus kannst du antippen.</p>
- <div class="row"><button class="btn" data-close>Ins Dorf</button></div>`);try{localStorage.setItem(KEY+'i','1')}catch(e){}}
+ <div class="row"><button class="btn" data-close>Ins Dorf</button></div>`);try{localStorage.setItem(KEY+'i','1')}catch(e){}
+ try{navigator.storage&&navigator.storage.persisted&&navigator.storage.persisted().then(p=>{const e=$('persTxt');if(e)e.textContent=tr(p?'Der Browser hält den Spielstand dauerhaft fest.':'Der Browser darf den Spielstand bei Platzmangel löschen.')})}catch(e){}}
 function saveBlob(){save();const m=metaGet(),vs={};for(const v of m.vs){const s=localStorage.getItem(vKey(v.id));if(s)vs[v.id]=s}
  return JSON.stringify({game:'frostwald',ver:1,at:new Date().toISOString(),meta:m,villages:vs,lang:LANG})}
 function exportModal(){const txt=saveBlob(),kb=Math.round(txt.length/1024);const d=new Date(),name=`Frostwald ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
@@ -34,10 +38,17 @@ function exportModal(){const txt=saveBlob(),kb=Math.round(txt.length/1024);const
   <p style="font-size:13px;opacity:.7">Falls das Speichern als Datei nicht klappt: Text kopieren und zum Beispiel in einer Notiz oder E-Mail an dich selbst ablegen.</p>`);
  EXPORT={txt,name}}
 let EXPORT=null;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const bkDone=()=>lsSet('fw_lastexp',String(Date.now()));
+// Sicherungs-Erinnerung: einmal pro Woche eine Datei außerhalb des Browsers anbieten
+function bkCheck(){if(lsGet('fw_bkoff')||window.TUT||document.getElementById('inst')||document.getElementById('stn')||!$('modal').hidden)return;const now=Date.now();if(!lsGet('fw_first')){lsSet('fw_first',String(now));return}
+ const last=Math.max(+lsGet('fw_lastexp')||0,+lsGet('fw_first')||0,+lsGet('fw_remind')||0),d=Math.floor((now-(+lsGet('fw_lastexp')||+lsGet('fw_first')))/864e5);if(now-last<7*864e5)return;
+ modal(`<h1>Spielstand sichern?</h1><p>${lsGet('fw_lastexp')?`Deine letzte Sicherung ist ${d} Tage alt.`:'Du hast deinen Spielstand noch nie gesichert.'} Eine Datei in deinen Downloads oder in der Cloud bleibt erhalten, auch wenn Browserdaten gelöscht werden.</p><div class="row"><button class="btn" data-expf>Jetzt sichern</button><button class="btn light" data-bklater>Später</button></div>`)}
+setTimeout(bkCheck,25000);
 async function doExportFile(){if(!EXPORT)return;const f=new File([EXPORT.txt],EXPORT.name,{type:'application/json'});
- try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Frostwald'});return}}catch(e){if(e&&e.name==='AbortError')return}
- try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=EXPORT.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Datei gespeichert.')}catch(e){toast('Speichern ging nicht. Nutze Text kopieren.')}}
-async function doExportCopy(){if(!EXPORT)return;try{await navigator.clipboard.writeText(EXPORT.txt);toast('Spielstand in die Zwischenablage kopiert.')}catch(e){const ta=document.createElement('textarea');ta.value=EXPORT.txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Spielstand in die Zwischenablage kopiert.')}catch(_){toast('Kopieren ging nicht.')}ta.remove()}}
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Frostwald'});bkDone();return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=EXPORT.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);bkDone();toast('Datei gespeichert.')}catch(e){toast('Speichern ging nicht. Nutze Text kopieren.')}}
+async function doExportCopy(){if(!EXPORT)return;try{await navigator.clipboard.writeText(EXPORT.txt);bkDone();toast('Spielstand in die Zwischenablage kopiert.')}catch(e){const ta=document.createElement('textarea');ta.value=EXPORT.txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Spielstand in die Zwischenablage kopiert.')}catch(_){toast('Kopieren ging nicht.')}ta.remove()}}
 function importModal(){modal(`<h1>Spielstand importieren</h1><p>Lädt einen exportierten Spielstand. <b>Das ersetzt dein jetziges Spiel</b> mit allen Dörfern.</p>
  <div class="row"><button class="btn" data-impfile>Datei wählen</button><input type="file" id="impF" accept=".json,application/json,text/plain" hidden></div>
  <p>Oder den kopierten Text hier einfügen:</p><textarea id="impT" rows="4" style="width:100%;box-sizing:border-box;font:13px monospace;border:2px solid var(--out,#2b2238);border-radius:10px;padding:6px"></textarea>
@@ -53,7 +64,7 @@ function doImport(){const d=IMPORT;if(!d)return;window.NOSAVE=true;try{for(const
   const gn=gNow();for(const[id,s]of Object.entries(d.villages)){let s2=s;try{const o=JSON.parse(s);o.simGh=gn;o.noWelcome=1;s2=JSON.stringify(o)}catch(_){}localStorage.setItem(vKey(+id),s2)}localStorage.setItem(MKEY,JSON.stringify(d.meta));localStorage.setItem(KEY+'i','1');if(d.lang)localStorage.setItem('frostwald_lang',d.lang)}catch(e){window.NOSAVE=false;toast('Import fehlgeschlagen: zu wenig Speicher?');return}
  location.reload()}
 $('mC').addEventListener('click',e=>{const G=s=>e.target.closest(s);const l1=G('[data-lang1]');if(l1){const l=l1.dataset.lang1;if(l!==LANG){save();setLang(l)}else{try{localStorage.setItem('frostwald_lang',l)}catch(_){}intro()}return}const lg=G('[data-lang]');if(lg){if(lg.dataset.lang!==LANG){save();setLang(lg.dataset.lang)}return}
- if(G('[data-expf]')){exportModal();return}if(G('[data-impf]')){importModal();return}if(G('[data-expsave]')){doExportFile();return}if(G('[data-expcopy]')){doExportCopy();return}
+ if(G('[data-expf]')){exportModal();return}if(G('[data-bklater]')){lsSet('fw_remind',String(Date.now()-4*864e5));$('modal').hidden=true;return}{const bk=G('[data-bkrem]');if(bk){lsSet('fw_bkoff',lsGet('fw_bkoff')?null:'1');bk.textContent=tr(lsGet('fw_bkoff')?'Erinnerung aus':'Erinnerung jede Woche');return}}if(G('[data-impf]')){importModal();return}if(G('[data-expsave]')){doExportFile();return}if(G('[data-expcopy]')){doExportCopy();return}
  if(G('[data-newg]')){modal(`<h1>Neues Spiel?</h1><p><b>Alle Dörfer und Fortschritte werden gelöscht.</b> Das lässt sich nicht rückgängig machen.</p><p>Tipp: Vorher exportieren, dann kannst du dein Dorf später wieder laden.</p><div class="row"><button class="btn light" data-expf>Erst exportieren</button><button class="btn" data-newgo>Ja, neu anfangen</button><button class="btn light" data-close>Abbrechen</button></div>`);return}
  if(G('[data-newgo]')){window.NOSAVE=true;try{for(const v of villages())localStorage.removeItem(vKey(v.id));localStorage.removeItem(KEY);localStorage.removeItem(MKEY)}catch(_){}location.reload();return}
  if(G('[data-impfile]')){$('impF').click();return}if(G('[data-imptext]')){askImport($('impT').value);return}if(G('[data-impgo]')){doImport();return}});
@@ -77,7 +88,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const w=s2w(e.clientX,e.clien
 function tap(sx,sy){if(typeof tutTap==='function'&&tutTap(sx,sy))return;
  if(panel==='weg'&&segPart&&selSeg){const[tx,ty]=w2t(...s2w(sx,sy)),i=ix(tx,ty);if(inMap(tx,ty)&&ROAD[i]){if(ROAD[i]!==ROAD[selSeg[0]]){toast('Nur Felder mit gleichem Ausbau.');return}if(selSeg.includes(i)){if(selSeg.length>1)selSeg=selSeg.filter(x=>x!==i)}else selSeg=[...selSeg,i];wegPanel();return}}
  if(mode==='place'){const[tx,ty]=w2t(...s2w(sx,sy)),d=DB(ghost);ghost.x=clamp(tx-Math.floor(d.w/2),GX0,GX0+GW-d.w);ghost.y=clamp(ty-Math.floor(d.h/2),GY0,GY0+GH-d.h);evalGhost();return}
- if(mode==='bridge'){bridgeTap(sx,sy);return}if(mode==='roden'){landAt(sx,sy);return}if(mode==='yard'){if(YPL&&YPL.t){yardTap(sx,sy);return}quitMode()}if(mode==='hsitz'){hsTap(sx,sy);return}if(mode==='hdprev')return;
+ if(mode==='bridge'){bridgeTap(sx,sy);return}if(mode==='roden'){landAt(sx,sy);return}if(mode==='yard'){if(YPL&&YPL.fence){fenceTap(sx,sy);return}if(YPL&&YPL.t){yardTap(sx,sy);return}quitMode()}if(mode==='hsitz'){hsTap(sx,sy);return}if(mode==='hdprev')return;
  if(!mode){for(const h of SIGNHIT)if(Math.hypot(sx-h.x,sy-h.y)<h.r){signModal(h.vid);return}}
  if(mode==='plaza'){const[x,y]=w2t(...s2w(sx,sy)),b=byId(roomB);if(b&&plazaCanAdd(b,x,y)){if(!pay(plazaExtCost(b)))return;occupy(b,false);b.ext.push([x,y]);occupy(b,true);rebuildNet();const c=W2(x+.5,y+.5);puff(c[0],c[1],8);showBar(`<b>Dorfplatz vergrößern:</b> Tippe gelbe Felder an. ${plazaExtCost(b)} Punkte pro Feld. Platz für ${plazaCap()} Leute.`,false,null);$('mOK').hidden=true;save()}else toast('Nur freie Felder direkt am Platz.');return}
  for(const B of BUBBLES)if(B.k==='coin'&&Math.abs(sx-B.x)<B.w/2+8&&sy>B.y-22&&sy<B.y+18){collect(B.b,B.x,B.y);return}
@@ -85,34 +96,6 @@ function tap(sx,sy){if(typeof tutTap==='function'&&tutTap(sx,sy))return;
  if(bp){openCard(bp);return}
  let best=null,bk=-1;for(const b of S.b){const d=DB(b),sp=w2s(...bCenter(b)),hw=(d.w+d.h)/2*HW*zoom*.85,top=(d.kind==='deco'?40:50+22*Math.max(d.w,d.h))*zoom;
   if(Math.abs(sx-sp[0])<hw&&sy>sp[1]-top&&sy<sp[1]+(d.w+d.h)/2*HH*zoom&&bKey(b)>bk){bk=bKey(b);best=b}}
- if(best){if(!built(best))toast(`${DB(best).n} wird noch gebaut.`);else{closeCard();openRoom(best)}return}
+ if(best){if(best.burn){closeCard();roomB=best.id;openPanel('bld')}else if(!built(best))toast(`${DB(best).n} wird noch gebaut.`);else{closeCard();openRoom(best)}return}
  const[tx,ty]=w2t(...s2w(sx,sy));if(inMap(tx,ty)&&ROAD[ix(tx,ty)]){segTap=ix(tx,ty);selSeg=segment(segTap);segPart=false;panel='weg';railOn(null);$('panel').hidden=false;wegPanel();return}
  if(cardP)closeCard();else if(panel)closePanel()}
-
-// Querformat-Hinweis
-let rotOK=false;try{rotOK=!!sessionStorage.getItem('fwrot')}catch(e){}
-function rotCheck(){$('rot').hidden=rotOK||innerWidth>=innerHeight}
-addEventListener('resize',rotCheck);$('rotX').onclick=()=>{rotOK=true;try{sessionStorage.setItem('fwrot','1')}catch(e){}rotCheck()};rotCheck();
-function centerCam(){const b=S.b.find(x=>x.type==='bauernhaus')||S.b[0];const c=b?bCenter(b):W2(START[0],START[1]);cam.x=c[0]-40;cam.y=c[1]-30}
-
-// Start
-const ld=load();let first=!ld;if(first)newGame();updSeason();if(ld==='mig')setTimeout(()=>modal(`<h1>Neue Version</h1><p>Dein Dorf ist übernommen. Neu sind Jahreszeiten, Betten, Kinder, die erwachsen werden, Geburten, Krankheit und Ärzte, Ausbildung, Koppeln mit Tieren, Ausstattung für Gewerbe, Möbel zum Verschieben, ein größerer Dorfplatz und mehr Land zum Erschließen.</p><p>Die Zeit läuft jetzt doppelt so schnell: <b>1 echter Tag sind 2 Spielwochen</b>. Arbeitstage stellst du jetzt pro Wochentag ein.</p><div class="row"><button class="btn" data-close>Ins Dorf</button></div>`),400);
-{const g0=gNow(),old=S.simGh,pb=S.b.reduce((s,b)=>s+(b.pend||0),0),nb=S.news.length?S.news[0].g:0;advance(g0);
- const elp=g0-old;if(S.noWelcome){delete S.noWelcome}else if(!first&&elp>1){const gain=S.b.reduce((s,b)=>s+(b.pend||0),0)-pb,full=S.b.some(b=>DB(b).kind==='work'&&b.pend>=cap(b)),nw=S.news.filter(n=>n.g>nb).slice(0,6);
-  modal(`<h1>Willkommen zurück</h1><p>Seit deinem letzten Besuch sind <b>${fmt(elp/24)} Spieltage</b> vergangen.</p>
-   <p>${gain>=1?`Deine Leute haben <b>${Math.floor(gain)} Punkte</b> erarbeitet. Sie liegen in den Kassen der Arbeitsstellen bereit.`:'In der Zwischenzeit wurde kaum gearbeitet.'}${full?' Mindestens eine Kasse ist voll.':''}</p>
-   ${nw.length?'<p><b>Was passiert ist:</b></p>'+nw.map(n=>`<div class="news">${esc(n.s)}</div>`).join(''):''}<div class="row"><button class="btn" data-close>Ins Dorf</button></div>`)}}
-let seen=false,hasLang=true;try{seen=!!localStorage.getItem(KEY+'i');hasLang=!!localStorage.getItem('frostwald_lang')}catch(e){}
-if(!hasLang)modal(`<h1>Frostwald</h1><p>Sprache wählen · Choose your language</p><div class="row"><button class="btn" data-lang1="de">Deutsch</button><button class="btn" data-lang1="en">English</button></div><p style="font-size:13px;opacity:.7">Später änderbar im Menü · You can change this later in the menu.</p>`);else if(!seen)intro();
-centerCam();updHud();save();
-let last=performance.now(),hudT=0,saveT=5,sideT=1,skip=0;
-function frame(ms){const dt=Math.min(.1,(ms-last)/1000);last=ms;FDT=dt;const t=ms/1000,g=gNow();
- advance(g);updSeason();
- for(const b of S.b)if(!b.ann&&built(b)){b.ann=1;if(DB(b).kind==='house'&&!b.moved){b.moved=true;moveInFamily(b);save()}else if(b.dur&&DB(b).kind!=='deco'){toast(`${DB(b).n} ist fertig!`);if(b.dur>10000)press(`Neu im Dorf: ${DB(b).n}`,DB(b).d)}}
- updAgents(dt,g);updTraffic(dt);updDeer(dt);updParts(dt);
- if(roomB&&!$('room').hidden){const r=$('rc').getBoundingClientRect(),c=$('rc');if(c.width!==Math.round(r.width*DPR)){c.width=Math.round(r.width*DPR);c.height=Math.round(r.height*DPR)}const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);const b=byId(roomB);if(b)drawRooms(x,r.width,r.height,b,t,roomTab==='b'&&DB(b).kind==='house'?'kammer':'');
-  sideT-=dt;if(sideT<0){sideT=1;const pe=$('rPend');if(b&&pe){pe.textContent=fmtP(b.pend||0);const wi=$('rWip');if(wi)wi.textContent=fmtP(b.wip||0);$('rBar').style.width=(b.pend||0)/cap(b)*100+'%'}}}
- else if(zoom>=.7||(skip=1-skip))render(t);
- hudT-=dt;if(hudT<0){hudT=.5;updHud()}saveT-=dt;if(saveT<0){saveT=5;save()}
- requestAnimationFrame(frame)}
-requestAnimationFrame(frame);

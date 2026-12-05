@@ -1,4 +1,14 @@
-const TSUBS=['rat','markt','schule','boote','exped'];
+const TSUBS=['rat','markt','schule','kita','garten','wege','boote','hafen','feuer','exped'];
+// Hilfen für die neuen Tutorials
+function tutPlace(t,near,pred){const d=BT[t];let best=null,bd=1e9;for(let y=GY0;y<GY0+GH-d.h;y++)for(let x=GX0;x<GX0+GW-d.w;x++){const dd=Math.hypot(x-near[0],y-near[1]);if(dd>=bd||dd>30)continue;if(pred&&!pred(x,y))continue;let m=canPlace(t,x,y,0,0);if(m&&/roden|Bäume|Felsen/.test(m)){for(let j=-1;j<=d.h;j++)for(let i=-1;i<=d.w;i++)if(inMap(x+i,y+j)&&TREE[ix(x+i,y+j)]!==4)TREE[ix(x+i,y+j)]=0;m=canPlace(t,x,y,0,0)}if(!m){best=[x,y];bd=dd}}
+ if(!best)return null;const b=placeB(t,best[0],best[1],0);b.done=0;b.ann=1;b.moved=true;rebuildNet();return b}
+function tutRiver(){if(TB.fh&&byT('fh'))return;const b=tutPlace('flusshafen',START);if(!b)return;TB.fh=b.id;const fr=adults().filter(p=>!p.retired&&!isTeen(p)&&!p.job).slice(0,2);for(const p of fr){p.job=b.id;p.wd=[1,1,1,1,1,0,0]}}
+function tutShedTileB(){const b=byT('fh');if(!b)return null;let best=null;for(let y=b.y-3;y<b.y+5;y++)for(let x=b.x-3;x<b.x+6;x++)if(inMap(x,y)&&!shedOK(b,x,y)){const d=Math.abs(x-b.x-1)+Math.abs(y-b.y-1);if(!best||d<best[2])best=[x,y,d]}return best}
+function tutFire(){if(TB.fw&&byT('fw'))return;const fw=tutPlace('feuerwehr',[START[0]+4,START[1]-4]);if(fw)TB.fw=fw.id;const k=byT('empty');if(k){TB.brand=k.id;burnB(k,.8)}}
+let TUTWEG=null;
+function tutWegTile(){if(TUTWEG&&!ROAD[ix(...TUTWEG)])return TUTWEG;if(TUTWEG&&ROAD[ix(...TUTWEG)])return TUTWEG;const c=byT('kraemer')||byT('house');if(!c)return null;let best=null;
+ for(const i of ROADS){if(!ROOTM[i])continue;for(const[a,b]of NB){const x=tX(i)+a,y=tY(i)+b;if(!inMap(x,y))continue;const k=ix(x,y);if(ROAD[k]||PLZ[k]||TREE[k]||OCC[k]||TT[k]||ELEV[k]||yardAt(k))continue;const d=Math.hypot(x-c.x,y-c.y);if(!best||d<best[2])best=[x,y,d]}}
+ if(!best)return null;TUTWEG=[best[0],best[1]];return TUTWEG}
 function tutCoast(){const clr=(x,y)=>{for(let j=-2;j<=3;j++)for(let i=-2;i<=4;i++)if(inMap(x+i,y+j)&&TREE[ix(x+i,y+j)]!==4)TREE[ix(x+i,y+j)]=0};
  const spot=(t,near)=>{const d=BT[t];let best=null,bd=1e9;for(let y=0;y<N-d.h;y++)for(let x=0;x<N-d.w;x++){if(!nearSea(x,y,d.w,d.h))continue;const dd=Math.hypot(x-near[0],y-near[1]);if(dd>=bd)continue;let m=canPlace(t,x,y,0,0);if(m&&/roden|Bäume|Felsen/.test(m)){clr(x,y);m=canPlace(t,x,y,0,0)}if(!m){best=[x,y];bd=dd}}return best};
  const mk=t=>{const q=spot(t,START);if(!q)return null;const b=placeB(t,q[0],q[1],0);b.done=0;b.ann=1;b.moved=true;rebuildNet();return b};
@@ -9,7 +19,7 @@ function tutShedTile(){const b=byT('fi');if(!b)return null;let best=null;for(let
 
 // ---------- Ablauf ----------
 function tutStart(id){const T=TUTS[id];if(!T)return;tutSandbox();TS={id,steps:T.steps(),i:-1,wait:0};tutUI();tutGo(0)}
-function tutGo(i){TS.i=i;TS.wait=0;TS.dn=0;const s=TS.steps[i];if(!s){tutEnd(true);return}try{if(s.prep)s.prep()}catch(e){console.error(e)}TS.st=performance.now();tutDraw();setTimeout(()=>{const r=tutTarget(s);if(r&&r.el){const b=r.el.getBoundingClientRect();if(b.top<0||b.bottom>innerHeight)r.el.scrollIntoView({block:'center'})}},60)}
+function tutGo(i){TS.i=i;TS.wait=0;TS.dn=0;const s=TS.steps[i];if(!s){tutEnd(true);return}try{if(s.prep)s.prep()}catch(e){console.error(e)}TS.st=performance.now();tutDraw();setTimeout(()=>{const r=tutTarget(s);if(r&&r.el){const b=r.el.getBoundingClientRect(),sc=r.el.closest&&r.el.closest('#rB,#pB'),sb=sc&&sc.getBoundingClientRect();if(b.top<0||b.bottom>innerHeight)r.el.scrollIntoView({block:'center'});else if(sb&&(b.top<sb.top||b.bottom>sb.bottom))r.el.scrollIntoView({block:'nearest'})}},60)}
 function tutEnd(done){const id=TS&&TS.id;if(done&&id){const o=tutGet();o.done=o.done||{};o.done[id]=1;tutSet(o)}window.NOSAVE=true;location.reload()}
 function tutUI(){if($('tutHi'))return;const st=document.createElement('style');st.textContent=`#tutHi{position:fixed;z-index:2000;border:3px solid #ffcf4a;border-radius:14px;box-shadow:0 0 0 4000px rgba(24,18,40,.55),0 0 18px 4px rgba(255,207,74,.8);pointer-events:none;transition:all .18s;animation:tutP 1.2s infinite}
 #tutHi.none{border:0;animation:none;box-shadow:0 0 0 4000px rgba(24,18,40,.55)}
@@ -58,7 +68,7 @@ function tutMenuHtml(){const o=tutGet(),dn=o.done||{};let h=`<div data-notr><h3>
 $('mC').addEventListener('click',e=>{const g=e.target.closest('[data-tutgo]');if(g&&!g.disabled){$('modal').hidden=true;tutStart(g.dataset.tutgo)}});
 setTimeout(()=>tutReachCheck(true),1200);setInterval(()=>tutReachCheck(false),6000);
 
-function tutTap(sx,sy){if(!TS)return false;const s=TS.steps[TS.i];if(!s||!s.tb)return false;const r=TS.r;if(!r||sx<r.x||sx>r.x+r.w||sy<r.y||sy>r.y+r.h)return false;const b=byT(s.tb);if(!b)return false;closeCard();openRoom(b);return true}
+function tutTap(sx,sy){if(!TS)return false;const s=TS.steps[TS.i];if(!s||!s.tb)return false;const r=TS.r;if(!r||sx<r.x||sx>r.x+r.w||sy<r.y||sy>r.y+r.h)return false;const b=byT(s.tb);if(!b)return false;closeCard();if(b.burn){roomB=b.id;openPanel('bld');return true}openRoom(b);return true}
 // Erster Start: nach der Sprachwahl gleich das Tutorial anbieten
 function tutFirst(){const o=tutGet();if(o.offered)return;o.offered=1;tutSet(o);tutOffer('main')}
 if(typeof seen!=='undefined'&&!seen&&typeof hasLang!=='undefined'&&hasLang)tutFirst();
@@ -67,6 +77,7 @@ $('mC').addEventListener('click',e=>{if(e.target.closest('[data-lang1]'))setTime
 let BIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;const b=document.getElementById('instGo');if(b)b.hidden=false});
 function instGuide(force){let done=false;try{done=!!localStorage.getItem('fw_inst')}catch(e){}
  const app=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+ if(!force&&app&&location.protocol==='https:'&&window.top===window){stNote();return}
  if(!force&&(done||app||location.protocol!=='https:'||window.top!==window))return;if(!$('instCss')){const st=document.createElement('style');st.id='instCss';st.textContent='#inst ol{padding-left:22px;margin:6px 0}#inst li{margin:6px 0;line-height:1.35}#inst .ik{display:inline-block;padding:0 6px;border:1.5px solid currentColor;border-radius:6px;font-weight:600;line-height:1.3}';document.head.appendChild(st)}
  const de=(localStorage.getItem('frostwald_lang')||navigator.language||'de').toLowerCase().startsWith('de'),T=(a,b)=>de?a:b,ua=navigator.userAgent,
   ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua),safari=ios&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
@@ -81,9 +92,13 @@ function instGuide(force){let done=false;try{done=!!localStorage.getItem('fw_ins
  o.innerHTML=`<div class="pan" style="max-width:520px;width:100%;padding:16px 18px;max-height:100%;overflow:auto"><h1 style="margin:0 0 6px">${T('Frostwald installieren','Install Frostwald')}</h1>
   <p>${T('Frostwald läuft am besten als App auf dem Startbildschirm: im Vollbild, ohne Browserleiste und mit sicherem Spielstand. Das dauert eine halbe Minute.','Frostwald works best as an app on your home screen: full screen, no browser bar, and a safer save. It takes half a minute.')}</p>
   <h3 style="margin:10px 0 4px">${ios?'iPhone / iPad':and?'Android':T('Computer','Computer')}</h3>${steps}
-  <p style="font-size:13px;opacity:.75">${T('Wichtig: Spielstand im Browser und in der App sind getrennt. Am besten gleich installieren und dann nur noch die App benutzen.','Important: the browser and the app keep separate saves. Best install right away and then only use the app.')}</p>
-  <div class="row" style="margin:8px 0 0"><button class="btn" id="instGo" hidden>${T('Jetzt installieren','Install now')}</button><button class="btn light" id="instX">${T('Im Browser weiterspielen','Keep playing in the browser')}</button></div></div>`;
+  <p style="font-size:13px;opacity:.75">${ios?T('Wichtig: Spielstand im Browser und in der App sind getrennt. Am besten gleich installieren und dann nur noch die App benutzen.','Important: the browser and the app keep separate saves. Best install right away and then only use the app.'):T('Am besten gleich installieren und dann nur noch die App benutzen.','Best install right away and then only use the app.')}</p>
+  <div class="row" style="margin:8px 0 0"><button class="btn" id="instGo" hidden>${T('Jetzt installieren','Install now')}</button><button class="btn light" id="instX">${T('Im Browser weiterspielen','Keep playing in the browser')}</button></div></div>
+  <div class="pan" id="instW" style="display:none;max-width:520px;width:100%;padding:16px 18px;max-height:100%;overflow:auto"><h1 style="margin:0 0 6px">${T('Wirklich im Browser spielen?','Really play in the browser?')}</h1>
+  <p>${T('Im Browser geht der Spielstand leichter verloren: beim Löschen von Browserdaten, im privaten Modus'+(ios?' oder wenn du die Seite ein paar Tage nicht öffnest':'')+'. Als App ist er sicherer.','In the browser your save is easier to lose: when browser data is cleared, in private mode'+(ios?' or if you do not open the page for a few days':'')+'. As an app it is safer.')}</p>
+  <p style="font-size:13px;opacity:.8">${stTxt(T,ios)}</p>
+  <div class="row" style="margin:8px 0 0"><button class="btn" id="instBack">${T('Doch installieren','Install after all')}</button><button class="btn light" id="instX2">${T('Im Browser spielen','Play in the browser')}</button></div></div>`;
  document.body.appendChild(o);if(BIP)$('instGo').hidden=false;
  $('instGo').onclick=async()=>{if(!BIP)return;BIP.prompt();try{const r=await BIP.userChoice;if(r&&r.outcome==='accepted'){try{localStorage.setItem('fw_inst','1')}catch(e){}o.remove()}}catch(e){}BIP=null;$('instGo').hidden=true};
- $('instX').onclick=()=>{try{localStorage.setItem('fw_inst','1')}catch(e){}o.remove()}}
-instGuide();
+ const box=o.firstElementChild;$('instX').onclick=()=>{box.style.display='none';$('instW').style.display=''};$('instBack').onclick=()=>{$('instW').style.display='none';box.style.display=''};
+ $('instX2').onclick=()=>{try{localStorage.setItem('fw_inst','1');localStorage.setItem('fw_stnote','1')}catch(e){}o.remove()}}

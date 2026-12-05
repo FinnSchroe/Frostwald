@@ -1,3 +1,6 @@
+const eduName=k=>BT[k].job[0]+'/in';
+function freeBed(){const s=freeSlot();return s&&s.h}
+function freeSlot(ex,need,emerg){need=need||1;let best=null,bc=1e9,any=null;for(const b of S.b){if(DB(b).kind!=='house'||!built(b)||!b.moved||b.dec||b===ex)continue;const cs=aptCaps(b);for(let i=0;i<cs.length;i++){const l=aptLoad(b,i);if(!l&&cs[i]>=need&&cs[i]<bc){bc=cs[i];best={h:b,i}}else if(emerg&&l+need<=cs[i]&&!any)any={h:b,i}}}return best||any}
 function ensureBeds(){for(const h of S.b){if(DB(h).kind!=='house')continue;h.beds=h.beds||[];const dw=dwellers(h).map(p=>p.id);
  for(const bd of h.beds)bd.o=bd.o.filter(id=>dw.includes(id));h.beds=h.beds.filter(bd=>bd.o.length);
  for(const id of dw)if(!h.beds.some(bd=>bd.o.includes(id)))h.beds.push({o:[id],lvl:0})}}
@@ -96,7 +99,7 @@ function daily(day){unlockCheck();const dow=day%7,W=Math.floor(day/7),st=careSta
  // Zuzug
  const avg=S.p.reduce((s,p)=>s+p.sat,0)/Math.max(1,S.p.length);
  zuzug(avg);
- govTrim();trainDay();affairs();fights();tempDay();rentDay();orderTick(curW());calDay(day+1);dinnerDay(day+1);
+ govTrim();trainDay();affairs();fights();tempDay();rentDay();orderTick(curW());calDay(day+1);dinnerDay(day+1);if(typeof fireDay==='function')fireDay(day+1);
  if(dow===6)weekly(W+1)}
 function weekly(W){const ar=arztOn();{const th=taxFree();if(S.pts>th){const tx=Math.round((S.pts-th)*.12);S.pts-=tx;S.book=S.book||{};S.book.tax=tx;S.taxSum=(S.taxSum||0)+tx}else if(S.book)S.book.tax=0}
  for(const b of S.b){if(!b.animals||!b.animals.length)continue;for(const a of[...b.animals])if(W>=a.die){b.animals=b.animals.filter(x=>x!==a);const yr=Math.round((W-a.born)/52);
@@ -128,5 +131,3 @@ const festById=id=>FESTS.find(f=>f.id===id)||FESTS_S.find(f=>f.id===id)||({markt
 function placeB(type,x,y,rot){const d=DT(type,rot||0),b={id:S.nid++,type,x,y,rot:rot||0,v:rnd()*5|0,pend:0,items:{},beds:[],ext:[],done:now()+(d.kind==='deco'?1500:d.kind==='house'?20000:30000),moved:d.kind!=='house',dec:0,under:0};
  if(typeof resOf==='function'&&resOf(type))b.keep=.25;if(INPUT[type]){b.inv={};for(const k in INPUT[type])b.inv[k]=INPUT[type][k]*10}
  b.dur=b.done-now();const en=entOf(type,x,y,b.id,b.rot);occupy(b,true);if(en){b.ent=en.e;b.face=en.face}S.b.push(b);rebuildNet();return b}
-function moveB(b,x,y,rot){occupy(b,false);if(rot!=null)b.rot=rot;const dx=x-b.x,dy=y-b.y;b.x=x;b.y=y;b.ext=(b.ext||[]).map(([a,c])=>[a+dx,c+dy]).filter(([a,c])=>inMap(a,c)&&!OCC[ix(a,c)]&&!TT[ix(a,c)]&&!ELEV[ix(a,c)]);
- const en=entOf(b.type,x,y,b.id,b.rot);occupy(b,true);if(en){b.ent=en.e;b.face=en.face}b.done=now()+8000;b.dur=8000;rebuildNet()}

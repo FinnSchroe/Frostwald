@@ -1,3 +1,12 @@
+const BEDL=[['Strohsack',0],['Holzbett',15],['Federbett',35],['Himmelbett',70]];
+
+const SLOTS=[['tapete','Tapete'],['boden','Teppich'],['vorhang','Vorhänge'],['sitz','Sitzecke'],['tisch','Tisch'],['licht','Licht'],['ofen','Ofen'],['musik','Musik'],['schrank','Schrank'],['wand','Wandschmuck'],['glaube','Glaube'],['spiel','Spielecke']];
+const INAMES={tapete:['Blümchentapete','Streifentapete','Holzvertäfelung','Damasttapete','Rankentapete'],boden:['Flickenteppich','Läufer','Webteppich','Perserteppich','Blumenteppich'],
+ vorhang:['Karogardinen','Spitzengardinen','Leinenvorhänge','Samtvorhänge','Seidenvorhänge'],sitz:['Ofenbank','Biedermeier-Sofa','Ohrensessel','Knopfpolster-Sofa','Chaiselongue'],
+ tisch:['Bauerntisch','Kirschholztisch','Ausziehtisch','Marmortisch','Teetisch mit Intarsien'],licht:['Kerzenleuchter','Öllampe','Petroleum-Stehlampe','Kristalllüster','Glasperlenlampe'],
+ ofen:['Kachelofen','Kanonenofen','Gusseisenofen','Marmorkamin','Majolika-Ofen'],musik:['Zither','Spieluhr','Grammophon','Klavier','Harfe'],
+ schrank:['Bauernschrank','Kommode','Bücherregal','Vitrine','Sekretär'],wand:['Kuckucksuhr','Scherenschnitte','Pendeluhr','Ölgemälde','Kunstdruck'],
+ sitz2:['Lehnstuhl','Biedermeier-Sessel','Ohrensessel','Knopfpolster-Sessel','Récamiere'],glaube:['Holzkreuz','Herrgottswinkel','Heiligenbild','Hausaltar','Ikone mit Öllampe'],spiel:['Holzpferd','Puppenstube','Holzeisenbahn','Schaukelpferd','Kaufmannsladen']};
 const IPRICE={tapete:15,boden:12,vorhang:10,sitz:24,tisch:18,licht:12,ofen:28,musik:30,schrank:26,wand:12,sitz2:22,glaube:12,spiel:16};
 const ITEMS={};for(const[sl]of SLOTS)ITEMS[sl]=STYK.map((s,k)=>({id:sl+'_'+s,n:INAMES[sl][k],s,p:Math.round(IPRICE[sl]*(1+k*.22))}));
 const ITEM={};for(const k in ITEMS)for(const it of ITEMS[k]){it.slot=k;ITEM[it.id]=it}
@@ -66,7 +75,7 @@ const CROPS={kartoffel:{n:'Kartoffeln',sow:[1],grow:14,y:60,leaf:'#5f9a46',ripe:
 const FSTEP=[['Brach',18,'pflügen'],['Gepflügt',9,'säen'],['Wächst',0,''],['Reif',27,'ernten']];
 // Jahreszeiten-Deko für Häuser: einmal kaufen, taucht jedes Jahr in ihrer Jahreszeit wieder auf
 const HDECO=[
- {id:'lichter',s:0,sl:0,n:'Lichterkette',p:30,d:'Warme Lichter unter dem Dach.'},{id:'adventskranz',s:0,sl:1,n:'Türkranz mit Kerzen',p:15,d:'Tannengrün mit roter Schleife.'},{id:'christbaum',s:0,sl:2,n:'Weihnachtsbaum',p:35,d:'Ein geschmückter Baum vor dem Haus.'},{id:'schneemann',s:0,sl:3,n:'Schneemann',p:10,d:'Mit Karottennase und Hut.'},{id:'winterlaterne',s:0,sl:4,n:'Laternen im Schnee',p:20,d:'Kleine Laternen am Weg.'},
+ {id:'lichter',s:0,sl:0,n:'Laternenkette',p:30,d:'Kleine Kerzenlaternen unter dem Dach, abends leuchten sie.'},{id:'adventskranz',s:0,sl:1,n:'Türkranz mit Kerzen',p:15,d:'Tannengrün mit roter Schleife.'},{id:'christbaum',s:0,sl:2,n:'Weihnachtsbaum',p:35,d:'Ein geschmückter Baum vor dem Haus.'},{id:'schneemann',s:0,sl:3,n:'Schneemann',p:10,d:'Mit Karottennase und Hut.'},{id:'winterlaterne',s:0,sl:4,n:'Laternen im Schnee',p:20,d:'Kleine Laternen am Weg.'},
  {id:'wimpel_f',s:1,sl:0,n:'Bänderkette',p:20,d:'Bunte Bänder für den Frühling.'},{id:'maikranz',s:1,sl:1,n:'Blumenkranz',p:15,d:'Frische Blüten an der Wand.'},{id:'osterstrauch',s:1,sl:2,n:'Osterstrauch',p:25,d:'Ein Busch voller bemalter Eier.'},{id:'vogelhaus',s:1,sl:3,n:'Vogelhaus',p:15,d:'Für die ersten Meisen.'},{id:'tulpen',s:1,sl:4,n:'Tulpenbeet',p:20,d:'Rot und gelb vor dem Haus.'},
  {id:'wimpel_s',s:2,sl:0,n:'Wimpelkette',p:20,d:'Sommerfest-Wimpel unter dem Dach.'},{id:'rosen',s:2,sl:1,n:'Kletterrosen',p:25,d:'Rosen ranken an der Wand.'},{id:'rosenbogen',s:2,sl:2,n:'Gartenlaube',p:40,d:'Ein kleiner Bogen mit Bank.'},{id:'gartenbank',s:2,sl:3,n:'Gartenbank',p:20,d:'Für laue Abende.'},{id:'sonnenblumen',s:2,sl:4,n:'Sonnenblumen',p:15,d:'Größer als die Kinder.'},
  {id:'laub',s:3,sl:0,n:'Laubgirlande',p:20,d:'Bunte Blätter unter dem Dach.'},{id:'erntekranz',s:3,sl:1,n:'Erntekranz',p:15,d:'Ähren und Hagebutten an der Tür.'},{id:'vogelscheuche',s:3,sl:2,n:'Vogelscheuche',p:25,d:'Mit Strohhut und Flickenjacke.'},{id:'kuerbisse',s:3,sl:3,n:'Kürbisse',p:15,d:'Ein Haufen Kürbisse.'},{id:'martinslaterne',s:3,sl:4,n:'Martinslaternen',p:20,d:'Papierlaternen an einer Stange.'}];

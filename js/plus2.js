@@ -31,9 +31,10 @@ function orderHtml(h,i){if(h.dec)return`<div class="kasse" style="background:#ff
  if(o&&o.offer)return`<div class="kasse"><b>${o.k==='single'?'Jemand würde kommen':'Eine Familie würde kommen'}</b><p>${o.k==='single'?'Eine alleinstehende Person':'Eine Familie'} zieht ein, wenn das Dorf beim Umzug hilft. Das Angebot gilt noch ${Math.max(1,o.offer.until-W)} ${o.offer.until-W>1?'Wochen':'Woche'}.</p><div class="row" style="margin:0"><button class="btn" data-ordpay="${h.id},${i}"${S.pts<o.offer.price?' disabled':''}>Umzug bezahlen · ${o.offer.price}</button><button class="btn light" data-ordno="${h.id},${i}">Ablehnen</button></div></div>`;
  if(o){const dd=o.at!=null?Math.max(1,Math.ceil((o.at-gNow())/24)):Math.max(1,o.until-W)*7;return`<div class="kasse"><b>Gesucht: ${o.k==='single'?'eine alleinstehende Person':'eine Familie'}</b><p>${nb?'Die Nachbarn fragen Freunde und Verwandte.':'Die Anzeige hängt im Kreisblatt.'} ${dd<=1&&o.at!=null&&o.at-gNow()<24?'Antwort kommt voraussichtlich heute oder morgen.':`Antwort in etwa ${dd<14?dd+(dd===1?' Tag':' Tagen'):Math.round(dd/7)+' Wochen'}.`}</p><div class="row" style="margin:0"><button class="btn light" data-ordstop="${h.id},${i}">Suche beenden</button></div></div>`}
  if(pop()+1>vMax())return'<p>Leer. Das Dorf ist voll, es kann niemand mehr zuziehen.</p>';
- return`<p>Leer. Wer soll einziehen?${nb?' Es kommen Freunde oder Verwandte der Familie aus der anderen Wohnung.':''}</p><div class="row" style="margin:0"><button class="btn" data-ord="${h.id},${i},single">Single suchen</button>${cap>=3?`<button class="btn" data-ord="${h.id},${i},fam">Familie suchen (${cap>=4?'3 bis 4':'3'} Leute)</button>`:''}</div><p class="lt">${nb?'Für die zweite Wohnung dauert es zwei bis acht Wochen.':'Nach einem Tag bis zwei Wochen meldet sich jemand.'} Manchmal wollen die Leute Hilfe beim Umzug, das kostet dann Punkte.</p>`}
+ return`<p>Leer. Wer soll einziehen?${nb?' Es kommen Freunde oder Verwandte der Familie aus der anderen Wohnung.':''}</p><div class="row" style="margin:0"><button class="btn" data-ord="${h.id},${i},single">Single suchen</button>${cap>=3?`<button class="btn" data-ord="${h.id},${i},fam">Familie suchen (${cap>=4?'3 bis 4':'3'} Leute)</button>`:''}</div><p class="lt">${(S.quick||0)<QUICKN?['Ins erste selbst gebaute Haus zieht sofort jemand ein.','Fürs zweite Haus meldet sich spätestens nach 3 Tagen jemand.','Fürs dritte Haus meldet sich spätestens nach einer Woche jemand.'][S.quick||0]:`${nb?'Für die zweite Wohnung dauert es meist zwei bis acht Wochen.':'Meist meldet sich nach einem Tag bis zwei Wochen jemand.'} ${ordTxt()} Manchmal wollen die Leute Hilfe beim Umzug, das kostet Punkte.`}</p>`}
+function ordTxt(){const m=ordMul(),a=Math.round(avgSatV());return m<.95?`Weil das Dorf zufrieden ist (${a} %), geht es schneller.`:m>1.05?`Weil das Dorf eher unzufrieden ist (${a} %), dauert es länger.`:`Die Zufriedenheit im Dorf (${a} %) entscheidet mit, wie schnell es geht.`}
 const decIn=b=>b.dec?'':(b.under||0)>0?` · verfällt in ${Math.max(1,DECAY[0]-b.under)} ${DECAY[0]-b.under===1?'Tag':'Tagen'}`:'';
-function vacancyHtml(){let h='<p>Leere Wohnungen bleiben leer, bis du jemanden suchst. Gewerbe ohne genug Leute stehen still. Was vier Wochen leer steht, beginnt zu verfallen: Dann kannst du es abreißen oder renovieren.</p><h3>Leere Wohnungen</h3>';let n=0;
+function vacancyHtml(){let h='<p>Leere Wohnungen bleiben leer, bis du jemanden suchst. Gewerbe ohne genug Leute stehen still. Was vier Wochen leer steht, verfällt: Dann abreißen oder renovieren.</p><h3>Leere Wohnungen</h3>';let n=0;
  for(const b of S.b){if(DB(b).kind!=='house'||!built(b)||!b.moved)continue;aptCaps(b).forEach((cap,i)=>{if(aptMem(b,i).length)return;n++;
   h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(DB(b).n)}${aptCaps(b).length>1?(i?' · Wohnung oben':' · Wohnung unten'):''}</b><span>${cap} Plätze${b.dec?' · '+DECN[b.dec]:dwellers(b).length?'':decIn(b)}</span></div><button class="btn light mini" data-goto="${b.id}">Zum Haus</button></div>`+(b.dec&&i>0?'':orderHtml(b,i))})}
  if(!n)h+='<p>Keine. Alle Wohnungen sind bewohnt.</p>';
@@ -81,36 +82,32 @@ function badWx(g){const blk=Math.floor(g/3);if(blk===BWB)return BWV;BWB=blk;cons
 // ---------- Gartenzaun: umfasst nur den eigenen Garten, weicht anderen Häusern und ihren Gärten aus ----------
 const FENCEP=30;const FCACHE=new Map();
 const rectDist=(b,x,y)=>{const d=DB(b),dx=Math.max(b.x-x,0,x-(b.x+d.w-1)),dy=Math.max(b.y-y,0,y-(b.y+d.h-1));return Math.hypot(dx,dy)};
-function fenceTiles(h){const k=h.id+':'+S.b.length+':'+netVer+':'+S.b.reduce((s,b)=>s+(b.yard?b.yard.length:0),0);const c=FCACHE.get(h.id);if(c&&c.k===k)return c.v;
- const d=DB(h),R=2,hs=S.b.filter(b=>DB(b).kind==='house'&&b!==h),own=new Set((h.yard||[]).map(y=>ix(y.x,y.y))),set=new Set();
- const inFoot=(x,y)=>x>=h.x&&x<h.x+d.w&&y>=h.y&&y<h.y+d.h;
- const ok=(x,y)=>{if(!inMap(x,y)||inFoot(x,y))return false;const i=ix(x,y);if(own.has(i))return true;if(OCC[i]||ROAD[i]||TT[i]||ELEV[i]||PLZ[i]||TREE[i])return false;const ya=yardAt(i);if(ya&&ya.h!==h)return false;
-  const md=rectDist(h,x,y);for(const b of hs){const od=rectDist(b,x,y);if(od<md||od===md&&b.id<h.id)return false;for(const y2 of b.yard||[])if(Math.abs(y2.x-x)+Math.abs(y2.y-y)<=1)return false}return md<=R};
- // vom Haus aus zusammenhängend
- const q=[];for(let x=h.x-1;x<=h.x+d.w;x++)for(let y=h.y-1;y<=h.y+d.h;y++)if(!inFoot(x,y)&&ok(x,y)){const i=ix(x,y);if(!set.has(i)){set.add(i);q.push([x,y])}}
- while(q.length){const[x,y]=q.shift();for(const[a,b2]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b2,i=inMap(nx,ny)?ix(nx,ny):-1;if(i<0||set.has(i)||!ok(nx,ny))continue;set.add(i);q.push([nx,ny])}}
- // Kanten zwischen Garten und draußen; ein Tor zur Straße bleibt offen
+function fenceTiles(h){const pv=typeof YPL!=='undefined'&&YPL&&YPL.fence&&YPL.h===h.id,ft=pv&&YPL.ft||h.ft,fg=pv?YPL.fg:h.fg;
+ const set=ft?null:autoFenceSet(h),k=(ft?'c'+ft.join(','):'a'+[...set].join(','))+'|'+(fg||[]).join(';')+':'+netVer+':'+S.b.length+(h.ent||'');const c=FCACHE.get('c'+h.id);if(c&&c.k===k)return c.v;
+ const v=fenceEdges(h,set||new Set(ft.filter(i=>!OCC[i]&&!ROAD[i]&&!PLZ[i]&&!TT[i]&&!ELEV[i])),fg);FCACHE.set('c'+h.id,{k,v});return v}
+const ekey=e=>e.join(',');
+function fenceEdges(h,set,fg){const d=DB(h),inFoot=(x,y)=>x>=h.x&&x<h.x+d.w&&y>=h.y&&y<h.y+d.h;
  const inR=(x,y)=>inFoot(x,y)||inMap(x,y)&&set.has(ix(x,y)),edges=[];
  for(const i of set){const x=tX(i),y=tY(i);if(!inR(x,y-1))edges.push([x,y,x+1,y]);if(!inR(x,y+1))edges.push([x,y+1,x+1,y+1]);if(!inR(x-1,y))edges.push([x,y,x,y+1]);if(!inR(x+1,y))edges.push([x+1,y,x+1,y+1])}
- let gate=-1;if(h.ent){let bd=1e9;edges.forEach((e,j)=>{const mx=(e[0]+e[2])/2,my=(e[1]+e[3])/2,dd=Math.hypot(mx-(h.ent[0]+.5),my-(h.ent[1]+.5));if(dd<bd){bd=dd;gate=j}})}
- const v={tiles:set,edges:edges.filter((e,j)=>j!==gate)};FCACHE.set(h.id,{k,v});return v}
-function fenceObs(ob,vis){for(const h of S.b){const pv=YPL&&YPL.fence&&YPL.h===h.id;if(!(h.fence||pv)||DB(h).kind!=='house'||!built(h))continue;if(!vis(h.x+1,h.y+1,140))continue;const F=fenceTiles(h),SN=SNO();
-  for(const e of F.edges){const a=W2(e[0],e[1]),b=W2(e[2],e[3]),key=Math.max(e[0]+e[1],e[2]+e[3])-.6;ob.push([key,()=>{if(pv){ctx.save();ctx.globalAlpha=.65}
-   const post=p=>{ln(ctx,p,[p[0],p[1]-11],OUT,LW*2.4);ln(ctx,p,[p[0],p[1]-11],'#f2ead8',LW*1.2);if(SN){ctx.fillStyle='#fbfdff';ctx.fillRect(p[0]-2,p[1]-13,4,2)}};
-   post(a);const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];post(m);for(const z of[4,8]){ln(ctx,[a[0],a[1]-z],[b[0],b[1]-z],OUT,LW*1.8);ln(ctx,[a[0],a[1]-z],[b[0],b[1]-z],'#f2ead8',LW*.8)}if(pv)ctx.restore()}])}}}
-
-// ---------- Kindergarten und Schule: so lange wie der Arbeitstag der Eltern, Bringen und Abholen ----------
-const workStart=p=>7.3+hsh(p.id,3)*.6,workEnd=p=>17+hsh(p.id,3)*.5;
-function instOf(k){if(CKG.has(k.id))return S.b.find(b=>b.type==='kindergarten'&&built(b)&&b.ent);if(CSC.has(k.id))return S.b.find(b=>b.type==='schule'&&built(b)&&b.ent);return null}
-function instWin(k,g){const dow=Math.floor(g/24)%7;if(dow>=5||!k.kid||ageFr(k,g)>=10)return null;const inst=instOf(k);if(!inst)return null;const home=byId(k.home);if(!home)return null;
- const ad=aptMem(home,k.apt||0).filter(q=>!q.kid&&!isTeen(q)&&!q.sick);if(!ad.length)return{inst,s:7.8,e:16.5,bring:null,pick:null};
- const wk=ad.filter(q=>worksOn(q,dow,CARE));if(wk.length){const br=[...wk].sort((a,b)=>workStart(a)-workStart(b))[0],pk=[...wk].sort((a,b)=>workEnd(a)-workEnd(b))[0];return{inst,s:workStart(br)-.4,e:workEnd(pk),bring:br,pick:pk}}
- const fr=ad[0];return{inst,s:7.8,e:13,bring:fr,pick:fr}}
-// Kind: 0 = unterwegs mit dem Elternteil hin, 1 = drin, 2 = wartet auf Abholung
-function kidInst(p,g){const W=instWin(p,g);if(!W)return null;const h=g%24,i=W.inst;
- if(h>=W.s&&h<W.s+.4)return W.bring?{key:'br'+i.id,tile:i.ent,anim:null}:{key:(i.type==='schule'?'s':'kg'+i.id),tile:i.ent,hide:true};
- if(h>=W.s+.4&&h<W.e)return{key:i.type==='schule'?'s':'kg'+i.id,tile:i.ent,hide:true};
- if(h>=W.e&&h<W.e+.35)return W.pick?{key:'ab'+i.id,tile:i.ent,anim:'chat'}:null;return null}
-// Elternteil: bringt morgens vor der Arbeit, holt nach der Arbeit ab
-function parentInst(p,g){if(p.kid||isTeen(p))return null;const home=byId(p.home);if(!home)return null;const h=g%24;
- for(const k of aptMem(home,p.apt||0)){if(!k.kid)continue;const W=instWin(k,g);if(!W)continue;if(W.bring===p&&h>=W.s&&h<W.s+.4)return{key:'br'+W.inst.id,tile:W.inst.ent,anim:'chat'};if(W.pick===p&&h>=W.e&&h<W.e+.35)return{key:'ab'+W.inst.id,tile:W.inst.ent,anim:'chat'}}return null}
+ const ks=new Set(edges.map(ekey));let gk=new Set((fg||[]).filter(k=>ks.has(k)));
+ if(!gk.size&&edges.length){let g=0,bd=1e9;const t=h.ent||[h.x+d.w/2,h.y+d.h];edges.forEach((e,j)=>{const mx=(e[0]+e[2])/2,my=(e[1]+e[3])/2,dd=Math.hypot(mx-(t[0]+.5),my-(t[1]+.5));if(dd<bd){bd=dd;g=j}});gk=new Set([ekey(edges[g])])}
+ const gates=edges.filter(e=>gk.has(ekey(e)));return{tiles:set,edges:edges.filter(e=>!gk.has(ekey(e))),gates,gate:gates[0]||null}}
+function fenceCand(h,x,y){if(!inMap(x,y))return'Außerhalb der Karte.';const d=DB(h);if(x>=h.x&&x<h.x+d.w&&y>=h.y&&y<h.y+d.h)return'Das ist das Haus.';if(rectDist(h,x,y)>(isCare(h)?4:3))return isCare(h)?'Höchstens vier Felder vom Gebäude entfernt.':'Höchstens drei Felder vom Haus entfernt.';const i=ix(x,y);
+ if(OCC[i])return'Hier steht ein Gebäude.';if(ROAD[i]||PLZ[i])return'Nicht über den Weg.';if(TT[i])return'Nicht ins Wasser.';if(ELEV[i])return'Zu steil.';const ya=yardAt(i);if(ya&&ya.h!==h)return'Das gehört zum Nachbargarten.';
+ for(const o of S.b)if(o!==h&&o.fence&&(DB(o).kind==='house'||isCare(o))&&fenceTiles(o).tiles.has(i))return'Das gehört zum Nachbargarten.';return''}
+const w2tf=(wx,wy)=>{wx*=MIRV;return[(wx/HW+wy/HH)/2,(wy/HH-wx/HW)/2]};
+function gateTap(h,sx,sy){const[fx,fy]=w2tf(...s2w(sx,sy)),F=fenceTiles(h);let best=null,bd=.55;
+ for(const e of[...F.edges,...F.gates]){const px=clamp(fx,Math.min(e[0],e[2]),Math.max(e[0],e[2])),py=clamp(fy,Math.min(e[1],e[3]),Math.max(e[1],e[3])),dd=Math.hypot(fx-px,fy-py);if(dd<bd){bd=dd;best=e}}
+ if(!best){toast('Tippe direkt auf ein Zaunstück.');return}const k=ekey(best),g=F.gates.map(ekey);
+ if(g.includes(k)){if(g.length<=1){toast('Ein Tor muss bleiben, sonst kommt niemand in den Garten.');return}YPL.fg=g.filter(x=>x!==k)}else YPL.fg=[...g,k];gardenBar()}
+function fenceTap(sx,sy){if(!YPL||!YPL.fence)return;const h=byId(YPL.h),[x,y]=w2t(...s2w(sx,sy));if(!h||!inMap(x,y))return;if(YPL.fm==='g'){gateTap(h,sx,sy);return}const i=ix(x,y),a=YPL.ft||[],k=a.indexOf(i);
+ if(k>=0){a.splice(k,1)}else{const e=fenceCand(h,x,y);if(e){toast(e);return}a.push(i)}YPL.ft=a.slice();gardenBar()}
+let FBK='',FENCEB=new Set(),FBT=-1;
+const ePair=e=>{let a,b;if(e[1]===e[3]){a=inMap(e[0],e[1]-1)?ix(e[0],e[1]-1):-1;b=inMap(e[0],e[1])?ix(e[0],e[1]):-1}else{a=inMap(e[0]-1,e[1])?ix(e[0]-1,e[1]):-1;b=inMap(e[0],e[1])?ix(e[0],e[1]):-1}return a>=0&&b>=0?Math.min(a,b)+'|'+Math.max(a,b):null};
+let GATEB=new Set();const GOPEN=new Map(),GANG=new Map();
+function fenceBlock(){const tq=Math.floor(performance.now()/200);if(tq===FBT)return FENCEB;FBT=tq;const fs=S.b.filter(b=>b.fence&&(DB(b).kind==='house'||isCare(b))&&built(b)),k=netVer+':'+S.b.length+':'+fs.map(b=>b.id+'/'+(b.ft?b.ft.join('.'):'a')+'/'+(b.fg||[]).join(';')).join(',');if(k===FBK)return FENCEB;FBK=k;FENCEB=new Set();GATEB=new Set();
+ for(const h of fs){const F=fenceTiles(h);for(const e of F.edges){const p=ePair(e);if(p)FENCEB.add(p)}for(const e of F.gates){const p=ePair(e);if(p)GATEB.add(p)}}return FENCEB}
+// Tore: wer durchgeht, öffnet sie kurz; danach fallen sie wieder zu
+const gKey=(ax,ay,bx,by)=>{if(!inMap(ax,ay)||!inMap(bx,by))return null;const a=ix(ax,ay),b=ix(bx,by);return Math.min(a,b)+'|'+Math.max(a,b)};
+function gateTouch(ax,ay,bx,by){if(ax===bx&&ay===by)return;fenceBlock();if(!GATEB.size)return;const now=performance.now(),k=(x0,y0,x1,y1)=>{const q=gKey(x0,y0,x1,y1);if(q&&GATEB.has(q))GOPEN.set(q,now+900)};
+ if(ax===bx||ay===by)k(ax,ay,bx,by);else{k(ax,ay,bx,ay);k(bx,ay,bx,by);k(ax,ay,ax,by);k(ax,by,bx,by)}}

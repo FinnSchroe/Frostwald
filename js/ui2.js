@@ -1,3 +1,19 @@
+const brUpCost=r=>Math.round(BLV[r.lv+1].p*r.t.length*priceI());
+function brUp(){const i=selSeg&&selSeg.find(j=>BRIDGE[j]);if(i==null)return;const r=bridgeRun(i);if(r.lv>=3)return;if(!pay(brUpCost(r)))return;for(const j of r.t)BRIDGE[j]=r.lv+1;const c=W2(tX(r.t[0])+.5,tY(r.t[0])+.5);puff(c[0],c[1]-6,12);toast(`Ausgebaut zur ${BLV[r.lv+1].n}.`);updHud();wegPanel();save()}
+function segOp(up){const L=ROAD[selSeg[0]],n=selSeg.length,c=up?upCost(L)*n:downCost(L)*n;if(up&&selSeg.some(i=>BRIDGE[i]&&BRIDGE[i]<L+1)){toast('Erst die Brücke ausbauen.');return}if(!pay(c))return;for(const i of selSeg)ROAD[i]=up?L+1:L-1;rebuildNet();if(!segPart)selSeg=segment(selSeg[0]);toast(up?`Ausgebaut zu: ${LVL[L+1]}`:`Zurückgebaut zu: ${LVL[L-1]}`);wegPanel();save()}
+
+// Gebäude-Aktionen (für Dorfplatz, Laterne & im Innenraum)
+function bldActions(b){const d=DB(b),dc=demoCost(b);let h='<h3>Gebäude</h3><div class="row">';
+ if(b.dec){const rc=reopenCost(b);h+=`<button class="btn" data-reopen>${b.dec===3?'Wieder aufbauen':d.kind==='house'?'Renovieren':'Wieder eröffnen'} · ${rc}</button>`}
+ h+=`<button class="btn light" data-move>Versetzen · ${dc}</button><button class="btn ${delArm===b.id?'red':'light'}" data-del>${delArm===b.id?'Wirklich abreißen?':'Abreißen · '+dc}</button></div>`;
+ if(abrissOn())h+='<p>Der Bautrupp macht Abriss und Versetzen günstiger.</p>';return h}
+function bldPanel(){const b=byId(roomB);if(!b){closePanel();return}$('pT').textContent=DB(b).n;$('pB').innerHTML=`<p>${esc(DB(b).d)}</p>`+(b.type==='feld'?fieldHtml(b):b.type==='koppel'?koppelHtml(b):b.type==='unterstand'?shelterHtml(b):b.type==='friedhof'?graveHtml(b):'')+(DB(b).open?meetInfo(b)+`<p>${SEA===0?'Gerade ist Winter: Die Tische sind eingeschneit, nur wenige kommen vorbei.':SEA===2?'Hochsommer: Abends ist hier das halbe Dorf.':'Bei mildem Wetter sitzen die Leute abends gern draußen.'} Hier entstehen Freundschaften${DB(b).c>.05?' und manchmal Paare':''}.</p>`:'')+(DB(b).ground?groundHtml(b):'')+bldActions(b)}
+function bldAct(e){const b=byId(roomB);if(!b)return false;
+ if(e.target.closest('[data-del]')){if(delArm!==b.id){delArm=b.id;rerender();return true}if(!pay(demoCost(b)))return true;delArm=null;demolish(b);const c=bCenter(b);puff(c[0],c[1]-10,20);toast(`${DB(b).n} abgerissen.`);roomB=null;$('room').hidden=true;closePanel();save();return true}
+ if(e.target.closest('[data-move]')){if(S.pts<demoCost(b)){toast('Dafür fehlen Punkte.');return true}startPlace(b.type,b);return true}
+ {const xr=e.target.closest('[data-reopen]');if(xr&&xr.dataset.reopen)return false}
+ if(e.target.closest('[data-reopen]')){const d=DB(b);if(d.kind==='work'&&workers(b).length<d.min){toast(`Erst mindestens ${d.min} Leute einstellen.`);return true}if(!pay(reopenCost(b)))return true;b.dec=0;b.under=0;b.closed=0;toast(d.kind==='house'?`${d.n} ist renoviert.`:`${d.n} ist wieder offen.`);news(d.kind==='house'?`${d.n} wurde renoviert und kann wieder bezogen werden.`:`${d.n} hat wieder geöffnet.`);rerender();save();return true}
+ return false}
 function rerender(){if(panel)renderPanel();if(roomB&&!$('room').hidden)renderRoomSide();if(cardP)renderCard()}
 
 // Personen
@@ -46,14 +62,14 @@ function sideClick(e,where){if(bldAct(e))return;const G=sel=>e.target.closest(se
  const tg=G('[data-tog]');if(tg){const id=+tg.dataset.tog;openP=openP===id?null:id;rerender();return}
  const wd=G('[data-wd]');if(wd){const[id,k]=wd.dataset.wd.split(',').map(Number),p=S.p.find(q=>q.id===id);if(dutyOn(p,k)){toast(`Am ${WD[k]} passt ${p.first} auf die Kinder der Kindergruppe auf. Ändern unter Leute → Kinder.`);return}kgBump();if(isTeen(p)){if(k<5){toast('Unter der Woche ist Schule. Aushelfen geht nur am Wochenende.');return}p.wd[k]=p.wd[k]?0:1}else p.wd[k]=p.wd[k]?0:1;save();rerender();return}
  const hi=G('[data-hire]');if(hi){const p=S.p.find(q=>q.id===+hi.dataset.hire),b=byId(roomB);if(workers(b).length>=slotsOf(b)){toast('Alle Stellen sind besetzt.');return}if(DB(b).qual===2&&p.edu!==b.type){toast('Dafür braucht es eine Ausbildung.');return}p.job=b.id;p.wd=isTeen(p)?[0,0,0,0,0,1,0]:[1,1,1,0,0,0,0];setFounder(b,p);openP=p.id;save();rerender();toast(isTeen(p)?`${p.first} hilft hier samstags aus.`:`${p.first} arbeitet jetzt hier, Mo bis Mi.`);return}
- const tb=G('[data-tab]');if(tb){if(where!=='p'&&tb.dataset.tab==='g'){const hb=byId(roomB);if(hb&&DB(hb).kind==='house'){openGarden(hb);return}}if(where==='p')leuteTab=tb.dataset.tab;else{roomTab=tb.dataset.tab;cancelPreview();const rb=byId(roomB);if(rb&&ROOMS[rb.type]&&RVIEW!=='oben'){if(roomTab==='b')RVIEW='kammer';else if(roomTab==='e')RVIEW='stube';roomViews()}}rerender();return}
+ const tb=G('[data-tab]');if(tb){if(where!=='p'&&tb.dataset.tab==='g'){const hb=byId(roomB);if(hb&&DB(hb).kind==='house'){openGarden(hb);return}}if(where!=='p'&&tb.dataset.tab==='wh'){const hb=byId(roomB);if(hb&&isCare(hb)){openGarden(hb);return}}if(where==='p')leuteTab=tb.dataset.tab;else{roomTab=tb.dataset.tab;cancelPreview();const rb=byId(roomB);if(rb&&ROOMS[rb.type]&&RVIEW!=='oben'){if(roomTab==='b')RVIEW='kammer';else if(roomTab==='e')RVIEW='stube';roomViews()}}rerender();return}
  const fe=G('[data-fest]');if(fe){startFest(festById(fe.dataset.fest));rerender();updHud();save();return}
  const de=G('[data-dec]');if(de){const d=DECOR.find(x=>x.id===de.dataset.dec);if(!pay(decorPrice(d)))return;S.decor.push(d.id);toast(`${d.n} steht jetzt auf dem Dorfplatz.`);rerender();save();return}
  const it=G('[data-item]');if(it){const b=byId(roomB),x=ITEM[it.dataset.item],am=ADDSL===x.slot;if(bIt(b)[x.slot]===x.id&&!am)return;const lk=itemLock(x);if(lk){toast(`${x.n}: ${lk}.`);return}
   if(S.pts<itemPrice(x)){toast(`Dafür fehlen noch ${Math.ceil(itemPrice(x)-S.pts)} Punkte.`);return}if(am){ADDSL=null;previewItem(b,x,extraKey(b,x.slot));rerender()}else previewItem(b,x);return}
  if(G('[data-col]')){const r=$('rc').getBoundingClientRect();collect(byId(roomB),r.left+r.width/2,r.top+r.height/2);rerender();return}
  if(G('[data-segpart]')){segPart=!segPart;selSeg=segPart?[segTap!=null&&selSeg.includes(segTap)?segTap:selSeg[0]]:segment(selSeg[0]);wegPanel();return}
- if(G('[data-up]')){segOp(true);return}if(G('[data-down]')){segOp(false);return}
+ if(G('[data-brup]')){brUp();return}if(G('[data-up]')){segOp(true);return}if(G('[data-down]')){segOp(false);return}
  const go=G('[data-goto]');if(go){const b=byId(+go.dataset.goto);if(b&&built(b)){closeCard();openRoom(b)}return}
  const ex=G('[data-exp]');if(ex){const c=expCost();if(!pay(c))return;expandMap(ex.dataset.exp,12);S.exp=(S.exp||0)+1;DEER.length=0;toast('Neues Land erschlossen.');save();rerender();return}
  const wu=G('[data-wup]');if(wu){const b=byId(roomB),k=wu.dataset.wup;if(upLvl(b,k)>=3)return;if(!pay(upCostOf(b,k)))return;b.up=b.up||{};b.up[k]=upLvl(b,k)+1;toast(`${upName(b.type,k)}: Stufe ${b.up[k]}.`);rerender();save();return}
@@ -75,25 +91,3 @@ function sideChange(e){const gs=e.target.closest('[data-gov]');if(gs){const v=+g
  if(lateChange(e))return;
  const s=e.target.closest('[data-job]');if(!s)return;const p=S.p.find(q=>q.id===+s.dataset.job),v=s.value?+s.value:null;
  if(v){const b=byId(v);if(workers(b).length>=slotsOf(b)&&p.job!==v){toast('Dort ist kein Platz mehr frei.');return}}p.job=v;if(v&&!p.days)p.days=4;if(v&&isTeen(p))p.wd=[0,0,0,0,0,1,0];if(v)setFounder(byId(v),p);save();rerender()}
-function openCard(p){if(p.from){toast(`${p.first} ${p.sur} · ${tr('Gast aus')} ${p.from}`);return}cardP=p.id;$('pc').hidden=false;renderCard()}
-function closeCard(){cardP=null;$('pc').hidden=true}
-$('pcX').onclick=closeCard;
-function renderCard(){const p=S.p.find(q=>q.id===cardP);if(!p){closeCard();return}$('pcA').textContent=p.first[0];$('pcA').style.background=p.look.c;$('pcT').textContent=`${pName(p)}, ${ageOf(p)}`;
- const prev=openP;openP=p.id;let h=`<p>${esc(jobName(p))}${p.job?` · ${nDays(p)} ${nDays(p)===1?'Tag':'Tage'}/Woche`:''}${offName(p)?' · '+offName(p):''}</p><p class="doing"><b>Gerade:</b> <span id="pcDo">${esc(doingOf(p))}</span></p>`+detail(p);openP=prev;
- h+='<div class="row">';if(p.home)h+=`<button class="btn light" data-goto="${p.home}">Zuhause ansehen</button>`;if(p.job)h+=`<button class="btn light" data-goto="${p.job}">Arbeitsplatz ansehen</button>`;h+='</div>';$('pcB').innerHTML=h}
-$('pcB').addEventListener('click',e=>{sideClick(e,'c');if(e.target.closest('[data-bedup],[data-bedmar]'))$('pc').hidden=true});$('pcB').addEventListener('change',sideChange);
-
-function leutePanel(){$('pT').textContent='Leute';const ad=adults(),jl=ad.filter(p=>!p.job).length;
- let h=`<div class="tabs"><button data-tab="b" class="${leuteTab==='b'?'on':''}">Bewohner</button><button data-tab="g" class="${leuteTab==='g'?'on':''}">Gemeinde</button>${operating('zeitung')?`<button data-tab="z" class="${leuteTab==='z'?'on':''}">Zeitung</button>`:''}<button data-tab="k" class="${leuteTab==='k'?'on':''}">${LANG==='en'?'Children':'Kinder'}</button><button data-tab="w" class="${leuteTab==='w'?'on':''}">Warteliste</button><button data-tab="n" class="${leuteTab==='n'?'on':''}">Neuigkeiten</button></div>`;
- if(leuteTab==='z'){$('pB').innerHTML=h+paperHtml();return}
- if(leuteTab==='w'){$('pB').innerHTML=h+wlHtml();return}
- if(leuteTab==='k'){$('pB').innerHTML=h+kidsHtml();return}
- if(leuteTab==='g'){const nv=S.b.filter(b=>DB(b).kind==='house'&&built(b)&&b.moved).reduce((n,b)=>n+aptCaps(b).filter((c,i)=>!aptMem(b,i).length).length,0);$('pB').innerHTML=h+`<div class="row sortr"><button class="btn ${GTAB==='rat'?'':'light'} mini" data-gtab="rat">Rat und Bücher</button><button class="btn ${GTAB==='leer'?'':'light'} mini" data-gtab="leer">Leerstand${nv?' ('+nv+')':''}</button></div>`+(GTAB==='leer'?vacancyHtml():bookHtml()+govHtml());return}
- if(leuteTab==='n')h+=S.news.map(n=>`<div class="news">${esc(n.s)}<small>${gLabel(n.g)} · ${dateOf(n.g)}</small></div>`).join('')||'<p>Noch nichts passiert.</p>';
- else{h+=`${pop()>=vMax()?`<div class="kasse"><b>Das Dorf ist voll: ${pop()} von ${vMax()} Einwohnern.</b><p>Es zieht niemand mehr zu.${canExped()?' Unter Bauen → Sonstiges können bis zu 5 Leute ein neues Dorf gründen.':''}</p></div>`:''}<p>${pop()} von höchstens ${vMax()} Leuten, ${ad.length} Erwachsene${jl?`, ${jl} ohne Arbeit`:''}. Tippe auf jemanden für Details, Arbeitsstelle und Arbeitstage. Leute auf der Karte kannst du auch direkt antippen.</p>`;
-  h+=`<div class="row sortr"><b>Sortieren:</b>${[['haus','nach Haus'],['laune','nach Laune'],['traum','nach Traumberuf']].map(([k,l])=>`<button class="btn ${LSORT===k?'':'light'}" data-lsort="${k}">${l}</button>`).join('')}</div>`;
-  if(LSORT==='laune')h+='<p>Unzufriedene zuerst.</p>'+[...S.p].sort((a,c)=>a.sat-c.sat).map(personRow).join('');
-  else if(LSORT==='traum'){const ad2=adults().filter(p=>!p.retired),grp={};for(const p of ad2)(grp[p.fav]=grp[p.fav]||[]).push(p);h+='<p>✓ heißt: arbeitet schon im Traumberuf.</p>';for(const[k,ps]of Object.entries(grp).sort((a,c)=>c[1].length-a[1].length)){const ok=ps.filter(p=>{const b=p.job&&byId(p.job);return b&&b.type===k}).length;h+=`<h3>${esc(favName(ps[0]))} · ${ok} von ${ps.length} ✓${reqMsg(k)?` · ${esc(reqMsg(k))}`:''}</h3>`+ps.map(personRow).join('')}}
-  else{for(const b of S.b.filter(b=>DB(b).kind==='house'&&built(b))){const d=dwellers(b);if(!d.length)continue;h+=`<h3>${esc(DB(b).n)} · ${esc([...new Set(d.map(p=>p.sur))].join(' & '))}</h3>`+d.map(personRow).join('')}
-  const hl=S.p.filter(p=>!p.home);if(hl.length)h+='<h3>Ohne Zuhause</h3>'+hl.map(personRow).join('')}}
- $('pB').innerHTML=h}

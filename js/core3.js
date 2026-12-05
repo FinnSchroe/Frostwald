@@ -1,3 +1,5 @@
+function moveB(b,x,y,rot){occupy(b,false);if(rot!=null)b.rot=rot;const dx=x-b.x,dy=y-b.y;b.x=x;b.y=y;b.ext=(b.ext||[]).map(([a,c])=>[a+dx,c+dy]).filter(([a,c])=>inMap(a,c)&&!OCC[ix(a,c)]&&!TT[ix(a,c)]&&!ELEV[ix(a,c)]);
+ const en=entOf(b.type,x,y,b.id,b.rot);occupy(b,true);if(en){b.ent=en.e;b.face=en.face}b.done=now()+8000;b.dur=8000;rebuildNet()}
 function demolish(b){occupy(b,false);S.b=S.b.filter(x=>x!==b);for(const p of S.p){if(p.job===b.id)p.job=null}
  const hl=S.p.filter(p=>p.home===b.id),groups=new Map();for(const p of hl){const k=p.apt||0;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p)}
  for(const g of groups.values())rehouse(g,b);
@@ -63,10 +65,11 @@ function updAgents(dt,g){for(const p of S.p){let a=A.get(p.id);const tg=targetOf
  if(!a){const ar=p.arr&&ROADS.length;delete p.arr;const st=ar?[tX(ROADS[0]),tY(ROADS[0])]:tg.tile;a={x:st[0]+.5,y:st[1]+.5,tx:st[0],ty:st[1],path:[],key:ar?'':tg.key,hide:ar?false:!!tg.hide,anim:ar?null:tg.anim||null,skate:ar?null:tg.skate||null,ph:rnd()*6,o:(hsh(p.id,9)-.5)*.45,mv:false,goal:ar?null:tg,rt:rnd()*3};A.set(p.id,a)}
  if(tg.key!==a.key||a.nv!==netVer&&a.path.length){a.key=tg.key;a.nv=netVer;{const cx=Math.floor(a.x),cy=Math.floor(a.y);if(inMap(cx,cy)&&!walkable(ix(cx,cy))&&a.goal&&a.goal.roam){const pre=roamPath([cx,cy],null);if(pre&&pre.length){const r0=pre[pre.length-1];a.path=[...pre,...bfs(r0,tg.tile)];a.tx=cx;a.ty=cy}else a.path=bfs([a.tx,a.ty],tg.tile)}else a.path=bfs([a.tx,a.ty],tg.tile)}a.goal=tg;a.hide=false;a.anim=null;a.skate=null;a.rp=null;a.rt=0}
  else if(a.goal&&tg.roam)a.goal.roam=tg.roam;
- a.mv=false;if(a.path.length){const w=a.path[0],gx=w[0]+.5+a.o*.6,gy=w[1]+.5-a.o*.6,dx=gx-a.x,dy=gy-a.y,d=Math.hypot(dx,dy),st=1.6*dt;a.mv=true;a.ph+=dt*11;
+ a.mv=false;{const nw=a.path.length?a.path[0]:a.rp&&a.rp[0];if(nw){const cx=Math.floor(a.x),cy=Math.floor(a.y),nx=Math.floor(nw[0]),ny=Math.floor(nw[1]);if((cx!==nx||cy!==ny)&&Math.hypot(nw[0]-a.x,nw[1]-a.y)<1.3&&typeof gateTouch==='function')gateTouch(cx,cy,nx,ny)}}
+ if(a.path.length){const w=a.path[0],gx=w[0]+.5+a.o*.6,gy=w[1]+.5-a.o*.6,dx=gx-a.x,dy=gy-a.y,d=Math.hypot(dx,dy),st=1.6*dt;a.mv=true;a.ph+=dt*11;
   if(d<=st||d>6){a.x=gx;a.y=gy;a.tx=w[0];a.ty=w[1];a.path.shift();if(!a.path.length&&a.goal){a.hide=!!a.goal.hide;a.anim=a.goal.anim||null;a.skate=a.goal.skate||null;a.rt=1+rnd()*4}}else{a.x+=dx/d*st;a.y+=dy/d*st}}
  else if(a.goal&&a.goal.roam&&a.goal.roam.length&&!a.hide&&!a.skate){if(!a.rp){a.rt=(a.rt||0)-dt;if(a.rt<=0){const r0=a.goal.roam[(rnd()*a.goal.roam.length)|0],tt=[Math.floor(r0[0]),Math.floor(r0[1])],pp=roamPath([Math.floor(a.x),Math.floor(a.y)],tt);
-   if(pp){a.rp=pp.map(q=>[q[0]+.5+(rnd()-.5)*.3,q[1]+.5+(rnd()-.5)*.3]);a.rp.push([r0[0]+(rnd()-.5)*.4,r0[1]+(rnd()-.5)*.4]);a.anim=null}else a.rt=3}}
+   if(pp){a.rp=pp.map(q=>[q[0]+.5+(rnd()-.5)*.3,q[1]+.5+(rnd()-.5)*.3]);a.rp.push([r0[0]+(rnd()-.5)*.4,r0[1]+(rnd()-.5)*.4]);a.anim=a.goal.anim==='skate'?'skate':null}else a.rt=3}}
   else{const w=a.rp[0],dx=w[0]-a.x,dy=w[1]-a.y,d=Math.hypot(dx,dy),st=1.1*dt;if(d<=st||d>3){a.x=w[0];a.y=w[1];a.tx=Math.floor(w[0]);a.ty=Math.floor(w[1]);a.rp.shift();if(!a.rp.length){a.rp=null;a.anim=a.goal.anim||null;a.rt=5+rnd()*12}}else{a.mv=true;a.ph+=dt*10;a.x+=dx/d*st;a.y+=dy/d*st}}}}
  for(const id of A.keys())if(!S.p.some(p=>p.id===id))A.delete(id)}
 const TRAF=[];
@@ -82,14 +85,19 @@ const wildType=()=>{const r=rnd();return r<.12?'hirsch':r<.27?'fuchs':'reh'};
 const freeT=(x,y)=>{if(!inMap(x,y))return false;const i=ix(x,y);return!TT[i]&&!ELEV[i]&&!OCC[i]&&!TREE[i]};
 function spawnWild(){for(let t=0;t<80;t++){const x=GX0+(rnd()*GW|0),y=GY0+(rnd()*GH|0);if(wildOK(x,y)){DEER.push({x:x+.5,y:y+.5,tx:x+.5,ty:y+.5,w:rnd()*5,ph:0,t:wildType()});return}}}
 const wBlk=(x,y)=>{if(!inMap(x,y))return true;const i=ix(x,y);return(OCC[i]&&!PLZ[i])||(TT[i]&&!BRIDGE[i])||ELEV[i]||TREE[i]===4||(typeof yardAt==='function'&&!!yardAt(i))};
-const wLine=(x0,y0,x1,y1)=>{const l=Math.hypot(x1-x0,y1-y0),n=Math.ceil(l/.3);for(let k=1;k<=n;k++){const f=k/n;if(wBlk(Math.floor(x0+(x1-x0)*f),Math.floor(y0+(y1-y0)*f)))return false}return true};
+// Zaunkanten: Schritt von Feld a nach b (auch schräg) geht nicht durch einen Gartenzaun
+// geschlossene Tore zählen für Tiere wie Zaun
+function fCross(ax,ay,bx,by){if(ax===bx&&ay===by||typeof fenceBlock!=='function')return false;const FB=fenceBlock();if(!FB.size&&!GATEB.size)return false;
+ const e=(x0,y0,x1,y1)=>{if(!inMap(x0,y0)||!inMap(x1,y1))return false;const a=ix(x0,y0),b=ix(x1,y1),k=Math.min(a,b)+'|'+Math.max(a,b);return FB.has(k)||GATEB.has(k)&&!gateIsOpen(k)};
+ if(ax===bx||ay===by)return e(ax,ay,bx,by);return(e(ax,ay,bx,ay)||e(bx,ay,bx,by))&&(e(ax,ay,ax,by)||e(ax,by,bx,by))}
+const wLine=(x0,y0,x1,y1)=>{const l=Math.hypot(x1-x0,y1-y0),n=Math.ceil(l/.3);let px=Math.floor(x0),py=Math.floor(y0);for(let k=1;k<=n;k++){const f=k/n,X=Math.floor(x0+(x1-x0)*f),Y=Math.floor(y0+(y1-y0)*f);if(wBlk(X,Y)||fCross(px,py,X,Y))return false;px=X;py=Y}return true};
 function updDeer(dt){if(!DEER.length)for(let k=0;k<8;k++)spawnWild();
  for(let n=DEER.length-1;n>=0;n--){const d=DEER[n];if(!d.t)d.t='reh';if(!d.vis&&!wildOK(Math.floor(d.x),Math.floor(d.y))&&!wildOK(Math.floor(d.tx),Math.floor(d.ty))){DEER.splice(n,1);continue}if(d.w>0){d.w-=dt;continue}const dx=d.tx-d.x,dy=d.ty-d.y,l=Math.hypot(dx,dy);
   if(l<.05){d.w=3+rnd()*8;if(d.vis){d.vis--;if(!d.vis){d.home=null}}
    const visit=!d.vis&&rnd()<(d.t==='fuchs'?.05:.02),r=visit||!wildOK(Math.floor(d.x),Math.floor(d.y))?10:3;
    for(let t=0;t<14;t++){const x=Math.floor(d.x+(rnd()-.5)*2*r),y=Math.floor(d.y+(rnd()-.5)*2*r);if((visit||d.vis?freeT(x,y)&&!wildOK(x,y):wildOK(x,y))&&wLine(d.x,d.y,x+.5,y+.5)){d.tx=x+.5;d.ty=y+.5;if(visit)d.vis=2;break}}
 }
-  else{const sp=(d.t==='fuchs'?.9:.7)*(d.vis?1.3:1),st=Math.min(l,sp*dt),nx=d.x+dx/l*st,ny=d.y+dy/l*st;if(wBlk(Math.floor(nx),Math.floor(ny))&&!wBlk(Math.floor(d.x),Math.floor(d.y))){d.tx=d.x;d.ty=d.y;continue}d.x=nx;d.y=ny;d.ph+=dt*(d.t==='fuchs'?12:9);d.f=dx-dy>0?1:-1}}
+  else{const sp=(d.t==='fuchs'?.9:.7)*(d.vis?1.3:1),st=Math.min(l,sp*dt),nx=d.x+dx/l*st,ny=d.y+dy/l*st;if(wBlk(Math.floor(nx),Math.floor(ny))&&!wBlk(Math.floor(d.x),Math.floor(d.y))||fCross(Math.floor(d.x),Math.floor(d.y),Math.floor(nx),Math.floor(ny))){d.tx=d.x;d.ty=d.y;continue}d.x=nx;d.y=ny;d.ph+=dt*(d.t==='fuchs'?12:9);d.f=dx-dy>0?1:-1}}
  if(DEER.length<6&&rnd()<dt*.05)spawnWild()}
 // Freischaltungen, Ausstattung, Tiere
 const hasBuilt=t=>S.b.some(b=>b.type===t&&built(b));
@@ -116,8 +124,3 @@ function animObj(t,age){const A0=ANIM[t],W=curW(),ag=age!=null?age:A0.good?1:3,b
 const pastF=b=>SEA===0?.8:pastures(b).length?1.25:1;
 function animDay(b){const an=b.animals||[],per={};let pts=0;const pf=pastF(b);for(const a of an){const A0=ANIM[a.t];if(!A0||!A0.good)continue;const v=A0.per*A0.price*pf;per[a.id]=v;pts+=v}return{pts,per,pf}}
 function goodsOf(b){const m={},pf=pastF(b);for(const a of b.animals||[]){const A0=ANIM[a.t];if(!A0.good)continue;m[A0.good]=m[A0.good]||{n:0,u:A0.unit,pts:0};m[A0.good].n+=A0.per*pf;m[A0.good].pts+=A0.per*A0.price*pf}return m}
-function fixState(){S.council=S.council||[];if(S.mayor===undefined)S.mayor=null;if(S.lastMkt==null)S.lastMkt=-999;
- for(const p of S.p){if(!p.clans)p.clans=[p.fam];if(p.native==null)p.native=false;if(!p.tal)p.tal=mkTal();if(!p.sk)p.sk={holz:0,lauf:0,eis:0,sang:0};if(p.spend==null)p.spend=Math.round((.1+rnd()*.15)*100)/100;if(p.wins==null)p.wins=0}
- S.res=S.res||{};if(S.unlU==null)S.unlU=pop();if(!S.mBach){for(let i=0;i<NN;i++)if(TT[i]===2&&ROAD[i])BRIDGE[i]=1;S.mBach=1}S.paper=S.paper||[];S.wl=S.wl||[];S.fights=S.fights||[];S.kgroups=S.kgroups||[];S.graves=S.graves||[];plusFix();ordFix();for(const p of S.p){if(typeof p.rel==='number'){p.fth=p.rel;p.rel=null}if(!isFinite(p.sat))p.sat=60;p.sk=p.sk||{};if(p.sk.reit==null)p.sk.reit=0;p.tal=p.tal||{};if(p.tal.reit==null)p.tal.reit=Math.round((.15+.85*Math.pow(hsh(p.id,47),1.3))*100)/100}kgFix();pickSeaDir();seaify();if(S.max===150)S.max=MAXPOPN;if(S.max===250)S.max=MAXPOP0;for(const p of S.p)if(isTeen(p)&&p.wd.slice(0,5).some(Boolean))p.wd=[0,0,0,0,0,1,0];fixApts();for(const b of S.b){if(DB(b).kind==='work'&&!b.founder){const w=workers(b)[0];if(w){b.founder=w.id;b.ffam=w.fam;b.fname=pName(w)}}}if(!S.inv0){S.inv0=1;for(const b of S.b)if(INPUT[b.type]&&!b.inv){b.inv={};for(const k in INPUT[b.type])b.inv[k]=INPUT[b.type][k]*10}}if(S.vid==null)S.vid=0;if(!S.vname)S.vname='Frostwald';if(!S.max)S.max=S.vid?MAXPOPN:MAXPOP0;S.nb=S.nb||{};S.team=S.team||{};if(S.lastComp==null)S.lastComp=-999;
- for(const b of S.b){if(!b.animals)continue;b.animals=b.animals.filter(a=>typeof a!=='string'||ANIM[a]).map(a=>typeof a==='string'?animObj(a):a)}
- const hof=S.b.find(b=>b.type==='hof');if(hof&&!S.cows0){S.cows0=1;hof.animals=hof.animals||[];if(!hof.animals.some(a=>a.t==='kuh'))hof.animals.unshift(animObj('kuh',4),animObj('kuh',2))}}

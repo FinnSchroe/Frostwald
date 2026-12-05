@@ -61,8 +61,8 @@ const pastureOwner=k=>S.b.filter(b=>animTypes(b.type).length&&built(b)&&pastures
 
 // Freie Wege abseits der Straßen: nie durch Gebäude, Wasser oder Berge (Felder, Koppeln und Plätze sind begehbar)
 function roamPath(s,t,maxN){if(!inMap(...s))return null;maxN=maxN||900;const open=new Set();for(const b of S.b)if(b.type==='feld'||b.type==='koppel'||b.type==='friedhof'||DB(b).open)open.add(b.id);
- const ok=i=>ELEV[i]===0&&!TREE[i]&&(!WET(i)||BRIDGE[i])&&(!OCC[i]||PLZ[i]||open.has(OCC[i]));const si=ix(...s),ti=t&&inMap(...t)?ix(...t):-1;if(t&&(ti<0||!ok(ti)))return null;
- const prev=new Map([[si,si]]),q=[si];let end=-1;for(let k=0;k<q.length&&k<maxN;k++){const c=q[k];if(t?c===ti:(c!==si&&walkable(c))){end=c;break}const x=tX(c),y=tY(c);for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!prev.has(n)&&ok(n)){prev.set(n,c);q.push(n)}}}
+ const ok=i=>ELEV[i]===0&&!TREE[i]&&(!TT[i]||BRIDGE[i]||SEA===0&&TT[i]!==4)&&(!OCC[i]||PLZ[i]||open.has(OCC[i]));const FB=typeof fenceBlock==='function'?fenceBlock():null;const si=ix(...s),ti=t&&inMap(...t)?ix(...t):-1;if(t&&(ti<0||!ok(ti)))return null;
+ const prev=new Map([[si,si]]),q=[si];let end=-1;for(let k=0;k<q.length&&k<maxN;k++){const c=q[k];if(t?c===ti:(c!==si&&walkable(c))){end=c;break}const x=tX(c),y=tY(c);for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!prev.has(n)&&ok(n)&&!(FB&&FB.size&&FB.has(Math.min(c,n)+'|'+Math.max(c,n)))){prev.set(n,c);q.push(n)}}}
  if(end<0)return t&&si===ti?[]:null;const p=[];for(let c=end;c!==si;c=prev.get(c))p.push([tX(c),tY(c)]);return p.reverse()}
 
 // ---------- Tiere im Winter: Stall, Unterstände an der Koppel ----------
@@ -89,7 +89,7 @@ function coupleMove(a,b){const ha=byId(a.home),hb=byId(b.home);if(!ha||!hb||ha==
  const big=ga.length>=gb.length?a:b;S.wl=S.wl||[];if(!S.wl.some(e=>e.fam===big.fam&&!e.pid))S.wl.push({fam:big.fam,dir:'up',since:curW()});ensureBeds()}
 
 // Nach einem Abriss: passende leere Wohnung, sonst eine Woche bei Freunden oder Verwandten unterschlüpfen, dann Wegzug
-function rehouse(g,from){const need=g.length+g.filter(p=>p.preg).length;let s=null;for(const b of S.b){if(DB(b).kind!=='house'||!built(b)||!b.moved||b.dec||b===from)continue;aptCaps(b).forEach((c,i)=>{if(!s&&!aptMem(b,i).length&&c>=need&&!(b.ord&&b.ord[i]))s={h:b,i}})}
+function rehouse(g,from){const need=g.length+g.filter(p=>p.preg).length;let s=null;for(const b of S.b){if(DB(b).kind!=='house'||!built(b)||!b.moved||b.dec||b.burn||b===from)continue;aptCaps(b).forEach((c,i)=>{if(!s&&!aptMem(b,i).length&&c>=need&&!(b.ord&&b.ord[i]))s={h:b,i}})}
  if(s){for(const p of g){p.home=s.h.id;p.apt=s.i;p.shel=null}news(`${g[0].sur}: neues Zuhause im ${DB(s.h).n}.`);ensureBeds();return true}
  const ad=g.filter(p=>!p.kid);const hosts=S.b.filter(b=>DB(b).kind==='house'&&built(b)&&b!==from&&S.p.some(q=>q.home===b.id&&!g.includes(q)&&(ad.some(a=>(a.friends||[]).includes(q.id)||kin(a,q)))));const host=hosts[0]||S.b.find(b=>DB(b).kind==='house'&&built(b)&&b!==from&&S.p.some(q=>q.home===b.id));
  if(!host){S.p=S.p.filter(p=>!g.includes(p));for(const p of g)A.delete(p.id);news(`${g[0].sur} ${g.length>1?'haben':'hat'} das Dorf verlassen. Es gab keinen Platz mehr.`);return false}

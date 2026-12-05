@@ -55,10 +55,17 @@ const wlBumpCost=()=>Math.round(60*priceI());
 
 // Aufträge für leere Wohnungen: Single oder Familie suchen. Nach ein paar Wochen kommt jemand, manchmal nur mit Umzugshilfe.
 const ordSize=(h,i,k)=>k==='single'?1:Math.min(4,aptCaps(h)[i]||3);
-function orderStart(h,i,k){h.ord=h.ord||{};const g=gNow(),d=i>0?(14+rnd()*42)*24:(1+rnd()*13)*24;h.ord[i]={k,at:g+d,until:Math.floor((g+d)/168)};news(`Für ${DB(h).n}${aptCaps(h).length>1?(i?' (oben)':' (unten)'):''} wird ${k==='single'?'eine alleinstehende Person':'eine Familie'} gesucht. Die Anzeige hängt im Kreisblatt.`)}
+const avgSatV=()=>S.p.length?S.p.reduce((s,p)=>s+(p.sat||0),0)/S.p.length:60;
+const ordMul=()=>clamp(1.6-.012*avgSatV(),.6,1.5);
+const QUICKN=3;
+// Die ersten selbst gebauten Häuser: 1. sofort, 2. binnen 3 Tagen, 3. binnen einer Woche; danach normal
+const QUICKD=[0,3,7];
+function orderStart(h,i,k){h.ord=h.ord||{};const q=S.quick||0;if(q<QUICKN&&pop()+pregCount()+ordSize(h,i,k)<=vMax()){S.quick=q+1;if(!QUICKD[q]){orderArrive(h,i,k);return}
+  const g=gNow(),d=QUICKD[q]*24*(.3+.7*rnd())*Math.min(1,ordMul());h.ord[i]={k,at:g+d,until:Math.floor((g+d)/168),q:1};news(`Für ${DB(h).n} wird ${k==='single'?'eine alleinstehende Person':'eine Familie'} gesucht. Die Anzeige hängt im Kreisblatt.`);return}
+ const g=gNow(),d=(i>0?(14+rnd()*42):(1+rnd()*13))*24*ordMul();h.ord[i]={k,at:g+d,until:Math.floor((g+d)/168)};news(`Für ${DB(h).n}${aptCaps(h).length>1?(i?' (oben)':' (unten)'):''} wird ${k==='single'?'eine alleinstehende Person':'eine Familie'} gesucht. Die Anzeige hängt im Kreisblatt.`)}
 function orderTick(W){const GG=S.simGh!=null?S.simGh:gNow();for(const h of S.b){if(!h.ord)continue;for(const k of Object.keys(h.ord)){const i=+k,o=h.ord[k];if(aptMem(h,i).length||!built(h)||h.dec){delete h.ord[k];continue}
   if(o.offer){if(W>=o.offer.until){delete h.ord[k];news(`Das Umzugsangebot für ${DB(h).n} ist verfallen.`)}continue}
-  if(o.at!=null?GG<o.at:W<o.until)continue;if(pop()+pregCount()+ordSize(h,i,o.k)>vMax()){o.at=GG+7*24;o.until=W+1;continue}const r=rnd();
+  if(o.at!=null?GG<o.at:W<o.until)continue;if(pop()+pregCount()+ordSize(h,i,o.k)>vMax()){o.at=GG+7*24;o.until=W+1;continue}const r=o.q?0:rnd();
   if(r<.6){delete h.ord[k];orderArrive(h,i,o.k)}
   else if(r<.9){o.offer={price:Math.round((o.k==='single'?25+rnd()*35:50+rnd()*90)*priceI()),until:W+4};news(`${o.k==='single'?'Jemand':'Eine Familie'} würde in ${DB(h).n} ziehen, wenn das Dorf beim Umzug hilft (${o.offer.price} Punkte).`);toast('Ein Umzugsangebot wartet (Leute → Gemeinde → Leerstand).')}
   else{o.at=GG+(7+rnd()*14)*24;o.until=Math.floor(o.at/168);news(`Für ${DB(h).n} hat sich noch niemand gemeldet. Die Anzeige läuft weiter.`)}}}}
@@ -67,7 +74,7 @@ function orderArrive(h,i,k){const src=aptCaps(h).length>1?aptMem(h,1-i).filter(p
  else if(src){const ad=aptMem(h,1-i).filter(p=>!p.kid);for(const a of f.filter(p=>!p.kid))for(const b of ad){if(!a.friends.includes(b.id))a.friends.push(b.id);if(!b.friends.includes(a.id))b.friends.push(a.id)}news(`${f[0].first} ${f[0].sur} ist mit Familie ${src.sur} befreundet.`)}
  if(sg){news(`${pName(f[0])} zieht ins ${DB(h).n}.`);toast(`Neu im Dorf: ${pName(f[0])}`)}else{news(`Neue Nachbarn: Familie ${f[0].sur} zieht ins ${DB(h).n} (${f.length} Personen).`);toast(`Neue Nachbarn: Familie ${f[0].sur}`);kidNote(f)}}
 // alte Spielstände: Briefe/Angebote der 2. Wohnung übernehmen
-function ordFix(){for(const h of S.b){if(h.rec){h.ord=h.ord||{};h.ord[h.rec.i]={k:(h.want||[])[h.rec.i]==='single'?'single':'fam',until:h.rec.until};h.rec=null}
+function ordFix(){if(S.quick==null)S.quick=Math.min(QUICKN,Math.max(0,S.b.filter(b=>DB(b).kind==='house'&&dwellers(b).length).length-1));for(const h of S.b){if(h.rec){h.ord=h.ord||{};h.ord[h.rec.i]={k:(h.want||[])[h.rec.i]==='single'?'single':'fam',until:h.rec.until};h.rec=null}
  if(h.offer){h.ord=h.ord||{};h.ord[h.offer.i]={k:(h.want||[])[h.offer.i]==='single'?'single':'fam',until:0,offer:{price:h.offer.price,until:h.offer.until}};h.offer=null}}}
 
 // WG: Befreundete Alleinstehende ziehen manchmal zusammen und wieder auseinander, wenn jemand einen Partner hat

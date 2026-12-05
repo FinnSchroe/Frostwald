@@ -1,4 +1,91 @@
-const I18N_C=`Großer Meiler|Big charcoal pile
+const I18N_C=`Gemütliches Bauernhaus für eine Familie bis 4 Personen.|Cosy farmhouse for a family of up to 4.
+Herrschaftliches Gutshaus aus Stein für 9 Personen. Lässt sich in zwei Wohnungen teilen.|Grand stone manor for 9 people. Can be split into two flats.
+Stattliches Fachwerkhaus mit zwei Wohnungen für je 4 Personen.|Stately timber-framed house with two flats for 4 people each.
+Oben|Upstairs
+darf in|may work a little in
+Jahr ein wenig arbeiten, mit 18 ist|year, at 18
+Jahren ein wenig arbeiten, mit 18 ist|years, at 18
+volljährig|of age
+Mit 16 dürfen Jugendliche einen Tag pro Woche arbeiten, mit 18 sind sie volljährig. Paare bekommen Kinder (mit Mutterschutz), Leute werden krank und alt.|At 16 teenagers may work one day a week, at 18 they come of age. Couples have children (with maternity leave), people fall ill and grow old.
+Wohnen:|Housing:
+Ein neues Haus bringt eine Familie mit drei Leuten. Neue Familien ziehen nur in ganz leere Wohnungen. Fachwerkhaus und geteiltes Gutshaus haben zwei Wohnungen. Familien können sich auf die Warteliste für ein größeres oder kleineres Zuhause setzen lassen. Tippe oben auf die Punkte für eine Übersicht über Einnahmen und Kosten.|A new house brings a family of three. New families only move into completely empty homes. The timber house and a split manor have two flats. Families can join the waiting list for a bigger or smaller home. Tap the points at the top for an overview of income and costs.
+ist fertig, aber das Dorf ist voll. Es zieht niemand ein.|is finished, but the village is full. Nobody moves in.
+Aushilfe|helper
+Kammer|Bedroom
+Wohnung unten|Downstairs flat
+die andere Wohnung über die Knöpfe im Bild.|switch to the other flat with the buttons in the picture.
+Gelände|Terrain
+Pflanzen|Plant
+Bach|Stream
+Flussarm|River arm
+Zuschütten|Fill in
+Bäume oder Felsen antippen. Baum 1, Fels 3 Punkte.|Tap trees or rocks. Tree 1, rock 3 points.
+Freie Wiese antippen. Wald hilft Holzfällern.|Tap open meadow. Forest helps woodcutters.
+Freies Feld neben Wasser oder Bach antippen. Wege dürfen drüber.|Tap a free tile next to water or a stream. Paths may cross it.
+Bach am Wasser antippen. Am Flussarm gehen Fischer, Mühle und Co.|Tap a stream next to water. Fishers, mills and the like can be built by a river arm.
+Selbst gegrabenes Wasser antippen.|Tap water you dug yourself.
+Hier steht schon ein Baum.|There is already a tree here.
+Nur auf freier Wiese.|Only on open meadow.
+Erst roden.|Clear it first.
+Nur auf freier Wiese, nicht auf Wegen.|Only on open meadow, not on paths.
+Ein Bach muss an Wasser oder einen anderen Bach grenzen.|A stream must border water or another stream.
+Tippe auf einen Bach.|Tap a stream.
+Über diesen Bach führt ein Weg. Erst den Weg verlegen.|A path crosses this stream. Move the path first.
+Der Flussarm muss an Fluss, Weiher oder einen anderen Flussarm grenzen.|The river arm must border the river, the pond or another river arm.
+Hier ist kein Wasser.|There is no water here.
+Nur selbst gegrabene Bäche und Flussarme lassen sich zuschütten.|Only streams and river arms you dug can be filled in.
+Hier steht etwas.|Something is standing here.
+Hier fließt ein Bach.|A stream flows here.
+Über einen Bach kommt man auch ohne Brücke.|You can cross a stream without a bridge.
+Muss direkt am Wasser stehen. Ein Bach reicht nicht, erst ein Flussarm.|Must be right by the water. A stream is not enough, it needs a river arm.
+Neuer Pfad:|New path:
+Bäume fällen|trees felled
+Baum fällen|tree felled
+Felsen weg|rocks removed
+Fels weg|rock removed
+Liegt schon am Weg.|Already on a path.
+Ohne Weg ins Dorf!|No path to the village!
+Ausbau|Upgrades
+Ausbauen|Upgrade
+Jede Stufe Ausstattung bringt +2 % Leistung.|Every equipment level adds +2 % output.
+schafft außerdem mehr Platz für Marktwaren|also makes room for market goods
+und Rohstoffe|and materials
++2 % Leistung|+2 % output
++3 % Leistung je Stufe|+3 % output per level
+braucht 15 % weniger Rohstoffe je Stufe|needs 15 % fewer materials per level
+Platz für 2 Tiere mehr je Stufe|room for 2 more animals per level
+15 % mehr Rohstoff fürs Dorflager je Stufe|15 % more materials for the village stores per level
+jedes Fest +1 Zufriedenheit je Stufe|every festival +1 happiness per level
+30 % mehr Platz für Marktware je Stufe|30 % more room for market goods per level
+Ausbildung 1 Woche kürzer und 1 Platz mehr je Stufe|training 1 week shorter and 1 more place per level
+Kranke werden 10 % schneller gesund je Stufe|the sick recover 10 % faster per level
+alle im Dorf etwas zufriedener je Stufe|everyone in the village a little happier per level
+Neue Forken und Melkschemel|New pitchforks and milking stools
+Größere Scheune|Bigger barn
+Stalllaternen|Stable lanterns
+Anbau am Stall|Stable extension
+Geschärfte Äxte|Sharpened axes
+Holzlagerplatz|Timber yard
+Laternen|Lanterns
+Zweimannsäge|Two-man saw
+Neue Netze|New nets
+Räucherkammer|Smokehouse
+Laternen am Steg|Lanterns on the jetty
+Fischerboot|Fishing boat
+Neue Rauchgeräte|New smokers
+Honigkammer|Honey store
+Fenster|Windows
+Mehr Bienenstöcke|More beehives
+Neue Mahlsteine|New millstones
+Mehlspeicher|Flour store
+Größeres Wasserrad|Bigger water wheel
+Bessere Backbleche|Better baking trays
+Vorratskammer|Pantry
+Ladenfenster|Shop window
+Festgebäck-Ofen|Festive bakery oven
+Bessere Schaufeln|Better shovels
+Kohlenschuppen|Charcoal shed
+Großer Meiler|Big charcoal pile
 Neue Scheren|New shears
 Wollspeicher|Wool store
 Größerer Pferch|Bigger pen
@@ -69,7 +156,6 @@ seltener|less often
 öfter|more often
 normal oft|as often as usual
 Über das Jahr:|Over the year:
-Das Fachwerkhaus hat zwei Wohnungen: unten und oben. Im Bild siehst du alle Zimmer. Antippen wählt eins zum Einrichten aus.|The timber house has two flats: downstairs and upstairs. The picture shows all rooms. Tap one to select it for furnishing.
 tippe im Bild auf die andere Wohnung.|tap the other flat in the picture.
 Ackerhof|Arable farm
 Ackerbauer|Farmer
@@ -341,8 +427,8 @@ die Kindergruppe|the childcare group
 Kindergarten|Kindergarten
 Kindergärtner|Kindergarten teacher
 Kindergärtnerin|Kindergarten teacher
-Betreut Kinder von 2½ bis 6 Jahren an Werktagen vormittags (8 Plätze je Betreuungskraft). Bringt kein Geld, aber die Eltern können arbeiten.|Looks after children aged 2½ to 6 on weekday mornings (8 places per carer). Earns no money, but the parents can work.
-Kinder von 6 bis 18 lernen hier vormittags (12 Plätze je Lehrkraft). Bringt kein Geld, aber die Eltern können arbeiten und die Kinder werden später besser in ihrem Beruf. Nachmittags bildet sie Erwachsene aus.|Children aged 6 to 18 learn here in the mornings (12 places per teacher). Earns no money, but the parents can work and the children later do better in their jobs. In the afternoons it trains adults.
+Betreut an Werktagen Kinder von 2½ bis 6 Jahren, damit die Eltern arbeiten können. Bringt kein Geld. 8 Plätze je Betreuungskraft.|Looks after children aged 2½ to 6 on workdays so their parents can work. Earns no money. 8 places per carer.
+Vormittags lernen Kinder von 6 bis 18, nachmittags Erwachsene einen Beruf. Bringt kein Geld, aber die Eltern können arbeiten. 12 Plätze je Lehrkraft.|Children aged 6 to 18 learn here in the morning, adults learn a trade in the afternoon. Earns no money, but parents can work. 12 places per teacher.
 Bringt kein Geld, aber viel fürs Dorf|Earns no money, but does a lot for the village
 Kinder haben hier einen Platz|children have a place here
 Kinder gehen hier zur Schule|children go to school here
@@ -459,7 +545,7 @@ Schaukelpferd|Rocking horse
 Kaufmannsladen|Toy shop
 Schafe im Dorf|sheep in the village
 Pferderennbahn|Horse racetrack
-Ein ovaler Sandplatz mit Holzzaun. Hier üben Reiterinnen und Reiter mit den Pferden des Dorfes für das Pferderennen. Braucht mindestens ein Pferd im Dorf.|An oval sand track with a wooden fence. Riders practise here with the village horses for the horse race. Needs at least one horse in the village.
+Ovale Sandbahn mit Holzzaun. Hier trainieren Reiter für das Pferderennen. Braucht ein Pferd im Dorf.|Oval sand track with a wooden fence. Riders train here for the horse race. Needs a horse in the village.
 Pferderennen|Horse race
 Jägerei|Hunting lodge
 Jäger|Hunter
@@ -541,7 +627,7 @@ ist fertig, aber das Dorf ist voll.|is finished, but the village is full.
 ist fertig und steht leer. Im Haus legst du fest, ob ein Single oder eine Familie gesucht wird.|is finished and empty. In the house you decide whether to look for a single person or a family.
 ist fertig: Wer soll einziehen? (im Haus)|is finished: who should move in? (in the house)
 das Dorf verlassen. Es gab keinen Platz mehr.|left the village. There was no room left.
-Mit Mauer, Kapelle und Gräbern. Wer stirbt, wird hier beerdigt. Die Angehörigen besuchen das Grab, das tröstet: Die Trauer drückt weniger auf die Laune.|With a wall, a chapel and graves. Whoever dies is buried here. Relatives visit the grave, which comforts them: grief weighs less on their mood.
+Mit Mauer, Kapelle und Gräbern. Wer stirbt, wird hier beerdigt. Grabbesuche trösten die Angehörigen.|With a wall, chapel and graves. Whoever dies is buried here. Visiting the grave comforts the relatives.
 Kinder im Kindergarten sind zufriedener je Stufe|children in the kindergarten are happier per level
 ein Hochsitz mehr je Stufe, den du selbst im Wald aufstellst (+6 % Leistung je Hochsitz)|one more raised hide per level, which you put up in the forest yourself (+6 % output per hide)
 pflügen|plough
@@ -639,11 +725,11 @@ braucht das Dorf für größere Bauten. Gelagert wird hier im Betrieb:|is needed
 Gerade ist niemand ohne Arbeit. Wer schon arbeitet, wechselt über seine eigene Karte (Leute → Person → Arbeit).|Nobody is out of work right now. People who already work change jobs from their own card (People → person → Work).
 Dieses Haus bringt kein Geld, deshalb gibt es hier keinen Leistungsausbau.|This building earns no money, so there is no output upgrade here.
 änden|helters
-Tiere liefern jeden Tag Waren, die abends in die Kasse kommen. Auf der Koppel geben sie außerhalb des Winters 25 % mehr, im Winter 20 % weniger. Ein Pferd hilft bei der Arbeit (+5 %, höchstens +20 %). Tiere werden alt und sterben irgendwann, bis dahin haben sie ihren Preis aber mehrfach eingebracht.|Animals deliver goods every day, which go into the till in the evening. On the pasture they give 25 % more outside winter, 20 % less in winter. A horse helps with the work (+5 %, at most +20 %). Animals grow old and die eventually, but by then they have earned their price several times over.
+Tiere liefern jeden Tag Waren, das Geld kommt abends in die Kasse. Auf der Koppel geben sie 25 % mehr, im Winter 20 % weniger. Pferde helfen bei der Arbeit (+5 % je Pferd, höchstens +20 %). Tiere werden alt, bringen ihren Preis bis dahin aber mehrfach ein.|Animals deliver goods every day; the money goes into the till in the evening. On the pasture they give 25 % more, in winter 20 % less. Horses help with the work (+5 % each, at most +20 %). Animals grow old, but earn back their price several times before that.
 Punkte aus|points from
 im Spiel (Jahr|in the game (year
 1 echter Tag sind 2 Spielwochen, ein Jahr hat 52 Wochen und vier Jahreszeiten. Mit 16 dürfen Jugendliche einen Tag pro Woche arbeiten, mit 18 sind sie volljährig. Paare bekommen Kinder (mit Mutterschutz), Leute werden krank und alt.|1 real day is 2 game weeks; a year has 52 weeks and four seasons. At 16 teenagers may work at weekends, at 18 they are adults. Couples have children (with maternity leave), people fall ill and grow old.
-Ein neues Haus steht erst leer. Im Haus legst du fest, ob ein Single oder eine Familie (3 bis 4 Leute) gesucht wird; nach ein bis drei Wochen kommt jemand. Freie Plätze in bewohnten Wohnungen bleiben frei. Unter Leute → Gemeinde → Leerstand siehst du alle leeren Wohnungen und Gewerbe mit freien Stellen. Fachwerkhaus und geteiltes Gutshaus haben zwei Wohnungen. Familien können sich auf die Warteliste für ein größeres oder kleineres Zuhause setzen lassen. Tippe oben auf die Punkte für eine Übersicht über Einnahmen und Kosten.|A new house starts empty. In the house you decide whether to look for a single person or a family (3 to 4 people); someone comes after one to three weeks. Free places in occupied flats stay free. Under People → Community → Vacancies you see all empty flats and businesses with open jobs. The timber-frame house and the divided manor have two flats. Families can join the waiting list for a bigger or smaller home. Tap the points at the top for an overview of income and costs.
+Ein neues Haus steht erst leer. Im Haus legst du fest, ob ein Single oder eine Familie (3 bis 4 Leute) gesucht wird. Ins erste selbst gebaute Haus zieht sofort jemand ein, ins zweite und dritte nach wenigen Tagen. Danach dauert es Tage bis Wochen, in einem zufriedenen Dorf kürzer. Freie Plätze in bewohnten Wohnungen bleiben frei. Unter Leute → Gemeinde → Leerstand siehst du alle leeren Wohnungen und Gewerbe mit freien Stellen. Fachwerkhaus und geteiltes Gutshaus haben zwei Wohnungen. Familien können sich auf die Warteliste für ein größeres oder kleineres Zuhause setzen lassen. Tippe oben auf die Punkte für eine Übersicht über Einnahmen und Kosten.|A new house starts empty. In the house you decide whether to look for a single person or a family (3 to 4 people). Someone moves into your first self-built house right away, into the second and third within a few days. After that it takes days to weeks, less in a contented village. Free places in occupied flats stay free. Under People → Community → Vacancies you see all empty flats and businesses with open jobs. The timber-frame house and the divided manor have two flats. Families can join the waiting list for a bigger or smaller home. Tap the points at the top for an overview of income and costs.
 Falls das Speichern als Datei nicht klappt: Text kopieren und zum Beispiel in einer Notiz oder E-Mail an dich selbst ablegen.|If saving as a file doesn't work: copy the text and keep it, for example in a note or an email to yourself.
 Dein Dorf ist übernommen. Neu sind Jahreszeiten, Betten, Kinder, die erwachsen werden, Geburten, Krankheit und Ärzte, Ausbildung, Koppeln mit Tieren, Ausstattung für Gewerbe, Möbel zum Verschieben, ein größerer Dorfplatz und mehr Land zum Erschließen.|Your village has been carried over. New: seasons, beds, children who grow up, births, illness and doctors, training, pastures with animals, business equipment, movable furniture, a bigger village square and more land to open up.
 . Arbeitstage stellst du jetzt pro Wochentag ein.|. You now set working days per weekday.
@@ -679,7 +765,7 @@ Plätze. Stell noch jemanden ein.|places. Hire one more person.
 gegründet. Lege fest, wer an welchem Tag aufpasst.|founded. Decide who looks after the children on which day.
 ist jetzt in der Kindergruppe mit|is now in the childcare group with
 arbeitet am|works on
-Familien, die umziehen möchten. Die Reihenfolge ergibt sich aus dem Ansehen der Familie und der Wartezeit. Sobald eine passende Wohnung ganz leer ist, zieht die erste passende Familie ein, und ihre alte Wohnung wird frei. Neue Familien setzt du im Haus unter Bewohner auf die Liste. Erwachsene Kinder und Geschwister, die bei einem Paar wohnen, möchten irgendwann ein eigenes Zuhause: Sie ziehen in eine leere Kate oder in eine zweite Wohnung, für die Alleinstehende gesucht werden.|Families who want to move. The order depends on the family's standing and the waiting time. As soon as a suitable flat is completely empty, the first suitable family moves in and their old flat becomes free. You put new families on the list in the house under Residents. Adult children and siblings living with a couple eventually want a home of their own: they move into an empty cottage or a second flat that is looking for a single person.
+Familien, die umziehen möchten, nach Ansehen und Wartezeit sortiert. Wird eine passende Wohnung ganz frei, zieht die erste Familie ein. Neue setzt du im Haus unter Bewohner auf die Liste. Erwachsene Kinder und Geschwister wollen irgendwann allein wohnen: Sie ziehen in eine leere Kate oder eine Wohnung, für die ein Single gesucht wird.|Families who want to move, sorted by standing and waiting time. When a suitable flat is completely free, the first family moves in. You add new ones in the house under Residents. Grown-up children and siblings want their own place at some point: they move into an empty cottage or a flat looking for a single.
 Passend: eine leere Kate oder eine zweite Wohnung, für die Alleinstehende gesucht werden|Suitable: an empty cottage or a second flat looking for a single person
 möchte ein eigenes Zuhause · wohnt bei|wants a home of their own · lives with
 mehr|more
@@ -708,7 +794,7 @@ Punkte. Tippe ein grünes Feld direkt am Haus an.|points. Tap a green tile right
 · Wähle rechts aus, was ans Haus soll.|· Choose on the right what should go by the house.
 (hängt dann im|(then goes up in
 Tippe ein grünes Feld am Waldrand an (bis 9 Felder von der Jägerei).|Tap a green tile at the forest edge (up to 9 tiles from the hunting lodge).
-Jede Ausbaustufe „Hochsitz“ (unter Ausbau) erlaubt einen Hochsitz mehr. Du stellst ihn selbst an den Waldrand, höchstens 9 Felder von der Jägerei. Jeder bringt +6 % Leistung, die Jäger sitzen dort an.|Each "Raised hide" upgrade level (under Upgrades) allows one more raised hide. You put it up yourself at the forest edge, at most 9 tiles from the hunting lodge. Each one gives +6 % output; the hunters sit up there.
+Jede Ausbaustufe „Hochsitz“ erlaubt einen Hochsitz mehr. Stell ihn an den Waldrand, höchstens 9 Felder von der Jägerei. Jeder bringt +6 % Leistung.|Each “Hunting stand” upgrade allows one more stand. Place it at the forest edge, at most 9 tiles from the hunting lodge. Each adds +6 % output.
 verfällt|decaying
 wird etwa|lives to about
 Baby|baby

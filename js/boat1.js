@@ -119,16 +119,16 @@ function boatObs(ob,t,vis){for(const b of S.b){if(!built(b))continue;
  if(mode==='shed'&&SHP){const b=byId(SHP.b);if(b){ob.push([-1e9,()=>{for(let y=b.y-5;y<b.y+8;y++)for(let x=b.x-5;x<b.x+8;x++){if(!inMap(x,y)||shedOK(b,x,y))continue;const s=W2(x,y);ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(s[0]+HW*MIRV,s[1]+HH);ctx.lineTo(s[0],s[1]+2*HH);ctx.lineTo(s[0]-HW*MIRV,s[1]+HH);ctx.closePath();ctx.fillStyle='rgba(120,220,120,.28)';ctx.fill()}}]);
   if(SHP.at){const[x,y]=SHP.at,c=W2(x+.5,y+.5);ob.push([x+y,()=>{ctx.save();ctx.globalAlpha=.55+.25*Math.sin(t*4);drawShed(ctx,c[0],c[1],t,true);ctx.restore()}])}}}}
 {const o=plusObs;plusObs=function(ob,t,L,n,vis){o(ob,t,L,n,vis);boatObs(ob,t,vis)}}
-{const o=drawYard;drawYard=function(c,t0,x,y,t,lit,L,ref){if(t0!=='shed')return o(c,t0,x,y,t,lit,L);let inside=true;if(ref&&ref.b){const fb=fishBoats(ref.b).find(q=>q.k==='small'&&shedsOf(ref.b)[q.i]===ref.y);inside=!fb||!!fb.shed}drawShed(c,x,y,t,inside)}}
+{const o=drawYard;drawYard=function(c,t0,x,y,t,lit,L,ref){if(t0!=='shed')return o(c,t0,x,y,t,lit,L);let inside=true;if(ref&&ref.b){const fb=fishBoats(ref.b).find(q=>q.k==='small'&&shedsOf(ref.b)[q.i]===ref.y);inside=!fb||!!fb.shed;if(ref.b.type==='flusshafen'){const hb=harborBoats(ref.b).find(q=>shedsOf(ref.b)[q.i]===ref.y);inside=!hb||!!hb.shed}}drawShed(c,x,y,t,inside)}}
 YARD.shed={n:'Bootsverschlag',p:0,d:'Bootsverschlag der Fischerei.',kid:0,hide:1};
 
 // ---------- Bootsverschlag aufstellen ----------
 let SHP=null;
-function shedOK(b,x,y){if(!inMap(x,y))return'Außerhalb der Karte.';const d=DB(b);if(x<b.x-4||y<b.y-4||x>=b.x+d.w+4||y>=b.y+d.h+4)return'Nur in der Nähe der Fischerei (bis 4 Felder).';const i=ix(x,y);
+function shedOK(b,x,y){if(!inMap(x,y))return'Außerhalb der Karte.';const d=DB(b);if(x<b.x-4||y<b.y-4||x>=b.x+d.w+4||y>=b.y+d.h+4)return b.type==='flusshafen'?'Nur in der Nähe des Flusshafens (bis 4 Felder).':'Nur in der Nähe der Fischerei (bis 4 Felder).';const i=ix(x,y);
  if(OCC[i])return'Hier steht ein Gebäude.';if(ROAD[i]||PLZ[i])return'Nicht auf den Weg.';if(TT[i])return'Nicht ins Wasser.';if(ELEV[i])return'Zu steil.';if(TREE[i])return'Erst roden.';if(yardAt(i))return'Hier steht schon etwas.';
  for(const o of S.b)if(o.ent&&o.ent[0]===x&&o.ent[1]===y)return'Hier ist ein Eingang.';return''}
 function shedStart(b){cancelPreview();$('room').hidden=true;roomViews();closePanel();mode='shed';SHP={b:b.id,at:null};focusB(b,1.3);shedBar()}
-function shedBar(){$('mX').textContent=SHP&&SHP.at?'Zurück':'Fertig';if(SHP&&SHP.at){showBar(`<b>Bootsverschlag mit Ruderboot</b> hier aufstellen? ${shedPrice()} Punkte.`,true,'Kaufen · '+shedPrice());return}showBar('<b>Bootsverschlag:</b> Tippe ein grünes Feld nahe der Fischerei an. Im Verschlag steht gleich ein Ruderboot.',false,null);$('mOK').hidden=true}
+function shedBar(){$('mX').textContent=SHP&&SHP.at?'Zurück':'Fertig';if(SHP&&SHP.at){showBar(`<b>Bootsverschlag mit Ruderboot</b> hier aufstellen? ${shedPrice()} Punkte.`,true,'Kaufen · '+shedPrice());return}showBar(byId(SHP.b)&&byId(SHP.b).type==='flusshafen'?'<b>Bootsverschlag:</b> Tippe ein grünes Feld nahe dem Flusshafen an. Im Verschlag steht gleich ein Boot.':'<b>Bootsverschlag:</b> Tippe ein grünes Feld nahe der Fischerei an. Im Verschlag steht gleich ein Ruderboot.',false,null);$('mOK').hidden=true}
 function shedTap(sx,sy){if(!SHP)return;const b=byId(SHP.b),[x,y]=w2t(...s2w(sx,sy)),e=shedOK(b,x,y);if(e){toast(e);return}SHP.at=[x,y];shedBar()}
 function shedBuy(){const b=byId(SHP.b);if(!b||!SHP.at)return;cfAsk(`Bootsverschlag mit Ruderboot für ${shedPrice()} Punkte kaufen?`,()=>{if(!SHP||!SHP.at)return;const[x,y]=SHP.at;if(shedOK(b,x,y)){toast(shedOK(b,x,y));return}if(!pay(shedPrice()))return;bbIncome(shedPrice());b.yard=b.yard||[];b.yard.push({t:'shed',x,y});
  const c=W2(x+.5,y+.5);puff(c[0],c[1]-14,10);SHP.at=null;toast('Der Bootsverschlag steht, das Boot liegt bereit.');BPLAN.key='';save();if(shedsOf(b).length>=DB(b).slots)shedEnd();else shedBar()})}
@@ -142,7 +142,7 @@ function bbIncome(p){const bb=S.b.filter(x=>x.type==='bootsbauer'&&built(x)&&!x.
 
 // ---------- Ansichten ----------
 function fishBoatHtml(b){const P=bplan(dayNow()),o=P.fish[b.id]||{small:[],big:[],seats:0,crew:0},sh=shedsOf(b),big=b.big||0,d=DB(b),st=stegsAll(),tot=st.reduce((s,x)=>s+berthsOf(x),0);
- let h=`<p>Jeder Fischer braucht einen Platz im Boot. Ruderboote stehen in einem <b>Bootsverschlag</b> bei der Fischerei. Morgens tragen die Fischer ihr Boot zum Steg und fahren hinaus. Wer am nächsten Tag wieder fährt, lässt sein Boot am Steg liegen, sonst kommt es zurück in den Verschlag. Im Winter fahren sie nur aufs Meer, der Fluss ist zugefroren, und der Fang ist kleiner.</p>`;
+ let h=`<p>Jeder Fischer braucht einen Platz im Boot. Ruderboote stehen in einem <b>Bootsverschlag</b> bei der Fischerei. Morgens fahren die Fischer vom Steg hinaus. Im Winter nur aufs Meer, denn der Fluss ist zugefroren, und der Fang ist kleiner.</p>`;
  h+=`<div class="kasse"><b>Heute: ${o.seats} von ${o.crew} Fischern haben ein Boot</b><p>${sh.length} ${sh.length===1?'Ruderboot':'Ruderboote'}${big?` · ${big} ${big===1?'Kutter':'Kutter'} (je ${BIGCREW} Leute, liegt fest am Steg)`:''} · Liegeplätze an allen Stegen: ${tot}.${iced()?' Gerade ist Winter: nur aufs Meer, weniger Fang.':''}</p></div>`;
  const noB=o.small.filter(x=>!x.berth&&x.pid===null).length;if(!st.length)h+='<p style="color:var(--acc)">Es gibt noch keinen Steg. Ohne Steg können die Boote nirgends ablegen.</p>';
  else if(!iced()&&o.seats<o.crew&&o.crew<=sh.length+big*BIGCREW)h+='<p style="color:var(--acc)">Am Steg ist kein Platz mehr frei. Verlängere den Steg oder baue einen weiteren.</p>';

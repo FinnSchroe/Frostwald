@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id);
 let panel=null,roomB=null,roomTab='a',openP=null,leuteTab='b',toastT=0,cardP=null,delArm=null,bauTab='house';
 function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
 const fmt=n=>String(Math.round(n*10)/10).replace('.',',');
+const fmtS=n=>{const a=Math.abs(n),s=a>=10?String(Math.round(n)):a>=1?(Math.round(n*10)/10).toFixed(1):(Math.round(n*100)/100).toFixed(2);return LANG==='en'?s:s.replace('.',',')};
 const satCol=s=>s>=65?'#3e9a86':s>=40?'#e3a32b':'#e0483e';
 const realMin=gh=>Math.ceil(gh*GHMS/60000);
 const dur=m=>m>=60?`${Math.floor(m/60)} Std ${m%60} Min`:`${m} Min`;
@@ -22,7 +23,7 @@ function updHud(){const g=gNow(),avg=S.p.reduce((s,p)=>s+p.sat,0)/Math.max(1,S.p
 // Panels
 function railOn(n){for(const b of document.querySelectorAll('.rb'))b.classList.toggle('on',b.dataset.p===n)}
 function openPanel(n){closeCard();$('modal').hidden=true;if(!$('room').hidden){cancelPreview();$('room').hidden=true;roomViews()}panel=n;railOn(n);$('panel').hidden=false;renderPanel();$('pB').scrollTop=0}
-function closePanel(){if(panel==='garten'&&mode==='yard'){panel=null;quitMode()}panel=null;document.body.classList.remove('gpan');selSeg=null;segPart=false;$('panel').hidden=true;railOn(mode==='roden'?'roden':null)}
+function closePanel(){document.body.classList.remove('gmap');if(panel==='garten'&&mode==='yard'){panel=null;quitMode()}panel=null;document.body.classList.remove('gpan');selSeg=null;segPart=false;$('panel').hidden=true;railOn(mode==='roden'?'roden':null)}
 $('pX').onclick=()=>{if(panel==='garten'&&mode==='yard'){if(YPL){YPL.at=null;YPL.klo=null}endMode();return}closePanel()};
 for(const b of document.querySelectorAll('.rb'))b.onclick=()=>{const p=b.dataset.p;if(p==='hilfe'){intro();return}if(p==='roden'){mode==='roden'?endMode():startRoden();return}endMode();if(panel===p){closePanel();return}openPanel(p)};
 function renderPanel(){document.body.classList.toggle('gpan',panel==='garten');if(panel==='bauen')buildPanel();else if(panel==='leute')leutePanel();else if(panel==='feste')festPanel();else if(panel==='weg')wegPanel();else if(panel==='bld')bldPanel();else if(panel==='garten')gardenPanel()}
@@ -52,7 +53,7 @@ $('pB').addEventListener('change',e=>sideChange(e));
 
 // Platzieren, Roden, Brücke
 function showBar(txt,ok,btn){$('mT').innerHTML=txt;$('mR').hidden=mode!=='place';$('mT').className=ok===false?'':ok?'':'bad';$('mOK').hidden=!btn;if(btn)$('mOK').textContent=btn;$('mbar').classList.add('on')}
-function endMode(){const wasPlaza=mode==='plaza',wasYard=mode==='yard'&&YPL;if(wasYard){if(YPL.at||YPL.klo!=null||YPL.fence){YPL.at=null;YPL.klo=null;YPL.fence=false;gardenBar();return}const h=byId(YPL.h);YPL=null;mode=null;ghost=null;$('mbar').classList.remove('on');$('mX').textContent='Abbrechen';closePanel();if(h){openRoom(h);roomTab=GBACK||'a';renderRoomSide()}return}
+function endMode(){const wasPlaza=mode==='plaza',wasYard=mode==='yard'&&YPL;if(wasYard){if(YPL.t||YPL.at||YPL.klo!=null||YPL.fence){YPL.t=null;YPL.at=null;YPL.klo=null;YPL.fence=false;YPL.fedit=false;YPL.ft=null;YPL.fg=null;YPL.fm='f';gardenBar();renderPanel();return}const h=byId(YPL.h);YPL=null;mode=null;ghost=null;$('mbar').classList.remove('on');$('mX').textContent='Abbrechen';closePanel();if(h){openRoom(h);roomTab=GBACK||'a';renderRoomSide()}return}
  if(mode==='hdprev'&&HDPV){const b=byId(HDPV.b),bk=HDPV.back;HDPV=null;mode=null;$('mbar').classList.remove('on');$('mX').textContent='Abbrechen';if(b){openRoom(b);roomTab=bk;renderRoomSide()}return}
  if(mode==='hsitz'&&HSP){if(HSP.at){HSP.at=null;hsBar();return}const b=byId(HSP.b);HSP=null;mode=null;$('mbar').classList.remove('on');$('mX').textContent='Abbrechen';if(b){openRoom(b);roomTab='wk';renderRoomSide()}return}mode=null;ghost=null;$('mbar').classList.remove('on');$('mX').textContent='Abbrechen';railOn(panel);if(wasPlaza)openPanel('feste')}
 $('mX').onclick=endMode;
@@ -64,6 +65,7 @@ function evalGhost(){const g=ghost,d=DB(g),self=g.mv?g.mv.id:0;const msg=canPlac
  g.ok=!msg;g.path=null;g.ent=null;const en=entOf(g.type,g.x,g.y,self,g.rot);g.side=en?en.side:null;if(en){g.ent=en.e;g.face=en.face}
  if(g.ok&&en&&ROOTM){const keep=[];for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++){const k=ix(g.x+i,g.y+j);keep.push([k,OCC[k]]);OCC[k]=-1}let p=route(g.ent,ROOTM,true);if(!p){const q=route(g.ent,ROOTM,true,true);if(q&&bridgeRunsOK(q))p=q}for(const[k,v]of keep)OCC[k]=v;g.path=p;
   if(!p)g.warn='Kein Weg ins Dorf möglich, auch nicht mit einer neuen Brücke (höchstens 6 Felder Wasser).'}
+ if(isCare(g)){hofGhost(g);if(!g.ok)return}
  const nm=(g.mv?`${d.n} versetzen`:d.n)+(g.type==='koppel'||g.type==='feld'?' · '+attachTxt(g):''),pc=pathCost(g.path);g.pc=pc;
  if(g.ok)showBar(`<b>${nm}</b> · ${g.path?(pc.n?`Neuer Pfad: ${pc.n} ${pc.n===1?'Feld':'Felder'}${pc.t?`, ${pc.t} ${pc.t===1?'Baum':'Bäume'} fällen`:''}${pc.r?`, ${pc.r} ${pc.r===1?'Fels':'Felsen'} weg`:''}${pc.b?`, neue Brücke über ${pc.b} ${pc.b===1?'Feld':'Felder'}`:''} (${pc.c} Punkte).`:'Liegt schon am Weg.'):'Ohne Weg ins Dorf!'} ${g.side?`Eingang: ${{L:'vorne links',R:'vorne rechts',T:'hinten rechts',K:'hinten links'}[g.side]}.`:''} Zum Verschieben ziehen.`,true,`Hier bauen · ${cost+pc.c}`);
  else showBar(`<b>${nm}:</b> ${esc(msg)} Zum Verschieben ziehen.`,null,null)}
@@ -74,17 +76,23 @@ $('mOK').onclick=()=>{if(mode!=='place'||!ghost||!ghost.ok)return;const g=ghost;
  else{if(reqMsg(g.type))return;{const mr=resMissing(g.type);if(mr.length){toast('Dafür fehlen noch '+mr.map(([r,n])=>`${n} ${RES[r].n}`).join(', ')+'.');return}}if(S.pts<costOf(g.type)+pcc){toast(`Dafür fehlen noch ${Math.ceil(costOf(g.type)+pcc-S.pts)} Punkte.`);return}payRes(g.type);pay(costOf(g.type)+pcc);if(g.pc&&g.pc.b&&g.path){for(const i of g.path){if(TT[i]&&!BRIDGE[i])BRIDGE[i]=1;if(!ROAD[i]&&!PLZ[i]){ROAD[i]=1;TREE[i]=0}}}placeB(g.type,g.x,g.y,g.rot);toast(`${DB(g).n} wird gebaut …${g.pc&&g.pc.b?' Die Brücke gleich mit.':''}`)}
  const c=W2(g.x+DB(g).w/2,g.y+DB(g).h/2);puff(c[0],c[1]-10,14);endMode();save()};
 let LTOOL='roden';
-const LCOST={roden:1,pflanzen:3,bach:15,fluss:30,fuellen:10};
+const LCOST={roden:1,pflanzen:3,weg:2,wegab:1,bach:15,fluss:30,fuellen:10};
 const lPrice=k=>k==='roden'?1:Math.round(LCOST[k]*priceI());
-const LTXT={roden:'Bäume oder Felsen antippen. Baum 1, Fels 3 Punkte.',pflanzen:'Freie Wiese antippen. Wald hilft Holzfällern.',bach:'Freies Feld neben Wasser oder Bach antippen. Wege dürfen drüber.',fluss:'Bach am Wasser antippen. Am Flussarm gehen Fischer, Mühle und Co.',fuellen:'Selbst gegrabenes Wasser antippen.'};
+const LTXT={roden:'Bäume oder Felsen antippen. Baum 1, Fels 3 Punkte.',pflanzen:'Freie Wiese antippen. Wald hilft Holzfällern.',bach:'Freies Feld neben Wasser oder Bach antippen. Wege dürfen drüber.',fluss:'Bach am Wasser antippen. Am Flussarm gehen Fischer, Mühle und Co.',fuellen:'Selbst gegrabenes Wasser antippen.',weg:'Freies Feld neben einem Weg antippen.',wegab:'Wegfeld antippen. Jedes Haus bleibt am Weg.'};
 function startRoden(){closePanel();mode='roden';railOn('roden');landBar();$('mOK').hidden=true;$('mX').textContent='Fertig'}
-function landBar(){const T=[['roden','Roden'],['pflanzen','Pflanzen'],['bach','Bach'],['fluss','Flussarm'],['fuellen','Zuschütten']];
+function landBar(){const T=[['roden','Roden'],['pflanzen','Pflanzen'],['weg','Weg'],['wegab','Weg weg'],['bach','Bach'],['fluss','Flussarm'],['fuellen','Zuschütten']];
  showBar(`<span class="ltools">${T.map(([k,l])=>`<button class="btn ${LTOOL===k?'':'light'}" data-ltool="${k}">${l}${k==='roden'?'':' · '+lPrice(k)}</button>`).join('')}</span><span class="lt">${LTXT[LTOOL]}</span>`,false,null);$('mOK').hidden=true}
-$('mT').addEventListener('click',e=>{const b=e.target.closest('[data-ltool]');if(b){LTOOL=b.dataset.ltool;landBar()}});
+$('mT').addEventListener('click',e=>{const b=e.target.closest('[data-ltool]');if(b){LTOOL=b.dataset.ltool;landBar()}const f=e.target.closest('[data-fm]');if(f&&YPL&&YPL.fence){YPL.fm=f.dataset.fm;gardenBar()}});
 function landAt(sx,sy){if(LTOOL==='roden'){rodeAt(sx,sy);return}const[x,y]=w2t(...s2w(sx,sy));if(!inMap(x,y))return;const i=ix(x,y),c=lPrice(LTOOL),p=W2(x+.5,y+.5);
  const nbw=f=>NB.some(([a,b])=>inMap(x+a,y+b)&&f(ix(x+a,y+b))),free=()=>!TT[i]&&!ELEV[i]&&!OCC[i]&&!ROAD[i]&&!PLZ[i];
  const fail=m=>{toast(m);return};
- if(LTOOL==='pflanzen'){if(TREE[i])return fail('Hier steht schon ein Baum.');if(!free())return fail('Nur auf freier Wiese.');if(!pay(c))return;TREE[i]=hsh(x*3,y*7)>.65?2:1}
+ if(LTOOL==='weg'){if(ROAD[i]||PLZ[i])return fail('Hier ist schon ein Weg.');if(TREE[i])return fail('Erst roden.');if(OCC[i])return fail('Hier steht ein Gebäude.');if(TT[i])return fail('Übers Wasser führt eine Brücke.');if(ELEV[i])return fail('Zu steil.');if(yardAt(i))return fail('Hier steht etwas im Garten.');
+  if(!nbw(k=>walkable(k)&&ROOTM[k]))return fail('Ein neuer Weg muss an einen bestehenden Weg grenzen.');if(!pay(c))return;ROAD[i]=1}
+ else if(LTOOL==='wegab'){if(!ROAD[i]||PLZ[i])return fail('Hier ist kein Weg.');if(BRIDGE[i]||TT[i])return fail('Auf der Brücke geht das nicht.');if(ROAD[i]>=3)return fail('Erst die Fahrstraße zum Weg zurückbauen.');
+  const eb=S.b.find(b=>b.ent&&b.ent[0]===x&&b.ent[1]===y);if(eb)return fail(`Das ist der Eingang von ${DB(eb).n}.`);
+  const r=rootTile(),m0=comp(r),o=ROAD[i];ROAD[i]=0;const m1=comp(r),cut=S.b.find(b=>b.ent&&inMap(...b.ent)&&m0[ix(...b.ent)]&&!m1[ix(...b.ent)]);
+  if(cut){ROAD[i]=o;return fail(`Dann wäre ${DB(cut).n} vom Weg abgeschnitten.`)}ROAD[i]=o;if(!pay(c))return;ROAD[i]=0}
+ else if(LTOOL==='pflanzen'){if(TREE[i])return fail('Hier steht schon ein Baum.');if(!free())return fail('Nur auf freier Wiese.');if(!pay(c))return;TREE[i]=hsh(x*3,y*7)>.65?2:1}
  else if(LTOOL==='bach'){if(TREE[i])return fail('Erst roden.');if(!free())return fail('Nur auf freier Wiese, nicht auf Wegen.');if(!nbw(k=>TT[k]>0))return fail('Ein Bach muss an Wasser oder einen anderen Bach grenzen.');if(!pay(c))return;TT[i]=2;S.dug=S.dug||[];S.dug.push(i)}
  else if(LTOOL==='fluss'){if(TT[i]!==2)return fail('Tippe auf einen Bach.');if(ROAD[i])return fail('Über diesen Bach führt ein Weg. Erst den Weg verlegen.');if(!nbw(WET))return fail('Der Flussarm muss an Fluss, Weiher oder einen anderen Flussarm grenzen.');if(!pay(c))return;TT[i]=3}
  else if(LTOOL==='fuellen'){if(!TT[i])return fail('Hier ist kein Wasser.');if(!(S.dug||[]).includes(i))return fail('Nur selbst gegrabene Bäche und Flussarme lassen sich zuschütten.');if(OCC[i])return fail('Hier steht etwas.');if(!pay(c))return;TT[i]=0;BRIDGE[i]=0;S.dug=S.dug.filter(k=>k!==i)}
@@ -102,20 +110,9 @@ function bridgeTap(sx,sy){const[x,y]=w2t(...s2w(sx,sy));if(!inMap(x,y)||!TT[ix(x
 let segPart=false,segTap=null;
 function wegPanel(){if(!selSeg||!selSeg.length){closePanel();return}const L=ROAD[selSeg[0]],n=selSeg.length,br=selSeg.some(i=>BRIDGE[i]);$('pT').textContent=LVL[L]+(br?' mit Brücke':'');
  let h=`<p>${LVLD[L]} ${segPart?`<b>Teilstück:</b> ${n} ${n===1?'Feld':'Felder'} gewählt. Tippe weitere Felder dieses Wegs an, um sie hinzuzufügen oder wegzunehmen.`:`Dieser Abschnitt ist ${n} ${n===1?'Feld':'Felder'} lang.`}</p><div class="row"><button class="btn light" data-segpart>${segPart?'Ganzen Abschnitt wählen':'Nur einzelne Felder wählen'}</button></div><p>Reitwege bringen angeschlossenen Gewerben +10 %, Fahrstraßen +20 %. Schmiede und Brauerei brauchen einen Reitweg, die Poststation eine Fahrstraße. Auf Fahrstraßen kann man nicht bauen.</p><div class="row">`;
- if(L<3){const c=upCost(L)*n;h+=`<button class="btn" data-up>Zu ${LVL[L+1]} ausbauen · ${c}</button>`}
+ if(L<3){const c=upCost(L)*n,bl=selSeg.filter(i=>BRIDGE[i]&&BRIDGE[i]<L+1).length;h+=`<button class="btn" data-up${bl?' disabled':''}>Zu ${LVL[L+1]} ausbauen · ${c}</button>`}
  if(L>1){const c=downCost(L)*n;h+=`<button class="btn light" data-down>Zurückbauen · ${c}</button>`}
- h+='</div>';if(L>1&&abrissOn())h+='<p>Der Bautrupp macht Rückbau günstiger.</p>';$('pB').innerHTML=h}
-function segOp(up){const L=ROAD[selSeg[0]],n=selSeg.length,c=up?upCost(L)*n:downCost(L)*n;if(!pay(c))return;for(const i of selSeg)ROAD[i]=up?L+1:L-1;rebuildNet();if(!segPart)selSeg=segment(selSeg[0]);toast(up?`Ausgebaut zu: ${LVL[L+1]}`:`Zurückgebaut zu: ${LVL[L-1]}`);wegPanel();save()}
-
-// Gebäude-Aktionen (für Dorfplatz, Laterne & im Innenraum)
-function bldActions(b){const d=DB(b),dc=demoCost(b);let h='<h3>Gebäude</h3><div class="row">';
- if(b.dec){const rc=reopenCost(b);h+=`<button class="btn" data-reopen>${b.dec===3?'Wieder aufbauen':d.kind==='house'?'Renovieren':'Wieder eröffnen'} · ${rc}</button>`}
- h+=`<button class="btn light" data-move>Versetzen · ${dc}</button><button class="btn ${delArm===b.id?'red':'light'}" data-del>${delArm===b.id?'Wirklich abreißen?':'Abreißen · '+dc}</button></div>`;
- if(abrissOn())h+='<p>Der Bautrupp macht Abriss und Versetzen günstiger.</p>';return h}
-function bldPanel(){const b=byId(roomB);if(!b){closePanel();return}$('pT').textContent=DB(b).n;$('pB').innerHTML=`<p>${esc(DB(b).d)}</p>`+(b.type==='feld'?fieldHtml(b):b.type==='koppel'?koppelHtml(b):b.type==='unterstand'?shelterHtml(b):b.type==='friedhof'?graveHtml(b):'')+(DB(b).open?meetInfo(b)+`<p>${SEA===0?'Gerade ist Winter: Die Tische sind eingeschneit, nur wenige kommen vorbei.':SEA===2?'Hochsommer: Abends ist hier das halbe Dorf.':'Bei mildem Wetter sitzen die Leute abends gern draußen.'} Hier entstehen Freundschaften${DB(b).c>.05?' und manchmal Paare':''}.</p>`:'')+(DB(b).ground?groundHtml(b):'')+bldActions(b)}
-function bldAct(e){const b=byId(roomB);if(!b)return false;
- if(e.target.closest('[data-del]')){if(delArm!==b.id){delArm=b.id;rerender();return true}if(!pay(demoCost(b)))return true;delArm=null;demolish(b);const c=bCenter(b);puff(c[0],c[1]-10,20);toast(`${DB(b).n} abgerissen.`);roomB=null;$('room').hidden=true;closePanel();save();return true}
- if(e.target.closest('[data-move]')){if(S.pts<demoCost(b)){toast('Dafür fehlen Punkte.');return true}startPlace(b.type,b);return true}
- {const xr=e.target.closest('[data-reopen]');if(xr&&xr.dataset.reopen)return false}
- if(e.target.closest('[data-reopen]')){const d=DB(b);if(d.kind==='work'&&workers(b).length<d.min){toast(`Erst mindestens ${d.min} Leute einstellen.`);return true}if(!pay(reopenCost(b)))return true;b.dec=0;b.under=0;b.closed=0;toast(d.kind==='house'?`${d.n} ist renoviert.`:`${d.n} ist wieder offen.`);news(d.kind==='house'?`${d.n} wurde renoviert und kann wieder bezogen werden.`:`${d.n} hat wieder geöffnet.`);rerender();save();return true}
- return false}
+ h+='</div>';if(L>1&&abrissOn())h+='<p>Der Bautrupp macht Rückbau günstiger.</p>';
+ if(br){const r=bridgeRun(selSeg.find(i=>BRIDGE[i])),b=BLV[r.lv],nx=BLV[r.lv+1];h+=`<h3>Brücke</h3><div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${b.n}</b> · ${r.t.length} ${r.t.length===1?'Feld':'Felder'}<span>${esc(b.d)}${nx?` Nächste Stufe: ${nx.n}.`:''}</span></div>${nx?`<button class="btn light" data-brup>Ausbauen · ${brUpCost(r)}</button>`:''}</div>`;
+  if(L<3&&r.lv<L+1)h+=`<p class="lt">Für einen ${LVL[L+1]} muss erst die Brücke ausgebaut werden.</p>`}
+ $('pB').innerHTML=h}

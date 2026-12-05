@@ -1,6 +1,266 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`Kein Weg ins Dorf möglich, auch nicht mit einer neuen Brücke (höchstens 6 Felder Wasser).|No path to the village possible, not even with a new bridge (at most 6 tiles of water).
+const I18N_A=`Garderobe|Cloakroom
+brach Feuer aus. Die freiwillige Feuerwehr war schnell zur Stelle und konnte Schlimmeres verhindern.|a fire broke out. The volunteer fire brigade was quickly on the scene and prevented worse.
+Ein Brand hat|A fire has badly damaged
+schwer beschädigt.|.
+Die freiwillige Feuerwehr verhinderte Schlimmeres.|The volunteer fire brigade prevented worse.
+Das Dorf hat noch keine Feuerwehr.|The village has no fire brigade yet.
+zurück in|back into
+sobald es fertig ist.|as soon as it is finished.
+nicht in drei Wochen wieder aufgebaut und findet sich keine freie Wohnung,|is not rebuilt within three weeks and no free flat turns up,
+ziehen sie weg.|they will move away.
+zieht sie weg.|she will move away.
+zieht er weg.|he will move away.
+Wird|If
+Feuer:|Fire:
+Selten bricht ein Brand aus, sehr selten greift er auf ein Nachbarhaus über. Abgebrannte Häuser und Gewerbe bleiben als Ruine stehen und lassen sich gegen Punkte wieder aufbauen. Bis dahin kommen die Bewohner bei anderen unter, Angestellte bleiben eingetragen und warten. Eine freiwillige Feuerwehr (Feuerwehrhaus) löscht manchmal rechtzeitig und mindert sonst den Schaden, umso mehr mit mehr Mitgliedern und besserer Ausrüstung.|Now and then a fire breaks out; very rarely it spreads to a neighbouring house. Burnt houses and businesses remain as ruins and can be rebuilt for points. Until then the residents stay with others, and employees stay on the books and wait. A volunteer fire brigade (fire station) sometimes puts the fire out in time and otherwise reduces the damage, the more so with more members and better equipment.
+Feuerwehrhaus|Fire station
+Feuerwehrmann|Fireman
+Feuerwehrfrau|Firewoman
+Freiwillige Feuerwehr. Wer mitmacht, übt zweimal die Woche nach Feierabend und rückt bei einem Brand aus. Manchmal löschen sie das Feuer, bevor etwas passiert, sonst bleibt deutlich weniger Schaden.|Volunteer fire brigade. Members practise twice a week after work and turn out when there is a fire. Sometimes they put it out before anything happens, otherwise much less damage remains.
+Freiwillige Feuerwehr|Volunteer fire brigade
+Die Mitglieder haben ganz normal ihre Arbeit und üben dienstags und donnerstags nach Feierabend eine Stunde. Wer allein kleine Kinder hat, kann nicht mitmachen.|Members keep their normal jobs and practise for an hour after work on Tuesdays and Thursdays. Anyone raising small children alone cannot join.
+Schlagkraft:|Strength:
+Ausrüstung:|Equipment:
+Mit voller Schlagkraft wird fast die Hälfte der Brände gelöscht, bevor etwas passiert, sonst bleibt im Mittel 60 % weniger Schaden. Ab 6 Mitgliedern ist die Mannschaft vollständig.|At full strength almost half of all fires are put out before anything happens; otherwise there is 60 % less damage on average. With 6 members the crew is complete.
+Neue Ausrüstung:|New equipment:
+Beste Ausrüstung.|Best equipment.
+Mitglieder|Members
+Noch niemand dabei.|Nobody has joined yet.
+Wer mitmachen kann|Who can join
+Aufnehmen|Admit
+Austreten|Leave
+zu jung|too young
+zu alt|too old
+allein mit kleinen Kindern|alone with small children
+Eimerkette|Bucket chain
+Handdruckspritze|Hand pump
+Schlauchwagen|Hose cart
+Pferdespritze|Horse-drawn pump
+Ausgebrannt|Burnt out
+Brandschaden|Fire damage
+Nur die Mauern stehen noch.|Only the walls are still standing.
+Dach und Innenräume sind verkohlt.|Roof and rooms are charred.
+Bis zum Wiederaufbau ist hier nichts in Betrieb.|Nothing works here until it is rebuilt.
+räumt tagsüber auf und wartet.|clear up during the day and wait.
+Bewohner kommen woanders unter und ziehen nach dem Wiederaufbau zurück.|residents are staying elsewhere and will move back after the rebuild.
+Wieder aufbauen|Rebuild
+wird wieder aufgebaut.|is being rebuilt.
+Feuer im|Fire in the
+Die Feuerwehr rückt aus.|The fire brigade turns out.
+Die Feuerwehr hat den Brand im|The fire brigade put out the fire in the
+gelöscht, bevor Schaden entstand.|before any damage was done.
+ist bis auf die Mauern ausgebrannt|has burnt down to the walls
+ist teilweise ausgebrannt|is partly burnt out
+das Feuer griff auf|the fire spread to
+Die Feuerwehr hat den Schaden begrenzt.|The fire brigade limited the damage.
+Wiederaufbau über das Gebäude.|Rebuild via the building.
+kommt nach dem Brand bei|is staying after the fire with
+Großfeuer im Dorf|Big fire in the village
+Brand rechtzeitig gelöscht|Fire put out in time
+Die Feuerwehr hat jetzt:|The fire brigade now has:
+Das Gutshaus ist in zwei Wohnungen geteilt (5 und 4 Plätze). Beide gehen vom Flur am Eingang ab.|The manor is split into two flats (5 and 4 places). Both open off the hallway at the entrance.
+Das Gutshaus ist eine große Wohnung für 9 Leute, mit Bibliothek und Gästezimmer: Wer hier wohnt, ist etwas zufriedener. Geteilt passen zwei Familien hinein (5 und 4 Plätze), Bibliothek und Gästezimmer werden dann zur zweiten Wohnung.|The manor is one large flat for 9 people, with a library and a guest room: whoever lives here is a little happier. Split, it fits two families (5 and 4 places); the library and guest room then become the second flat.
+Treppenhaus|Stairwell
+Bibliothek|Library
+Gästezimmer|Guest room
+Flur|Hallway
+Das Fachwerkhaus hat zwei Wohnungen: unten und oben. Das Stockwerk wechselst du rechts im Bild, ein Zimmer antippen wählt es zum Einrichten aus.|The timber house has two flats: downstairs and upstairs. Switch floors on the right of the picture; tap a room to select it for furnishing.
+Erdgeschoss|Ground floor
+Obergeschoss|Upper floor
+2. Wohnung|2nd flat
+Flusshafen:|River harbour:
+Steht direkt am Fluss. Die Schiffer fahren mit eigenen Booten flussab zum Meer und verkaufen dort Waren der Gewerbe ringsum: bis 10 Felder entfernt bringen diese bis zu 20 % mehr, je mehr Boote fahren und je besser die Wege sind. Im Winter ist der Fluss zu.|Stands right on the river. The boatmen take their own boats downriver to the sea and sell goods from the businesses around: within 10 tiles those earn up to 20 % more, the more boats sail and the better the roads. In winter the river is frozen.
+Flusshafen|River harbour
+Flussschiffer|Boatman
+Flussschifferin|Boatwoman
+Schiffer fahren Waren den Fluss hinunter zum Meer und verkaufen sie dort. Das hebt die Einnahmen der Gewerbe bis 10 Felder im Umkreis, um bis zu 20 %. Jeder Schiffer braucht ein Boot. Im Winter ist der Fluss zugefroren.|Boatmen take goods down the river to the sea and sell them there. This raises the income of businesses within 10 tiles by up to 20 %. Each boatman needs a boat. In winter the river is frozen.
+Muss direkt am Fluss stehen.|Must stand right on the river.
+Nur in der Nähe des Flusshafens (bis 4 Felder).|Only near the river harbour (up to 4 tiles).
+Tippe ein grünes Feld nahe dem Flusshafen an. Im Verschlag steht gleich ein Boot.|Tap a green tile near the river harbour. A boat is waiting in the shed.
+Der Fluss ist zugefroren|The river is frozen
+Heute fahren|Today
+Heute fährt kein Boot|No boat sails today
+Die Schiffer bringen Waren der Gewerbe bis|The boatmen take goods from businesses up to
+Felder im Umkreis flussab zum Meer. Jedes fahrende Boot bringt dort|tiles away downriver to the sea. Each boat sailing earns them
+% mehr, mit guten Wegen voll, mit Trampelpfaden nur halb. Höchstens|% more, in full with good roads, only half with footpaths. At most
+Selbst verdient der Hafen nichts.|The harbour itself earns nothing.
+Weg zum Hafen:|Road to the harbour:
+Ein besserer Weg erhöht den Zuschlag.|A better road raises the bonus.
+Bestens angebunden.|Perfectly connected.
+Vom Hafen führt kein Wasserweg zum Kartenrand.|No waterway leads from the harbour to the edge of the map.
+Fahrplan:|Timetable:
+ab halb neun flussab, zurück gegen|downriver from half past eight, back around
+Uhr. Bei Sturm bleiben die Boote liegen.|. In a storm the boats stay moored.
+Nicht alle Schiffer haben ein Boot.|Not every boatman has a boat.
+Gewerbe im Umkreis|Businesses nearby
+über einen anderen Hafen|via another harbour
+gerade kein Zuschlag|no bonus right now
+ohne Weg|no road
+Im Umkreis gibt es noch keine Gewerbe, die verkaufen.|There are no selling businesses nearby yet.
+Jeder Schiffer braucht ein Boot. Es steht in einem Bootsverschlag am Hafen. Einen Steg braucht der Flusshafen nicht.|Every boatman needs a boat. It is kept in a boat shed at the harbour. The river harbour does not need a pier.
+Verschlag mit Boot aufstellen|Put up a shed with a boat
+Einen verkaufen|Sell one
+Bootsverschläge|Boat sheds
+Hafen|Harbour
+Vormittags lernen Kinder von 6 bis 18, nachmittags Erwachsene einen Beruf. Eine Klasse mit bis zu 14 Kindern je Lehrkraft, dazu Küche und eingezäunter Schulhof. Bringt kein Geld, aber die Eltern können arbeiten.|Children aged 6 to 18 learn here in the morning, adults learn a trade in the afternoon. One class of up to 14 children per teacher, plus a kitchen and a fenced school yard. Earns no money, but parents can work.
+Betreut an Werktagen Kinder von 2½ bis 6 Jahren, damit die Eltern arbeiten können. Eine Gruppe mit bis zu 10 Kindern je Betreuungskraft, dazu Küche und eingezäunter Spielhof. Bringt kein Geld.|Looks after children aged 2½ to 6 on workdays so their parents can work. One group of up to 10 children per carer, plus a kitchen and a fenced play yard. Earns no money.
+Klettergerüst|Climbing frame
+Rutsche|Slide
+Holzrutsche mit Leiter.|A wooden slide with a ladder.
+Aus Rundhölzern, zum Klettern und Hangeln.|Made of round logs, for climbing and swinging.
+Turnreck|Horizontal bar
+Eine Eisenstange zwischen zwei Pfosten, zum Turnen.|An iron bar between two posts, for gymnastics.
+Gartenbank|Garden bench
+Zum Ausruhen und Zuschauen.|For resting and watching.
+Nur innerhalb des Hofzauns.|Only inside the yard fence.
+Höchstens vier Felder vom Gebäude entfernt.|At most four tiles from the building.
+: Es gibt jetzt höchstens zwei Gruppenräume.|: there are now at most two group rooms.
+Punkte für die übrigen Ausbauten kamen zurück.|points for the other extensions were refunded.
+keine eigene Gruppe mehr und sucht eine neue Arbeit.|no group of their own any more and is looking for a new job.
+hat im|has in the
+Mit eingezäuntem Hof|With a fenced yard
+Zu wenig Platz für den Hof|Not enough room for the yard
+Jeder Raum hat eine Betreuungskraft für bis zu|Each room has one carer for up to
+Jeder Raum hat eine Lehrkraft für bis zu|Each room has one teacher for up to
+Kinder. Sind es weniger, teilen sie sich gleichmäßig auf die Räume auf.|children. If there are fewer, they are split evenly between the rooms.
+Noch keine Betreuungskraft angestellt, darum bleiben die Kinder zu Hause.|No carer employed yet, so the children stay at home.
+Noch keine Lehrkraft angestellt, darum bleiben die Kinder zu Hause.|No teacher employed yet, so the children stay at home.
+steht leer, es fehlt eine Betreuungskraft.|is empty, a carer is missing.
+steht leer, es fehlt eine Lehrkraft.|is empty, a teacher is missing.
+Kind wartet|child is waiting
+Kinder warten|children are waiting
+auf einen Platz.|for a place.
+Tagesablauf:|Daily routine:
+Ab 8 Uhr Spielen und Basteln, um 10 Uhr in den Hof, um 12 Uhr Mittagessen aus der eigenen Küche, danach Ruhe, um halb drei wieder raus.|From 8 o'clock play and crafts, at 10 out into the yard, at 12 lunch from their own kitchen, then a rest, and out again at half past two.
+Unterricht ab 8 Uhr, um 10 Uhr große Pause im Hof, um 12 Uhr Mittagessen aus der eigenen Küche, danach kurz raus. Nachmittags lernen hier Erwachsene einen Beruf.|Lessons from 8 o'clock, long break in the yard at 10, lunch from their own kitchen at 12, then briefly outside. In the afternoon adults learn a trade here.
+Felder, eingezäunt. Für zwei volle Gruppen braucht es mindestens|tiles, fenced. Two full groups need at least
+Felder, eingezäunt. Für zwei volle Klassen braucht es mindestens|tiles, fenced. Two full classes need at least
+Zweiter Gruppenraum|Second group room
+Zweiter Klassenraum|Second classroom
+Plätze, eine Stelle mehr ·|places, one more job ·
+Spielhof einrichten|Set up the play yard
+Schulhof einrichten|Set up the school yard
+Spielhof|Play yard
+Schulhof|School yard
+Hofzaun|Yard fence
+Im Hof|In the yard
+Spielgeräte|Play equipment
+Der Spielhof ist eingezäunt. In den Pausen spielen die Kinder hier, die Betreuungskräfte passen auf. Spielgeräte machen die Pausen schöner.|The play yard is fenced. The children play here during breaks while the carers keep an eye on them. Play equipment makes the breaks nicer.
+Der Schulhof ist eingezäunt. In den Pausen spielen die Kinder hier, die Lehrkräfte passen auf. Spielgeräte machen die Pausen schöner.|The school yard is fenced. The children play here during breaks while the teachers keep an eye on them. Play equipment makes the breaks nicer.
+Mindestens 8 Felder, damit zwei volle Gruppen Platz haben. Felder und Tore kannst du anpassen.|At least 8 tiles so two full groups have room. You can adjust tiles and gates.
+Mindestens 12 Felder, damit zwei volle Klassen Platz haben. Felder und Tore kannst du anpassen.|At least 12 tiles so two full classes have room. You can adjust tiles and gates.
+Wähle etwas aus. Es erscheint als Vorschau im Hof, ein anderes Feld antippen verschiebt es. Bezahlt wird beim Bestätigen.|Choose something. It appears as a preview in the yard; tap another tile to move it. You pay when you confirm.
+Gerade niemand im Raum|Nobody in the room right now
+Das Mittagessen kocht|Lunch is cooking
+Gerade wird nicht gekocht|No cooking right now
+Für diese Gruppe fehlt noch eine Betreuungskraft|This group still needs a carer
+Für diese Klasse fehlt noch eine Lehrkraft|This class still needs a teacher
+Wähle ein Spielgerät aus.|Choose a piece of play equipment.
+Der Hof braucht mindestens|The yard needs at least
+Kinder in einer Gruppe|children in one group
+Kinder in zwei Gruppen|children in two groups
+Kinder in einer Klasse|children in one class
+Kinder in zwei Klassen|children in two classes
+Kind in einer Gruppe|child in one group
+Kind in einer Klasse|child in one class
+von 10 Kindern|of 10 children
+von 14 Kindern|of 14 children
+Gruppe 1|Group 1
+Gruppe 2|Group 2
+Klasse 1|Class 1
+Klasse 2|Class 2
+Gruppe|Group
+Klasse|Class
+Küche|Kitchen
+Zurück|Back
+Felder|tiles
+Jede Klasse hat ihren eigenen Raum|Each class has its own room
+Spielstand sichern?|Back up your save?
+Deine letzte Sicherung ist|Your last backup is
+Tage alt.|days old.
+Du hast deinen Spielstand noch nie gesichert.|You have never backed up your save.
+Eine Datei in deinen Downloads oder in der Cloud bleibt erhalten, auch wenn Browserdaten gelöscht werden.|A file in your downloads or in the cloud survives even if browser data is cleared.
+Jetzt sichern|Back up now
+Später|Later
+Sicherung|Backup
+Erinnerung aus|Reminder off
+Erinnerung jede Woche|Weekly reminder
+Der Browser hält den Spielstand dauerhaft fest.|The browser keeps the save permanently.
+Der Browser darf den Spielstand bei Platzmangel löschen.|The browser may delete the save when space runs low.
+Ins erste selbst gebaute Haus zieht sofort jemand ein.|Someone moves into your first self-built house right away.
+Fürs zweite Haus meldet sich spätestens nach 3 Tagen jemand.|For the second house someone answers within 3 days at most.
+Fürs dritte Haus meldet sich spätestens nach einer Woche jemand.|For the third house someone answers within a week at most.
+Schmale Planken auf Pfählen, nur für Fußgänger.|Narrow planks on piles, for walkers only.
+Holzbrücke|Wooden bridge
+Holzsteg|Footbridge
+Steinbrücke|Stone bridge
+Mit Geländer und leichtem Bogen, breit genug für Reiter.|With a railing and a gentle arch, wide enough for riders.
+Gemauerter Bogen mit Brüstung, trägt auch Kutschen.|A masonry arch with a parapet, carries coaches too.
+Tippe direkt auf ein Zaunstück.|Tap right on a piece of fence.
+Ein Tor muss bleiben, sonst kommt niemand in den Garten.|One gate has to stay, or nobody can get into the garden.
+Hier ist schon ein Weg.|There is already a path here.
+Übers Wasser führt eine Brücke.|Use a bridge to cross water.
+Ein neuer Weg muss an einen bestehenden Weg grenzen.|A new path has to join an existing path.
+Auf der Brücke geht das nicht.|Not on the bridge.
+Erst die Fahrstraße zum Weg zurückbauen.|Downgrade the carriage road to a path first.
+Das ist der Eingang von|That is the entrance of
+Dann wäre|Then
+vom Weg abgeschnitten.|would be cut off from the path.
+Für einen|For a
+muss erst die Brücke ausgebaut werden.|the bridge has to be upgraded first.
+Ausgebaut zur|Upgraded to
+Erst die Brücke ausbauen.|Upgrade the bridge first.
+Am Haus ist kein Feld mehr frei.|There is no free tile left by the house.
+Zaunstück antippen: Tor rein oder raus.|Tap a piece of fence: add or remove a gate.
+Feld antippen: zum Garten dazu oder weg.|Tap a tile: add it to the garden or take it out.
+Anderes Feld antippen zum Verschieben.|Tap another tile to move it.
+Freies Feld neben einem Weg antippen.|Tap a free tile next to a path.
+Wegfeld antippen. Jedes Haus bleibt am Weg.|Tap a path tile. Every house stays connected.
+Weg weg|Remove path
+Weg|Path
+Tore|gates
+Tor|gate
+Ausgebaut zu:|Upgraded to:
+bei der Fischerei. Morgens fahren die Fischer vom Steg hinaus. Im Winter nur aufs Meer, denn der Fluss ist zugefroren, und der Fang ist kleiner.|at the fishery. In the morning the fishers set out from the pier. In winter only to sea, because the river is frozen, and the catch is smaller.
+In die Trainingsgruppe|Add to training group
+Leere Wohnungen bleiben leer, bis du jemanden suchst. Gewerbe ohne genug Leute stehen still. Was vier Wochen leer steht, verfällt: Dann abreißen oder renovieren.|Empty flats stay empty until you look for someone. Businesses without enough people stand still. Anything empty for four weeks decays: then tear it down or renovate it.
+Die Kosten gehen abends vom Tageslohn ab, bevor er in die Kassen kommt. Schöne Häuser, gute Möbel und Ausstattung kosten mehr Instandhaltung.|Costs are taken from the day's wages in the evening, before they reach the tills. Fine houses, good furniture and equipment cost more upkeep.
+Solange hier jemand arbeitet, kostet Abreißen nur die Hälfte.|While someone works here, demolishing costs only half.
+Fischt am Fluss oder Weiher, im Winter durchs Eis. Muss am Wasser stehen.|Fishes in the river or pond, through the ice in winter. Must stand by the water.
+Kleine Holzkate für eine Familie oder eine Person allein.|Small wooden cottage for a family or a single person.
+Jemand zieht gleich ein.|Someone moves in right away.
+Eine Familie zieht gleich ein.|A family moves in right away.
+Für die ersten Häuser des Dorfs ziehen die Leute sofort ein (noch|For the village's first houses people move in right away (
+Für die zweite Wohnung dauert es meist zwei bis acht Wochen.|For the second flat it usually takes two to eight weeks.
+Meist meldet sich nach einem Tag bis zwei Wochen jemand.|Usually someone answers within a day to two weeks.
+Weil das Dorf zufrieden ist (|Because the village is happy (
+%), geht es schneller.|%), it goes faster.
+Weil das Dorf eher unzufrieden ist (|Because the village is rather unhappy (
+%), dauert es länger.|%), it takes longer.
+Die Zufriedenheit im Dorf (|The village's happiness (
+%) entscheidet mit, wie schnell es geht.|%) affects how fast it goes.
+Manchmal wollen die Leute Hilfe beim Umzug, das kostet Punkte.|Sometimes people want help with the move, which costs points.
+Felder antippen zum Ändern.|Tap tiles to change.
+Schließt den Garten ums Haus ein. Leute und Tiere kommen nur durch die Tore. Felder und Tore kannst du vor dem Kauf und später anpassen.|Encloses the garden around the house. People and animals only get in through the gates. You can adjust tiles and gates before buying and later on.
+Anpassen|Adjust
+Der Gartenzaun ist angepasst.|The garden fence has been adjusted.
+Höchstens drei Felder vom Haus entfernt.|At most three tiles from the house.
+Das ist das Haus.|That is the house.
+Nicht über den Weg.|Not across the path.
+Das gehört zum Nachbargarten.|That belongs to the neighbour's garden.
+Laternenkette|String of lanterns
+Kleine Kerzenlaternen unter dem Dach, abends leuchten sie.|Small candle lanterns under the eaves that glow in the evening.
+Alle Tiere zusammen:|All animals together:
+Punkte am Tag|points a day
+Noch keine Tiere, die etwas liefern.|No animals that produce anything yet.
+Gerade Winter:|Winter right now:
+Gerade auf der Koppel:|On the pasture right now:
+am Tag =|a day =
+(ohne Koppel und Winter)|(without pasture or winter)
+hat sich nach etwa|pays for itself after about
+Kein Weg ins Dorf möglich, auch nicht mit einer neuen Brücke (höchstens 6 Felder Wasser).|No path to the village possible, not even with a new bridge (at most 6 tiles of water).
 neue Brücke über|new bridge over
 Die Brücke gleich mit.|The bridge too.
 Winter: kalt und stürmisch, weniger Fang: ×75 %|Winter: cold and stormy, smaller catch: ×75 %
@@ -12,9 +272,9 @@ von früheren Tagen drin.|from earlier days.
 Schließt in|Closes in
 Muss in der Nähe vom Meer stehen (höchstens 6 Felder).|Must stand near the sea (at most 6 tiles).
 Holzsteg ins Meer mit zwei Liegeplätzen für Boote. Antippen, um ihn zu verlängern.|Wooden pier into the sea with two berths for boats. Tap it to extend it.
-Große Fischerei am Meer. Jeder Fischer braucht ein Boot und am Steg einen Liegeplatz. Morgens fahren sie hinaus, am Nachmittag kommen sie zurück.|Large fishery by the sea. Every fisher needs a boat and a berth at the pier. They head out in the morning and come back in the afternoon.
-Baut Ruderboote für Fischerei und Bootsverleih, ab 120 Einwohnern auch Kutter. Ein Teil vom Bootspreis landet in seiner Kasse.|Builds rowing boats for the fishery and the boat hire, and from 120 inhabitants also cutters. Part of each boat price goes into his till.
-Ruderboote für Ausflüge aufs Meer und, wenn nichts zugefroren ist, den Fluss hinauf. Braucht eigene Boote und freie Liegeplätze am Steg.|Rowing boats for trips out to sea and, when nothing is frozen, up the river. Needs its own boats and free berths at the pier.
+Große Fischerei am Meer. Jeder Fischer braucht ein Boot und einen Liegeplatz am Steg.|Large fishery by the sea. Every fisher needs a boat and a berth at the pier.
+Baut Ruderboote für Fischerei und Bootsverleih, ab 120 Einwohnern auch Kutter. Ein Teil jedes Bootspreises kommt in seine Kasse.|Builds rowing boats for the fishery and the boat hire, and cutters from 120 inhabitants. Part of each boat price goes into his till.
+Ruderboote für Ausflüge aufs Meer und den Fluss hinauf. Braucht eigene Boote und Liegeplätze am Steg.|Rowing boats for trips out to sea and up the river. Needs its own boats and berths at the pier.
 Bootsverleih|Boat hire
 Bootsverschlag mit Ruderboot|Boat shed with rowing boat
 Bootsverschlag mit Boot|Boat shed with boat
@@ -31,7 +291,6 @@ Kaufen ·|Buy ·
 kaufen?|buy?
 Der Bootsverschlag steht, das Boot liegt bereit.|The boat shed is up, the boat is ready.
 Jeder Fischer braucht einen Platz im Boot. Ruderboote stehen in einem|Every fisher needs a seat in a boat. Rowing boats sit in a
-bei der Fischerei. Morgens tragen die Fischer ihr Boot zum Steg und fahren hinaus. Wer am nächsten Tag wieder fährt, lässt sein Boot am Steg liegen, sonst kommt es zurück in den Verschlag. Im Winter ist das Meer vereist, dann werden Netze geflickt.|by the fishery. In the morning the fishers carry their boat to the pier and head out. Whoever goes out again the next day leaves the boat at the pier, otherwise it goes back into the shed. In winter the sea is frozen and nets get mended.
 Heute:|Today:
 Fischern haben ein Boot|fishers have a boat
 Ruderboote|rowing boats
@@ -55,12 +314,12 @@ Letzten Verschlag verkaufen|Sell the last shed
 Liegeplätze:|Berths:
 frei|free
 Leihboot|rental boat
-Boote liegen immer am nächsten Steg mit freiem Platz. Ein Kutter braucht zwei Plätze hintereinander. Ruderboote der Fischerei liegen nur hier, wenn ihr Fischer gerade fährt.|Boats always moor at the nearest pier with a free berth. A cutter needs two berths in a row. The fishery's rowing boats only lie here while their fisher is out.
+Boote legen am nächsten Steg mit freiem Platz an. Ein Kutter braucht zwei Plätze hintereinander.|Boats moor at the nearest pier with a free berth. A cutter needs two berths in a row.
 Steg verlängern (+2 Plätze)|Extend pier (+2 berths)
 Länger geht dieser Steg nicht. Baue einfach einen weiteren.|This pier cannot get any longer. Just build another one.
 Leihboote:|Rental boats:
 am Steg:|at the pier:
-Ohne Boot und freien Liegeplatz kommt niemand. Mit zwei Booten ist der Verleih voll in Betrieb. Wenn nichts zugefroren ist, rudern die Leute aufs Meer oder den Fluss hinauf.|Without a boat and a free berth nobody comes. With two boats the hire runs at full capacity. When nothing is frozen, people row out to sea or up the river.
+Ohne Boot mit Liegeplatz kommt niemand, mit zwei Booten läuft der Verleih voll. Im Winter ist geschlossen.|Without a boat with a berth nobody comes; with two boats the hire runs at full capacity. Closed in winter.
 Es gibt noch keinen Steg.|There is no pier yet.
 Am Steg fehlen Liegeplätze. Verlängere den Steg oder baue einen weiteren.|The pier lacks berths. Extend it or build another one.
 Leihboot kaufen|Buy a rental boat
@@ -148,7 +407,7 @@ nur|only
 % Leistung|% output
 Rohstoffe fehlen|Materials missing
 Rohstoffe knapp|Materials running low
-Auf dem Markt füllen die Gewerbe ihre Rohstofflager auf, etwa Mehl für die Bäckerei oder Papier für die Zeitung. Was das Dorf selbst herstellt und zurückhält, kaufen sie hier billig, den Rest teurer bei fremden Händlern. Ohne Markttag werden die Lager nach einigen Wochen leer, dann arbeiten die Betriebe nur noch mit halber Kraft. Betriebe können außerdem bis zu 30 % ihrer Ware zum Verkauf zurücklegen, die bringt hier 40 % mehr. Höchstens ein Markttag pro echtem Tag.|At the market the trades restock their materials, such as flour for the bakery or paper for the newspaper. What the village makes and keeps back they buy cheaply here, the rest at a higher price from outside traders. Without market days the stores run empty after a few weeks, and businesses work at only half strength. Businesses can also set aside up to 30 % of their goods for sale, which fetch 40 % more here. At most one market day per real day.
+Am Markttag füllen die Gewerbe ihre Rohstofflager auf, etwa Mehl für die Bäckerei. Was das Dorf selbst herstellt, gibt es hier billig, den Rest teurer bei fremden Händlern. Ohne Markttag werden die Lager leer, dann arbeiten die Betriebe nur mit halber Kraft. Zurückgelegte Ware bringt hier 40 % mehr. Ein Markttag pro Tag.|On market day the businesses refill their stores, for example flour for the bakery. Whatever the village makes itself is cheap here, the rest costs more from outside traders. Without a market day the stores run empty and businesses work at half strength. Goods set aside sell for 40 % more here. One market day per day.
 Betrieb hat|business has
 Betriebe haben|businesses have
 fast leere Lager|almost empty stores
@@ -256,7 +515,7 @@ Exportieren|Export
 Importieren|Import
 Falls das Speichern als Datei nicht klappt: Text kopieren und zum Beispiel in einer Notiz oder E-Mail an dich selbst ablegen|If saving as a file doesn't work: copy the text and keep it in a note or an email to yourself
 Für ein paar Wochen vertragen alle bis zu einen Arbeitstag mehr. Der sechste Arbeitstag ist nur mit Festen drin. Je größer das Dorf, desto teurer das Fest. Schmuck macht jedes Fest prächtiger|for a few weeks everyone copes with up to one more workday. The sixth workday only comes from festivals. The bigger the village, the more expensive the festival. Decorations make every festival grander
-Gebäude wählen und an eine freie Stelle ziehen. Bäume vorher roden (antippen). Ein Pfad entsteht von selbst. Wege antippen, um sie auszubauen. Mehr Land gibt es unter Bauen → Sonstiges.|Choose a building and drag it to a free spot. Clear trees first (tap them). A path appears by itself. Tap paths to upgrade them. More land is under Build → Other.
+Gebäude wählen und an eine freie Stelle ziehen. Bäume vorher roden (antippen). Ein Pfad entsteht von selbst. Unter Gelände legst du Wege selbst an oder nimmst sie weg. Wege und Brücken antippen, um sie auszubauen. Mehr Land gibt es unter Bauen → Sonstiges.|Choose a building and drag it to a free spot. Clear trees first (tap them). A path appears by itself. Under Terrain you can lay paths yourself or remove them. Tap paths and bridges to upgrade them. More land is under Build → Other.
 Gefunden|Found
 Import fehlgeschlagen: zu wenig Speicher|Import failed: not enough storage
 Ist das Dorf voll|Once the village is full
@@ -571,177 +830,4 @@ Kaffee, Salz und Petroleum. Je mehr Gewerbe im Dorf, desto besser|Coffee, salt a
 Kannen|cans
 Kanonenofen|Pot-belly stove
 Karogardinen|Checked curtains
-Kate|Cottage
-Kaufen|Buy
-Kein Platz mehr. Eine Koppel in der Nähe schafft Platz|No more room. A paddock nearby makes room
-Kein Weg ins Dorf möglich. Vielleicht fehlt eine Brücke|No path to the village possible. Maybe a bridge is missing
-Keine Punkte mehr zum Roden|No points left for clearing
-Kerzenleuchter|Candlestick
-Kinder ab 2 werden hier betreut und unterrichtet. Nachmittags bildet sie Erwachsene aus|Children from 2 are cared for and taught here. In the afternoons it trains adults
-Kirschholztisch|Cherry-wood table
-Klavier|Piano
-Kleine Holzkate. Eine Familie zieht ein|Small wooden cottage. One family moves in
-Kleinstadt|Small town
-Knopfpolster-Sofa|Buttoned sofa
-Kommode|Chest of drawers
-Koppel|Paddock
-Kramladen|General store
-Kranke werden schneller gesund, Geburten sind sicherer. Nur mit ausgebildetem Arzt|The sick recover faster, births are safer. Only with a trained doctor
-Kreisabgabe|District levy
-Kristalllüster|Crystal chandelier
-Krämerin|Shopkeeper
-Krämer|Shopkeeper
-Krüge und Kacheln aus dem Brennofen|Jugs and tiles from the kiln
-Kuckucksuhr|Cuckoo clock
-Kunstdruck|Art print
-Kuh|Cow
-Köhlerei|Charcoal burner
-Köhlerin|Charcoal burner
-Köhler|Charcoal burner
-Lager & Regale|Storage & shelves
-Lampen & Fenster|Lamps & windows
-Lampions über dem Platz|Paper lanterns over the square
-Land erschließen|Open up land
-Laternen rundherum|Lanterns all around
-Laternen, Martinsgans und Lieder|Lanterns, St Martin's goose and songs
-Laterne|Lantern
-Laune|Mood
-Lebt bescheiden|Lives modestly
-Lebt freigiebig|Lives generously
-Lebt sparsam|Lives frugally
-Lehrerin|Teacher
-Lehrer|Teacher
-Leinenvorhänge|Linen curtains
-Leistung etwa|Output about
-Letzte Woche: −|Last week: −
-Leute ein und zahle für den|people and pay for the
-Leute einstellen|Hire people
-Leute: Feste wirken nur zu|people: festivals only work at
-Leute|People
-Leuten|people
-Lichterfest|Festival of lights
-Liederhalle|Song hall
-Los geht's|Let's go
-Läufer|Runner rug
-Maifest|May Day festival
-Majolika-Ofen|Majolica stove
-Marktflecken|Market town
-Markttag abhalten|Hold market day
-Markttag|Market day
-Marmorkamin|Marble fireplace
-Marmortisch|Marble table
-Martinsumzug|St Martin's procession
-Maurerin|Mason
-Maurer|Mason
-Mehr als fünf volle Tage passen nicht hinein|It can't hold more than five full days
-Mindestens eine Kasse ist voll|At least one till is full
-Mit Brunnen. Hier feiert das Dorf seine Feste|With a well. The village celebrates its festivals here
-Musik und Tanz am Abend. Hier finden sich Paare|Music and dancing in the evening. Couples find each other here
-Musikpavillon mit Blaskapelle|Bandstand with brass band
-Musik|Music
-Muss in etwa|Must close in about
-Möbel im Bild mit dem Finger an eine neue Stelle ziehen. Neues zeigt sich erst als Vorschau, bezahlt wird erst beim Bestätigen|Drag furniture to a new spot in the picture. New items appear as a preview first; you only pay when you confirm
-Möbel und Fässer. Mit einer Sägemühle läuft es besser|Furniture and barrels. Works better with a sawmill
-Müllerin|Miller
-Müller|Miller
-Nach Feierabend, ab|After work, from
-Nach dem ersten Feierabend steht hier, was der Tag gebracht und gekostet hat|After the first evening this shows what the day earned and cost
-Nach etwa sechs Wochen muss es schließen|It must close after about six weeks
-Nachmittags bilden die Lehrer Erwachsene aus. Eine Ausbildung dauert 6 Wochen und kostet 40 Punkte. In der Zeit arbeiten die Leute nur mit 80 % Kraft. Wer im gelernten Beruf arbeitet, ist zufriedener, und manche Berufe gehen ohne Ausbildung nur halb so gut oder gar nicht|In the afternoons the teachers train adults. Training takes 6 weeks and costs 40 points. Meanwhile people work at only 80 % strength. Whoever works in their trained profession is happier, and some jobs only go half as well or not at all without training
-Neue Dörfer|New villages
-Neue Häuser ziehst du auf eine freie Stelle. Bäume musst du vorher roden. Ein Pfad zum Dorf entsteht von selbst|Drag new houses onto a free spot. Clear trees first. A path to the village appears by itself
-Neue Version|New version
-Neues Land erschlossen|New land opened up
-Noch nichts in der Kasse|Nothing in the till yet
-Noch nichts passiert|Nothing has happened yet
-Noch niemand arbeitet hier|Nobody works here yet
-Noch zu wenig Ware für das Standgeld|Still too few goods for the stall fee
-Noch zu wenig Ware, das Standgeld wäre höher als der Gewinn|Still too few goods, the stall fee would be higher than the profit
-Nordosten|northeast
-Nordwesten|northwest
-Nur freie Felder direkt am Platz|Only free tiles right next to the square
-Nächster Markttag in|Next market day in
-Nächster Wettkampf in|Next contest in
-Ofenbank|Stove bench
-Ofen|Stove
-Ohne Weg ins Dorf|Without a path to the village
-Ohne Zuhause|Homeless
-Ohne genug Leute steht alles still|Without enough people everything stands still
-Ohrensessel|Wing chair
-Ordnung zurücksetzen|Reset arrangement
-Osterfest|Easter festival
-Paare|couples
-Pendeluhr|Pendulum clock
-Perserteppich|Persian rug
-Petroleum-Stehlampe|Paraffin floor lamp
-Petroleumlaterne für die langen Nächte|Paraffin lantern for the long nights
-Pfad wird angelegt|Path being laid
-Pferd|Horse
-Platz für|Room for
-Platz vergrößern|Enlarge square
-Plätzen belegt|places taken
-Posthalterin|Postmistress
-Postillion|Postilion
-Postkutschen halten hier. Braucht eine Fahrstraße|Mail coaches stop here. Needs a carriage road
-Poststation|Post station
-Produktion|Production
-Punkte Preisgeld für die eigene Kasse|points prize money for its own treasury
-Punkte Preisgeld|points prize money
-Punkte abgeholt|points collected
-Punkte abholen|Collect points
-Punkte aus der Kasse von|points from the treasury of
-Punkte eingebracht|points earned
-Punkte in die Kasse|points went into the till
-Punkte in seine eigene Kasse. Die Teams der anderen Dörfer stellst du dort auf|points for its own treasury. You set up the other villages' teams there
-Punkte kommen um 17 Uhr dazu|points will arrive at 5 pm
-Punkte pro Arbeitstag|points per workday
-Punkte pro Feld. Platz für|points per tile. Room for
-Punkte pro Feld|points per tile
-Punkte übrig von|points left of
-Punkten in der Kasse|points in the till
-Punkten verliert jede Woche 12 % an den Landkreis|points lose 12 % to the district every week
-Punkten|points
-Punkte|points
-Punkt|point
-Punsch, Musik und Schneeballschlacht|Punch, music and a snowball fight
-Rankentapete|Vine wallpaper
-Regionalfest feiern|Celebrate regional festival
-Regionalfest in|Regional festival in
-Regionalfest|Regional festival
-Region|Region
-Reitweg|Bridle path
-Rodelhang|Sledge slope
-Roden|Clear
-Ruine|Ruin
-Salben und Tinkturen aus Kräutern|Ointments and tinctures from herbs
-Samtvorhänge|Velvet curtains
-Schafe im Pferch, Wolle für das Dorf|Sheep in the fold, wool for the village
-Schaf|Sheep
-Scherenschnitte|Silhouette cut-outs
-Schlittenrennen|Sledge race
-Schlittschuhlaufen bei Laternenlicht. Gut für Freundschaften und Paare|Ice skating by lantern light. Good for friendships and couples
-Schläft auf|Sleeps on
-Schmaler Fußpfad durch den Schnee|Narrow footpath through the snow
-Schmiedin|Smith
-Schmiede|Smithy
-Schmied|Smith
-Schmuck für den Platz|Decorations for the square
-Schneemann-Familie|Snowman family
-Schon zurückgelegt|Already set aside
-Schrank|Cupboard
-Schreinerei|Joinery
-Schreinerin|Joiner
-Schreiner|Joiner
-Schule|School
-Schwer|Severely
-Schäferei|Sheep farm
-Schäferin|Shepherd
-Schäfer|Shepherd
-Seidenvorhänge|Silk curtains
-Seit deinem letzten Besuch sind|Since your last visit,
-Sekretär|Writing desk
-Siege|wins
-Sieg|win
-Sitzecke|Seating
-Solange er arbeitet, kostet Abreißen und Rückbau nur die Hälfte|While it operates, demolishing and downgrading cost only half
-Sommerfest mit Johannisfeuer|Midsummer festival with bonfire`;
+Kate|Cottage`;

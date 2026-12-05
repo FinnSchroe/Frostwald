@@ -45,17 +45,21 @@ function churchGoer(p,g){const h=g%24,dow=Math.floor(g/24)%7,doy=doyOf(g),hol=ho
 
 // ===================== Kinderbetreuung, Kindergruppen, Schule, Qualifikation =====================
 const ageFr=(p,g)=>Math.max(0,(weekAbs(g==null?(S.simGh!=null?S.simGh:gNow()):g)-p.born)/52);
-// Plätze: Kindergarten 12/20/28/36, Schule 20/32/44/56 (Ausbaustufen); je Kraft 8 bzw. 12 Kinder
-const kgPlaces=b=>12+8*(b.cl||0),scPlaces=b=>20+12*(b.cl||0),CLMAX=3;
-const slotsOf=b=>DB(b).slots+((b.type==='kindergarten'||b.type==='schule')?(b.cl||0):0);
+// Ein Raum je Gruppe bzw. Klasse (höchstens 2), je Raum eine Kraft: Kindergarten 10, Schule 14 Kinder
+const CAREPER={kindergarten:10,schule:14},CLMAX=1,isCare=b=>!!b&&(b.type==='kindergarten'||b.type==='schule');
+const careRooms=b=>1+Math.min(CLMAX,b.cl||0);
+const kgPlaces=b=>careRooms(b)*10,scPlaces=b=>careRooms(b)*14;
+const slotsOf=b=>isCare(b)?careRooms(b):DB(b).slots;
 const staffOK=b=>workers(b).filter(p=>!p.sick&&!p.retired).length;
-const kgCap=()=>S.b.filter(b=>b.type==='kindergarten'&&built(b)&&!b.dec).reduce((s,b)=>s+Math.min(kgPlaces(b),staffOK(b)*8),0);
-const scCap=()=>S.b.filter(b=>b.type==='schule'&&built(b)&&!b.dec).reduce((s,b)=>s+Math.min(scPlaces(b),staffOK(b)*12),0);
-const clCost=b=>Math.round((b.type==='schule'?180:120)*((b.cl||0)+1)*priceI());
-let CKG=new Set(),CSC=new Set();
-function careSets(dow){CKG=new Set();CSC=new Set();
- let k=kgCap();for(const p of S.p.filter(p=>{const a=ageFr(p);return a>=2.5&&a<6}).sort((a,b)=>a.born-b.born)){if(k<=0)break;CKG.add(p.id);k--}
- let s=scCap();for(const p of S.p.filter(p=>{const a=ageFr(p);return a>=6&&a<18}).sort((a,b)=>a.born-b.born)){if(s<=0)break;CSC.add(p.id);s--}}
+const careCap=b=>built(b)&&!b.dec&&!b.burn?Math.min(careRooms(b),staffOK(b))*CAREPER[b.type]:0;
+const kgCap=()=>S.b.filter(b=>b.type==='kindergarten').reduce((s,b)=>s+careCap(b),0);
+const scCap=()=>S.b.filter(b=>b.type==='schule').reduce((s,b)=>s+careCap(b),0);
+const clCost=b=>Math.round((b.type==='schule'?200:140)*priceI());
+let CKG=new Set(),CSC=new Set(),CAREB=new Map();
+// Kinder auf die Häuser verteilen, solange Plätze frei sind (Älteste zuerst)
+function careSets(dow){CKG=new Set();CSC=new Set();CAREB=new Map();
+ for(const[ty,set,lo,hi]of[['kindergarten',CKG,2.5,6],['schule',CSC,6,18]]){const bs=S.b.filter(b=>b.type===ty).map(b=>({b,c:careCap(b)})).filter(o=>o.c>0);let bi=0;
+  for(const p of S.p.filter(p=>{const a=ageFr(p);return a>=lo&&a<hi}).sort((a,b)=>a.born-b.born)){while(bi<bs.length&&bs[bi].c<=0)bi++;if(bi>=bs.length)break;set.add(p.id);CAREB.set(p.id,bs[bi].b.id);bs[bi].c--}}}
 const needsCare=(p,dow)=>{const a=ageFr(p);return a<10&&(dow>=5||!CKG.has(p.id)&&!CSC.has(p.id))};
 const groupOf=fam=>(S.kgroups||[]).find(g=>g.fams.includes(fam));
 function hhAdults(h,ai){return aptMem(h,ai).filter(p=>!p.kid&&!isTeen(p)&&!p.sick)}
@@ -97,7 +101,7 @@ function dutyHome(p,dow){if(dow==null)dow=Math.floor(gNow()/24)%7;const gr=group
 // Kindergarten und Schule (unter 10) gehen werktags bis 16:30, ältere Schulkinder bis 14 Uhr
 const instEnd=p=>ageFr(p)<10?16.5:14;
 function kidTarget(p,g,home){const h=g%24,dow=Math.floor(g/24)%7,a=ageFr(p,g),bad=badWx(g);
- if(a<10){const ki=kidInst(p,g);if(ki)return ki}else if(dow<5&&h>=8&&h<14&&CSC.has(p.id)){const s=S.b.find(b=>b.type==='schule'&&built(b)&&b.ent);if(s)return{key:'s',tile:s.ent,hide:true}}
+ if(a<10){const ki=kidInst(p,g);if(ki)return ki}else if(dow<5&&h>=8&&h<14&&CSC.has(p.id)){const s=byId(CAREB.get(p.id));if(s&&s.ent)return{key:'s',tile:s.ent,hide:true}}
  if(h>=8.5&&h<16.5&&a<10&&needsCare(p,dow)){const dh=dutyHome(p,dow);if(dh&&dh.ent&&dh!==home){if(a<3||bad)return{key:'v'+dh.id,tile:dh.ent,hide:true};return{key:'play'+dh.id,tile:dh.ent,anim:'play',roam:yardSpots(dh,true)}}}
  if(a<3||bad)return null;const pl=S.b.find(b=>b.type==='spielplatz'&&built(b));
  if(h>=8.5&&h<16.5){if(pl&&a>=10&&h>=14&&hsh(p.id,Math.floor(g/24))<.45)return{key:'pl'+pl.id,tile:pl.ent,anim:'play',roam:workSpots(pl)};
@@ -133,27 +137,18 @@ const YARD={feuerstelle:{n:'Feuerstelle',p:20,d:'Abends sitzt die Familie am Feu
  gemuesebeet:{n:'Gemüsebeet',p:18,d:'Kohl, Bohnen und Salat für die Küche.',kid:0},sauna:{n:'Sauna',p:90,d:'Eine kleine Holzsauna, im Winter beliebt.',kid:0},
  schaukel:{n:'Schaukel',p:25,d:'Zwischen zwei Pfosten, für die Kinder.',kid:1},sandkasten:{n:'Sandkasten',p:15,d:'Mit Eimer und Schaufel.',kid:1},
  wippe:{n:'Wippe',p:20,d:'Für zwei Kinder.',kid:1},baumhaus:{n:'Baumhaus',p:60,d:'In einer alten Linde, mit Strickleiter.',kid:1},
+ rutsche:{n:'Rutsche',p:35,d:'Holzrutsche mit Leiter.',kid:1,care:1},kletter:{n:'Klettergerüst',p:40,d:'Aus Rundhölzern, zum Klettern und Hangeln.',kid:1,care:1},reck:{n:'Turnreck',p:22,d:'Eine Eisenstange zwischen zwei Pfosten, zum Turnen.',kid:1,care:1},bank:{n:'Gartenbank',p:12,d:'Zum Ausruhen und Zuschauen.',kid:0},
  hochsitz:{n:'Hochsitz',p:0,d:'Hochsitz der Jägerei am Waldrand.',kid:0,hide:1}};
 const yPrice=k=>Math.round(YARD[k].p*priceI());
 let YSET=new Map(),YVER='';
 function yardIdx(){const v=S.b.map(b=>b.yard?b.id+':'+b.yard.length:'').join();if(v===YVER)return YSET;YVER=v;YSET=new Map();for(const h of S.b)for(const y of h.yard||[])YSET.set(ix(y.x,y.y),{h,y});return YSET}
 const yardAt=i=>yardIdx().get(i);
-function yardOK(h,x,y){if(!inMap(x,y))return'Außerhalb der Karte.';const d=DB(h);if(x<h.x-2||y<h.y-2||x>=h.x+d.w+2||y>=h.y+d.h+2)return'Nur direkt am Haus (bis 2 Felder entfernt).';
+function yardOK(h,x,y){if(!inMap(x,y))return'Außerhalb der Karte.';const d=DB(h);if(isCare(h)){const i=ix(x,y);if(!fenceTiles(h).tiles.has(i))return'Nur innerhalb des Hofzauns.';if(TREE[i])return'Hier steht ein Baum. Erst roden.';if(yardAt(i))return'Hier steht schon etwas.';return''}if(x<h.x-2||y<h.y-2||x>=h.x+d.w+2||y>=h.y+d.h+2)return'Nur direkt am Haus (bis 2 Felder entfernt).';
  const i=ix(x,y);if(OCC[i])return'Hier steht ein Gebäude.';if(ROAD[i])return'Nicht auf den Weg.';if(TT[i])return'Nicht ins Wasser.';if(ELEV[i])return'Zu steil.';if(TREE[i])return'Hier steht ein Baum. Erst roden.';if(yardAt(i))return'Hier steht schon etwas.';return''}
+function yardSuggest(h){const d=DB(h),F=h.fence&&typeof fenceTiles==='function'?fenceTiles(h).tiles:null,e=h.ent;let best=null,bs=1e9;
+ for(let y=h.y-4;y<h.y+d.h+4;y++)for(let x=h.x-4;x<h.x+d.w+4;x++){if(!inMap(x,y)||yardOK(h,x,y))continue;const i=ix(x,y);let s=rectDist(h,x,y)*2+(F&&!F.has(i)?6:0)+(e&&Math.abs(e[0]-x)+Math.abs(e[1]-y)<=1?4:0)+hsh(x*5+1,y*3+2);if(s<bs){bs=s;best=[x,y]}}return best}
 function yardSpots(h,kid){const s=[];for(const y of h.yard||[])if(!YARD[y.t].hide&&!!YARD[y.t].kid===!!kid)s.push([y.x+.5,y.y+.65]);if(kid||!s.length)for(const q of homeSpots(h))s.push(q);return s}
 function yardBonus(h){return Math.min(.12,.03*(h.yard||[]).filter(y=>!YARD[y.t].hide).length)+[0,.05,.12][h.klo||0]}
 const KLO=[{n:'Plumpsklo',d:'Ein Holzhäuschen mit Herz in der Tür.',p:0},{n:'Abort mit Kalkgrube',d:'Gemauerte Grube, sauberer und riecht weniger. Etwas seltener krank.',p:35},{n:'Wasserklosett',d:'Mit Spülkasten und Rohr. Deutlich seltener krank.',p:110,req:'schmiede'}];
 function adultYard(p,g,home){const h=g%24;if(!home||!home.yard||!home.yard.length||h<18||h>=21||p.kid||badWx(g))return null;const ys=home.yard.filter(y=>!YARD[y.t].kid&&(y.t!=='sauna'||SEA===0||SEA===3)&&(y.t==='sauna'||SEA!==0));
  if(!ys.length||hsh(p.id,Math.floor(g/24)+5)>.45)return null;return{key:'y'+home.id,tile:home.ent,anim:'chat',roam:ys.map(y=>[y.x+.5,y.y+.75])}}
-// Kinder, deren Eltern gerade zu Besuch sind, spielen im Garten der Gastgeber
-function visitKid(p,g){if(p.kid&&ageFr(p,g)>=6&&ageFr(p,g)<12&&!badWx(g)){
-  // nachmittags zu Kindern befreundeter Familien mit Spielsachen
-  const h=g%24,day=Math.floor(g/24);if(h>=14&&h<16.5&&hsh(p.id,day*3)<.3){const par=S.p.find(q=>!q.kid&&q.home===p.home);if(par)for(const fid of par.friends||[]){const f=S.p.find(q=>q.id===fid),b=f&&byId(f.home);if(b&&b.ent&&b.id!==p.home&&(b.yard||[]).some(y=>YARD[y.t].kid)&&S.p.some(q=>q.kid&&q.home===b.id))return{key:'vk'+b.id,tile:b.ent,anim:'play',roam:b.yard.filter(y=>YARD[y.t].kid).map(y=>[y.x+.5,y.y+.65])}}}}
- return null}
-
-// ===================== Meer und Hafen =====================
-const SEAN={sw:[0,1],se:[1,0],nw:[-1,0],ne:[0,-1]};
-function seaV(x,y){const d=S.seaDir;if(!d)return -99;const ph=S.ph||0,w=(a)=>Math.sin(a*.23+ph)*1.2+vn((S.seed||1)+12,a,a*.5,6)*2.4;
- return d==='sw'?y-(N-7)-w(x):d==='se'?x-(N-7)-w(y):d==='nw'?6-x-w(y):6-y-w(x)}
-let SEAB=null,SEAK='';
-function seaBand(){const k=GX0+','+GY0+','+GW+','+GH+','+S.seaDir;if(SEAB&&SEAK===k)return SEAB;SEAK=k;SEAB=new Float32Array(NN);for(let i=0;i<NN;i++)SEAB[i]=seaV(tX(i),tY(i));return SEAB}

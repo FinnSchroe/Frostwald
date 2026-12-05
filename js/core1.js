@@ -50,7 +50,7 @@ const expCost=()=>Math.round(150*Math.pow(1.4,S.exp||0));
 // Zustand & Zeit
 let S=null,netVer=0,ROADS=[],ROOTM=null,SEA=0,SNOWV=1;
 const byId=id=>S.b.find(b=>b.id===id);
-const built=b=>now()>=b.done;
+const built=b=>now()>=b.done&&!b.burn;
 const pop=()=>S.p.length;
 const adults=()=>S.p.filter(p=>!p.kid);
 const pName=p=>`${p.first} ${p.sur}`;
@@ -80,6 +80,7 @@ function forestAt(cx,cy){let n=0;for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){co
 function needOK(type,x,y,rot){const d=DT(type,rot||0);if(!d.need)return'';
  if(d.need==='water'){for(let j=-1;j<=d.h;j++)for(let i=-1;i<=d.w;i++)if(inMap(x+i,y+j)&&WET(ix(x+i,y+j)))return'';return'Muss direkt am Wasser stehen. Ein Bach reicht nicht, erst ein Flussarm.'}
  if(d.need==='coast'){if(!nearSea(x,y,d.w,d.h))return'Muss direkt am Meer stehen.'}
+ if(d.need==='river'){for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++)for(const[a,b]of NB){const X=x+i+a,Y=y+j+b;if((X<x||X>=x+d.w||Y<y||Y>=y+d.h)&&inMap(X,Y)&&(TT[ix(X,Y)]===1||TT[ix(X,Y)]===3))return''}return'Muss direkt am Fluss stehen.'}
  if(d.need==='nearsea'){for(let j=-6;j<d.h+6;j++)for(let i=-6;i<d.w+6;i++)if(inMap(x+i,y+j)&&TT[ix(x+i,y+j)]===4)return'';return'Muss in der Nähe vom Meer stehen (höchstens 6 Felder).'}
  if(d.need==='pferd')return horseCount()>0?'':'Braucht mindestens ein Pferd im Dorf (am Bauernhof unter Tiere).';
  if(d.need==='glaube')return S.b.some(b=>(b.type==='kirche'||b.type==='pfarrhaus')&&built(b))?'':'Braucht eine Kirche oder ein Pfarrhaus im Dorf.';
@@ -157,6 +158,3 @@ function family(h,size){const sur=freeSur(),fam=S.nid++,a=mkP({sur,fam,home:h.id
 function moveInFamily(h){if(pop()+1>vMax()){news(`${DB(h).n} ist fertig, aber das Dorf ist voll.`);return}news(`${DB(h).n} ist fertig und steht leer. Im Haus legst du fest, ob ein Single oder eine Familie gesucht wird.`);toast(`${DB(h).n} ist fertig: Wer soll einziehen? (im Haus)`)}
 const jobName=p=>{if(p.kid){if(typeof CSC!=='undefined'){if(CSC.has(p.id))return'Schulkind';if(CKG.has(p.id))return'Kindergartenkind'}return ageOf(p)<3?'Kleinkind':'Kind'}if(p.retired)return'im Ruhestand';const b=p.job&&byId(p.job);if(typeof isTeen==='function'&&isTeen(p))return b?DB(b).job[p.sex==='f'?1:0]+' (Aushilfe)':p.sex==='f'?'Jugendliche':'Jugendlicher';return b?DB(b).job[p.sex==='f'?1:0]:'ohne Arbeit'};
 const favName=p=>BT[p.fav].job[p.sex==='f'?1:0];
-const eduName=k=>BT[k].job[0]+'/in';
-function freeBed(){const s=freeSlot();return s&&s.h}
-function freeSlot(ex,need,emerg){need=need||1;let best=null,bc=1e9,any=null;for(const b of S.b){if(DB(b).kind!=='house'||!built(b)||!b.moved||b.dec||b===ex)continue;const cs=aptCaps(b);for(let i=0;i<cs.length;i++){const l=aptLoad(b,i);if(!l&&cs[i]>=need&&cs[i]<bc){bc=cs[i];best={h:b,i}}else if(emerg&&l+need<=cs[i]&&!any)any={h:b,i}}}return best||any}

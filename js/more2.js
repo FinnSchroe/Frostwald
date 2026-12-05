@@ -1,3 +1,15 @@
+// Kinder, deren Eltern gerade zu Besuch sind, spielen im Garten der Gastgeber
+function visitKid(p,g){if(p.kid&&ageFr(p,g)>=6&&ageFr(p,g)<12&&!badWx(g)){
+  // nachmittags zu Kindern befreundeter Familien mit Spielsachen
+  const h=g%24,day=Math.floor(g/24);if(h>=14&&h<16.5&&hsh(p.id,day*3)<.3){const par=S.p.find(q=>!q.kid&&q.home===p.home);if(par)for(const fid of par.friends||[]){const f=S.p.find(q=>q.id===fid),b=f&&byId(f.home);if(b&&b.ent&&b.id!==p.home&&(b.yard||[]).some(y=>YARD[y.t].kid)&&S.p.some(q=>q.kid&&q.home===b.id))return{key:'vk'+b.id,tile:b.ent,anim:'play',roam:b.yard.filter(y=>YARD[y.t].kid).map(y=>[y.x+.5,y.y+.65])}}}}
+ return null}
+
+// ===================== Meer und Hafen =====================
+const SEAN={sw:[0,1],se:[1,0],nw:[-1,0],ne:[0,-1]};
+function seaV(x,y){const d=S.seaDir;if(!d)return -99;const ph=S.ph||0,w=(a)=>Math.sin(a*.23+ph)*1.2+vn((S.seed||1)+12,a,a*.5,6)*2.4;
+ return d==='sw'?y-(N-7)-w(x):d==='se'?x-(N-7)-w(y):d==='nw'?6-x-w(y):6-y-w(x)}
+let SEAB=null,SEAK='';
+function seaBand(){const k=GX0+','+GY0+','+GW+','+GH+','+S.seaDir;if(SEAB&&SEAK===k)return SEAB;SEAK=k;SEAB=new Float32Array(NN);for(let i=0;i<NN;i++)SEAB[i]=seaV(tX(i),tY(i));return SEAB}
 const isBeach=i=>{const v=seaBand()[i];return v<0&&v>=-1.8&&!TT[i]};
 function pickSeaDir(){if(S.seaDir!==undefined)return;const nb=S.nb||{};S.seaDir=['sw','se','nw','ne'].find(d=>nb[d]==null)||null}
 function seaify(){if(!S.seaDir||S.seaOK===S.seaDir)return;S.seaOK=S.seaDir;SEAB=null;const sb=seaBand();
@@ -34,6 +46,16 @@ function drawYard(c,t0,x,y,t,lit,L){const SN=SNO(),P=isoP(x,y);if(t0==='hochsitz
  else if(t0==='wippe'){const tl=Math.sin(t*1.6)*4,a=P(-.4,0,0),b=P(.4,0,0);pf(c,[[x-3,y],[x+3,y],[x,y-6]],'#7a4b2e');ln(c,[a[0],a[1]-6-tl],[b[0],b[1]-6+tl],OUT,LW*2.4);ln(c,[a[0],a[1]-6-tl],[b[0],b[1]-6+tl],'#2f6f8f',LW*1.3)}
  else if(t0==='baumhaus'){ln(c,[x,y],[x,y-30],OUT,LW*4);ln(c,[x,y],[x,y-30],'#6a4126',LW*2.4);const cols=SN?['#eef3fa','#dfe8f3']:SEA===3?['#d9792a','#c4442e']:['#4f8f3a','#5f9f46'];el(c,x,y-44,17,12,cols[0]);el(c,x-9,y-38,10,8,cols[1]);el(c,x+10,y-38,10,8,cols[1]);
   box(c,isoP(x,y-24),-.28,-.22,.28,.22,0,9,'#a8784e','#8a5a38','#7a4b2e');pf(c,[...[[-.32,-.26],[.32,-.26],[.32,.26],[-.32,.26]].map(([a,b])=>isoP(x,y-24)(a,b,9))],null);ln(c,[x+8,y-24],[x+8,y-2],'#c9a46a',LW*.7);ln(c,[x+11,y-24],[x+11,y-2],'#c9a46a',LW*.7)}}
+ // Spielgeräte für Kindergarten und Schule
+{const o=drawYard;drawYard=function(c,t0,x,y,t,lit,L,ex){if(!['rutsche','kletter','reck','bank'].includes(t0))return o(c,t0,x,y,t,lit,L,ex);const SN=SNO(),P=isoP(x,y),W='#a8784e',Wd='#7a4b2e',post=(q,h,col)=>{ln(c,q,[q[0],q[1]-h],OUT,LW*2.4);ln(c,q,[q[0],q[1]-h],col||W,LW*1.2)};
+ if(t0==='rutsche'){const top=P(-.25,-.2,0),bot=P(.42,.3,0);post(P(-.38,-.32,0),20);post(P(-.12,-.32,0),20);post(P(-.38,-.08,0),20);post(P(-.12,-.08,0),20);
+  box(c,P,-.4,-.34,-.1,-.06,18,20,SN?'#f4f8fd':'#c9a46a','#8a5a38','#7a4b2e');for(let k=0;k<4;k++){const q=P(-.42,-.2,4+k*4);ln(c,[q[0]-3,q[1]],[q[0]+3,q[1]],Wd,LW*.9)}
+  pf(c,[P(-.1,-.3,19),P(-.1,-.1,19),P(.45,.4,1),P(.45,.2,1)],SN?'#e8eef6':'#c4442e');ln(c,P(-.1,-.3,21),P(.45,.2,3),OUT,LW*1.3);ln(c,P(-.1,-.1,21),P(.45,.4,3),OUT,LW*1.3)}
+ else if(t0==='kletter'){const pts=[[-.35,-.35],[.35,-.35],[.35,.35],[-.35,.35]];for(const[a,b]of pts)post(P(a,b,0),22);for(const z of[7,14,21]){for(let k=0;k<4;k++){const[a,b]=pts[k],[a2,b2]=pts[(k+1)%4];ln(c,P(a,b,z),P(a2,b2,z),OUT,LW*1.8);ln(c,P(a,b,z),P(a2,b2,z),SN&&z===21?'#f4f8fd':'#c9a46a',LW*.9)}}
+  for(let k=1;k<4;k++){ln(c,P(-.35+k*.175,-.35,21),P(-.35+k*.175,.35,21),'#c9a46a',LW*.9)}}
+ else if(t0==='reck'){const a=P(-.38,0,0),b=P(.38,0,0);post(a,16,'#5a5662');post(b,16,'#5a5662');ln(c,[a[0],a[1]-15],[b[0],b[1]-15],OUT,LW*1.8);ln(c,[a[0],a[1]-15],[b[0],b[1]-15],'#c9ccd6',LW*.9);
+  for(const q of[a,b])for(const s of[-1,1])ln(c,[q[0],q[1]-6],[q[0]+s*5,q[1]+2],'#5a5662',LW*.8)}
+ else{box(c,P,-.38,-.1,.38,.1,4,5.5,SN?'#f4f8fd':'#a8784e','#8a5a38','#7a4b2e');box(c,P,-.38,.06,.38,.12,5.5,11,null,'#a8784e','#8a5a38');for(const a of[-.32,.32]){ln(c,P(a,0,0),P(a,0,4),OUT,LW*1.6)}}}}
 function drawKlo(c,b,cx,cy){const d=DB(b),P=isoP(cx,cy),x=d.w/2-.26,y=-d.h/2+.26,lv=YPL&&YPL.klo!=null&&YPL.h===b.id?YPL.klo:(b.klo||0),SN=SNO();
  if(lv<2){box(c,P,x-.16,y-.16,x+.16,y+.16,0,14,null,lv?'#c9a46a':'#8a5a38',lv?'#b8904e':'#7a4b2e');pf(c,[P(x-.2,y-.2,16),P(x+.2,y-.2,16),P(x+.2,y+.2,13),P(x-.2,y+.2,13)],SN?'#f4f8fd':lv?'#7a2a26':'#5a3a24');const h=P(x,y+.16,9);el(c,h[0],h[1],1.6,1.4,'#2b2238',false)}
  else{box(c,P,x-.18,y-.18,x+.18,y+.18,0,13,null,'#c4442e','#a8342e');pf(c,[P(x-.22,y-.22,15),P(x+.22,y-.22,15),P(x+.22,y+.22,12),P(x-.22,y+.22,12)],SN?'#f4f8fd':'#59607a');const h=P(x,y+.18,8);el(c,h[0],h[1],2,2,'#fbfdff',false)}}

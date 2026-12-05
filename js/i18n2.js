@@ -1,4 +1,177 @@
-const I18N_B=`Sommer|Summer
+const I18N_B=`Kaufen|Buy
+Kein Platz mehr. Eine Koppel in der Nähe schafft Platz|No more room. A paddock nearby makes room
+Kein Weg ins Dorf möglich. Vielleicht fehlt eine Brücke|No path to the village possible. Maybe a bridge is missing
+Keine Punkte mehr zum Roden|No points left for clearing
+Kerzenleuchter|Candlestick
+Kinder ab 2 werden hier betreut und unterrichtet. Nachmittags bildet sie Erwachsene aus|Children from 2 are cared for and taught here. In the afternoons it trains adults
+Kirschholztisch|Cherry-wood table
+Klavier|Piano
+Kleine Holzkate. Eine Familie zieht ein|Small wooden cottage. One family moves in
+Kleinstadt|Small town
+Knopfpolster-Sofa|Buttoned sofa
+Kommode|Chest of drawers
+Koppel|Paddock
+Kramladen|General store
+Kranke werden schneller gesund, Geburten sind sicherer. Nur mit ausgebildetem Arzt|The sick recover faster, births are safer. Only with a trained doctor
+Kreisabgabe|District levy
+Kristalllüster|Crystal chandelier
+Krämerin|Shopkeeper
+Krämer|Shopkeeper
+Krüge und Kacheln aus dem Brennofen|Jugs and tiles from the kiln
+Kuckucksuhr|Cuckoo clock
+Kunstdruck|Art print
+Kuh|Cow
+Köhlerei|Charcoal burner
+Köhlerin|Charcoal burner
+Köhler|Charcoal burner
+Lager & Regale|Storage & shelves
+Lampen & Fenster|Lamps & windows
+Lampions über dem Platz|Paper lanterns over the square
+Land erschließen|Open up land
+Laternen rundherum|Lanterns all around
+Laternen, Martinsgans und Lieder|Lanterns, St Martin's goose and songs
+Laterne|Lantern
+Laune|Mood
+Lebt bescheiden|Lives modestly
+Lebt freigiebig|Lives generously
+Lebt sparsam|Lives frugally
+Lehrerin|Teacher
+Lehrer|Teacher
+Leinenvorhänge|Linen curtains
+Leistung etwa|Output about
+Letzte Woche: −|Last week: −
+Leute ein und zahle für den|people and pay for the
+Leute einstellen|Hire people
+Leute: Feste wirken nur zu|people: festivals only work at
+Leute|People
+Leuten|people
+Lichterfest|Festival of lights
+Liederhalle|Song hall
+Los geht's|Let's go
+Läufer|Runner rug
+Maifest|May Day festival
+Majolika-Ofen|Majolica stove
+Marktflecken|Market town
+Markttag abhalten|Hold market day
+Markttag|Market day
+Marmorkamin|Marble fireplace
+Marmortisch|Marble table
+Martinsumzug|St Martin's procession
+Maurerin|Mason
+Maurer|Mason
+Mehr als fünf volle Tage passen nicht hinein|It can't hold more than five full days
+Mindestens eine Kasse ist voll|At least one till is full
+Mit Brunnen. Hier feiert das Dorf seine Feste|With a well. The village celebrates its festivals here
+Musik und Tanz am Abend. Hier finden sich Paare|Music and dancing in the evening. Couples find each other here
+Musikpavillon mit Blaskapelle|Bandstand with brass band
+Musik|Music
+Muss in etwa|Must close in about
+Möbel im Bild mit dem Finger an eine neue Stelle ziehen. Neues zeigt sich erst als Vorschau, bezahlt wird erst beim Bestätigen|Drag furniture to a new spot in the picture. New items appear as a preview first; you only pay when you confirm
+Möbel und Fässer. Mit einer Sägemühle läuft es besser|Furniture and barrels. Works better with a sawmill
+Müllerin|Miller
+Müller|Miller
+Nach Feierabend, ab|After work, from
+Nach dem ersten Feierabend steht hier, was der Tag gebracht und gekostet hat|After the first evening this shows what the day earned and cost
+Nach etwa sechs Wochen muss es schließen|It must close after about six weeks
+Nachmittags bilden die Lehrer Erwachsene aus. Eine Ausbildung dauert 6 Wochen und kostet 40 Punkte. In der Zeit arbeiten die Leute nur mit 80 % Kraft. Wer im gelernten Beruf arbeitet, ist zufriedener, und manche Berufe gehen ohne Ausbildung nur halb so gut oder gar nicht|In the afternoons the teachers train adults. Training takes 6 weeks and costs 40 points. Meanwhile people work at only 80 % strength. Whoever works in their trained profession is happier, and some jobs only go half as well or not at all without training
+Neue Dörfer|New villages
+Neue Häuser ziehst du auf eine freie Stelle. Bäume musst du vorher roden. Ein Pfad zum Dorf entsteht von selbst|Drag new houses onto a free spot. Clear trees first. A path to the village appears by itself
+Neue Version|New version
+Neues Land erschlossen|New land opened up
+Noch nichts in der Kasse|Nothing in the till yet
+Noch nichts passiert|Nothing has happened yet
+Noch niemand arbeitet hier|Nobody works here yet
+Noch zu wenig Ware für das Standgeld|Still too few goods for the stall fee
+Noch zu wenig Ware, das Standgeld wäre höher als der Gewinn|Still too few goods, the stall fee would be higher than the profit
+Nordosten|northeast
+Nordwesten|northwest
+Nur freie Felder direkt am Platz|Only free tiles right next to the square
+Nächster Markttag in|Next market day in
+Nächster Wettkampf in|Next contest in
+Ofenbank|Stove bench
+Ofen|Stove
+Ohne Weg ins Dorf|Without a path to the village
+Ohne Zuhause|Homeless
+Ohne genug Leute steht alles still|Without enough people everything stands still
+Ohrensessel|Wing chair
+Ordnung zurücksetzen|Reset arrangement
+Osterfest|Easter festival
+Paare|couples
+Pendeluhr|Pendulum clock
+Perserteppich|Persian rug
+Petroleum-Stehlampe|Paraffin floor lamp
+Petroleumlaterne für die langen Nächte|Paraffin lantern for the long nights
+Pfad wird angelegt|Path being laid
+Pferd|Horse
+Platz für|Room for
+Platz vergrößern|Enlarge square
+Plätzen belegt|places taken
+Posthalterin|Postmistress
+Postillion|Postilion
+Postkutschen halten hier. Braucht eine Fahrstraße|Mail coaches stop here. Needs a carriage road
+Poststation|Post station
+Produktion|Production
+Punkte Preisgeld für die eigene Kasse|points prize money for its own treasury
+Punkte Preisgeld|points prize money
+Punkte abgeholt|points collected
+Punkte abholen|Collect points
+Punkte aus der Kasse von|points from the treasury of
+Punkte eingebracht|points earned
+Punkte in die Kasse|points went into the till
+Punkte in seine eigene Kasse. Die Teams der anderen Dörfer stellst du dort auf|points for its own treasury. You set up the other villages' teams there
+Punkte kommen um 17 Uhr dazu|points will arrive at 5 pm
+Punkte pro Arbeitstag|points per workday
+Punkte pro Feld. Platz für|points per tile. Room for
+Punkte pro Feld|points per tile
+Punkte übrig von|points left of
+Punkten in der Kasse|points in the till
+Punkten verliert jede Woche 12 % an den Landkreis|points lose 12 % to the district every week
+Punkten|points
+Punkte|points
+Punkt|point
+Punsch, Musik und Schneeballschlacht|Punch, music and a snowball fight
+Rankentapete|Vine wallpaper
+Regionalfest feiern|Celebrate regional festival
+Regionalfest in|Regional festival in
+Regionalfest|Regional festival
+Region|Region
+Reitweg|Bridle path
+Rodelhang|Sledge slope
+Roden|Clear
+Ruine|Ruin
+Salben und Tinkturen aus Kräutern|Ointments and tinctures from herbs
+Samtvorhänge|Velvet curtains
+Schafe im Pferch, Wolle für das Dorf|Sheep in the fold, wool for the village
+Schaf|Sheep
+Scherenschnitte|Silhouette cut-outs
+Schlittenrennen|Sledge race
+Schlittschuhlaufen bei Laternenlicht. Gut für Freundschaften und Paare|Ice skating by lantern light. Good for friendships and couples
+Schläft auf|Sleeps on
+Schmaler Fußpfad durch den Schnee|Narrow footpath through the snow
+Schmiedin|Smith
+Schmiede|Smithy
+Schmied|Smith
+Schmuck für den Platz|Decorations for the square
+Schneemann-Familie|Snowman family
+Schon zurückgelegt|Already set aside
+Schrank|Cupboard
+Schreinerei|Joinery
+Schreinerin|Joiner
+Schreiner|Joiner
+Schule|School
+Schwer|Severely
+Schäferei|Sheep farm
+Schäferin|Shepherd
+Schäfer|Shepherd
+Seidenvorhänge|Silk curtains
+Seit deinem letzten Besuch sind|Since your last visit,
+Sekretär|Writing desk
+Siege|wins
+Sieg|win
+Sitzecke|Seating
+Solange er arbeitet, kostet Abreißen und Rückbau nur die Hälfte|While it operates, demolishing and downgrading cost only half
+Sommerfest mit Johannisfeuer|Midsummer festival with bonfire
+Sommer|Summer
 Sonstiges|Other
 Spieltage|game days
 Spieluhr|Music box
@@ -655,91 +828,4 @@ Gerade ist Winter: Die Tische sind eingeschneit, nur wenige kommen vorbei.|It is
 Hochsommer: Abends ist hier das halbe Dorf.|High summer: half the village is here in the evening.
 Bei mildem Wetter sitzen die Leute abends gern draußen.|In mild weather people like to sit outside in the evening.
 Hier entstehen Freundschaften|Friendships form here
-und manchmal Paare|and sometimes couples
-Gemütliches Bauernhaus für eine Familie bis 4 Personen.|Cosy farmhouse for a family of up to 4.
-Herrschaftliches Gutshaus aus Stein für 9 Personen. Lässt sich in zwei Wohnungen teilen.|Grand stone manor for 9 people. Can be split into two flats.
-Stattliches Fachwerkhaus mit zwei Wohnungen für je 4 Personen.|Stately timber-framed house with two flats for 4 people each.
-Oben|Upstairs
-darf in|may work a little in
-Jahr ein wenig arbeiten, mit 18 ist|year, at 18
-Jahren ein wenig arbeiten, mit 18 ist|years, at 18
-volljährig|of age
-Mit 16 dürfen Jugendliche einen Tag pro Woche arbeiten, mit 18 sind sie volljährig. Paare bekommen Kinder (mit Mutterschutz), Leute werden krank und alt.|At 16 teenagers may work one day a week, at 18 they come of age. Couples have children (with maternity leave), people fall ill and grow old.
-Wohnen:|Housing:
-Ein neues Haus bringt eine Familie mit drei Leuten. Neue Familien ziehen nur in ganz leere Wohnungen. Fachwerkhaus und geteiltes Gutshaus haben zwei Wohnungen. Familien können sich auf die Warteliste für ein größeres oder kleineres Zuhause setzen lassen. Tippe oben auf die Punkte für eine Übersicht über Einnahmen und Kosten.|A new house brings a family of three. New families only move into completely empty homes. The timber house and a split manor have two flats. Families can join the waiting list for a bigger or smaller home. Tap the points at the top for an overview of income and costs.
-ist fertig, aber das Dorf ist voll. Es zieht niemand ein.|is finished, but the village is full. Nobody moves in.
-Aushilfe|helper
-Kammer|Bedroom
-Wohnung unten|Downstairs flat
-die andere Wohnung über die Knöpfe im Bild.|switch to the other flat with the buttons in the picture.
-Gelände|Terrain
-Pflanzen|Plant
-Bach|Stream
-Flussarm|River arm
-Zuschütten|Fill in
-Bäume oder Felsen antippen. Baum 1, Fels 3 Punkte.|Tap trees or rocks. Tree 1, rock 3 points.
-Freie Wiese antippen. Wald hilft Holzfällern.|Tap open meadow. Forest helps woodcutters.
-Freies Feld neben Wasser oder Bach antippen. Wege dürfen drüber.|Tap a free tile next to water or a stream. Paths may cross it.
-Bach am Wasser antippen. Am Flussarm gehen Fischer, Mühle und Co.|Tap a stream next to water. Fishers, mills and the like can be built by a river arm.
-Selbst gegrabenes Wasser antippen.|Tap water you dug yourself.
-Hier steht schon ein Baum.|There is already a tree here.
-Nur auf freier Wiese.|Only on open meadow.
-Erst roden.|Clear it first.
-Nur auf freier Wiese, nicht auf Wegen.|Only on open meadow, not on paths.
-Ein Bach muss an Wasser oder einen anderen Bach grenzen.|A stream must border water or another stream.
-Tippe auf einen Bach.|Tap a stream.
-Über diesen Bach führt ein Weg. Erst den Weg verlegen.|A path crosses this stream. Move the path first.
-Der Flussarm muss an Fluss, Weiher oder einen anderen Flussarm grenzen.|The river arm must border the river, the pond or another river arm.
-Hier ist kein Wasser.|There is no water here.
-Nur selbst gegrabene Bäche und Flussarme lassen sich zuschütten.|Only streams and river arms you dug can be filled in.
-Hier steht etwas.|Something is standing here.
-Hier fließt ein Bach.|A stream flows here.
-Über einen Bach kommt man auch ohne Brücke.|You can cross a stream without a bridge.
-Muss direkt am Wasser stehen. Ein Bach reicht nicht, erst ein Flussarm.|Must be right by the water. A stream is not enough, it needs a river arm.
-Neuer Pfad:|New path:
-Bäume fällen|trees felled
-Baum fällen|tree felled
-Felsen weg|rocks removed
-Fels weg|rock removed
-Liegt schon am Weg.|Already on a path.
-Ohne Weg ins Dorf!|No path to the village!
-Ausbau|Upgrades
-Ausbauen|Upgrade
-Jede Stufe Ausstattung bringt +2 % Leistung.|Every equipment level adds +2 % output.
-schafft außerdem mehr Platz für Marktwaren|also makes room for market goods
-und Rohstoffe|and materials
-+2 % Leistung|+2 % output
-+3 % Leistung je Stufe|+3 % output per level
-braucht 15 % weniger Rohstoffe je Stufe|needs 15 % fewer materials per level
-Platz für 2 Tiere mehr je Stufe|room for 2 more animals per level
-15 % mehr Rohstoff fürs Dorflager je Stufe|15 % more materials for the village stores per level
-jedes Fest +1 Zufriedenheit je Stufe|every festival +1 happiness per level
-30 % mehr Platz für Marktware je Stufe|30 % more room for market goods per level
-Ausbildung 1 Woche kürzer und 1 Platz mehr je Stufe|training 1 week shorter and 1 more place per level
-Kranke werden 10 % schneller gesund je Stufe|the sick recover 10 % faster per level
-alle im Dorf etwas zufriedener je Stufe|everyone in the village a little happier per level
-Neue Forken und Melkschemel|New pitchforks and milking stools
-Größere Scheune|Bigger barn
-Stalllaternen|Stable lanterns
-Anbau am Stall|Stable extension
-Geschärfte Äxte|Sharpened axes
-Holzlagerplatz|Timber yard
-Laternen|Lanterns
-Zweimannsäge|Two-man saw
-Neue Netze|New nets
-Räucherkammer|Smokehouse
-Laternen am Steg|Lanterns on the jetty
-Fischerboot|Fishing boat
-Neue Rauchgeräte|New smokers
-Honigkammer|Honey store
-Fenster|Windows
-Mehr Bienenstöcke|More beehives
-Neue Mahlsteine|New millstones
-Mehlspeicher|Flour store
-Größeres Wasserrad|Bigger water wheel
-Bessere Backbleche|Better baking trays
-Vorratskammer|Pantry
-Ladenfenster|Shop window
-Festgebäck-Ofen|Festive bakery oven
-Bessere Schaufeln|Better shovels
-Kohlenschuppen|Charcoal shed`;
+und manchmal Paare|and sometimes couples`;
