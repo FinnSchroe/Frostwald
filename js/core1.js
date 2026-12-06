@@ -24,12 +24,14 @@ function genTile(x,y){const g=genTile0(x,y);if(S.seaDir){const v=seaV(x,y);if(v>
 function genTile0(x,y){const sd=S.seed,ph=S.ph,dS=Math.hypot(x-START[0],y-START[1]);
  const n1=vn(sd+1,x,y,9),n2=vn(sd+2,x,y,4),n3=vn(sd+3,x,y,6),n4=vn(sd+4,x,y,5),big=vn(sd+6,x,y,22);
  const m=n1*.5+n2*.16+Math.max(0,1-Math.hypot(x-4,y-5)/24)*.8+Math.max(0,1-Math.hypot(x-52,y-51)/15)*.62+Math.max(0,1-Math.hypot(x-51,y-6)/12)*.5+Math.max(0,big-.52)*1.8*clamp((dS-34)/20,0,1);
- let el=m>.97?3:m>.85?2:m>.73?1:0,tt=0,tr=0;const cx=Math.round(38+Math.sin(y*.16+ph)*5+Math.sin(y*.05+ph*2)*4);
- if(x>=cx-4&&x<=cx+3){if(x>=cx-1&&x<=cx)tt=1;el=Math.min(el,Math.abs(x-cx)>2?1:0)}
+ let el=m>.97?3:m>.85?2:m>.73?1:0,tt=0,tr=0;
+ // Der Fluss läuft immer quer zur Küste und mündet ins Meer (bei Meer im Südosten oder Nordwesten liegt er waagerecht; gilt für neue Dörfer)
+ const hz=S.rv2&&(S.seaDir==='se'||S.seaDir==='nw'),ra=hz?x:y,rb=hz?y:x,cx=Math.round(38+Math.sin(ra*.16+ph)*5+Math.sin(ra*.05+ph*2)*4);
+ if(rb>=cx-4&&rb<=cx+3){if(rb>=cx-1&&rb<=cx)tt=1;el=Math.min(el,Math.abs(rb-cx)>2?1:0)}
  const dp=((x-POND[0])/3.2)**2+((y-POND[1])/2.3)**2;if(dp<1)tt=1;if(dp<2.5)el=0;
  const lk=vn(sd+7,x,y,11);if(dS>34&&lk<.14){tt=1;el=0}else if(dS>34&&lk<.2)el=0;
  if(dS<5+n2*2.5)return[dS<5?0:tt,0,0];
- if(!tt&&el<2){let den=clamp(n3*1.5-.05,0,.94);if(el)den*=.3;if(Math.abs(x-cx)<=2)den*=.4;if(dp<2.2||lk<.2&&dS>34)den*=.4;if(h2(sd+9,x,y)<den)tr=n4>.64?2:1;else if(h2(sd+11,x,y)<.02)tr=4}
+ if(!tt&&el<2){let den=clamp(n3*1.5-.05,0,.94);if(el)den*=.3;if(Math.abs(rb-cx)<=2)den*=.4;if(dp<2.2||lk<.2&&dS>34)den*=.4;if(h2(sd+9,x,y)<den)tr=n4>.64?2:1;else if(h2(sd+11,x,y)<.02)tr=4}
  return[tt,el,tr]}
 function legacyGen(seed){const L=56,R=rng(seed),ng=st=>{const n=Math.ceil(L/st)+2,g=[];for(let i=0;i<n*n;i++)g.push(R());return(x,y)=>{const fx=x/st,fy=y/st,x0=Math.floor(fx),y0=Math.floor(fy),tx=fx-x0,ty=fy-y0,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),v=(a,b)=>g[a+b*n];return(v(x0,y0)*(1-sx)+v(x0+1,y0)*sx)*(1-sy)+(v(x0,y0+1)*(1-sx)+v(x0+1,y0+1)*sx)*sy}};
  const n1=ng(9),n2=ng(4);ng(6);ng(5);const tt=new Uint8Array(L*L),el=new Uint8Array(L*L);

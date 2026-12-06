@@ -1,6 +1,48 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`jetzt nicht, sondern passt auf die Kinder auf.|no longer, but looks after the children instead.
+const I18N_A=`Anderes Gerät|Another device
+Dein Ranglisten-Zugang wurde auf einem anderen Gerät benutzt (Stand|Your leaderboard access was used on another device (as of
+). Damit sich die Spielstände nicht gegenseitig überschreiben, lädt dieses Gerät gerade nichts hoch.|). So that the saves do not overwrite each other, this device is not uploading anything for now.
+Dörfer vom Server holen|Get villages from the server
+Mit diesem Gerät weiterspielen|Keep playing on this device
+„Vom Server holen“ ersetzt die Dörfer hier durch den Stand vom anderen Gerät. „Mit diesem Gerät weiterspielen“ lädt den Stand von hier hoch, der Stand vom anderen Gerät wird dann auf dem Server überschrieben.|“Get from the server” replaces the villages here with the state from the other device. “Keep playing on this device” uploads the state from here, and the other device’s state on the server is overwritten.
+Dieses Gerät lädt wieder hoch.|This device is uploading again.
+pausiert, Zugang auf anderem Gerät benutzt|paused, access used on another device
+Neu: Dörfer sichern|New: back up villages
+Deine Dörfer liegen schon auf dem Server. Jetzt kannst du sie auch zurückholen, etwa auf einem neuen Handy oder nachdem der Browser seine Daten gelöscht hat. Dafür speicherst du einmal den Zugang im Passwortmanager deines Handys.|Your villages are already on the server. Now you can also get them back, for example on a new phone or after the browser has cleared its data. To do so, save the access once in your phone’s password manager.
+Später geht es über „Ranking“ → „Dörfer sichern“.|Later via “Ranking” → “Back up villages”.
+Wer bei der Rangliste mitmacht, kann seine Dörfer jetzt auf dem Server sichern und auf einem neuen Handy wiederherstellen, auch wenn der Browser seine Daten gelöscht hat.|If you join the leaderboard, you can now back up your villages on the server and restore them on a new phone, even if the browser has cleared its data.
+Mitmachen geht jederzeit über den Knopf „Ranking“.|You can join any time with the “Ranking” button.
+Dörfer sichern|Back up villages
+Deine Dörfer liegen ab jetzt auch auf dem Server.|Your villages are now also kept on the server.
+Damit du sie auf einem neuen Handy oder nach dem Löschen des Browsers zurückholen kannst, speichere den Zugang im Passwortmanager deines Handys.|To get them back on a new phone or after clearing the browser, save the access in your phone’s password manager.
+Im Passwortmanager speichern|Save in password manager
+Code kopieren|Copy code
+Nach „Speichern“ bietet das Handy an, das Passwort zu sichern, eventuell lädt das Spiel dabei kurz neu. Fragt es nicht, kopiere den Code und lege ihn in einer Notiz ab. Wiederherstellen: „Ranking“ → „Dörfer wiederherstellen“.|After “Save” the phone offers to store the password; the game may reload briefly. If it does not ask, copy the code and keep it in a note. To restore: “Ranking” → “Restore villages”.
+Zugang gespeichert.|Access saved.
+Dörfer wiederherstellen|Restore villages
+Holt deine Dörfer vom Server auf dieses Gerät. Tippe ins Passwortfeld, dann schlägt das Handy den gespeicherten Zugang vor. Oder füge den Code ein.|Fetches your villages from the server onto this device. Tap the password field and the phone suggests the saved access. Or paste the code.
+Benutzername|Username
+Passwort oder Code|Password or code
+Wiederherstellen|Restore
+Achtung: Die Dörfer auf diesem Gerät werden dabei ersetzt. Exportiere sie vorher, wenn du sie behalten willst.|Note: the villages on this device will be replaced. Export them first if you want to keep them.
+Der Code stimmt nicht.|The code is not correct.
+Zu diesem Code gibt es keine Dörfer auf dem Server.|There are no villages on the server for this code.
+Dörfer auf diesem Gerät ersetzen?|Replace the villages on this device?
+Code kopiert.|Code copied.
+Bitte den Code markieren und kopieren.|Please select and copy the code.
+Wenn das Handy gefragt hat: Zugang gespeichert.|If the phone asked: access saved.
+Gerade hat niemand im Dorf Zeit für ein neues Gewerbe.|Nobody in the village is free to work at a new business right now.
+Ohne Leute verdient es nichts, kostet aber Unterhalt und verfällt nach vier Wochen. Baue besser zuerst Häuser, damit Leute zuziehen.|Without people it earns nothing, still costs upkeep and decays after four weeks. Better build houses first so people move in.
+Trotzdem bauen?|Build anyway?
+Noch zu wenige Tage für einen Verlauf.|Not enough days for a chart yet.
+30 Tage|30 days
+1 Jahr|1 year
+Alles|All
+Geld pro Tag|Money per day
+Zufriedenheit im Schnitt|Average happiness
+Geld pro Tag: was nach Feierabend übrig bleibt, nach Löhnen und Unterhalt, gemittelt über 7 Tage. Aufgezeichnet wird ab Version 5.37, ein Punkt pro Tag.|Money per day: what is left after work, after wages and upkeep, averaged over 7 days. Recorded from version 5.37 on, one point per day.
+jetzt nicht, sondern passt auf die Kinder auf.|no longer, but looks after the children instead.
 bleibt zu Hause (vom Spiel eingeteilt):|stays at home (assigned by the game):
 , vom Spiel eingeteilt|, assigned by the game
 passt auf die eigenen Kinder auf. Ändern beim Kind unter Betreuungsplan.|looks after their own children. Change it on the child under Care plan.
@@ -73,7 +115,7 @@ Zurückziehen|Withdraw
 Anzeige zurückziehen?|Withdraw advertisement?
 Punkte zurück|points back
 Rangliste|Leaderboard
-Bei der Rangliste mitmachen? Gezählt werden die Einwohner aller deiner Dörfer. Gespielt wird auch ohne Netz weiter, hochgeladen wird, sobald wieder Netz da ist.|Join the leaderboard? It counts the inhabitants of all your villages. You can keep playing offline; uploads happen once you are online again.
+Bei der Rangliste mitmachen? Gezählt werden die Einwohner aller deiner Dörfer. Dazu kannst du deine Dörfer auf dem Server sichern und auf einem neuen Handy wiederherstellen. Gespielt wird auch ohne Netz weiter, hochgeladen wird, sobald wieder Netz da ist.|Join the leaderboard? It counts the inhabitants of all your villages. You can also back up your villages on the server and restore them on a new phone. You can keep playing offline; uploads happen once you are online again.
 Mitmachen|Join
 Nein danke|No thanks
 Dein Name|Your name
@@ -839,32 +881,4 @@ Familie, und sie ist da|family, and they are here
 Familie|Family
 Fastnacht|Carnival
 Favoriten|Favourites
-Federbett|Feather bed
-Feierabend. Heute kamen|Work is done. Today
-Felder groß. Jede Erschließung macht 12 Reihen in eine Richtung sichtbar und bebaubar. Kosten|tiles. Each expansion reveals 12 rows in one direction for building. Cost
-Felder|tiles
-Feld|tile
-Fertig|Done
-Feste & Dorfplatz|Festivals & square
-Feste brauchen einen|Festivals need a
-Feste im Jahreslauf|Festivals through the year
-Feste machen alle zufriedener, stiften Freundschaften und geben|Festivals make everyone happier, create friendships and give
-Feste zwischendurch|Extra festivals
-Feste|Festivals
-Festschwung|Festive spirit
-Fischerhütte|Fishing hut
-Fischerin|Fisher
-Fischer|Fisher
-Flickenteppich|Rag rug
-Freie Plätze locken Zuzug an, wenn die Laune im Dorf gut ist|Free places attract newcomers when the village mood is good
-Freunde, hat|friends, has
-Freunde|Friends
-Frühling|Spring
-Fällt Bäume im Wald ringsum. Braucht viel Wald in der Nähe|Fells trees in the surrounding forest. Needs plenty of forest nearby
-Führt Wege über Fluss, Weiher, Flussarm oder Bach. Tippe danach aufs Wasser. 12 Punkte pro Feld|Carries paths over rivers, ponds, river arms or streams. Then tap the water. 12 points per tile
-Für das Standgeld fehlen noch Punkte|Not enough points for the stall fee
-Für den Markttag zurücklegen|Set aside for market day
-Gasthaus|Inn
-Gebäude|Building
-Geld will also ausgegeben werden|So money wants to be spent
-Gemeinderat|Village council`;
+Federbett|Feather bed`;

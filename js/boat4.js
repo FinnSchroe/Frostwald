@@ -49,3 +49,22 @@ for(const id of['pB','pcB'])$(id).addEventListener('click',e=>{let x;
  if(x=e.target.closest('[data-icopen]')){const k=S.p.find(q=>q.id===+x.dataset.icopen);if(k)openCard(k);return}
  if(x=e.target.closest('[data-icday]')){const[f,d]=x.dataset.icday.split(',').map(Number);ICPICK=ICPICK&&ICPICK[0]===f&&ICPICK[1]===d?null:[f,d];icRe();return}
  if(x=e.target.closest('[data-icset]')){const[f,d,id]=x.dataset.icset.split(',').map(Number);const pl=icPlan(f);pl.m[d]=id||0;if(id)pl.a[d]=0;const p=id&&S.p.find(q=>q.id===id);if(p&&p.job&&p.wd[d]){p.wd[d]=0;toast(`${p.first} arbeitet am ${WD[d]} jetzt nicht, sondern passt auf die Kinder auf.`)}ICPICK=null;kgBump();save();icRe();return}});
+
+// ===================== Dorfchronik: Verlauf von Einwohnern, Tagesgeld und Zufriedenheit; Dorfname ändern (Tipp auf Datum oben) =====================
+function histRec(day){S.hist=S.hist||[];const n=S.p.length,sat=n?S.p.reduce((s,p)=>s+(p.sat||0),0)/n:0,net=S.book&&S.book.net!=null?Math.round(S.book.net*10)/10:0;
+ const L=S.hist;if(L.length&&L[L.length-1].d===day)L.pop();L.push({d:day,p:n,s:Math.round(sat*10)/10,m:net});if(L.length>730)L.splice(0,L.length-730)}
+{const o=daily;daily=function(day){o(day);try{histRec(day)}catch(e){}}}
+let CHR=30;
+function chartSvg(L,key,col,unit,zero){const W=320,H=96,P=6;if(L.length<2)return`<div class="lt" style="padding:10px 0">${tr('Noch zu wenige Tage für einen Verlauf.')}</div>`;
+ const vs=L.map(x=>x[key]);let lo=Math.min(...vs),hi=Math.max(...vs);if(zero){lo=Math.min(lo,0);hi=Math.max(hi,0)}if(hi-lo<1e-6){hi+=1;lo-=1}const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+ const X=i=>P+i/(L.length-1)*(W-2*P),Y=v=>H-P-(v-lo)/(hi-lo)*(H-2*P);const pts=vs.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+ const z=zero&&lo<0&&hi>0?`<line x1="${P}" x2="${W-P}" y1="${Y(0)}" y2="${Y(0)}" stroke="#2b2238" stroke-opacity=".35" stroke-dasharray="3 3"/>`:'';
+ const fmtv=v=>(Math.abs(v)>=100?Math.round(v):Math.round(v*10)/10).toLocaleString(LANG==='en'?'en-GB':'de-DE')+unit;
+ return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:84px;display:block;background:#fff;border:2px solid #2b2238;border-radius:12px">${z}<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(L.length-1)}" cy="${Y(vs[vs.length-1])}" r="3.5" fill="${col}"/></svg><div class="lt" style="display:flex;justify-content:space-between;margin:2px 2px 8px"><span>↓ ${fmtv(Math.min(...vs))} · ↑ ${fmtv(Math.max(...vs))}</span><b>${fmtv(vs[vs.length-1])}</b></div>`}
+function vilModal(){try{histRec(Math.floor(gNow()/24))}catch(e){}const A0=(S.hist||[]).map((x,i,a)=>{const w=a.slice(Math.max(0,i-6),i+1);return Object.assign({},x,{m7:Math.round(w.reduce((s,y)=>s+y.m,0)/w.length*10)/10})}),L=CHR?A0.slice(-CHR):A0;
+ modal(`<h1>${esc(S.vname)}</h1><div class="row" style="margin-top:0">${window.VISIT?'':'<button class="btn light mini" data-vren>Umbenennen</button>'}<span class="lt">${stage()} · ${pop()} Einwohner</span></div>
+ <div class="row sortr">${[[30,'30 Tage'],[365,'1 Jahr'],[0,'Alles']].map(([v,l])=>`<button class="btn ${CHR===v?'':'light'} mini" data-chr="${v}">${l}</button>`).join('')}</div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 14px"><div><h3>Einwohner</h3>${chartSvg(L,'p','#3f6fb5','',false)}</div><div><h3>Geld pro Tag</h3>${chartSvg(L,'m7','#c98a12','',true)}</div><div><h3>Zufriedenheit im Schnitt</h3>${chartSvg(L,'s','#3e7a52',' %',false)}</div></div>
+ <p class="lt">Geld pro Tag: was nach Feierabend übrig bleibt, nach Löhnen und Unterhalt, gemittelt über 7 Tage. Aufgezeichnet wird ab Version 5.37, ein Punkt pro Tag.</p><div class="row"><button class="btn" data-close>Zurück ins Dorf</button></div>`)}
+{const ch=$('hTime').closest('.chip');if(ch){ch.style.cursor='pointer';ch.setAttribute('role','button');ch.title='';ch.addEventListener('click',()=>{if(mode||!$('room').hidden)return;vilModal()})}}
+$('mC').addEventListener('click',e=>{const x=e.target.closest('[data-chr]');if(x){CHR=+x.dataset.chr;vilModal();return}if(e.target.closest('#mC [data-vren]')&&!window.VISIT)vnRename()});

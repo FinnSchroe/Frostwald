@@ -53,8 +53,9 @@ const DISCK=DISC.map(d=>d.id);
 // Dorfnamen: zufällig zusammengesetzt, jedes Dorf bekommt einen eigenen
 const VN_PRE=['Tannen','Birken','Eichen','Fichten','Kiefern','Lärchen','Erlen','Linden','Eschen','Ahorn','Hasel','Weiden','Hirsch','Fuchs','Wolfs','Bären','Elch','Reh','Dachs','Biber','Eulen','Raben','Falken','Schnee','Frost','Reif','Eis','Winter','Nebel','Moos','Stein','Fels','Kalt','Silber','Sternen','Mond','Quell','Kranich','Holder','Wacholder'];
 const VN_SUF=['tal','feld','hain','grund','bach','brück','heim','ried','berg','rode','brunn','hausen','winkel','hof','höhe','wiesen','see','eck','furt','dorf'];
-const VN_BAD=new Set(['Frostwald','Eisfeld','Eisenach','Steinhof']);
-function vnRandom(used){used=used||new Set();for(let k=0;k<200;k++){const p=VN_PRE[Math.random()*VN_PRE.length|0],s=VN_SUF[Math.random()*VN_SUF.length|0];if(p.toLowerCase()===s)continue;let n=p+s;const r=Math.random();if(r<.1)n='Ober'+n.toLowerCase();else if(r<.17)n='Unter'+n.toLowerCase();else if(r<.24)n='Alt'+n.toLowerCase();if(!VN_BAD.has(n)&&!used.has(n))return n}return'Neudorf '+(used.size+1)}
+// Ausgeschlossen: Namen, die an NS-Orte oder -Personen erinnern (Steinhof, Ravensbrück, Kaltenbrunner), dazu echte Städtenamen
+const VN_BAD=new Set(['Frostwald','Eisfeld','Steinhof','Rabenbrück','Kaltbrunn','Wolfsheim']);
+function vnRandom(used){used=used||new Set();for(let k=0;k<200;k++){const p=VN_PRE[Math.random()*VN_PRE.length|0],s=VN_SUF[Math.random()*VN_SUF.length|0];if(p.toLowerCase()===s||VN_BAD.has(p+s))continue;let n=p+s;const r=Math.random();if(r<.1)n='Ober'+n.toLowerCase();else if(r<.17)n='Unter'+n.toLowerCase();else if(r<.24)n='Alt'+n.toLowerCase();if(!VN_BAD.has(n)&&!used.has(n))return n}return'Neudorf '+(used.size+1)}
 const DIRN={nw:'Nordwesten',ne:'Nordosten',sw:'Südwesten',se:'Südosten'},OPP={nw:'se',se:'nw',ne:'sw',sw:'ne'};
 const MAXPOP0=300,MAXPOPN=200;
 

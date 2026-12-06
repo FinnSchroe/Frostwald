@@ -1,4 +1,32 @@
-const I18N_B=`Gemeinde|Council
+const I18N_B=`Feierabend. Heute kamen|Work is done. Today
+Felder groß. Jede Erschließung macht 12 Reihen in eine Richtung sichtbar und bebaubar. Kosten|tiles. Each expansion reveals 12 rows in one direction for building. Cost
+Felder|tiles
+Feld|tile
+Fertig|Done
+Feste & Dorfplatz|Festivals & square
+Feste brauchen einen|Festivals need a
+Feste im Jahreslauf|Festivals through the year
+Feste machen alle zufriedener, stiften Freundschaften und geben|Festivals make everyone happier, create friendships and give
+Feste zwischendurch|Extra festivals
+Feste|Festivals
+Festschwung|Festive spirit
+Fischerhütte|Fishing hut
+Fischerin|Fisher
+Fischer|Fisher
+Flickenteppich|Rag rug
+Freie Plätze locken Zuzug an, wenn die Laune im Dorf gut ist|Free places attract newcomers when the village mood is good
+Freunde, hat|friends, has
+Freunde|Friends
+Frühling|Spring
+Fällt Bäume im Wald ringsum. Braucht viel Wald in der Nähe|Fells trees in the surrounding forest. Needs plenty of forest nearby
+Führt Wege über Fluss, Weiher, Flussarm oder Bach. Tippe danach aufs Wasser. 12 Punkte pro Feld|Carries paths over rivers, ponds, river arms or streams. Then tap the water. 12 points per tile
+Für das Standgeld fehlen noch Punkte|Not enough points for the stall fee
+Für den Markttag zurücklegen|Set aside for market day
+Gasthaus|Inn
+Gebäude|Building
+Geld will also ausgegeben werden|So money wants to be spent
+Gemeinderat|Village council
+Gemeinde|Council
 Gepflasterte Straße für Kutschen und Fuhrwerke|Paved road for coaches and carts
 Gerade ist hier niemand|Nobody is here right now
 Gerade ist niemand frei|Nobody is free right now
@@ -852,18 +880,4 @@ Für den Markttag zurückgelegt|Set aside for market day
 In die Kassen gekommen|Paid into the tills
 Noch offene Dorfkosten|Unpaid village costs
 Kreisabgabe letzte Woche|District levy last week
-Rücklagen, Rohstoffe und Marktware sind nicht weg: Die Rücklage kauft am Markttag Nachschub, Rohstoffe brauchst du zum Bauen, Marktware bringt am Markttag 40 % mehr.|Reserves, materials and market goods are not lost: the reserve buys supplies on market day, you need materials to build, market goods sell for 40 % more on market day.
-Nach Betrieb|By business
-erarbeitet|earned
-Kosten|costs
-zurückgelegt|set aside
-heißt: Essen der Leute im Betrieb und ihr Anteil an den Dorfkosten. Gerade am Anfang bleibt deshalb von einem Arbeitstag nur ein Teil übrig.|means: food for the people in the business and their share of village costs. That is why, especially early on, only part of a workday's output is left.
-Attraktionen auf Zeit|Temporary attractions
-Für zwei Wochen kommt etwas Besonderes auf den Dorfplatz. Jeden Tag steigt die Laune, abends treffen sich alle dort und es entstehen Freundschaften.|Something special comes to the square for two weeks. Mood rises every day, everyone meets there in the evening and friendships form.
-ist da|is here
-zwei Wochen|two weeks
-Holen|Book
-Auf die Warteliste gesetzt.|Added to the waiting list.
-Die Familie rückt auf der Liste nach vorne.|The family moves up the list.
-Die Briefe sind unterwegs.|The letters are on their way.
-Lager im Dorf:|Village stores:`;
+Rücklagen, Rohstoffe und Marktware sind nicht weg: Die Rücklage kauft am Markttag Nachschub, Rohstoffe brauchst du zum Bauen, Marktware bringt am Markttag 40 % mehr.|Reserves, materials and market goods are not lost: the reserve buys supplies on market day, you need materials to build, market goods sell for 40 % more on market day.`;

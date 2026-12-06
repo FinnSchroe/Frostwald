@@ -1,4 +1,18 @@
-const I18N_C=`Blasse Rohstoffe stellt noch niemand im Dorf her. Fehlt etwas, kaufen die Betriebe am Markttag bei fremden Händlern.|Faded materials are not made in the village yet. If something is missing, businesses buy it from outside traders on market day.
+const I18N_C=`Nach Betrieb|By business
+erarbeitet|earned
+Kosten|costs
+zurückgelegt|set aside
+heißt: Essen der Leute im Betrieb und ihr Anteil an den Dorfkosten. Gerade am Anfang bleibt deshalb von einem Arbeitstag nur ein Teil übrig.|means: food for the people in the business and their share of village costs. That is why, especially early on, only part of a workday's output is left.
+Attraktionen auf Zeit|Temporary attractions
+Für zwei Wochen kommt etwas Besonderes auf den Dorfplatz. Jeden Tag steigt die Laune, abends treffen sich alle dort und es entstehen Freundschaften.|Something special comes to the square for two weeks. Mood rises every day, everyone meets there in the evening and friendships form.
+ist da|is here
+zwei Wochen|two weeks
+Holen|Book
+Auf die Warteliste gesetzt.|Added to the waiting list.
+Die Familie rückt auf der Liste nach vorne.|The family moves up the list.
+Die Briefe sind unterwegs.|The letters are on their way.
+Lager im Dorf:|Village stores:
+Blasse Rohstoffe stellt noch niemand im Dorf her. Fehlt etwas, kaufen die Betriebe am Markttag bei fremden Händlern.|Faded materials are not made in the village yet. If something is missing, businesses buy it from outside traders on market day.
 Neues Spiel|New game
 Neues Spiel?|New game?
 Alle Dörfer und Fortschritte werden gelöscht.|All villages and progress will be deleted.
@@ -751,7 +765,7 @@ bleibt bei den Kindern und kann nicht arbeiten. Abhilfe: Arbeitstage anders vert
 ein wenig arbeiten, mit 18 ist|work a little; at 18
 ihr|her
 auf die Kinder der Kindergruppe auf. Ändern unter Leute → Kinder.|looks after the childcare group's children. Change this under People → Children.
-Rat und Bücher|Council and books
+Rat und Kasse|Council and funds
 Nachmittags bilden die Lehrer Erwachsene aus. Eine Ausbildung dauert|In the afternoons the teachers train adults. Training takes
 Wochen und kostet 40 Punkte. In der Zeit arbeiten die Leute nur mit 80 % Kraft. Wer im gelernten Beruf arbeitet, ist zufriedener, und manche Berufe gehen ohne Ausbildung nur halb so gut oder gar nicht.|weeks and costs 40 points. During that time people work at only 80 % strength. Whoever works in their trained trade is happier, and some trades only work half as well without training, or not at all.
 Kräfte betreuen|staff look after

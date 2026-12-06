@@ -10,7 +10,7 @@ $('rc').addEventListener('click',e=>{const r=$('rc').getBoundingClientRect(),x=e
 // Modal
 function modal(h){$('mC').innerHTML=h;$('modal').hidden=false}
 $('mC').addEventListener('click',e=>{if(e.target.closest('[data-close]'))$('modal').hidden=true;if(e.target.closest('[data-colall]')){let amt=0,n=0;for(const b of S.b){const v=Math.round((b.pend||0)*10)/10;if(v>=.1){amt+=v;n++;b.pend=0}}amt=Math.round(amt*10)/10;S.pts+=amt;const r=$('hPts').getBoundingClientRect();for(let i=0;i<Math.min(14,4+amt/8|0);i++)parts.push({k:1,x:innerWidth/2+(rnd()-.5)*120,y:innerHeight/2+(rnd()-.5)*60,tx:r.left+6,ty:r.top+r.height/2,l:-i*.05,ml:.9});toast(`+${fmtP(amt)} Punkte aus ${n} ${n===1?'Kasse':'Kassen'} eingesammelt`);updHud();save();moneyModal()}});
-function intro(){modal(`<h1>Frostwald</h1><div class="row" style="margin-top:0"><button class="btn" data-close>Ins Dorf</button></div>
+function intro(){modal(`<h1>Frostwald</h1><div class="row" style="margin-top:0"><button class="btn" data-close>Zurück ins Dorf</button></div>
  <h3>Einstellungen</h3>
  <div class="row" style="align-items:center"><b style="min-width:6em">Sprache</b><button class="btn ${LANG==='de'?'':'light'}" data-lang="de">Deutsch</button><button class="btn ${LANG==='en'?'':'light'}" data-lang="en">English</button></div>
  <div class="row" style="align-items:center"><b style="min-width:6em">Spielstand</b><button class="btn light" data-expf>Exportieren</button><button class="btn light" data-impf>Importieren</button><button class="btn light" data-newg>Neues Spiel</button></div>
@@ -34,7 +34,7 @@ function intro(){modal(`<h1>Frostwald</h1><div class="row" style="margin-top:0">
  <p><b>Bauen:</b> Gebäude wählen und an eine freie Stelle ziehen. Bäume vorher roden (antippen). Ein Pfad entsteht von selbst. Unter Gelände legst du Wege selbst an oder nimmst sie weg. Wege und Brücken antippen, um sie auszubauen. Mehr Land gibt es unter Bauen → Sonstiges.</p>
  <p><b>Arbeit:</b> Tagsüber wird gearbeitet, nach Feierabend um 17 Uhr kommt der Tageslohn in die Kasse der Arbeitsstelle. Dort holst du ihn ab. Ein Teil kann für den Markttag zurückgelegt werden. Jede Person hat feste Wochentage. Kleine Kinder brauchen immer jemanden aus der Familie zu Hause. Gewerbe brauchen eine Mindestbelegschaft, sonst schließen sie nach einigen Wochen.</p>
  <p><b>Glück:</b> Drei Arbeitstage verträgt jede und jeder. Traumberuf, Ausbildung, Einrichtung im Lieblingsstil, gute Betten, Familie und Freunde bringen bis zu zwei Tage mehr. Den sechsten gibt es nur mit Festen, und er verfliegt wieder. Je größer das Dorf, desto teurer wird alles. Leute auf der Karte oder im Haus kannst du antippen.</p>
- <div class="row"><button class="btn" data-close>Ins Dorf</button></div>`);try{localStorage.setItem(KEY+'i','1')}catch(e){}
+ <div class="row"><button class="btn" data-close>Zurück ins Dorf</button></div>`);try{localStorage.setItem(KEY+'i','1')}catch(e){}
  try{navigator.storage&&navigator.storage.persisted&&navigator.storage.persisted().then(p=>{const e=$('persTxt');if(e)e.textContent=tr(p?'Der Browser hält den Spielstand dauerhaft fest.':'Der Browser darf den Spielstand bei Platzmangel löschen.')})}catch(e){}}
 function saveBlob(){save();const m=metaGet(),vs={};for(const v of m.vs){const s=localStorage.getItem(vKey(v.id));if(s)vs[v.id]=s}
  return JSON.stringify({game:'frostwald',ver:1,at:new Date().toISOString(),meta:m,villages:vs,lang:LANG})}
