@@ -20,8 +20,8 @@ for(const id of['rB','pB'])$(id).addEventListener('click',e=>{const G=s=>e.targe
 {const o=bldPanel;bldPanel=function(){o();const b=byId(roomB);if(b&&b.type==='steg'&&panel==='bld'){const el=document.createElement('div');el.innerHTML=stegHtml(b);$('pB').insertBefore(el,$('pB').children[1]||null)}}}
 
 // ---------- Vor jedem Kauf und Verkauf kurz nachfragen ----------
-const CF_BUY='[data-anim],[data-pet],[data-wup],[data-clup],[data-dec],[data-train],[data-split="1"],[data-wlbump],[data-offer="1"],[data-ordpay],[data-exp],[data-reopen],[data-bigboat],[data-stegx],[data-rboat],[data-brup],[data-up],[data-rebuild],[data-fwup],#rbuyOK';
-const CF_SELL='[data-arem],[data-irem],[data-petrem],[data-yrem],[data-shedsell],[data-rboatsell],[data-hsrem],[data-fencerem]';
+const CF_BUY='[data-anim],[data-pet],[data-wup],[data-clup],[data-dec],[data-train],[data-split="1"],[data-wlbump],[data-offer="1"],[data-ordpay],[data-exp],[data-reopen],[data-bigboat],[data-stegx],[data-rboat],[data-brup],[data-up],[data-rebuild],[data-fwup],[data-dogbuy],[data-jwadd],#rbuyOK';
+const CF_SELL='[data-arem],[data-irem],[data-petrem],[data-yrem],[data-shedsell],[data-rboatsell],[data-hsrem],[data-fencerem],[data-dogsell]';
 let CFOK=false,CFT=null;
 function cfAsk(txt,fn){let o=$('cfm');if(!o){o=document.createElement('div');o.id='cfm';o.innerHTML='<div class="pan" style="max-width:min(380px,90vw);padding:14px 16px"><p id="cfT" style="margin:0 0 12px"></p><div class="row" style="margin:0;justify-content:flex-end"><button class="btn light" id="cfN">Abbrechen</button><button class="btn" id="cfY">Ja</button></div></div>';
   o.style.cssText='position:fixed;inset:0;z-index:2500;display:flex;align-items:center;justify-content:center;background:rgba(20,16,32,.45)';document.body.appendChild(o);
@@ -121,4 +121,3 @@ function burnB(b,d){b.burn=Math.max(.2,Math.min(1,d));b.ann=1;const W=curW();
    news(`${g.length>1?'Familie '+g[0].sur:pName(g[0])} kommt nach dem Brand bei ${hp?pName(hp):'Nachbarn'} unter. Wird ${DB(b).n} nicht in drei Wochen wieder aufgebaut und findet sich keine freie Wohnung, ${g.length>1?'ziehen sie':'zieht '+(g[0].sex==='f'?'sie':'er')} weg.`)}
   ensureBeds()}
  rebuildNet()}
-// Wiederaufbau: Bauzeit wie ein halber Neubau, danach ziehen die Bewohner zurück

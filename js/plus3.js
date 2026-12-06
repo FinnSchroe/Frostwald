@@ -108,11 +108,14 @@ function iceAreas(){const k=netVer+':'+S.b.length+':'+GW+':'+GH;if(k===ICEK)retu
   let land=null;for(const[a,b]of NB){const nx=x+a,ny=y+b;if(inMap(nx,ny)){const n=ix(nx,ny);if(!TT[n]&&!OCC[n]&&!TREE[n]&&!ELEV[n]){land=[nx,ny];break}}}if(!land)continue;
   const sp=[];for(let j=-2;j<=2;j++)for(let q=-2;q<=2;q++){const X=x+q,Y=y+j;if(inMap(X,Y)){const n=ix(X,Y);if(TT[n]&&TT[n]!==4&&TT[n]!==2&&!BRIDGE[n]){sp.push([X+.5,Y+.5]);seen.add(n)}}}
   if(sp.length>=5)ICEA.push({land,sp,d:Math.hypot(x-cx,y-cy)})}ICEA.sort((a,b)=>a.d-b.d);ICEA=ICEA.slice(0,6);return ICEA}
-// Wie viele passen hinein: Treffpunkte nehmen nur so viele auf, wie Platz ist; wer keinen Platz bekommt, bleibt daheim
-const MEETCAP={spielplatz:10,bootsverleih:8,hafenschenke:12,dorfplatz:30,gasthaus:14,eislauf:20,biergarten:16,tanzsaal:24,rennbahn:14,kirche:30,hackplatz:10,rodelhang:16,stockbahn:10,liederhalle:20};
-const meetCap=b=>(MEETCAP[b.type]||DB(b).w*DB(b).h*3)*(1+.5*((b.up&&Object.keys(b.up).length)||0)/4);
-let MADM={k:''};
-function meetAdmit(day,o,g){const k=day+':'+S.p.length+':'+S.b.length;if(MADM.k===k)return MADM;const want=new Map();
- const gg=Math.floor(g/24)*24+18.2;for(const p of S.p){let r;try{r=o(p,gg)}catch(e){continue}if(r&&typeof r.key==='string'&&/^m\d/.test(r.key)){const id=+r.key.slice(1);if(!want.has(id))want.set(id,[]);want.get(id).push(p)}}
- const ok=new Set();for(const[id,ps]of want){const b=byId(id);if(!b)continue;const cap=Math.round(meetCap(b));ps.sort((a,c)=>hsh(a.id,day*3+7)-hsh(c.id,day*3+7));for(const p of ps.slice(0,cap))ok.add(p.id)}
- MADM={k,ok,want};return MADM}
+// Wie viele passen gleichzeitig hinein: Treffpunkte haben Plätze, Besucher kommen und gehen; wer zu früh kommt, wartet kurz vor der Tür
+const MEETCAP={spielplatz:10,bootsverleih:8,hafenschenke:16,gasthaus:22,eislauf:20,biergarten:16,tanzsaal:30,rennbahn:14,kirche:40,pfarrhaus:15,hackplatz:10,rodelhang:16,stockbahn:10,liederhalle:26};
+const meetCap=b=>b.type==='dorfplatz'?plazaCap():(MEETCAP[b.type]||DB(b).w*DB(b).h*3)*(1+.5*((b.up&&Object.keys(b.up).length)||0)/4);
+const qSpots=b=>{const e=b.ent||[b.x,b.y],o=[];for(let k=0;k<8;k++){const a=k/8*6.283+.4,r=.9+(k%3)*.35;o.push([e[0]+.5+Math.cos(a)*r,e[1]+.5+Math.sin(a)*r*.7])}return o};
+// Belegungsplan: Zeitfenster in Viertelstunden, je Gast ein Besuch von 1 bis 1¾ Stunden
+function slotPlan(ps,cap,t0,t1,dmin,dmax,seed){const B=Math.round((t1-t0)*4),occ=new Array(B).fill(0),wq=new Array(B).fill(0),wcap=Math.max(2,Math.ceil(cap*.2)),plan=new Map();
+ ps=ps.slice().sort((a,c)=>hsh(a.id,seed)-hsh(c.id,seed));
+ for(const p of ps){const pref=Math.floor(hsh(p.id,seed+11)*(B*.55)),du=Math.round((dmin+hsh(p.id,seed+13)*(dmax-dmin))*4);let got=-1;
+  for(let st=pref;st+du<=B;st++){let ok=true;for(let k=st;k<st+du;k++)if(occ[k]>=cap){ok=false;break}if(ok){got=st;break}}if(got<0)continue;for(let k=got;k<got+du;k++)occ[k]++;
+  let ws=null;if(got>pref){const w0=Math.max(pref,got-2);let ok=true;for(let k=w0;k<got;k++)if(wq[k]>=wcap){ok=false;break}if(ok){for(let k=w0;k<got;k++)wq[k]++;ws=t0+w0/4}}
+  plan.set(p.id,{s:t0+got/4,e:t0+(got+du)/4,ws})}return plan}

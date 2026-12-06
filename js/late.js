@@ -23,7 +23,7 @@ function holdComp(k){if(!plazaB()||compCool()>0||festActive()||S.pts<compFee())r
 const MKEY=KEY+'_meta';
 const vKey=id=>id?KEY+'_v'+id:KEY;
 function metaGet(){try{const m=JSON.parse(localStorage.getItem(MKEY));if(m&&m.vs)return m}catch(e){}return{vs:[{id:0,name:'Frostwald',pop:0,max:MAXPOP0}],cur:0,nid:1,lastReg:-9999,lastCup:-9999}}
-function metaSet(m){try{localStorage.setItem(MKEY,JSON.stringify(m))}catch(e){}}
+function metaSet(m){if(window.VISIT)return;try{localStorage.setItem(MKEY,JSON.stringify(m))}catch(e){}}
 function metaTouch(){const m=metaGet(),id=S.vid||0;let v=m.vs.find(x=>x.id===id);if(!v){v={id};m.vs.push(v)}v.name=S.vname;v.pop=S.p.length;v.max=vMax();m.cur=id;metaSet(m)}
 const villages=()=>metaGet().vs;
 const multi=()=>villages().length>=2;

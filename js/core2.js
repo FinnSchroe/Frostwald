@@ -1,3 +1,4 @@
+const favName=p=>BT[p.fav].job[p.sex==='f'?1:0];
 const eduName=k=>BT[k].job[0]+'/in';
 function freeBed(){const s=freeSlot();return s&&s.h}
 function freeSlot(ex,need,emerg){need=need||1;let best=null,bc=1e9,any=null;for(const b of S.b){if(DB(b).kind!=='house'||!built(b)||!b.moved||b.dec||b===ex)continue;const cs=aptCaps(b);for(let i=0;i<cs.length;i++){const l=aptLoad(b,i);if(!l&&cs[i]>=need&&cs[i]<bc){bc=cs[i];best={h:b,i}}else if(emerg&&l+need<=cs[i]&&!any)any={h:b,i}}}return best||any}
@@ -72,7 +73,7 @@ function unlockCheck(){const p=pop();if(S.unlU==null){S.unlU=p;return}if(p<=S.un
 function daily(day){unlockCheck();const dow=day%7,W=Math.floor(day/7),st=careStay2(dow),ar=arztOn(),gh=day*24+24;
  const MB=meetBonus()+.05*spzSum('dorf'),HDB={};for(const b of S.b)if(b.hd&&b.hd.length)HDB[b.id]=Math.min(.15,.04*HDECO.filter(x=>x.s===SEA&&b.hd.includes(x.id)).length);
  for(const p of S.p){if(p.kid){p.sat+=(75-p.sat)*.2;continue}
-  const w=worksOn(p,dow,st)||!p.sick&&dutyOn(p,dow),t=tol(p);const hh0=byId(p.home);let dlt=(w?-(7-t):t)+MB+(HDB[p.home]||0)+(p.job?(HDB[p.job]||0)*.6:0)+relSat(p)+(hh0?yardBonus(hh0)+homeBonus(p,hh0):0)+mournEff(p)+(S.b.some(b=>b.type==='leuchtturm'&&built(b))?.05:0);if(p.fb)p.fb=Math.max(0,p.fb-1/28);
+  const w=worksOn(p,dow,st)||!p.sick&&(dutyOn(p,dow)||p.job&&icWork(p,dow)),t=tol(p);const hh0=byId(p.home);let dlt=(w?-(7-t):t)+MB+(HDB[p.home]||0)+(p.job?(HDB[p.job]||0)*.6:0)+relSat(p)+(hh0?yardBonus(hh0)+homeBonus(p,hh0):0)+mournEff(p)+(S.b.some(b=>b.type==='leuchtturm'&&built(b))?.05:0);if(p.fb)p.fb=Math.max(0,p.fb-1/28);
   const h=byId(p.home),hi=h&&((p.apt||0)===1?h.items2:h.items);if(SEA===0&&!(hi&&hi.ofen))dlt-=.6;if(SEA===1)dlt+=.2;if(SEA===2)dlt+=.4;if(p.sick)dlt-=1;
   p.sat=clamp(p.sat+dlt,0,100)}
  // Krankheit

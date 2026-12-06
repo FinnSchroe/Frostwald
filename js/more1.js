@@ -84,19 +84,29 @@ function careCalc(dow){careSets(dow);const st=new Set(),by=new Map(),prob=[],W=c
   if(!need.length)continue;
   let gp=null;for(const k of need){const gr=groupOf(k.fam),id=gr&&gr.duty&&gr.duty[dow],p=id&&S.p.find(q=>q.id===id);if(p&&!p.sick){gp=p;break}}
   if(gp){for(const k of need)by.set(k.id,{how:'gruppe',p:gp});continue}
+  // Fester Betreuungsplan: von Hand gewählt (m) geht vor, sonst passt ein freies Elternteil auf, sonst steht fest im Plan (a), wer zu Hause bleibt
+  const pl=icPlan(need[0].fam),mp=pl.m[dow]&&adOk.find(p=>p.id===pl.m[dow]);
+  if(mp){const w=jobDay(mp,dow)&&!st.has(mp.id);if(w){st.add(mp.id);prob.push({h,ai,kids:need,p:mp,dow,man:1})}for(const k of need)by.set(k.id,{how:'plan',p:mp,man:1,w});continue}
   const free=adOk.filter(p=>!jobDay(p,dow)||st.has(p.id));
   if(free.length){free.sort((a,b)=>(a.job?1:0)-(b.job?1:0));for(const k of need)by.set(k.id,{how:'eltern',p:free[0]});continue}
-  if(adOk.length){const f=adOk[(hsh(W*7+dow,h.id*3+ai)*adOk.length)|0];st.add(f.id);for(const k of need)by.set(k.id,{how:'los',p:f});prob.push({h,ai,kids:need,p:f,dow});continue}
+  if(adOk.length){let f=pl.a[dow]&&adOk.find(p=>p.id===pl.a[dow]);
+   if(!f){const ap=pl.a[dow]&&S.p.find(q=>q.id===pl.a[dow]);if(ap&&ap.sick&&ap.home===h.id&&(ap.apt||0)===ai){const f2=adOk[(hsh(dow,h.id*3+ai)*adOk.length)|0];st.add(f2.id);for(const k of need)by.set(k.id,{how:'los',p:f2});prob.push({h,ai,kids:need,p:f2,dow});continue}
+    const cnt=p=>pl.a.filter((x,d)=>x===p.id&&d!==dow).length+pl.m.filter(x=>x===p.id).length;f=adOk.slice().sort((a,b)=>cnt(a)-cnt(b)||a.wd.filter(Boolean).length-b.wd.filter(Boolean).length||hsh(a.id,need[0].fam)-hsh(b.id,need[0].fam))[0];pl.a[dow]=f.id}
+   st.add(f.id);for(const k of need)by.set(k.id,{how:'plan',p:f,w:true});prob.push({h,ai,kids:need,p:f,dow});continue}
   for(const k of need)by.set(k.id,{how:'nachbarn'})}}
  return{st,by,prob}}
 function careStay2(dow){return careCalc(dow).st}
+function icPlan(f){S.ic=S.ic||{};let pl=S.ic[f];if(!pl||!pl.a||!pl.m)pl=S.ic[f]={a:[0,0,0,0,0,0,0],m:[0,0,0,0,0,0,0]};return pl}
+// Einzelbetreuung der eigenen Kinder an Tagen, an denen die Person sonst arbeiten würde. Der erste solche Tag der Woche ist geschenkt (aus Liebe zu den Kindern).
+function icDays(p){if(!S||!S.p)return[];const o=[];for(let d=0;d<7;d++){const C=careCalcC(d);for(const c of C.by.values())if(c.how==='plan'&&c.p===p&&c.w&&!dutyOn(p,d)){o.push(d);break}}return o}
+function icWork(p,dow){const ds=icDays(p);return ds.includes(dow)&&ds[0]!==dow}
 let CCK='',CCV=null;
 function careCalcC(dow){const k=Math.floor(gNow()/24)+':'+(S.kgv||0)+':'+S.p.length+':'+S.b.length+':'+S.p.filter(p=>p.sick).length;if(k!==CCK){CCK=k;CCV=[]}return CCV[dow]||(CCV[dow]=careCalc(dow))}
 function careTxt(k,dow,short){if(ageFr(k)>=10)return short?'selbstständig':'braucht keine Aufsicht mehr (ab 10)';const c=careCalcC(dow).by.get(k.id);if(!c)return'—';
  if(c.how==='kg')return'Kindergarten';if(c.how==='sc')return'Schule';if(c.how==='nachbarn')return short?'Nachbarn':'Nachbarn (alle krank)';
- const nm=c.p.first;return c.how==='gruppe'?(short?nm:`${nm} (Kindergruppe)`):c.how==='los'?(short?nm+' (!)':`${nm} (müsste arbeiten, bleibt per Los zu Hause)`):nm}
+ const nm=c.p.first;return c.how==='gruppe'?(short?nm:`${nm} (Kindergruppe)`):c.how==='los'?(short?nm+' (!)':`${nm} (die geplante Person ist krank, ${nm} springt ein und fehlt bei der Arbeit)`):c.how==='plan'?(short?nm+(c.w?' (!)':''):`${nm} (laut Betreuungsplan${c.w?', fehlt dafür bei der Arbeit':''})`):nm}
 function careProbs(){const out=[];for(let d=0;d<7;d++)for(const pr of careCalcC(d).prob)out.push(pr);return out}
-function kidProbDays(k){const o=[];for(let d=0;d<7;d++){const c=careCalcC(d).by.get(k.id);if(c&&c.how==='los')o.push([d,c.p])}return o}
+function kidProbDays(k){const o=[];for(let d=0;d<7;d++){const c=careCalcC(d).by.get(k.id);if(c&&(c.how==='los'||c.how==='plan'&&c.w))o.push([d,c.p])}return o}
 function dutyHome(p,dow){if(dow==null)dow=Math.floor(gNow()/24)%7;const gr=groupOf(p.fam),id=gr&&gr.duty&&gr.duty[dow],d=id&&S.p.find(q=>q.id===id);return d&&!d.sick?byId(d.home):null}
 // Kindergarten und Schule (unter 10) gehen werktags bis 16:30, ältere Schulkinder bis 14 Uhr
 const instEnd=p=>ageFr(p)<10?16.5:14;
@@ -145,10 +155,3 @@ function yardIdx(){const v=S.b.map(b=>b.yard?b.id+':'+b.yard.length:'').join();i
 const yardAt=i=>yardIdx().get(i);
 function yardOK(h,x,y){if(!inMap(x,y))return'Außerhalb der Karte.';const d=DB(h);if(isCare(h)){const i=ix(x,y);if(!fenceTiles(h).tiles.has(i))return'Nur innerhalb des Hofzauns.';if(TREE[i])return'Hier steht ein Baum. Erst roden.';if(yardAt(i))return'Hier steht schon etwas.';return''}if(x<h.x-2||y<h.y-2||x>=h.x+d.w+2||y>=h.y+d.h+2)return'Nur direkt am Haus (bis 2 Felder entfernt).';
  const i=ix(x,y);if(OCC[i])return'Hier steht ein Gebäude.';if(ROAD[i])return'Nicht auf den Weg.';if(TT[i])return'Nicht ins Wasser.';if(ELEV[i])return'Zu steil.';if(TREE[i])return'Hier steht ein Baum. Erst roden.';if(yardAt(i))return'Hier steht schon etwas.';return''}
-function yardSuggest(h){const d=DB(h),F=h.fence&&typeof fenceTiles==='function'?fenceTiles(h).tiles:null,e=h.ent;let best=null,bs=1e9;
- for(let y=h.y-4;y<h.y+d.h+4;y++)for(let x=h.x-4;x<h.x+d.w+4;x++){if(!inMap(x,y)||yardOK(h,x,y))continue;const i=ix(x,y);let s=rectDist(h,x,y)*2+(F&&!F.has(i)?6:0)+(e&&Math.abs(e[0]-x)+Math.abs(e[1]-y)<=1?4:0)+hsh(x*5+1,y*3+2);if(s<bs){bs=s;best=[x,y]}}return best}
-function yardSpots(h,kid){const s=[];for(const y of h.yard||[])if(!YARD[y.t].hide&&!!YARD[y.t].kid===!!kid)s.push([y.x+.5,y.y+.65]);if(kid||!s.length)for(const q of homeSpots(h))s.push(q);return s}
-function yardBonus(h){return Math.min(.12,.03*(h.yard||[]).filter(y=>!YARD[y.t].hide).length)+[0,.05,.12][h.klo||0]}
-const KLO=[{n:'Plumpsklo',d:'Ein Holzhäuschen mit Herz in der Tür.',p:0},{n:'Abort mit Kalkgrube',d:'Gemauerte Grube, sauberer und riecht weniger. Etwas seltener krank.',p:35},{n:'Wasserklosett',d:'Mit Spülkasten und Rohr. Deutlich seltener krank.',p:110,req:'schmiede'}];
-function adultYard(p,g,home){const h=g%24;if(!home||!home.yard||!home.yard.length||h<18||h>=21||p.kid||badWx(g))return null;const ys=home.yard.filter(y=>!YARD[y.t].kid&&(y.t!=='sauna'||SEA===0||SEA===3)&&(y.t==='sauna'||SEA!==0));
- if(!ys.length||hsh(p.id,Math.floor(g/24)+5)>.45)return null;return{key:'y'+home.id,tile:home.ent,anim:'chat',roam:ys.map(y=>[y.x+.5,y.y+.75])}}

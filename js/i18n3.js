@@ -1,4 +1,33 @@
-const I18N_C=`Gemütliches Bauernhaus für eine Familie bis 4 Personen.|Cosy farmhouse for a family of up to 4.
+const I18N_C=`Teilstück:|Section:
+Feld gewählt|tile selected
+Felder gewählt|tiles selected
+Tippe weitere Felder dieses Wegs an, um sie hinzuzufügen oder wegzunehmen.|Tap more tiles of this road to add or remove them.
+Ganzen Abschnitt wählen|Select whole section
+Nur einzelne Felder wählen|Select single tiles only
+Nur Felder mit gleichem Ausbau.|Only tiles of the same level.
+Verschieben:|Move:
+Bett im Bild mit dem Finger ziehen.|drag a bed in the picture with your finger.
+Wohnung oben:|Upstairs flat:
+Diese Möbel gehören der zweiten Familie.|This furniture belongs to the second family.
+Entfernen|Remove
+weggegeben|given away
+Biergarten|Beer garden
+im Biergarten|in the beer garden
+Lange Tische unter Kastanien. Im Sommer der beliebteste Treffpunkt, im Winter ist hier kaum etwas los.|Long tables under chestnut trees. The favourite meeting place in summer, hardly anyone comes in winter.
+Im Winter Schlittschuhlaufen bei Laternenlicht, im Sommer ein Badeweiher. Gut für Freundschaften und Paare.|Skating by lantern light in winter, a bathing pond in summer. Good for friendships and couples.
+Ohne Schnee wird mit Holzwagen den Hang hinunter geübt.|Without snow they practise with wooden carts down the slope.
+Im Sommer gleiten die Stöcke auf Holzbohlen.|In summer the stones glide on wooden boards.
+Der Weiher ist zugefroren: Schlittschuhzeit.|The pond is frozen: skating time.
+Sommer: Der Weiher ist ein Badeweiher, abends wird geschwommen.|Summer: the pond is for bathing, people swim in the evening.
+Zu kalt zum Baden, zu warm für Eis. Man trifft sich am Ufer, aber seltener.|Too cold for bathing, too warm for ice. People meet on the shore, but less often.
+In dieser Jahreszeit kommen weniger Leute hierher.|Fewer people come here this time of year.
+Gerade ist hier Hochbetrieb.|It is very busy here right now.
+Gerade ist Winter: Die Tische sind eingeschneit, nur wenige kommen vorbei.|It is winter: the tables are snowed in, only a few people drop by.
+Hochsommer: Abends ist hier das halbe Dorf.|High summer: half the village is here in the evening.
+Bei mildem Wetter sitzen die Leute abends gern draußen.|In mild weather people like to sit outside in the evening.
+Hier entstehen Freundschaften|Friendships form here
+und manchmal Paare|and sometimes couples
+Gemütliches Bauernhaus für eine Familie bis 4 Personen.|Cosy farmhouse for a family of up to 4.
 Herrschaftliches Gutshaus aus Stein für 9 Personen. Lässt sich in zwei Wohnungen teilen.|Grand stone manor for 9 people. Can be split into two flats.
 Stattliches Fachwerkhaus mit zwei Wohnungen für je 4 Personen.|Stately timber-framed house with two flats for 4 people each.
 Oben|Upstairs

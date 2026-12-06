@@ -1,6 +1,95 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`Garderobe|Cloakroom
+const I18N_A=`Unter jeder Familie steht der Betreuungsplan: Wer bleibt an welchem Tag bei den Kindern, wenn kein Kindergarten, keine Schule und keine Gruppe da ist. Antippen zum Ändern. „!“ heißt: Die Person fehlt an dem Tag bei der Arbeit. Gelb: von dir festgelegt. Grau: Kindergarten, Schule oder Gruppe.|Below each family is its care plan: who stays with the children on which day when there is no kindergarten, school or group. Tap to change. “!” means the person misses work that day. Yellow: set by you. Grey: kindergarten, school or group.
+Sonst passt ein Elternteil auf, das an dem Tag frei hat. Arbeiten alle Erwachsenen im Haus, steht im Betreuungsplan fest, wer zu Hause bleibt. Du kannst das bei jeder Familie unten pro Tag selbst wählen. Wer aufpasst, fehlt bei der Arbeit, der Tag zählt aber als Arbeitstag. Ein Tag pro Woche mit den eigenen Kindern ist geschenkt und zählt nicht. Das gilt nicht für die Kindergruppe, die ist mehr Arbeit. Die Kinder gehen immer vor.|Otherwise a parent who has the day off looks after them. If all adults in the house work, the care plan sets who stays at home. You can choose this yourself for each family below, day by day. Whoever looks after the children misses work, but the day counts as a working day. One day a week with their own children is a gift and does not count. This does not apply to the childcare group, which is more work. The children always come first.
+Wer bleibt am|Who stays with the children on
+Automatisch|Automatic
+wer frei hat, sonst steht es fest im Plan|whoever has the day off, otherwise it is fixed in the plan
+arbeitet sonst an diesem Tag, fehlt dann bei der Arbeit|would otherwise work that day, misses work then
+laut Betreuungsplan|according to the care plan
+, fehlt dafür bei der Arbeit|, misses work for it
+die geplante Person ist krank,|the planned person is ill,
+springt ein und fehlt bei der Arbeit|steps in and misses work
+bleibt|stays
+laut Betreuungsplan bei den eigenen Kindern (♥ ein Tag davon zählt nicht als Arbeitstag)|with their own children according to the care plan (♥ one of these days does not count as a working day)
+Kind ♥|Child ♥
+KiGa|Kinderg.
+Von diesem Dorf gibt es noch keinen Spielstand.|There is no saved game for this village yet.
+Welches Dorf möchtest du besuchen?|Which village would you like to visit?
+Dieses Dorf lässt sich nicht öffnen.|This village cannot be opened.
+Beim Besuch kannst du nur schauen.|During a visit you can only look around.
+Zu Besuch bei|Visiting
+Nach Hause|Go home
+Besuchen|Visit
+Gerade keine Verbindung. Du siehst den zuletzt geladenen Stand.|No connection right now. You are seeing the last loaded standings.
+Dein Stand hochgeladen:|Your standing uploaded:
+Rangliste geladen:|Leaderboard loaded:
+noch nie|never
+Mühle, Schmiede, Brauerei, Apotheke und Post arbeiten ohne Ausbildung nur mit halber Kraft, die Arztpraxis gar nicht. Ausbilden kann die Schule, das dauert Wochen. Schneller: Im Gewerbe unter Leute eine Anzeige aufgeben. Der Beruf kommt auf die Liste unter Leute → Warteliste, wer als Nächstes zuzieht, bringt ihn oft mit und fängt gleich an. Die Reihenfolge legst du dort fest.|Mill, smithy, brewery, pharmacy and post office work at only half strength without training, the doctor's practice not at all. The school can train people, which takes weeks. Faster: place an advertisement at the business under People. The trade goes onto the list under People → Waiting list; whoever moves in next often brings it and starts straight away. You set the order there.
+Wer mag, macht bei der Rangliste mit (Menü → Rangliste): Einwohner aller eigenen Dörfer zusammen. Über „Besuchen“ kannst du die Dörfer der anderen ansehen, mit Leuten und Innenräumen. Beim Besuch wird nichts gespeichert und nichts gebaut, „Nach Hause“ bringt dich zurück.|If you like, join the leaderboard (Menu → Leaderboard): the inhabitants of all your villages combined. With “Visit” you can look around the other players' villages, people and interiors included. Nothing is saved or built during a visit; “Go home” takes you back.
+Ausbildung:|Training:
+Rangliste:|Leaderboard:
+Hier arbeitet nur, wer die Ausbildung hat.|Only trained people can work here.
+Ohne Ausbildung arbeitet man hier nur mit halber Kraft.|Without training people work here at half strength.
+Fachkräfte:|Skilled workers:
+Eine Ausbildung an der Schule dauert, schneller geht es mit einer Anzeige: Der Beruf kommt auf die Warteliste, und wer als Nächstes ins Dorf zieht, bringt ihn mit hoher Wahrscheinlichkeit mit.|Training at the school takes time. An advertisement is faster: the trade goes on the waiting list, and whoever moves to the village next will very likely bring it with them.
+Reihenfolge unter Leute → Warteliste.|Order under People → Waiting list.
+Stell sie unten ein.|Hire them below.
+ohne Arbeit:|without work:
+mit dieser Ausbildung|with this training
+Anwerben:|Recruit:
+Alle Stellen sind mit ausgebildeten Leuten besetzt.|All positions are filled with trained people.
+Anzeige aufgegeben:|Advertisement placed:
+gesucht.|wanted.
+und fängt gleich in der|and starts right away at the
+Die gesuchte Stelle ist gerade besetzt, einstellen kannst du im Gewerbe.|The position is filled at the moment, you can hire them at the business.
+Gesuchte Fachkräfte|Wanted skilled workers
+Berufe, für die du eine Anzeige aufgegeben hast. Wer neu ins Dorf zieht, bringt oft einen davon mit, meist einen weiter oben. Sicher ist es nicht: Manche haben keinen davon oder einen weiter unten. Anzeigen gibst du im Gewerbe unter Leute auf.|Trades you have advertised for. Newcomers often bring one of them, usually one higher up the list. It is not certain: some have none of them, or one further down. You place advertisements at the business under People.
+Gerade wird niemand gesucht.|Nobody is being sought right now.
+Zurückziehen|Withdraw
+Anzeige zurückziehen?|Withdraw advertisement?
+Punkte zurück|points back
+Rangliste|Leaderboard
+Möchtest du bei der Rangliste mitmachen? Sie zeigt, wer die meisten Einwohner hat, über alle eigenen Dörfer zusammen, dazu die Zahl der Dörfer. Gespielt wird weiter auch ohne Netz, der neue Stand geht hoch, sobald wieder Netz da ist.|Would you like to join the leaderboard? It shows who has the most inhabitants across all their villages, plus the number of villages. You can keep playing offline; your new standing is uploaded as soon as you are online again.
+Mitmachen|Join
+Nein danke|No thanks
+Dein Name|Your name
+Der Name ist für alle sichtbar, die mitmachen. Kein Passwort nötig. Den Namen kannst du später im Menü ändern.|Your name is visible to everyone who takes part. No password needed. You can change the name later in the menu.
+Der Name braucht mindestens 2 Zeichen.|The name needs at least 2 characters.
+Höchstens 24 Zeichen.|At most 24 characters.
+Bitte einen anderen Namen wählen.|Please choose a different name.
+Du bist bei der Rangliste dabei.|You have joined the leaderboard.
+Mitmachen kannst du später im Menü.|You can join later in the menu.
+Name ändern|Change name
+wartet auf Netz|waiting for connection
+Bei der Rangliste austreten? Dein Eintrag wird gelöscht.|Leave the leaderboard? Your entry will be deleted.
+Die Rangliste ist noch nicht eingerichtet.|The leaderboard has not been set up yet.
+Lädt…|Loading…
+Einwohner aller Dörfer zusammen.|Inhabitants of all villages combined.
+Gerade keine Verbindung. Später noch einmal versuchen.|No connection right now. Please try again later.
+Zurück zur Rangliste|Back to leaderboard
+So sieht das Dorf aus (Bild vom letzten Hochladen).|This is what the village looks like (picture from the last upload).
+Noch kein Bild.|No picture yet.
+Speichern|Save
+Treffpunkte haben eine feste Zahl Plätze. Abends kommen und gehen die Leute, jeder bleibt ein bis zwei Stunden. Ist es voll, warten ein paar vor der Tür, die anderen kommen später oder bleiben zu Hause. Die Kirche hält sonntags mehrere Gottesdienste, wenn einer nicht reicht. Der Dorfplatz fasst mehr, wenn du ihn vergrößerst. Wer bei einem Fest keinen Platz findet, feiert im Sommer auf den Wegen und in den Gärten ringsum, sonst drinnen in Gasthaus und Tanzsaal.|Meeting places have a fixed number of places. In the evening people come and go, each stays one to two hours. When it is full, a few wait at the door and the others come later or stay at home. On Sundays the church holds several services if one is not enough. The village square holds more once you enlarge it. Anyone who finds no room at a festival celebrates on the paths and in the gardens around it in summer, otherwise indoors in the inn and dance hall.
+Nachbarn, Kollegen, Kinder aus einer Gruppe und Leute aus einem Verein freunden sich mit der Zeit an. Freunde gehen abends zusammen aus, machen Spaziergänge, Kinder besuchen sich zum Spielen. Ab und zu gibt jemand ein Fest für den Freundeskreis, dann stehen auch draußen vor dem Haus Gäste. Nach einem Dorffest wird bei Alleinstehenden oft noch weitergefeiert.|Neighbours, colleagues, children from the same group and people from a club become friends over time. Friends go out together in the evening and take walks, and children visit each other to play. Now and then someone throws a party for their circle of friends, and then guests stand outside the house too. After a village festival, single people often keep the party going at home.
+An manchen Tagen zieht der Schäfer mit der Herde durch die Wälder in der Nähe. Hütehunde (bis zu drei) bringen je +5 % Leistung. Ab zwei Hunden bleibt die Herde im Frühling und Sommer auch mal über Nacht draußen.|On some days the shepherd takes the flock through the nearby woods. Sheepdogs (up to three) add +5 % output each. With two or more dogs the flock sometimes stays out overnight in spring and summer.
+Treffpunkte:|Meeting places:
+Freunde:|Friends:
+Schäferei:|Sheep farm:
+An manchen Tagen zieht der Schäfer mit Schafen und Ziegen durch die Wälder in der Nähe. Jeder Hund bringt +5 % Leistung. Ab zwei Hunden bleibt die Herde im Frühling und Sommer auch mal eine Nacht draußen: Die Hunde passen auf, am Morgen holt der Schäfer sie ab.|On some days the shepherd takes the sheep and goats through the nearby woods. Each dog adds +5 % output. With two or more dogs the flock sometimes stays out overnight in spring and summer: the dogs keep watch and the shepherd fetches them in the morning.
+· mit dem zweiten Hund kann die Herde auch nachts draußen bleiben|· with a second dog the flock can also stay out overnight
+Die Herde übernachtet im Wald, die Hunde passen auf.|The flock is spending the night in the woods, the dogs keep watch.
+Die Herde ist mit dem Schäfer unterwegs.|The flock is out with the shepherd.
+Die Herde ist auf der Koppel.|The flock is in the paddock.
+Ein neuer Hütehund für die Schäferei.|A new sheepdog for the sheep farm.
+Hütehunde|Sheepdogs
+Hütehund|Sheepdog
+als Nachbarn|as neighbours
+bei der Arbeit|at work
+in der Gruppe|in their group
+im Verein|at the club
+Garderobe|Cloakroom
 brach Feuer aus. Die freiwillige Feuerwehr war schnell zur Stelle und konnte Schlimmeres verhindern.|a fire broke out. The volunteer fire brigade was quickly on the scene and prevented worse.
 Ein Brand hat|A fire has badly damaged
 schwer beschädigt.|.
@@ -771,63 +860,4 @@ Gewerbe|Trades
 Gibt es später mehrere Dörfer, treten sie hier auch gegeneinander an|Once there are several villages, they compete against each other here too
 Glasperlenlampe|Glass-bead lamp
 Glockengeläut, Hochzeiten und Gemeinschaft|Church bells, weddings and community
-Glück|Happiness
-Glühweinstand|Mulled wine stall
-Grammophon|Gramophone
-Gründerzeit|Gründerzeit
-Gusseisenofen|Cast-iron stove
-Gutshaus|Manor house
-Hackklötze und Holzstapel. Hier üben die Leute für den Holzhack-Wettkampf|Chopping blocks and woodpiles. People practise here for the wood-chopping contest
-Hackplatz|Chopping yard
-Harfe|Harp
-Haushaltsbuch|Household ledger
-Herbst|Autumn
-Herrschaftliches Gutshaus aus Stein|Stately stone manor house
-Heute bisher erarbeitet|Earned so far today
-Hier geht keine Brücke: auf beiden Seiten braucht es freies Ufer, höchstens 6 Felder Wasser|No bridge possible here: both sides need free shore, at most 6 tiles of water
-Hier ist schon eine Brücke|There's already a bridge here
-Hier schläft|Sleeping here:
-Hierbleiben|Stay here
-Himmelbett|Four-poster bed
-Hinwandern|Travel there
-Holzbett|Wooden bed
-Holzfällerhütte|Woodcutter's hut
-Holzfällerin|Woodcutter
-Holzfäller|Woodcutter
-Holzhacken|Wood chopping
-Holzkohle aus dem rauchenden Meiler. Braucht Wald|Charcoal from the smoking kiln. Needs forest
-Holzvertäfelung|Wood panelling
-Hufeisen und Werkzeug. Braucht einen Reitweg, mit Köhlerei besser|Horseshoes and tools. Needs a bridle path, better with a charcoal burner
-Hunderte Kerzen, Fackeln und ein großes Feuerwerk|Hundreds of candles, torches and big fireworks
-Höchstens 5 Leute|At most 5 people
-Höchstens einmal pro echtem Tag|At most once per real day
-Hühnerschar|Flock of hens
-Im Bild verschieben, dann|Drag it in the picture, then
-Im Dorf gibt es|The village has
-Imkerei|Apiary
-Imkerin|Beekeeper
-Imker|Beekeeper
-In alle vier Richtungen gibt es schon Nachbardörfer|There are already neighbouring villages in all four directions
-Ins Dorf|To the village
-Instandhaltung der Gebäude: −|Building upkeep: −
-Jahre alt, lebt noch etwa|years old, will live about
-Jahre alt|years old
-Jahren. Üben macht auch ein wenig zufriedener|. Practising also makes people a little happier
-Jahrmarkt|Fair
-Je länger es geschlossen ist, desto teurer wird es|The longer it stays closed, the more expensive it gets
-Jede Person bekommt beim Einzug einen Strohsack. Bessere Betten schenken jede Nacht etwas Zufriedenheit. Ehepaare können zwei Betten zu einem Ehebett zusammenstellen. Tippe ein Bett im Bild an oder nutze die Liste|Everyone gets a straw mattress when moving in. Better beds give a little happiness every night. Married couples can push two beds together into a marriage bed. Tap a bed in the picture or use the list
-Jede Stufe bringt +2 % Leistung|Each level adds +2 % output
-Jedes Gewerbe braucht eine Mindestzahl an Leuten. Mit weniger steht es still, nach vier Wochen schließt es und beginnt zu verfallen. Manche Gewerbe brauchen andere Gewerbe im Dorf, bevor du sie bauen kannst|Every trade needs a minimum number of people. With fewer it stands still; after four weeks it closes and starts to decay. Some trades need other trades in the village before you can build them
-Jedes davon gibt es einmal im Jahr, nur in seinen Wochen|Each happens once a year, only in its weeks
-Jemand anderes wählen …|Choose someone else …
-Jemanden einstellen|Hire someone
-Jemanden in den Rat holen …|Add someone to the council …
-Jemanden wählen …|Choose someone …
-Jemanden zum Training holen …|Add someone to training …
-Jugendstil|Art Nouveau
-Kachelofen|Tiled stove
-Kaffee, Salz und Petroleum. Je mehr Gewerbe im Dorf, desto besser|Coffee, salt and paraffin. The more trades in the village, the better
-Kannen|cans
-Kanonenofen|Pot-belly stove
-Karogardinen|Checked curtains
-Kate|Cottage`;
+Glück|Happiness`;

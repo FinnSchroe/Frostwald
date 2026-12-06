@@ -13,7 +13,7 @@ const s2w=(sx,sy)=>[(sx-W/2)/zoom+cam.x,(sy-H/2)/zoom+cam.y];
 const w2s=(wx,wy)=>[(wx-cam.x)*zoom+W/2,(wy-cam.y)*zoom+H/2];
 const w2t=(wx,wy)=>{wx*=MIRV;return[Math.floor((wx/HW+wy/HH)/2),Math.floor((wy/HH-wx/HW)/2)]};
 function weather(g){const nk=Math.floor((g-12)/24),blk=Math.floor(g/3);const sn=hsh(blk,5)<.3?1:0,sn2=hsh(blk+1,5)<.3?1:0,fr=(g/3)%1,pr=sn*(1-sm(.8,1,fr))+sn2*sm(.8,1,fr),sea=seasonOf(weekAbs(g));
- const st=SNOWV>.5&&sn&&hsh(blk,9)<.08?pr:0;return{aur:hsh(nk,77)<[.85,.3,0,.55][sea]?(.6+.4*hsh(nk,78))*(1-.7*(SNOWV>.5?pr:0)):0,snow:SNOWV>.5?pr:0,storm:st,rain:SNOWV<=.5&&sea!==2?pr*.8:sea===2?pr*.3:0}}
+ const st=SNOWV>.5&&sn&&hsh(blk,9)<.08?pr:0;return{aur:hsh(nk,77)<[.3,.08,0,.16][sea]?(.65+.35*hsh(nk,78))*aurEnv(nk,g)*(1-.7*(SNOWV>.5?pr:0)):0,snow:SNOWV>.5?pr:0,storm:st,rain:SNOWV<=.5&&sea!==2?pr*.8:sea===2?pr*.3:0}}
 function occupied(b){for(const p of S.p){const a=A.get(p.id);if(a&&a.hide&&!a.path.length&&(a.key==='h'+b.id||a.key==='w'+b.id||a.key==='m'+b.id||a.key==='s'&&b.type==='schule'))return true}return false}
 function litOf(b,h,n){const k=DB(b).kind;if(n<.02||b.dec)return 0;if(k==='deco'||k==='meet'&&(DB(b).plaza||b.type==='eislauf'))return n;
  if((b.type==='tanzsaal'||b.type==='gasthaus'||b.type==='kirche'||b.type==='biergarten'&&SEA!==0)&&h>16&&h<23)return n;if(k==='work'&&workers(b).length&&h>=7&&h<17.5)return n;return occupied(b)?n:0}
@@ -21,16 +21,29 @@ function emitSmoke(pt){if(Math.random()<FDT*3)parts.push({x:pt[0],y:pt[1],vx:5+M
 function drawSky(n,h,t,wx){const dusk=Math.max(0,1-Math.abs(h-16.6)/1.2)+Math.max(0,1-Math.abs(h-7.8)/1),gr=ctx.createLinearGradient(0,0,0,H);
  gr.addColorStop(0,mix('#93b8e0','#060d24',n));gr.addColorStop(1,mix(mix('#e6eef7','#f2b39a',Math.min(1,dusk)*.75),'#1b2b52',n));ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
  if(n>.25){for(const s of STARS){ctx.fillStyle=`rgba(255,255,255,${(n-.25)*(.6+.4*Math.sin(t*1.5+s[3]))})`;ctx.fillRect(s[0]*W,s[1]*H,s[2],s[2])}}
- if(wx.aur*n>.02)aurora(wx.aur*n,t)}
-// Polarlichter: Vorhänge mit Parallaxe (wandern beim Verschieben langsam mit, wie ferner Himmel)
-const AURC=[[[90,255,170],[40,220,255],[200,120,255]],[[255,90,170],[170,90,255],[90,255,190]],[[120,255,140],[255,220,120],[60,200,255]]];
-function aurora(a,t){ctx.save();ctx.globalCompositeOperation='lighter';const px=-cam.x*zoom*.12,py=Math.max(-H*.06,Math.min(H*.06,-cam.y*zoom*.02));
- for(let k=0;k<3;k++){const C=AURC[k],base=H*(.13+k*.07)+py,amp=H*.05,hh=H*(.24-k*.04),ph=t*.1+k*1.7,yOf=x=>base+Math.sin((x-px)*.004+ph)*amp+Math.sin((x-px)*.011-ph*1.3)*amp*.4,rgb=(c,al)=>`rgba(${c[0]},${c[1]},${c[2]},${al})`;
-  const g=ctx.createLinearGradient(0,base-amp,0,base+hh);g.addColorStop(0,rgb(C[2],.16*a));g.addColorStop(.22,rgb(C[0],.34*a));g.addColorStop(.6,rgb(C[1],.16*a));g.addColorStop(1,rgb(C[1],0));
-  ctx.fillStyle=g;ctx.beginPath();for(let x=0;x<=W+20;x+=20){const y=yOf(x);x?ctx.lineTo(x,y):ctx.moveTo(x,y)}
-  for(let x=W+20;x>=0;x-=20)ctx.lineTo(x,base+hh+Math.sin((x-px)*.004+ph)*amp+Math.sin((x-px)*.02+ph)*amp*.6);ctx.closePath();ctx.fill();
-  const off=((px%(9+k*3))+(9+k*3))%(9+k*3);for(let x=off+(k*13)%17;x<W;x+=9+k*3){const wx0=x-px,f=.5+.5*Math.sin(wx0*.05+t*(.6+k*.2)+k),y0=yOf(x);if(f<.35)continue;const r=ctx.createLinearGradient(0,y0,0,y0+hh*.9);const cc=(Math.floor(wx0/60)+k)%3===0?C[2]:C[0];r.addColorStop(0,rgb(cc,.16*a*f));r.addColorStop(1,rgb(C[1],0));ctx.fillStyle=r;ctx.fillRect(x,y0-2,2+k,hh*.9)}}
+ }
+// Polarlichter: einzelne lange Bänder, fest über Orten der Karte. Sie ziehen in der Nacht langsam von links nach rechts,
+// mal weiter vorne, mal weiter hinten. Nur in manchen Nächten, mit ein oder zwei Höhepunkten.
+const AURC=[[[60,255,130],[40,210,230],[170,100,255]],[[255,80,170],[150,90,255],[80,255,180]],[[110,255,120],[255,210,110],[60,190,255]]];
+function aurEnv(nk,g){const hn=((g-12)%24+24)%24,gs=(c,w)=>Math.exp(-((hn-c)*(hn-c))/(2*w*w));const p1=8+hsh(nk,79)*6.5;let e=gs(p1,1.4);if(hsh(nk,80)<.55)e=Math.max(e,.85*gs(7+hsh(nk,81)*9,1.1));return e<.04?0:e}
+let AOC=null;
+function aurora(a,t){if(a<.02)return;const g=gNow(),nk=Math.floor((g-12)/24),hn=((g-12)%24+24)%24,pk=Math.min(1,a/.75);
+ const cs=[W2(GX0,GY0),W2(GX0+GW,GY0),W2(GX0,GY0+GH),W2(GX0+GW,GY0+GH)],xL=Math.min(...cs.map(c=>c[0])),xR=Math.max(...cs.map(c=>c[0])),yT=Math.min(...cs.map(c=>c[1])),yB=Math.max(...cs.map(c=>c[1])),MW=xR-xL;
+ if(!AOC){AOC=document.createElement('canvas');AOC.width=384;AOC.height=150}const oc=AOC,o=oc.getContext('2d'),OW=oc.width,OH=oc.height,rgb=(c,al)=>`rgba(${c[0]},${c[1]},${c[2]},${al})`;
+ const nb=1+(hsh(nk,82)<.5?1:0)+(hsh(nk,83)<.15?1:0);ctx.save();ctx.setTransform(zoom*DPR,0,0,zoom*DPR,(W/2-cam.x*zoom)*DPR,(H/2-cam.y*zoom)*DPR);ctx.globalCompositeOperation='lighter';
+ for(let k=0;k<nb;k++){const d=(hsh(nk,90+k)*.8+k*.37)%1,yg=yT+(yB-yT)*(.12+.72*d),Lw=MW*(.32+.22*hsh(nk,93+k)),hh=(380+170*hsh(nk,96+k))*(.8+.35*d),st=5+hsh(nk,99+k)*3,du=9+hsh(nk,102+k)*4;
+  const fr=clamp((hn-st)/du,0,1),cx=xL-Lw*.45+(MW+Lw*.9)*fr,ia=a*(.65+.35*hsh(nk,105+k)),C=AURC[(q=>q<.6?0:q<.85?2:1)(hsh(nk,108+k))];if(ia<.03)continue;
+  const x0=cx-Lw/2,y0=yg-hh*1.15;if(!vis2(x0,y0,Lw,hh*1.4))continue;
+  o.globalCompositeOperation='source-over';o.clearRect(0,0,OW,OH);const ph=t*.1+k*2.1,yb=x=>OH*.78+Math.sin(x*.034+ph)*OH*.13+Math.sin(x*.083-ph*1.5)*OH*.05;
+  const gr=o.createLinearGradient(0,0,0,OH);gr.addColorStop(0,rgb(C[2],0));gr.addColorStop(.4,rgb(C[2],.16+.22*pk));gr.addColorStop(.68,rgb(C[1],.3+.3*pk));gr.addColorStop(.86,rgb(C[0],.7+.3*pk));gr.addColorStop(.95,rgb(C[0],.9));
+  o.fillStyle=gr;o.beginPath();o.moveTo(0,0);for(let x=0;x<=OW;x+=6)o.lineTo(x,yb(x));o.lineTo(OW,0);o.closePath();o.fill();
+  o.strokeStyle=rgb(pk>.75?[255,120,200]:C[0],.25+.3*pk);o.lineWidth=4;o.beginPath();for(let x=0;x<=OW;x+=6){const y=yb(x)+2;x?o.lineTo(x,y):o.moveTo(x,y)}o.stroke();
+  for(let x=(k*7)%9;x<OW;x+=4){const f=.5+.5*Math.sin(x*.11+t*(.7+k*.2)+k)*Math.sin(x*.023-t*.3),y=yb(x);if(f<.45)continue;const r=o.createLinearGradient(0,y-OH*.8,0,y);r.addColorStop(0,rgb(C[2],0));r.addColorStop(.7,rgb(C[1],.25*f));r.addColorStop(1,rgb(C[0],.55*f*(.6+.4*pk)));o.fillStyle=r;o.fillRect(x,y-OH*.8,2,OH*.8)}
+  o.globalCompositeOperation='destination-in';const m=o.createLinearGradient(0,0,OW,0);for(let j=0;j<=8;j++){const u=j/8,tp=Math.sin(Math.PI*u),pt=.55+.45*Math.sin(u*9+hsh(nk,111+k)*6+t*.05);m.addColorStop(u,`rgba(0,0,0,${Math.max(0,tp*pt)})`)}o.fillStyle=m;o.fillRect(0,0,OW,OH);
+  ctx.globalAlpha=Math.min(1,ia*1.35);ctx.drawImage(oc,x0,y0,Lw,hh);
+  const gl=ctx.createRadialGradient(cx,yg,0,cx,yg,Lw*.5);gl.addColorStop(0,rgb(C[0],.11*ia));gl.addColorStop(1,rgb(C[0],0));ctx.fillStyle=gl;ctx.save();ctx.translate(cx,yg);ctx.scale(1,.32);ctx.translate(-cx,-yg);ctx.fillRect(cx-Lw*.5,yg-Lw*.5,Lw,Lw);ctx.restore()}
  ctx.restore()}
+function vis2(x,y,w,h){const sx=(x-cam.x)*zoom+W/2,sy=(y-cam.y)*zoom+H/2;return sx<W&&sx+w*zoom>0&&sy<H&&sy+h*zoom>0}
 // Schnee und Regen hängen an der Karte: Flocken wandern beim Verschieben mit und wachsen beim Zoomen
 const WXP=420;
 function weatherFX(wx,t){const wx0=cam.x-W/2/zoom,wy0=cam.y-H/2/zoom,wx1=cam.x+W/2/zoom,wy1=cam.y+H/2/zoom,cx0=Math.floor(wx0/WXP),cx1=Math.floor(wx1/WXP),cy0=Math.floor(wy0/WXP),cy1=Math.floor(wy1/WXP),cells=(cx1-cx0+1)*(cy1-cy0+1);
@@ -141,7 +154,7 @@ function render(t){
  ctx.setTransform(DPR,0,0,DPR,0,0);
  const dusk=Math.max(0,1-Math.abs(h-16.6)/1.2)+Math.max(0,1-Math.abs(h-7.8)/1);if(dusk>0){ctx.fillStyle=`rgba(255,140,100,${.12*Math.min(1,dusk)})`;ctx.fillRect(0,0,W,H)}
  if(n>0){ctx.fillStyle=`rgba(14,22,62,${.6*n})`;ctx.fillRect(0,0,W,H)}
- if(wx.aur*n>.05){ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(40,180,120,${.07*wx.aur*n})`;ctx.fillRect(0,0,W,H);ctx.globalCompositeOperation='source-over';aurora(wx.aur*n*.75,t)}
+ if(wx.aur*n>.03)aurora(wx.aur*n,t);
  WT();
  if(n>.02){ctx.globalCompositeOperation='lighter';
   for(const[x,y,r,s,col]of L){const gr=ctx.createRadialGradient(x,y,0,x,y,r),cc=col?hex(col):[255,175,90];gr.addColorStop(0,`rgba(${cc[0]},${cc[1]},${cc[2]},${Math.min(.38,(r<30?.22:.32)*s)})`);gr.addColorStop(1,`rgba(${cc[0]},${cc[1]},${cc[2]},0)`);ctx.fillStyle=gr;ctx.fillRect(x-r,y-r,r*2,r*2)}

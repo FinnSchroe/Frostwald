@@ -1,4 +1,63 @@
-const I18N_B=`Kaufen|Buy
+const I18N_B=`Glühweinstand|Mulled wine stall
+Grammophon|Gramophone
+Gründerzeit|Gründerzeit
+Gusseisenofen|Cast-iron stove
+Gutshaus|Manor house
+Hackklötze und Holzstapel. Hier üben die Leute für den Holzhack-Wettkampf|Chopping blocks and woodpiles. People practise here for the wood-chopping contest
+Hackplatz|Chopping yard
+Harfe|Harp
+Haushaltsbuch|Household ledger
+Herbst|Autumn
+Herrschaftliches Gutshaus aus Stein|Stately stone manor house
+Heute bisher erarbeitet|Earned so far today
+Hier geht keine Brücke: auf beiden Seiten braucht es freies Ufer, höchstens 6 Felder Wasser|No bridge possible here: both sides need free shore, at most 6 tiles of water
+Hier ist schon eine Brücke|There's already a bridge here
+Hier schläft|Sleeping here:
+Hierbleiben|Stay here
+Himmelbett|Four-poster bed
+Hinwandern|Travel there
+Holzbett|Wooden bed
+Holzfällerhütte|Woodcutter's hut
+Holzfällerin|Woodcutter
+Holzfäller|Woodcutter
+Holzhacken|Wood chopping
+Holzkohle aus dem rauchenden Meiler. Braucht Wald|Charcoal from the smoking kiln. Needs forest
+Holzvertäfelung|Wood panelling
+Hufeisen und Werkzeug. Braucht einen Reitweg, mit Köhlerei besser|Horseshoes and tools. Needs a bridle path, better with a charcoal burner
+Hunderte Kerzen, Fackeln und ein großes Feuerwerk|Hundreds of candles, torches and big fireworks
+Höchstens 5 Leute|At most 5 people
+Höchstens einmal pro echtem Tag|At most once per real day
+Hühnerschar|Flock of hens
+Im Bild verschieben, dann|Drag it in the picture, then
+Im Dorf gibt es|The village has
+Imkerei|Apiary
+Imkerin|Beekeeper
+Imker|Beekeeper
+In alle vier Richtungen gibt es schon Nachbardörfer|There are already neighbouring villages in all four directions
+Ins Dorf|To the village
+Instandhaltung der Gebäude: −|Building upkeep: −
+Jahre alt, lebt noch etwa|years old, will live about
+Jahre alt|years old
+Jahren. Üben macht auch ein wenig zufriedener|. Practising also makes people a little happier
+Jahrmarkt|Fair
+Je länger es geschlossen ist, desto teurer wird es|The longer it stays closed, the more expensive it gets
+Jede Person bekommt beim Einzug einen Strohsack. Bessere Betten schenken jede Nacht etwas Zufriedenheit. Ehepaare können zwei Betten zu einem Ehebett zusammenstellen. Tippe ein Bett im Bild an oder nutze die Liste|Everyone gets a straw mattress when moving in. Better beds give a little happiness every night. Married couples can push two beds together into a marriage bed. Tap a bed in the picture or use the list
+Jede Stufe bringt +2 % Leistung|Each level adds +2 % output
+Jedes Gewerbe braucht eine Mindestzahl an Leuten. Mit weniger steht es still, nach vier Wochen schließt es und beginnt zu verfallen. Manche Gewerbe brauchen andere Gewerbe im Dorf, bevor du sie bauen kannst|Every trade needs a minimum number of people. With fewer it stands still; after four weeks it closes and starts to decay. Some trades need other trades in the village before you can build them
+Jedes davon gibt es einmal im Jahr, nur in seinen Wochen|Each happens once a year, only in its weeks
+Jemand anderes wählen …|Choose someone else …
+Jemanden einstellen|Hire someone
+Jemanden in den Rat holen …|Add someone to the council …
+Jemanden wählen …|Choose someone …
+Jemanden zum Training holen …|Add someone to training …
+Jugendstil|Art Nouveau
+Kachelofen|Tiled stove
+Kaffee, Salz und Petroleum. Je mehr Gewerbe im Dorf, desto besser|Coffee, salt and paraffin. The more trades in the village, the better
+Kannen|cans
+Kanonenofen|Pot-belly stove
+Karogardinen|Checked curtains
+Kate|Cottage
+Kaufen|Buy
 Kein Platz mehr. Eine Koppel in der Nähe schafft Platz|No more room. A paddock nearby makes room
 Kein Weg ins Dorf möglich. Vielleicht fehlt eine Brücke|No path to the village possible. Maybe a bridge is missing
 Keine Punkte mehr zum Roden|No points left for clearing
@@ -799,33 +858,4 @@ Alle Dörfer und Fortschritte werden gelöscht.|All villages and progress will b
 Das lässt sich nicht rückgängig machen.|This cannot be undone.
 Tipp: Vorher exportieren, dann kannst du dein Dorf später wieder laden.|Tip: export first, then you can load your village again later.
 Erst exportieren|Export first
-Ja, neu anfangen|Yes, start over
-Teilstück:|Section:
-Feld gewählt|tile selected
-Felder gewählt|tiles selected
-Tippe weitere Felder dieses Wegs an, um sie hinzuzufügen oder wegzunehmen.|Tap more tiles of this road to add or remove them.
-Ganzen Abschnitt wählen|Select whole section
-Nur einzelne Felder wählen|Select single tiles only
-Nur Felder mit gleichem Ausbau.|Only tiles of the same level.
-Verschieben:|Move:
-Bett im Bild mit dem Finger ziehen.|drag a bed in the picture with your finger.
-Wohnung oben:|Upstairs flat:
-Diese Möbel gehören der zweiten Familie.|This furniture belongs to the second family.
-Entfernen|Remove
-weggegeben|given away
-Biergarten|Beer garden
-im Biergarten|in the beer garden
-Lange Tische unter Kastanien. Im Sommer der beliebteste Treffpunkt, im Winter ist hier kaum etwas los.|Long tables under chestnut trees. The favourite meeting place in summer, hardly anyone comes in winter.
-Im Winter Schlittschuhlaufen bei Laternenlicht, im Sommer ein Badeweiher. Gut für Freundschaften und Paare.|Skating by lantern light in winter, a bathing pond in summer. Good for friendships and couples.
-Ohne Schnee wird mit Holzwagen den Hang hinunter geübt.|Without snow they practise with wooden carts down the slope.
-Im Sommer gleiten die Stöcke auf Holzbohlen.|In summer the stones glide on wooden boards.
-Der Weiher ist zugefroren: Schlittschuhzeit.|The pond is frozen: skating time.
-Sommer: Der Weiher ist ein Badeweiher, abends wird geschwommen.|Summer: the pond is for bathing, people swim in the evening.
-Zu kalt zum Baden, zu warm für Eis. Man trifft sich am Ufer, aber seltener.|Too cold for bathing, too warm for ice. People meet on the shore, but less often.
-In dieser Jahreszeit kommen weniger Leute hierher.|Fewer people come here this time of year.
-Gerade ist hier Hochbetrieb.|It is very busy here right now.
-Gerade ist Winter: Die Tische sind eingeschneit, nur wenige kommen vorbei.|It is winter: the tables are snowed in, only a few people drop by.
-Hochsommer: Abends ist hier das halbe Dorf.|High summer: half the village is here in the evening.
-Bei mildem Wetter sitzen die Leute abends gern draußen.|In mild weather people like to sit outside in the evening.
-Hier entstehen Freundschaften|Friendships form here
-und manchmal Paare|and sometimes couples`;
+Ja, neu anfangen|Yes, start over`;

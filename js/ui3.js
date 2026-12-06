@@ -1,3 +1,8 @@
+function sideChange(e){const gs=e.target.closest('[data-gov]');if(gs){const v=+gs.value;if(!v)return;if(gs.dataset.gov==='m'){S.mayor=v;S.council=S.council.filter(id=>id!==v);const p=S.p.find(q=>q.id===v);news(`${pName(p)} ist jetzt ${p.sex==='f'?'Bürgermeisterin':'Bürgermeister'}.`);toast(`${pName(p)} führt jetzt das Dorf.`)}
+  else if(S.council.length<councilMax()&&v!==S.mayor){S.council.push(v);const p=S.p.find(q=>q.id===v);news(`${pName(p)} sitzt jetzt im Gemeinderat.`)}rerender();save();return}
+ if(lateChange(e))return;
+ const s=e.target.closest('[data-job]');if(!s)return;const p=S.p.find(q=>q.id===+s.dataset.job),v=s.value?+s.value:null;
+ if(v){const b=byId(v);if(workers(b).length>=slotsOf(b)&&p.job!==v){toast('Dort ist kein Platz mehr frei.');return}}p.job=v;if(v&&!p.days)p.days=4;if(v&&isTeen(p))p.wd=[0,0,0,0,0,1,0];if(v)setFounder(byId(v),p);save();rerender()}
 function openCard(p){if(p.from){toast(`${p.first} ${p.sur} · ${tr('Gast aus')} ${p.from}`);return}cardP=p.id;$('pc').hidden=false;renderCard()}
 function closeCard(){cardP=null;$('pc').hidden=true}
 $('pcX').onclick=closeCard;

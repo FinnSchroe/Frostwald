@@ -1,3 +1,8 @@
+function curtains(c,R,u,s,W0,W1,Z0,Z1){const col={G:'#c84a3a',B:'#f6f2ea',M:'#d8c8a0',H:'#7a1f2e',E:'#7a9a6a'}[s];
+ for(const[a,b2]of[[W0-.35,W0+.12],[W1-.12,W1+.35]]){pf(c,[R(a,0,Z1+.3),R(b2,0,Z1+.3),R(b2-.05,0,Z0-.4),R(a+.05,0,Z0-.4)],col);for(let k=1;k<3;k++){const x=a+(b2-a)*k/3;ln(c,R(x,0,Z1+.3),R(x,0,Z0-.4),'rgba(0,0,0,.15)',LW*.6)}}
+ if(s==='G'){for(let z=Z0;z<Z1;z+=.2)ln(c,R(W0-.35,0,z),R(W0+.12,0,z),'rgba(255,255,255,.5)',LW*.5)}
+ if(s==='H'){pf(c,[R(W0-.4,0,Z1+.45),R(W1+.4,0,Z1+.45),R(W1+.4,0,Z1+.2),R(W0-.4,0,Z1+.2)],col);el(c,...R(W0-.1,0,Z0+.5),u*.08,u*.08,'#e8c86a')}
+ ln(c,R(W0-.45,0,Z1+.32),R(W1+.45,0,Z1+.32),'#5a3424',LW*1.6)}
 function chandelier(c,R,u,t,n,L,x,y){const top=R(x,y,RZ),p=R(x,y,2.45);ln(c,top,p,OUT,LW);c.beginPath();c.ellipse(p[0],p[1],u*.55,u*.2,0,0,Math.PI);c.fillStyle='#e8c86a';c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke();
  for(let i=0;i<5;i++){const xx=p[0]-u*.45+i*u*.225,yy=p[1]+u*.12;ln(c,[xx,yy-u*.15],[xx,yy],'#e8c86a',LW);el(c,xx,yy-u*.2,u*.05,u*.08,'#fff6d0',false);c.fillStyle=`rgba(200,240,255,${.6+.4*Math.sin(t*3+i)})`;c.fillRect(xx-1,yy+2,2,u*.12);L.push([xx,yy-u*.2,40,1])}}
 function houseItems(c,R,u,b,t,n,add,L,it,opt){it=it||roomItems(b);const pos=opt&&opt.pos||b[IK()[1]]||{},AL=opt&&opt.alias||{};
