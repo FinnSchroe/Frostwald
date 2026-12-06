@@ -18,7 +18,7 @@ let icoN=null;
 function updHud(){const g=gNow(),avg=S.p.reduce((s,p)=>s+p.sat,0)/Math.max(1,S.p.length),yw=yWeek(weekAbs(g)),left=13-yw%13;
  $('hPts').textContent=fmtP(S.pts);$('hPop').textContent=pop();$('hSat').textContent=Math.round(avg)+' %';
  $('hMouth').setAttribute('d',avg>=60?'M8 14.5q4 3.5 8 0':avg>=40?'M8 15.5h8':'M8 16.5q4-3.5 8 0');
- $('hTime').textContent=gLabel(g);{const hol=holiOf(doyOf(g));$('hWeek').textContent=LANG==='en'?`${multi()?S.vname+' · ':''}${dateOf(g)}${hol?' · '+tr(hol.n):''} · ${tr(SEASONS[SEA])} · ${tr(stage())} around 1900`:`${multi()?S.vname+' · ':''}${dateOf(g)}${hol?' · '+hol.n:''} · ${SEASONS[SEA]} · ${stage()} um 1900`}
+ $('hTime').textContent=gLabel(g);{const hol=holiOf(doyOf(g));$('hWeek').textContent=LANG==='en'?`${S.vname} · ${dateOf(g)}${hol?' · '+tr(hol.n):''} · ${tr(SEASONS[SEA])} · ${tr(stage())} around 1900`:`${S.vname} · ${dateOf(g)}${hol?' · '+hol.n:''} · ${SEASONS[SEA]} · ${stage()} um 1900`}
  const nt=daylight(g%24)<.5;if(nt!==icoN){icoN=nt;$('hIco').innerHTML=nt?MOON:SUN}}
 // Panels
 function railOn(n){for(const b of document.querySelectorAll('.rb'))b.classList.toggle('on',b.dataset.p===n)}

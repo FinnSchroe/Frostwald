@@ -86,7 +86,7 @@ function careCalc(dow){careSets(dow);const st=new Set(),by=new Map(),prob=[],W=c
   if(gp){for(const k of need)by.set(k.id,{how:'gruppe',p:gp});continue}
   // Fester Betreuungsplan: von Hand gewählt (m) geht vor, sonst passt ein freies Elternteil auf, sonst steht fest im Plan (a), wer zu Hause bleibt
   const pl=icPlan(need[0].fam),mp=pl.m[dow]&&adOk.find(p=>p.id===pl.m[dow]);
-  if(mp){const w=jobDay(mp,dow)&&!st.has(mp.id);if(w){st.add(mp.id);prob.push({h,ai,kids:need,p:mp,dow,man:1})}for(const k of need)by.set(k.id,{how:'plan',p:mp,man:1,w});continue}
+  if(mp){const w=jobDay(mp,dow)&&!st.has(mp.id);if(w)st.add(mp.id);for(const k of need)by.set(k.id,{how:'plan',p:mp,man:1,w});continue}
   const free=adOk.filter(p=>!jobDay(p,dow)||st.has(p.id));
   if(free.length){free.sort((a,b)=>(a.job?1:0)-(b.job?1:0));for(const k of need)by.set(k.id,{how:'eltern',p:free[0]});continue}
   if(adOk.length){let f=pl.a[dow]&&adOk.find(p=>p.id===pl.a[dow]);
@@ -106,7 +106,7 @@ function careTxt(k,dow,short){if(ageFr(k)>=10)return short?'selbstständig':'bra
  if(c.how==='kg')return'Kindergarten';if(c.how==='sc')return'Schule';if(c.how==='nachbarn')return short?'Nachbarn':'Nachbarn (alle krank)';
  const nm=c.p.first;return c.how==='gruppe'?(short?nm:`${nm} (Kindergruppe)`):c.how==='los'?(short?nm+' (!)':`${nm} (die geplante Person ist krank, ${nm} springt ein und fehlt bei der Arbeit)`):c.how==='plan'?(short?nm+(c.w?' (!)':''):`${nm} (laut Betreuungsplan${c.w?', fehlt dafür bei der Arbeit':''})`):nm}
 function careProbs(){const out=[];for(let d=0;d<7;d++)for(const pr of careCalcC(d).prob)out.push(pr);return out}
-function kidProbDays(k){const o=[];for(let d=0;d<7;d++){const c=careCalcC(d).by.get(k.id);if(c&&(c.how==='los'||c.how==='plan'&&c.w))o.push([d,c.p])}return o}
+function kidProbDays(k){const o=[];for(let d=0;d<7;d++){const c=careCalcC(d).by.get(k.id);if(c&&(c.how==='los'||c.how==='plan'&&c.w&&!c.man))o.push([d,c.p])}return o}
 function dutyHome(p,dow){if(dow==null)dow=Math.floor(gNow()/24)%7;const gr=groupOf(p.fam),id=gr&&gr.duty&&gr.duty[dow],d=id&&S.p.find(q=>q.id===id);return d&&!d.sick?byId(d.home):null}
 // Kindergarten und Schule (unter 10) gehen werktags bis 16:30, ältere Schulkinder bis 14 Uhr
 const instEnd=p=>ageFr(p)<10?16.5:14;

@@ -1,4 +1,6 @@
-const I18N_C=`Alle Dörfer und Fortschritte werden gelöscht.|All villages and progress will be deleted.
+const I18N_C=`Neues Spiel|New game
+Neues Spiel?|New game?
+Alle Dörfer und Fortschritte werden gelöscht.|All villages and progress will be deleted.
 Das lässt sich nicht rückgängig machen.|This cannot be undone.
 Tipp: Vorher exportieren, dann kannst du dein Dorf später wieder laden.|Tip: export first, then you can load your village again later.
 Erst exportieren|Export first

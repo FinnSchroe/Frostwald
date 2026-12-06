@@ -1,4 +1,8 @@
-const I18N_B=`Gerade niemand bei der Arbeit|Nobody at work right now
+const I18N_B=`Gerade ist niemand frei|Nobody is free right now
+Gerade keine Leistung|No output right now
+Gerade läuft ein Fest|A festival is running
+Gerade nicht möglich|Not possible right now
+Gerade niemand bei der Arbeit|Nobody at work right now
 Gerade niemand zu Hause|Nobody at home right now
 Geschlossen|Closed
 Gestern|Yesterday
@@ -860,6 +864,4 @@ Auf die Warteliste gesetzt.|Added to the waiting list.
 Die Familie rückt auf der Liste nach vorne.|The family moves up the list.
 Die Briefe sind unterwegs.|The letters are on their way.
 Lager im Dorf:|Village stores:
-Blasse Rohstoffe stellt noch niemand im Dorf her. Fehlt etwas, kaufen die Betriebe am Markttag bei fremden Händlern.|Faded materials are not made in the village yet. If something is missing, businesses buy it from outside traders on market day.
-Neues Spiel|New game
-Neues Spiel?|New game?`;
+Blasse Rohstoffe stellt noch niemand im Dorf her. Fehlt etwas, kaufen die Betriebe am Markttag bei fremden Händlern.|Faded materials are not made in the village yet. If something is missing, businesses buy it from outside traders on market day.`;

@@ -8,7 +8,7 @@ function closeCard(){cardP=null;$('pc').hidden=true}
 $('pcX').onclick=closeCard;
 function renderCard(){const p=S.p.find(q=>q.id===cardP);if(!p){closeCard();return}$('pcA').textContent=p.first[0];$('pcA').style.background=p.look.c;$('pcT').textContent=`${pName(p)}, ${ageOf(p)}`;
  const prev=openP;openP=p.id;let h=`<p>${esc(jobName(p))}${p.job?` · ${nDays(p)} ${nDays(p)===1?'Tag':'Tage'}/Woche`:''}${offName(p)?' · '+offName(p):''}</p><p class="doing"><b>Gerade:</b> <span id="pcDo">${esc(doingOf(p))}</span></p>`+detail(p);openP=prev;
- h+='<div class="row">';if(p.home)h+=`<button class="btn light" data-goto="${p.home}">Zuhause ansehen</button>`;if(p.job)h+=`<button class="btn light" data-goto="${p.job}">Arbeitsplatz ansehen</button>`;h+='</div>';$('pcB').innerHTML=h}
+ if(p.kid&&ageFr(p)<10&&typeof icGridHtml==='function')h+=`<h3>Betreuungsplan</h3><p class="lt">Gilt für alle Kinder unter 10 der Familie. Grau: Kindergarten, Schule oder Kindergruppe. Gelb: fest eingestellt. „!“: fehlt an dem Tag bei der Arbeit.</p>`+icGridHtml(p.fam);h+='<div class="row">';if(p.home)h+=`<button class="btn light" data-goto="${p.home}">Zuhause ansehen</button>`;if(p.job)h+=`<button class="btn light" data-goto="${p.job}">Arbeitsplatz ansehen</button>`;h+='</div>';$('pcB').innerHTML=h}
 $('pcB').addEventListener('click',e=>{sideClick(e,'c');if(e.target.closest('[data-bedup],[data-bedmar]'))$('pc').hidden=true});$('pcB').addEventListener('change',sideChange);
 
 function leutePanel(){$('pT').textContent='Leute';const ad=adults(),jl=ad.filter(p=>!p.job).length;

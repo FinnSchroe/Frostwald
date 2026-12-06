@@ -1,7 +1,13 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`Wenn du jetzt ablehnst, kannst du später jederzeit über den Knopf „Ranking“ mitmachen.|If you decline now, you can still join any time later with the “Ranking” button.
-Der Name ist für alle sichtbar, die mitmachen. Kein Passwort nötig. Ändern kannst du ihn später über den Knopf „Ranking“.|Your name is visible to everyone who takes part. No password needed. You can change it later with the “Ranking” button.
+const I18N_A=`Den Betreuungsplan einer Familie stellst du beim Kind selbst ein: Kind antippen.|A family's care plan is set on the child: tap the child.
+Gilt für alle Kinder unter 10 der Familie. Grau: Kindergarten, Schule oder Kindergruppe. Gelb: fest eingestellt. „!“: fehlt an dem Tag bei der Arbeit.|Applies to all of the family's children under 10. Grey: kindergarten, school or childcare group. Yellow: set by you. “!”: misses work that day.
+Betreuungsplan|Care plan
+Betreuung|Care
+Sonst passt ein Elternteil auf, das an dem Tag frei hat. Arbeiten alle Erwachsenen im Haus, legt der Betreuungsplan fest, wer zu Hause bleibt. Einstellen lässt er sich beim Kind. Wer aufpasst, fehlt bei der Arbeit, der Tag zählt als Arbeitstag. Ausnahme: Ein Tag pro Woche mit den eigenen Kindern zählt nicht. Dienste in der Kindergruppe zählen immer. Die Kinder gehen immer vor.|Otherwise a parent who has the day off looks after them. If all adults in the house work, the care plan sets who stays at home; it is set on the child. Whoever looks after the children misses work, and the day counts as a working day. Exception: one day a week with their own children does not count. Shifts in the childcare group always count. The children always come first.
+Wer mag, macht bei der Rangliste mit (Knopf „Ranking“)|If you like, join the leaderboard (“Ranking” button)
+Wenn du jetzt ablehnst, kannst du später jederzeit über den Knopf „Ranking“ mitmachen.|If you decline now, you can still join any time later with the “Ranking” button.
+Der Name ist für alle sichtbar, die mitmachen. Kein Passwort nötig, ändern lässt er sich jederzeit über „Ranking“.|The name is visible to everyone taking part. No password needed; it can be changed any time via “Ranking”.
 Mitmachen kannst du später über den Knopf „Ranking“.|You can join later with the “Ranking” button.
 Du bist dabei als|You are taking part as
 So heißt dein Dorf|Your village's name
@@ -17,7 +23,7 @@ Unter jeder Familie steht der Betreuungsplan: Wer bleibt an welchem Tag bei den 
 Sonst passt ein Elternteil auf, das an dem Tag frei hat. Arbeiten alle Erwachsenen im Haus, steht im Betreuungsplan fest, wer zu Hause bleibt. Du kannst das bei jeder Familie unten pro Tag selbst wählen. Wer aufpasst, fehlt bei der Arbeit, der Tag zählt aber als Arbeitstag. Ein Tag pro Woche mit den eigenen Kindern ist geschenkt und zählt nicht. Das gilt nicht für die Kindergruppe, die ist mehr Arbeit. Die Kinder gehen immer vor.|Otherwise a parent who has the day off looks after them. If all adults in the house work, the care plan sets who stays at home. You can choose this yourself for each family below, day by day. Whoever looks after the children misses work, but the day counts as a working day. One day a week with their own children is a gift and does not count. This does not apply to the childcare group, which is more work. The children always come first.
 Wer bleibt am|Who stays with the children on
 Automatisch|Automatic
-wer frei hat, sonst steht es fest im Plan|whoever has the day off, otherwise it is fixed in the plan
+wer frei hat, sonst nach Plan|whoever has the day off, otherwise as planned
 arbeitet sonst an diesem Tag, fehlt dann bei der Arbeit|would otherwise work that day, misses work then
 laut Betreuungsplan|according to the care plan
 , fehlt dafür bei der Arbeit|, misses work for it
@@ -39,15 +45,15 @@ Dein Stand hochgeladen:|Your standing uploaded:
 Rangliste geladen:|Leaderboard loaded:
 noch nie|never
 Mühle, Schmiede, Brauerei, Apotheke und Post arbeiten ohne Ausbildung nur mit halber Kraft, die Arztpraxis gar nicht. Ausbilden kann die Schule, das dauert Wochen. Schneller: Im Gewerbe unter Leute eine Anzeige aufgeben. Der Beruf kommt auf die Liste unter Leute → Warteliste, wer als Nächstes zuzieht, bringt ihn oft mit und fängt gleich an. Die Reihenfolge legst du dort fest.|Mill, smithy, brewery, pharmacy and post office work at only half strength without training, the doctor's practice not at all. The school can train people, which takes weeks. Faster: place an advertisement at the business under People. The trade goes onto the list under People → Waiting list; whoever moves in next often brings it and starts straight away. You set the order there.
-Wer mag, macht bei der Rangliste mit (Menü → Rangliste): Einwohner aller eigenen Dörfer zusammen. Über „Besuchen“ kannst du die Dörfer der anderen ansehen, mit Leuten und Innenräumen. Beim Besuch wird nichts gespeichert und nichts gebaut, „Nach Hause“ bringt dich zurück.|If you like, join the leaderboard (Menu → Leaderboard): the inhabitants of all your villages combined. With “Visit” you can look around the other players' villages, people and interiors included. Nothing is saved or built during a visit; “Go home” takes you back.
+Wer mag, macht bei der Rangliste mit (Knopf „Ranking“): Einwohner aller eigenen Dörfer zusammen. Über „Besuchen“ kannst du die Dörfer der anderen ansehen, mit Leuten und Innenräumen. Beim Besuch wird nichts gespeichert und nichts gebaut, „Nach Hause“ bringt dich zurück.|If you like, join the leaderboard (“Ranking” button): the inhabitants of all your villages combined. With “Visit” you can look around the other players' villages, people and interiors included. Nothing is saved or built during a visit; “Go home” takes you back.
 Ausbildung:|Training:
 Rangliste:|Leaderboard:
 Hier arbeitet nur, wer die Ausbildung hat.|Only trained people can work here.
 Ohne Ausbildung arbeitet man hier nur mit halber Kraft.|Without training people work here at half strength.
 Fachkräfte:|Skilled workers:
-Eine Ausbildung an der Schule dauert, schneller geht es mit einer Anzeige: Der Beruf kommt auf die Warteliste, und wer als Nächstes ins Dorf zieht, bringt ihn mit hoher Wahrscheinlichkeit mit.|Training at the school takes time. An advertisement is faster: the trade goes on the waiting list, and whoever moves to the village next will very likely bring it with them.
+Ausbilden an der Schule dauert Wochen. Schneller geht es mit einer Anzeige: Der Beruf kommt auf die Warteliste, Zuzügler bringen ihn dann oft mit.|Training at the school takes weeks. An advertisement is faster: the trade goes on the waiting list, and newcomers often bring it with them.
 Reihenfolge unter Leute → Warteliste.|Order under People → Waiting list.
-Stell sie unten ein.|Hire them below.
+Sie stehen unten zum Einstellen.|They are listed below for hiring.
 ohne Arbeit:|without work:
 mit dieser Ausbildung|with this training
 Anwerben:|Recruit:
@@ -55,15 +61,15 @@ Alle Stellen sind mit ausgebildeten Leuten besetzt.|All positions are filled wit
 Anzeige aufgegeben:|Advertisement placed:
 gesucht.|wanted.
 und fängt gleich in der|and starts right away at the
-Die gesuchte Stelle ist gerade besetzt, einstellen kannst du im Gewerbe.|The position is filled at the moment, you can hire them at the business.
+Die Stelle ist gerade besetzt.|The position is filled at the moment.
 Gesuchte Fachkräfte|Wanted skilled workers
-Berufe, für die du eine Anzeige aufgegeben hast. Wer neu ins Dorf zieht, bringt oft einen davon mit, meist einen weiter oben. Sicher ist es nicht: Manche haben keinen davon oder einen weiter unten. Anzeigen gibst du im Gewerbe unter Leute auf.|Trades you have advertised for. Newcomers often bring one of them, usually one higher up the list. It is not certain: some have none of them, or one further down. You place advertisements at the business under People.
+Ausgeschriebene Berufe. Zuzügler bringen oft einen davon mit, eher einen weiter oben, aber nicht immer. Neue Anzeigen: im Gewerbe unter Leute.|Advertised trades. Newcomers often bring one of them, more likely one near the top, but not always. New advertisements: at the business under People.
 Gerade wird niemand gesucht.|Nobody is being sought right now.
 Zurückziehen|Withdraw
 Anzeige zurückziehen?|Withdraw advertisement?
 Punkte zurück|points back
 Rangliste|Leaderboard
-Möchtest du bei der Rangliste mitmachen? Sie zeigt, wer die meisten Einwohner hat, über alle eigenen Dörfer zusammen, dazu die Zahl der Dörfer. Gespielt wird weiter auch ohne Netz, der neue Stand geht hoch, sobald wieder Netz da ist.|Would you like to join the leaderboard? It shows who has the most inhabitants across all their villages, plus the number of villages. You can keep playing offline; your new standing is uploaded as soon as you are online again.
+Bei der Rangliste mitmachen? Gezählt werden die Einwohner aller deiner Dörfer. Gespielt wird auch ohne Netz weiter, hochgeladen wird, sobald wieder Netz da ist.|Join the leaderboard? It counts the inhabitants of all your villages. You can keep playing offline; uploads happen once you are online again.
 Mitmachen|Join
 Nein danke|No thanks
 Dein Name|Your name
@@ -860,8 +866,4 @@ Geld will also ausgegeben werden|So money wants to be spent
 Gemeinderat|Village council
 Gemeinde|Council
 Gepflasterte Straße für Kutschen und Fuhrwerke|Paved road for coaches and carts
-Gerade ist hier niemand|Nobody is here right now
-Gerade ist niemand frei|Nobody is free right now
-Gerade keine Leistung|No output right now
-Gerade läuft ein Fest|A festival is running
-Gerade nicht möglich|Not possible right now`;
+Gerade ist hier niemand|Nobody is here right now`;
