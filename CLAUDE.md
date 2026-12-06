@@ -60,22 +60,31 @@ Voraussetzung: `pip install playwright --break-system-packages && python3 -m pla
 5. Optional das claude.ai-Artifact aktualisieren.
 
 ## Stand und Verlauf
-Version 5.46 (6. Dezember 2026).
+Version 5.51 (6. Dezember 2026).
 
 Entscheidungen und Regeln, die gelten:
 - **Freizeitgebäude brauchen Personal** (`staff:1` in `data.js`, `staffed(b)` in `core.js`). Ohne Personal: keine Treffen, keine Zufriedenheit. Ältere Bauten bekamen beim Update vier Wochen Schonfrist (`b.sg`). Gasthaus, Hafenschenke, Biergarten, Tanzsaal und Bootsverleih verdienen Geld (`rate`). Die Kirche braucht einen Pfarrer; Küster und Gemeindehelferin arbeiten im Pfarrhaus (+0,15 Glaubenszufriedenheit je Person, höchstens 2).
-- **Wanderer und Kaufleute** (`S.wand`, `boat.js`): nur mit Gasthaus samt Personal, 2 Kammern je Gasthaus. Wahrscheinlichkeit pro Tag: Land 7 %, Steg +7 % (Gästeanleger an der Stegspitze, ganzjährig), Flusshafen mit Gästeschuppen +10 % (nicht im Winter). Kaufmann: Land 20 %, Boot 40 %. Kaufmann zu Gast: verkaufende Gewerbe +15 %, Markttag 70 % statt 40 %. Wege richten sich nach den aktuellen Kartengrenzen (`GX0`, `GW` usw.).
+- **Wanderer und Kaufleute** (`S.wand`, `boat.js`): nur mit Gasthaus samt Personal, 2 Kammern je Gasthaus. Wahrscheinlichkeit pro Tag: Land 7 %, Steg +7 % (Gästeanleger an der Stegspitze, ganzjährig), Flusshafen mit Gästeschuppen +10 % (nicht im Winter). Kaufmann: Land 20 %, Boot 40 %. Kaufmann zu Gast: verkaufende Gewerbe +15 %, Markttag 70 % statt 40 %. Wege richten sich nach den aktuellen Kartengrenzen (`GX0`, `GW` usw.). Wanderer zu Fuß kommen nur von einem Rand, der über Land (Wasser nur per Brücke) mit dem Gasthaus verbunden ist (`landRoute`).
 - **Kindergruppen** höchstens 3 Familien; Familien ohne Bedarf treten von selbst aus (`kgPrune`).
 - **Öffnungszeiten**: Kindergarten und Schule 7 bis 17 Uhr (`KGO`/`KGC` in `plus.js`). Arbeitszeiten je Beruf in `JOBH` (`core.js`). Kinder kommen bei Bedarf mit in den Betrieb (`kj`-Schlüssel); ein Laden ist kurz zu, wenn die einzige Kraft ein Kind bringt oder abholt.
 - **Läden** haben nur offen, solange jemand arbeitet.
+- **Kranke Kinder** (`careCalc` in `more.js`, `sickOn`): bleiben zu Hause, keine Gruppe, kein Kindergarten, keine Schule. Ein Elternteil bleibt bei ihnen (zuerst wer frei hat, sonst wer Gruppendienst hätte, sonst per Los) und fehlt bei der Arbeit. Gruppendienst mit krankem Kind im Haus wird von einem anderen Gruppen-Elternteil übernommen (`gEff`), die Gruppe trifft sich dann dort; wer einspringt, fehlt ebenfalls bei der Arbeit.
+- **Besuch** nur, wenn die besuchte Person zu Hause ist: Besuchsziele tragen `host:[ids]` (Freund, Gastgeber, Geburtstagskind, Gruppen-Aufsicht), `hostHome`/`atHouse` in `boat.js` prüfen das. Ohne `host` reicht jemand aus dem Haushalt.
+- **Kindergruppe-Zeiten** (`grpWins` in `more.js`): Jedes Kind ist in der Gruppe, solange seine eigenen Eltern arbeiten (`jobHrs` ± 0,35 h, Rahmen 5:30 bis 19:30, ohne arbeitende Eltern 8 bis 16:30). Die Aufsicht hat Dienst, solange noch ein Kind da ist. Im Dunkeln oder bei Unwetter drinnen.
+- Frühe Arbeitsbeginne (Bäcker) gehen auch vor Sonnenaufgang zur Arbeit (`targetOf` in `core.js`).
 - **Unwetter** (`harshWx`): Schneesturm und Starkregen treiben alle ins Haus, Außenbetriebe −25 %.
-- **Freunde**: Maximum je Person `frCap` (Schnitt 4; 15 % Eigenbrötler mit 1 bis 2, 15 % Gesellige mit 6 bis 7), immer beidseitig.
+- **Freunde**: Maximum je Person `frCap` (Schnitt 4; 15 % Eigenbrötler mit 1 bis 2, 15 % Gesellige mit 6 bis 7), immer beidseitig. Nur Gleichaltrige (`frAgeOK`): Kinder höchstens 2 Jahre auseinander, unter 5 höchstens 1; Erwachsene (ab 18) nur mit Erwachsenen.
+- **Laune-Tab** (nicht Beruf-Tab, der ist voll): Arbeitskraft durch die Laune, Punkte pro Arbeitstag höchstens (volle Zufriedenheit, sonst alles wie jetzt, nach Essen), jetzt und in zwei Wochen (`satIn2W`, gleiche Formel wie der Tageslauf über `satDelta`).
+- **Pfad umlegen**: `reconnect` sucht vom abgeschnittenen Wegstück aus die Verbindung mit den wenigsten neuen Feldern.
 - **Erste Häuser**: die ersten zwei selbst gebauten sofort bezogen, das dritte binnen 3, das vierte binnen 7 Tagen.
 - **Bauen auf Pfaden**: Ersatzpfad nur, wenn sonst Gebäude abgeschnitten wären; neuer und abgerissener Pfad kosten wie im Gelände-Werkzeug.
 
 - **Feiertage** (`HOLI` in `more.js`, Szenen in `boat.js` unter „Feiertage im Dorf“): arbeitsfrei außer `HOLWORK` (Bäcker, Wirte, Kirche, Arzt, Tiere, Freizeitpersonal); Kindergarten und Schule zu. Maibaum (ganzer Mai), Tanz am 1. Mai, Johannisfeuer, Laternenumzug an Martini, Ostereiersuche, Erntedankfest, Raketen an Neujahr, Weihnachten zu Hause (Kochen, Kirche, Bescherung, Baum und Geschenke in der Stube, Gänsebraten). Bei schlechtem Wetter fällt das Draußen aus.
 - **Geburtstage**: alle feiern (`S.parties`); teilen sich Geburtstagskinder mindestens die Hälfte der Freunde des kleineren Kreises (mindestens einen), feiern sie zusammen. Wimpelkette am Haus, Kuchen drinnen.
-- **Nordlicht** hängt im Bildschirm am Himmel (leichte Parallaxe), nicht mehr an der Karte.
+- **Nordlicht**: fest auf der Karte verankert (Finn will nicht, dass es mit der Kamera mitwandert), Größe begrenzt (höchstens etwa 560 × 300 Weltpixel), Mindeststärke, damit es immer als Nordlicht erkennbar ist. Ein Band zieht sich über die ganze Kartenbreite von links nach rechts (Finn: „Achse in Gänze nutzen“); wie hoch über der Karte es hängt, wechselt von Nacht zu Nacht. Nicht jede Nacht (Winter etwa jede vierte).
+- **Tutorial auf kleinen Bildschirmen** (`tutLayout` in `tut.js`): Bei Zielen auf der Karte steht die Blase quer an der rechten Seite, hochkant oben oder unten, und die Karte wird so verschoben, dass das Ziel frei liegt. Eine schmal gemachte Blase bleibt für den Schritt schmal (sonst Flackern). Tests auch bei 640×300 und 320×568 laufen lassen.
+- **Dinge, die von selbst in Wohnungen auftauchen** (Weihnachtsbaum, Geschenke): Platz über `roomFreeSpot` in `room.js` suchen, nie auf Möbel, Betten oder vor die Tür (Teppich ist erlaubt); der Kuchen nur, wenn ein Tisch da ist.
 - **Personal draußen** (`STAFFOUT` in `boat.js`): Biergarten bedient, Bootsverleih an den Liegeplätzen, Spielplatz, Übungsplätze pflegen.
 - Betreuung nach Plan zählt auch bei Eltern ohne Arbeitsstelle als Arbeitstag (`loadOf` in `ui.js`, `icWork` im Tageslauf).
+Vorgemerkt (Finn will es später): **Push-Benachrichtigungen.** Plan: Beim Schließen rechnet das Spiel die nächsten wichtigen Zeitpunkte aus (erste volle Kasse, erwartete Familie eingezogen, Gebäude verfällt in einem Tag, Gewerbe steht still, Kaufmann da, Kind geboren, morgen Kinder ohne Aufsicht) und legt sie in Supabase ab; ein Zeitplan (pg_cron) schickt fällige Nachrichten per Web Push (VAPID, Edge Function). Gegen Spam: höchstens eine Nachricht alle paar Stunden, keine zwischen 22 und 8 Uhr, jede Art nur einmal bis zum nächsten Öffnen. iPhone nur als Home-Bildschirm-App.
 Neue Wünsche und Entscheidungen bitte hier unten kurz ergänzen, damit der nächste Chat Bescheid weiß.

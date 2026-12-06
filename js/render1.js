@@ -13,7 +13,7 @@ const s2w=(sx,sy)=>[(sx-W/2)/zoom+cam.x,(sy-H/2)/zoom+cam.y];
 const w2s=(wx,wy)=>[(wx-cam.x)*zoom+W/2,(wy-cam.y)*zoom+H/2];
 const w2t=(wx,wy)=>{wx*=MIRV;return[Math.floor((wx/HW+wy/HH)/2),Math.floor((wy/HH-wx/HW)/2)]};
 function weather(g){const nk=Math.floor((g-12)/24),blk=Math.floor(g/3);const sn=hsh(blk,5)<.3?1:0,sn2=hsh(blk+1,5)<.3?1:0,fr=(g/3)%1,pr=sn*(1-sm(.8,1,fr))+sn2*sm(.8,1,fr),sea=seasonOf(weekAbs(g));
- const st=SNOWV>.5&&sn&&hsh(blk,9)<.08?pr:0;return{aur:hsh(nk,77)<[.3,.08,0,.16][sea]?(.65+.35*hsh(nk,78))*aurEnv(nk,g)*(1-.7*(SNOWV>.5?pr:0)):0,snow:SNOWV>.5?pr:0,storm:st,rain:SNOWV<=.5&&sea!==2?pr*(hsh(blk,13)<.3?1:.8):sea===2?pr*(hsh(blk,13)<.25?.95:.3):0}}
+ const st=SNOWV>.5&&sn&&hsh(blk,9)<.08?pr:0;return{aur:hsh(nk,77)<[.25,.08,0,.14][sea]?(.65+.35*hsh(nk,78))*aurEnv(nk,g)*(1-.7*(SNOWV>.5?pr:0)):0,snow:SNOWV>.5?pr:0,storm:st,rain:SNOWV<=.5&&sea!==2?pr*(hsh(blk,13)<.3?1:.8):sea===2?pr*(hsh(blk,13)<.25?.95:.3):0}}
 function occupied(b){for(const p of S.p){const a=A.get(p.id);if(a&&a.hide&&!a.path.length&&(a.key==='h'+b.id||a.key==='w'+b.id||a.key==='m'+b.id||a.key==='s'&&b.type==='schule'))return true}return false}
 function litOf(b,h,n){const k=DB(b).kind;if(n<.02||b.dec)return 0;if(k==='deco'||k==='meet'&&(DB(b).plaza||b.type==='eislauf'))return n;
  if((b.type==='tanzsaal'||b.type==='gasthaus'||b.type==='kirche'||b.type==='biergarten'&&SEA!==0)&&h>16&&h<23)return n;if(k==='work'&&workers(b).length&&h>=7&&h<17.5)return n;return occupied(b)?n:0}
@@ -25,23 +25,23 @@ function drawSky(n,h,t,wx){const dusk=Math.max(0,1-Math.abs(h-16.6)/1.2)+Math.ma
 // Polarlichter: einzelne lange Bänder, fest über Orten der Karte. Sie ziehen in der Nacht langsam von links nach rechts,
 // mal weiter vorne, mal weiter hinten. Nur in manchen Nächten, mit ein oder zwei Höhepunkten.
 const AURC=[[[60,255,130],[40,210,230],[170,100,255]],[[255,80,170],[150,90,255],[80,255,180]],[[110,255,120],[255,210,110],[60,190,255]]];
-function aurEnv(nk,g){const hn=((g-12)%24+24)%24,gs=(c,w)=>Math.exp(-((hn-c)*(hn-c))/(2*w*w));const p1=8+hsh(nk,79)*6.5;let e=gs(p1,1.4);if(hsh(nk,80)<.55)e=Math.max(e,.85*gs(7+hsh(nk,81)*9,1.1));return e<.04?0:e}
+function aurEnv(nk,g){const hn=((g-12)%24+24)%24,gs=(c,w)=>Math.exp(-((hn-c)*(hn-c))/(2*w*w));const p1=8+hsh(nk,79)*6.5;let e=gs(p1,1.4);if(hsh(nk,80)<.55)e=Math.max(e,.85*gs(7+hsh(nk,81)*9,1.1));e=Math.max(e,.3*clamp(hn-6,0,1)*clamp(18-hn,0,1));return e<.04?0:e}
 let AOC=null;
-function aurora(a,t){if(a<.02)return;const g=gNow(),nk=Math.floor((g-12)/24),hn=((g-12)%24+24)%24,pk=Math.min(1,a/.75);
- // Am Himmel: im Bildschirm verankert, oben im Bild, zieht mit leichter Parallaxe; nicht an Karte und Zoom gebunden
- if(!AOC){AOC=document.createElement('canvas');AOC.width=384;AOC.height=150}const oc=AOC,o=oc.getContext('2d'),OW=oc.width,OH=oc.height,rgb=(c,al)=>`rgba(${c[0]},${c[1]},${c[2]},${al})`;
- const MC=W2(GX0+GW/2,GY0+GH/2),nb=1+(hsh(nk,82)<.5?1:0)+(hsh(nk,83)<.15?1:0);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='lighter';
- for(let k=0;k<nb;k++){const d=(hsh(nk,90+k)*.8+k*.37)%1,par=.05+.1*d,Lw=W*(.7+.5*hsh(nk,93+k))*(.8+.4*d),hh=H*(.4+.2*hsh(nk,96+k))*(.85+.3*d),yg=H*(.46+.18*d)-clamp((cam.y-MC[1])*zoom*par*.3,-H*.08,H*.08),st=5+hsh(nk,99+k)*3,du=9+hsh(nk,102+k)*4;
-  const fr=clamp((hn-st)/du,0,1),span=W+Lw*1.1,cx=((-Lw*.55+span*fr-(cam.x-MC[0])*zoom*par)%span+span)%span-Lw*.55,ia=a*(.65+.35*hsh(nk,105+k)),C=AURC[(q=>q<.6?0:q<.85?2:1)(hsh(nk,108+k))];if(ia<.03)continue;
-  const x0=cx-Lw/2,y0=yg-hh*1.15;if(x0>W||x0+Lw<0)continue;
-  o.globalCompositeOperation='source-over';o.clearRect(0,0,OW,OH);const ph=t*.1+k*2.1,yb=x=>OH*.78+Math.sin(x*.034+ph)*OH*.13+Math.sin(x*.083-ph*1.5)*OH*.05;
+function aurora(a,t){const fade=clamp((a-.08)/.12,0,1);if(fade<=0)return;const g=gNow(),nk=Math.floor((g-12)/24),hn=((g-12)%24+24)%24,pk=Math.max(.45,Math.min(1,a/.75));
+ // Auf der Karte verankert: ein Band zieht sich über die ganze Kartenbreite, die Höhe über der Karte wechselt von Nacht zu Nacht; schwache Nordlichter werden auf eine Mindeststärke angehoben
+ if(!AOC){AOC=document.createElement('canvas');AOC.width=768;AOC.height=150}const oc=AOC,o=oc.getContext('2d'),OW=oc.width,OH=oc.height,rgb=(c,al)=>`rgba(${c[0]},${c[1]},${c[2]},${al})`;
+ const C4=[W2(GX0,GY0),W2(GX0+GW,GY0),W2(GX0,GY0+GH),W2(GX0+GW,GY0+GH)],xL=Math.min(...C4.map(c=>c[0])),MW=Math.max(...C4.map(c=>c[0]))-xL,yT=Math.min(...C4.map(c=>c[1])),yB=Math.max(...C4.map(c=>c[1])),nb=1+(hsh(nk,82)<.35?1:0);ctx.save();ctx.setTransform(zoom*DPR,0,0,zoom*DPR,(W/2-cam.x*zoom)*DPR,(H/2-cam.y*zoom)*DPR);ctx.globalCompositeOperation='lighter';
+ for(let k=0;k<nb;k++){const d=(hsh(nk,90+k)*.8+k*.37)%1,yg=yT+(yB-yT)*(.15+.7*d),Lw=MW*1.06,hh=(200+90*hsh(nk,96+k))*(.85+.3*d);
+  const cx=xL+MW/2,ia=fade*(.55+.45*Math.min(1,a/.6))*(.8+.2*hsh(nk,105+k)),C=AURC[(q=>q<.6?0:q<.85?2:1)(hsh(nk,108+k))];if(ia<.03)continue;
+  const x0=cx-Lw/2,y0=yg-hh*1.15;if(!vis2(x0,y0,Lw,hh*1.4))continue;
+  o.globalCompositeOperation='source-over';o.clearRect(0,0,OW,OH);const ph=t*.1+k*2.1+hsh(nk,120+k)*6,yb=x=>OH*.78+Math.sin(x*.017+ph)*OH*.13+Math.sin(x*.041-ph*1.5)*OH*.06+Math.sin(x*.0065+ph*.4)*OH*.08;
   const gr=o.createLinearGradient(0,0,0,OH);gr.addColorStop(0,rgb(C[2],0));gr.addColorStop(.4,rgb(C[2],.16+.22*pk));gr.addColorStop(.68,rgb(C[1],.3+.3*pk));gr.addColorStop(.86,rgb(C[0],.7+.3*pk));gr.addColorStop(.95,rgb(C[0],.9));
   o.fillStyle=gr;o.beginPath();o.moveTo(0,0);for(let x=0;x<=OW;x+=6)o.lineTo(x,yb(x));o.lineTo(OW,0);o.closePath();o.fill();
   o.strokeStyle=rgb(pk>.75?[255,120,200]:C[0],.25+.3*pk);o.lineWidth=4;o.beginPath();for(let x=0;x<=OW;x+=6){const y=yb(x)+2;x?o.lineTo(x,y):o.moveTo(x,y)}o.stroke();
-  for(let x=(k*7)%9;x<OW;x+=4){const f=.5+.5*Math.sin(x*.11+t*(.7+k*.2)+k)*Math.sin(x*.023-t*.3),y=yb(x);if(f<.45)continue;const r=o.createLinearGradient(0,y-OH*.8,0,y);r.addColorStop(0,rgb(C[2],0));r.addColorStop(.7,rgb(C[1],.25*f));r.addColorStop(1,rgb(C[0],.55*f*(.6+.4*pk)));o.fillStyle=r;o.fillRect(x,y-OH*.8,2,OH*.8)}
-  o.globalCompositeOperation='destination-in';const m=o.createLinearGradient(0,0,OW,0);for(let j=0;j<=8;j++){const u=j/8,tp=Math.sin(Math.PI*u),pt=.55+.45*Math.sin(u*9+hsh(nk,111+k)*6+t*.05);m.addColorStop(u,`rgba(0,0,0,${Math.max(0,tp*pt)})`)}o.fillStyle=m;o.fillRect(0,0,OW,OH);
+  for(let x=(k*7)%9;x<OW;x+=6){const f=.5+.5*Math.sin(x*.07+t*(.7+k*.2)+k)*Math.sin(x*.012-t*.3),y=yb(x);if(f<.45)continue;const r=o.createLinearGradient(0,y-OH*.8,0,y);r.addColorStop(0,rgb(C[2],0));r.addColorStop(.7,rgb(C[1],.25*f));r.addColorStop(1,rgb(C[0],.55*f*(.6+.4*pk)));o.fillStyle=r;o.fillRect(x,y-OH*.8,3,OH*.8)}
+  o.globalCompositeOperation='destination-in';const m=o.createLinearGradient(0,0,OW,0);for(let j=0;j<=12;j++){const u=j/12,tp=Math.min(1,Math.sin(Math.PI*u)*3.5),pt=.6+.4*Math.sin(u*14+hsh(nk,111+k)*6+t*.05);m.addColorStop(u,`rgba(0,0,0,${Math.max(0,tp*pt)})`)}o.fillStyle=m;o.fillRect(0,0,OW,OH);
   ctx.globalAlpha=Math.min(1,ia*1.35);ctx.drawImage(oc,x0,y0,Lw,hh);
-  const gl=ctx.createRadialGradient(cx,yg,0,cx,yg,Lw*.5);gl.addColorStop(0,rgb(C[0],.11*ia));gl.addColorStop(1,rgb(C[0],0));ctx.fillStyle=gl;ctx.save();ctx.translate(cx,yg);ctx.scale(1,.32);ctx.translate(-cx,-yg);ctx.fillRect(cx-Lw*.5,yg-Lw*.5,Lw,Lw);ctx.restore()}
+  const gl=ctx.createLinearGradient(0,yg-hh*.5,0,yg+hh*.25);gl.addColorStop(0,rgb(C[0],0));gl.addColorStop(.7,rgb(C[0],.08*ia));gl.addColorStop(1,rgb(C[0],0));ctx.fillStyle=gl;ctx.fillRect(x0,yg-hh*.5,Lw,hh*.75)}
  ctx.restore()}
 function vis2(x,y,w,h){const sx=(x-cam.x)*zoom+W/2,sy=(y-cam.y)*zoom+H/2;return sx<W&&sx+w*zoom>0&&sy<H&&sy+h*zoom>0}
 // Schnee und Regen hängen an der Karte: Flocken wandern beim Verschieben mit und wachsen beim Zoomen
@@ -108,7 +108,7 @@ function render(t){
  // Geist
  if(ghost){const d=DB(ghost);for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++){const a=W2(ghost.x+i,ghost.y+j),b=W2(ghost.x+i+1,ghost.y+j),c=W2(ghost.x+i+1,ghost.y+j+1),e=W2(ghost.x+i,ghost.y+j+1);
    pf(ctx,[a,b,c,e],ghost.ok?'rgba(70,190,110,.45)':'rgba(220,60,70,.42)',false)}
-  if(ghost.rr){ctx.setLineDash([4,4]);ctx.strokeStyle='#8a5236';ctx.lineWidth=2.5;for(const k of ghost.rr.add){const c=W2(tX(k)+.5,tY(k)+.5);for(const[a,b2]of NB){const n=ix(tX(k)+a,tY(k)+b2);if(ghost.rr.add.includes(n)||ROAD[n]||PLZ[n]){const e=W2(tX(k)+.5+a*.5,tY(k)+.5+b2*.5);ctx.beginPath();ctx.moveTo(...c);ctx.lineTo(...e);ctx.stroke()}}}ctx.setLineDash([]);
+  if(ghost.rr){ctx.setLineDash([5,4]);ctx.strokeStyle='#8a5236';ctx.lineWidth=3;ctx.lineJoin='round';for(const L0 of ghost.rr.lines||[]){ctx.beginPath();L0.forEach((k,i)=>{const c=W2(tX(k)+.5,tY(k)+.5);if(i)ctx.lineTo(...c);else ctx.moveTo(...c)});ctx.stroke()}ctx.setLineDash([]);
    ctx.strokeStyle='rgba(196,68,46,.85)';ctx.lineWidth=2.2;for(const k of ghost.rr.rm){const c=W2(tX(k)+.5,tY(k)+.5);ctx.beginPath();ctx.moveTo(c[0]-6,c[1]-3);ctx.lineTo(c[0]+6,c[1]+3);ctx.moveTo(c[0]+6,c[1]-3);ctx.lineTo(c[0]-6,c[1]+3);ctx.stroke()}}
   if(ghost.path){ctx.setLineDash([5,5]);ctx.strokeStyle='#5a3424';ctx.lineWidth=2.5;ctx.beginPath();ghost.path.forEach((k,j)=>{const c=W2(tX(k)+.5,tY(k)+.5);j?ctx.lineTo(...c):ctx.moveTo(...c)});ctx.stroke();ctx.setLineDash([])}
   if(ghost.ent){const c=W2(ghost.ent[0]+.5,ghost.ent[1]+.5);el(ctx,c[0],c[1],8,4,'#ffcf4a')}if(ghost.hof)drawHofGhost()}

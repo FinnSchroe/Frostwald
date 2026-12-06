@@ -1,3 +1,4 @@
+const ERRS=[['baecker','b'],['kraemer','k'],['apotheke','m'],['post','p'],['raeucherei','f']];
 let ERP={k:''};
 function errPlan(day){const k=day+':'+S.p.length+':'+S.b.length+':'+netVer;if(ERP.k===k)return ERP;const dow=day%7,sat=dow===5,sun=dow===6,map=new Map();
  // Ein Laden hat nur offen, solange jemand drin arbeitet
@@ -84,7 +85,7 @@ function guestsAt(b){const g=S.simGh!=null?S.simGh:gNow();return(S.wand||[]).fil
 const merchantHere=g=>(S.wand||[]).some(w=>w.m&&wandIn(w,g));
 const guestBerthK=st=>2*((st.lev||0)+1);
 function wandRates(){const inns=innsAll();if(!inns.length)return null;const st=stegsAll().filter(x=>x.ent||true),hb=S.b.filter(b=>b.type==='flusshafen'&&built(b)&&gshedOf(b));
- return{land:.07,steg:st.length?.07:0,hafen:hb.length&&!iced()?.1:0,st,hb}}
+ return{land:inns.some(b=>landRoute(b))?.07:0,steg:st.length?.07:0,hafen:hb.length&&!iced()?.1:0,st,hb}}
 function wandSpawn(day){if(window.TUT)return;S.wand=(S.wand||[]).filter(w=>w.d1>day*24-48);const R=wandRates();if(!R)return;const inns=innsAll(),g0=(day+1)*24;
  const used=b=>S.wand.filter(w=>w.inn===b.id&&w.dep>g0+8).length,inn=inns.find(b=>used(b)<WROOMS);if(!inn)return;
  const tot=R.land+R.steg+R.hafen;if(rnd()>=tot)return;let r=rnd()*tot,via='land';if((r-=R.land)>0){via=(r-=R.steg)<=0?'steg':'hafen'}
@@ -104,11 +105,14 @@ setInterval(()=>{try{if(S&&!window.VISIT)wandAnnounce(gNow())}catch(e){}},5000);
 // ---------- Wege der Gäste ----------
 const WRC=new Map();
 const edgeD=(x,y)=>Math.min(x-GX0,y-GY0,GX0+GW-1-x,GY0+GH-1-y);
-// Über Land: vom Gasthaus über die Wege zur Stelle, die dem Kartenrand am nächsten ist, und von dort aus dem Wald heraus
+// Über Land: vom Gasthaus zum Kartenrand, nur über Land (Wasser nur über Brücken, keine Felswände, keine Gebäude).
+// Wege sind am billigsten, Gelände geht auch (der Wanderer kommt aus dem Wald). Fehlt die Brücke, kommt er von einer anderen Seite.
 function landRoute(inn){const k='L'+inn.id+':'+netVer+':'+GX0+','+GY0+','+GW+','+GH;if(WRC.has(k))return WRC.get(k);if(WRC.size>80)WRC.clear();const s=ix(inn.ent[0],inn.ent[1]);
- const prev=new Map([[s,-1]]),q=[s];let best=s,bd=edgeD(inn.ent[0],inn.ent[1]);for(let i=0;i<q.length;i++){const c=q[i],x=tX(c),y=tY(c),d=edgeD(x,y);if(d<bd||d===bd&&ROAD[c]>ROAD[best]){bd=d;best=c}for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(prev.has(n)||!walkable(n))continue;prev.set(n,c);q.push(n)}}
- const p=[];for(let c=best;c!==-1;c=prev.get(c))p.push([tX(c)+.5,tY(c)+.5]);const bx=tX(best),by=tY(best),dirs=[[bx-GX0,-1,0],[by-GY0,0,-1],[GX0+GW-1-bx,1,0],[GY0+GH-1-by,0,1]].sort((a,b)=>a[0]-b[0])[0];
- const out=[bx+.5+dirs[1]*(dirs[0]+1.5),by+.5+dirs[2]*(dirs[0]+1.5)];p.unshift(out);WRC.set(k,p);return p}
+ const dist=new Map([[s,0]]),prev=new Map([[s,-1]]),H=[[0,s]];let end=null,it=0;
+ while(H.length&&it++<20000){let bi=0;for(let q=1;q<H.length;q++)if(H[q][0]<H[bi][0])bi=q;const[d,c]=H[bi];H[bi]=H[H.length-1];H.pop();if(d>dist.get(c))continue;const x=tX(c),y=tY(c);if(edgeD(x,y)===0){end=c;break}
+  for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!walkable(n)&&!passable(nx,ny))continue;const w=walkable(n)?1:TREE[n]?5:3;if(d+w<(dist.has(n)?dist.get(n):1e9)){dist.set(n,d+w);prev.set(n,c);H.push([d+w,n])}}}
+ if(end==null){WRC.set(k,null);return null}const p=[];for(let c=end;c!==-1;c=prev.get(c))p.push([tX(c)+.5,tY(c)+.5]);
+ const ex=tX(end),ey=tY(end),dx=ex===GX0?-1:ex===GX0+GW-1?1:0,dy=dx?0:ey===GY0?-1:1;p.unshift([ex+.5+dx*1.5,ey+.5+dy*1.5]);WRC.set(k,p);return p}
 // Übers Wasser: vom Anleger bis zum Kartenrand (beim Steg aufs Meer, beim Flusshafen den Fluss hinab)
 function waterRoute(dock,pt){const k='W'+dock.id+':'+GX0+','+GY0+','+GW+','+GH;if(WRC.has(k))return WRC.get(k);let s=null;for(let r=0;r<=2&&s==null;r++)for(let j=-r;j<=r&&s==null;j++)for(let i=-r;i<=r;i++){const x=Math.floor(pt[0])+i,y=Math.floor(pt[1])+j;if(inMap(x,y)&&WET(ix(x,y))){s=ix(x,y);break}}
  if(s==null){WRC.set(k,null);return null}const prev=new Map([[s,-1]]),q=[s];let best=null,bs=-1;
@@ -123,7 +127,7 @@ function wandDayPath(w,inn,day,k){const key='D'+w.id+':'+day+':'+k+':'+netVer;if
  const p=tilesPath([inn.ent[0]+.5,inn.ent[1]+.5],[tgt[0]+.5,tgt[1]+.5]);WRC.set(key,p);return p}
 // Wo ist der Gast gerade? null = nicht zu sehen (im Gasthaus oder weg)
 function wandPos(w,g){const inn=byId(w.inn);if(!inn||!inn.ent||g<w.a0||g>=w.d1)return null;const ie=[inn.ent[0]+.5,inn.ent[1]+.5];
- const travel=(t0,t1,back)=>{const f=(g-t0)/(t1-t0);if(w.via==='land'){const p=landRoute(inn);return{pos:alongPath(p,back?1-f:f),mv:1}}
+ const travel=(t0,t1,back)=>{const f=(g-t0)/(t1-t0);if(w.via==='land'){const p=landRoute(inn);if(!p)return null;return{pos:alongPath(p,back?1-f:f),mv:1}}
   const dp=dockPt(w),dk=byId(w.dock);if(!dp||!dk)return null;let wr;if(w.via==='hafen'){const hp=hbPath(dk);wr=hp?[...hp].reverse().concat([dp]):null}else wr=waterRoute(dk,dp);const half=.55;
   if(!back){if(f<half)return wr?{pos:alongPath(wr,f/half),boat:1}:null;return{pos:alongPath(tilesPath(dp,ie),(f-half)/(1-half)),mv:1}}
   if(f<1-half)return{pos:alongPath(tilesPath(dp,ie),1-f/(1-half)),mv:1};return wr?{pos:alongPath(wr,1-(f-(1-half))/half),boat:1}:null};

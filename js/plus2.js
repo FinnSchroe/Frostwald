@@ -44,20 +44,20 @@ function vacancyHtml(){let h='<p>Leere Wohnungen bleiben leer, bis du jemanden s
  return h}
 
 // ---------- Kinder unter 10 sind nie allein ----------
-function kidAwayNow(k,g,home){const h=g%24,dow=Math.floor(g/24)%7;{const W=instWin(k,g);if(W&&h>=W.s&&h<W.e+.35)return true}if(h>=8.5&&h<16.5){const dh=needsCare(k,dow)&&dutyHome(k,dow);if(dh&&dh!==home)return true}return false}
+function kidAwayNow(k,g,home){const h=g%24,dow=Math.floor(g/24)%7;{const W=instWin(k,g);if(W&&h>=W.s&&h<W.e+.35)return true}{const W=needsCare(k,dow)&&kidGrpWin(k,dow),dh=W&&h>=W[0]&&h<W[1]&&dutyHome(k,dow);if(dh&&dh!==home)return true}return false}
 function busyNow(q,g){const h=g%24,dow=Math.floor(g/24)%7;return worksOn(q,dow,CARE)&&h>=7&&h<17.6}
 function famOuting(home,ai,g,ad){const h=g%24,day=Math.floor(g/24);if(h<17.6||h>=20.3||!ad.length||hsh(home.id*5+ai,day*7)>.13)return null;if(S.dinner&&S.dinner.some(d=>d.day===day&&d.h===home.id))return null;
- const fr=[...new Set(ad.flatMap(q=>q.friends||[]))].map(id=>S.p.find(q=>q.id===id)).filter(q=>q&&q.home&&q.home!==home.id);if(!fr.length)return null;const f=fr[(hsh(home.id,day)*fr.length)|0],fh=byId(f.home);if(!fh||!fh.ent||!built(fh))return null;return{key:'v'+fh.id,tile:fh.ent,hide:true}}
+ const fr=[...new Set(ad.flatMap(q=>q.friends||[]))].map(id=>S.p.find(q=>q.id===id)).filter(q=>q&&q.home&&q.home!==home.id);if(!fr.length)return null;const f=fr[(hsh(home.id,day)*fr.length)|0],fh=byId(f.home);if(!fh||!fh.ent||!built(fh))return null;return{key:'v'+fh.id,tile:fh.ent,hide:true,host:[f.id]}}
 function famGuard(p,g,home,homeT){if(!home||DB(home).kind!=='house'||isTeen(p))return null;const h=g%24,day=Math.floor(g/24),ai=p.apt||0,m=aptMem(home,ai);
  const kids=m.filter(q=>q.kid&&ageFr(q,g)<10);if(!kids.length)return null;if(p.kid&&(ageFr(p,g)>=10||kidAwayNow(p,g,home)))return null;if(kids.every(k=>kidAwayNow(k,g,home)))return null;
  const ad=m.filter(q=>!q.kid&&!isTeen(q)&&!q.sick&&!busyNow(q,g));if(!ad.length)return null;
  const out=famOuting(home,ai,g,ad);if(out)return out;
- if(ad.length===1){if(!p.kid)return null;const t=targetOf(ad[0],g);if(!t||t.key===homeT.key||(t.key||'').startsWith('y'))return null;return t.hide?{key:t.key,tile:t.tile,hide:true}:{key:t.key,tile:t.tile,anim:'play',roam:t.roam||null}}
+ if(ad.length===1){if(!p.kid)return null;const t=targetOf(ad[0],g);if(!t||t.key===homeT.key||(t.key||'').startsWith('y'))return null;return t.hide?{key:t.key,tile:t.tile,hide:true,host:t.host}:{key:t.key,tile:t.tile,anim:'play',roam:t.roam||null,host:t.host}}
  if(p.kid)return null;const kp=ad[(hsh(day*13+Math.floor(h/2),home.id*7+ai)*ad.length)|0];if(p===kp)return adultYard(p,g,home)||homeT;return null}
 
 // ---------- Was machen die Leute zu Hause? Text und Platz im Zimmer passen zusammen ----------
 function homeAct(p,g){const h=g%24,a=A.get(p.id),k=a&&a.key||'';const home=byId(p.home);
- if(k.startsWith('v')){const b=byId(+k.slice(1)),dn=dinnerOf(p,g);if(dn&&dn.guest&&h>=18&&h<20.2)return{a:'eat',t:dinnerTxt(p,g)};const host=b&&S.p.find(q=>q.home===b.id&&!q.kid);return{a:p.kid?'play':'sit',t:p.kid?`spielt bei ${host?'Familie '+host.sur:'Freunden'}`:`ist zu Besuch bei ${host?host.first+' '+host.sur:'Freunden'}`}}
+ if(k.startsWith('v')){const b=byId(+k.slice(1)),dn=dinnerOf(p,g);if(dn&&dn.guest&&h>=18&&h<20.2)return{a:'eat',t:dinnerTxt(p,g)};const hs=(a&&a.goal&&a.goal.host||[]).map(id=>S.p.find(q=>q.id===id)).filter(q=>q&&b&&q.home===b.id),host=hs[0]||b&&S.p.find(q=>q.home===b.id&&!q.kid);if(p.kid&&hs.length===1&&!hs[0].kid&&typeof kidGrpWin==='function'&&kidGrpWin(p,Math.floor(g/24)%7))return{a:'play',t:`ist in der Kindergruppe bei ${hs[0].first}`};return{a:p.kid?'play':'sit',t:p.kid?`spielt bei ${host?(host.kid?host.first:'Familie '+host.sur):'Freunden'}`:`ist zu Besuch bei ${hs.length?hs.map(q=>q.first).join(' und '):host?host.first+' '+host.sur:'Freunden'}`}}
  if(h>=21.5||h<6.5)return{a:'sleep',t:'schläft'};
  {const hol=holG(g),first=()=>{const hm=hhOf(p).filter(q=>!q.kid&&A.get(q.id)&&A.get(q.id).key===k).sort((x,y)=>x.id-y.id);return hm[0]===p};
   if(hol&&hol.id==='xe'){if(h>=13&&h<17.2)return p.kid?{a:'play',t:'wartet aufs Christkind'}:first()?{a:'cook',t:'kocht das Weihnachtsessen'}:{a:'help',t:'hilft beim Weihnachtsessen'};
@@ -110,6 +110,3 @@ function fenceEdges(h,set,fg){const d=DB(h),inFoot=(x,y)=>x>=h.x&&x<h.x+d.w&&y>=
  const stubs=[],I=.3;for(const[k,n]of deg){if(n%2===0)continue;const[x,y]=k.split(',').map(Number);if(x<h.x||x>h.x+d.w||y<h.y||y>h.y+d.h)continue;if(x>h.x&&x<h.x+d.w&&y>h.y&&y<h.y+d.h)continue;
   stubs.push([x,y,clamp(x,h.x+I,h.x+d.w-I),clamp(y,h.y+I,h.y+d.h-I)])}
  return{tiles:set,edges:edges.filter(e=>!gk.has(ekey(e))),gates,gate:gates[0]||null,stubs}}
-function fenceCand(h,x,y){if(!inMap(x,y))return'Außerhalb der Karte.';const d=DB(h);if(x>=h.x&&x<h.x+d.w&&y>=h.y&&y<h.y+d.h)return'Das ist das Haus.';if(rectDist(h,x,y)>(isCare(h)?4:3))return isCare(h)?'Höchstens vier Felder vom Gebäude entfernt.':'Höchstens drei Felder vom Haus entfernt.';const i=ix(x,y);
- if(OCC[i])return'Hier steht ein Gebäude.';if(ROAD[i]||PLZ[i])return'Nicht über den Weg.';if(TT[i])return'Nicht ins Wasser.';if(ELEV[i])return'Zu steil.';const ya=yardAt(i);if(ya&&ya.h!==h)return'Das gehört zum Nachbargarten.';
- for(const o of S.b)if(o!==h&&o.fence&&(DB(o).kind==='house'||isCare(o))&&fenceTiles(o).tiles.has(i))return'Das gehört zum Nachbargarten.';return''}

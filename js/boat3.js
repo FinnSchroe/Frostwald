@@ -80,6 +80,8 @@ function frForm(silent){frSym();const C=frCtx();let nn=0;
   const[q,,why]=pick2;q.friends=q.friends||[];if(befriend(p,q)){nn++;if(!silent&&nn<=2&&rnd()<.25)news(`${p.first} und ${q.first} haben sich ${FRWHY[why]} angefreundet.`)}}
  return nn}
 function frSeed(){if(!S||S.frV)return;S.frV=1;for(let k=0;k<28;k++)frForm(true)}
+// Ältere Spielstände: Freundschaften über Altersgrenzen hinweg einmalig lösen
+function frAgeMig(){if(!S||S.frAV)return;S.frAV=1;const by=new Map(S.p.map(p=>[p.id,p]));for(const p of S.p){p.friends=p.friends.filter(id=>{const q=by.get(id);return q&&frAgeOK(p,q)})}}
 // Ältere Spielstände: zu viele Freunde auf das persönliche Maximum kürzen (immer beidseitig)
 function frTrim(){if(!S||S.frcV)return;S.frcV=1;frSym();const by=new Map(S.p.map(p=>[p.id,p]));for(const p of [...S.p].sort((a,b)=>hsh(a.id,93)-hsh(b.id,93))){let n=0;while(p.friends.length>frCap(p)&&n++<40){const fs=p.friends.map(id=>by.get(id)).filter(Boolean).sort((a,b)=>(b.friends.length-frCap(b))-(a.friends.length-frCap(a)));const q=fs[0];if(!q){p.friends=p.friends.slice(0,frCap(p));break}p.friends=p.friends.filter(id=>id!==q.id);q.friends=q.friends.filter(id=>id!==p.id)}}}
 // Kinder bringen beim Zuzug kein unmögliches Alter mit: Eltern sind bei der Geburt mindestens 19
@@ -87,8 +89,8 @@ function kidAgeFix(list){const W=curW();for(const k of list){if(!k.kid)continue;
   const yb=Math.max(...par.map(q=>q.born)),need=yb+19*52;if(k.born<need)k.born=Math.min(W,need+((hsh(k.id,5)*40)|0))}}
 {const o=family3;family3=function(h,i,o2){const out=o(h,i,o2);try{kidAgeFix(out)}catch(e){}return out}}
 function kidAgeMig(){if(!S||S.kaV)return;S.kaV=1;kidAgeFix(S.p.filter(p=>p.kid))}
-{const o=daily;daily=function(day){o(day);try{if(!S.frV)frSeed();if(!S.frcV)frTrim();if(!S.kaV)kidAgeMig();if(S.simGh==null||day%2===0)frForm(S.simGh!=null)}catch(e){}}}
-try{frSeed();frTrim();kidAgeMig()}catch(e){}
+{const o=daily;daily=function(day){o(day);try{if(!S.frV)frSeed();if(!S.frAV)frAgeMig();if(!S.frcV)frTrim();if(!S.kaV)kidAgeMig();if(S.simGh==null||day%2===0)frForm(S.simGh!=null)}catch(e){}}}
+try{frSeed();frAgeMig();frTrim();kidAgeMig()}catch(e){}
 
 // Gemeinsam unterwegs: Spaziergänge unter Freunden, Kinder besuchen Freunde zum Spielen
 let FRP={k:''};
@@ -99,12 +101,12 @@ function frPlan(day){const k=day+':'+S.p.length+':'+netVer;if(FRP.k===k)return F
   if(pts.length<3)continue;const t0=we?(SEA===0?13.5:14)+hsh(p.id,day+44)*1.5:(SEA===0?16.2:17.7),t1=t0+(we?1.75:1.25);const w={a:p.id,b:f.id,t0,t1,r:pts.map(i=>[tX(i),tY(i)])};walk.set(p.id,w);walk.set(f.id,w);used.add(p.id);used.add(f.id)}
  for(const p of S.p){if(!p.kid||ageOf(p)<5||ageOf(p)>13||kv.has(p.id)||!(p.friends||[]).length)continue;if(hsh(p.id*7+day,47)>=(we?.3:.2))continue;
   const f=S.p.find(q=>q.id===p.friends[(hsh(p.id,day+48)*p.friends.length)|0]);if(!f||!f.kid||kv.has(f.id)||f.home===p.home)continue;const fh=byId(f.home);if(!fh||!fh.ent||!built(fh))continue;
-  const t0=we?10+hsh(p.id,day)*4:14.6,t1=t0+(we?2.2:2.4);kv.set(p.id,{h:fh.id,t0,t1,host:false});kv.set(f.id,{h:fh.id,t0,t1,host:true})}
+  const t0=we?10+hsh(p.id,day)*4:14.6,t1=t0+(we?2.2:2.4);kv.set(p.id,{h:fh.id,t0,t1,host:false,hid:f.id});kv.set(f.id,{h:fh.id,t0,t1,host:true})}
  FRP={k,walk,kv};return FRP}
 {const o=targetOf;targetOf=function(p,g){const r=o(p,g);const h=g%24;const k=r&&typeof r.key==='string'?r.key:'';const day=Math.floor(g/24);
  if(!/^(h\d|m\d|y\d|play|vk|v\d)/.test(k)||p.sick)return r;let P;try{P=frPlan(day)}catch(e){return r}
  const w=P.walk.get(p.id);if(w&&h>=w.t0&&h<w.t1&&!badWx(g)){const i=Math.floor((h-w.t0)*4)%w.r.length,t=w.r[i];return{key:'wk'+w.a+'_'+i,tile:t,anim:'chat'}}
- const v=P.kv.get(p.id);if(v&&h>=v.t0&&h<v.t1&&/^(h\d|play|vk|y\d)/.test(k)){const fh=byId(v.h);if(fh&&fh.ent){if(!badWx(g)&&!(SEA===0&&h>16.3)){const sp=yardSpots(fh,true);return{key:'kv'+fh.id,tile:fh.ent,anim:'play',roam:sp.length?sp:homeSpots(fh)}}return v.host?r:{key:'v'+fh.id,tile:fh.ent,hide:true}}}
+ const v=P.kv.get(p.id);if(v&&h>=v.t0&&h<v.t1&&/^(h\d|play|vk|y\d)/.test(k)){const fh=byId(v.h);if(fh&&fh.ent){if(!badWx(g)&&!(SEA===0&&h>16.3)){const sp=yardSpots(fh,true);return{key:'kv'+fh.id,tile:fh.ent,anim:'play',roam:sp.length?sp:homeSpots(fh),host:v.host?null:[v.hid]}}return v.host?r:{key:'v'+fh.id,tile:fh.ent,hide:true,host:[v.hid]}}}
  return r}}
 
 // ===================== Schäferei: Hüten im Wald, Hütehunde, Nächte draußen =====================
@@ -120,4 +122,3 @@ function herdSpots(b){const k=b.id+':'+netVer+':'+S.b.length+':'+SEA;const c=HSP
  const out=s.map(c=>[c[0]+.5,c[1]+.5]);HSPC.set(b.id,{k,s:out});return out}
 function herdDay(b,day){if(SEA===0||!herdAn(b).length||!b.ent||!built(b)||b.dec)return null;if(hsh(b.id*7,day)>=.4||badWx(day*24+11))return null;const sp=herdSpots(b);if(sp.length<2)return null;
  const night=(b.dogs||[]).length>=2&&(SEA===1||SEA===2)&&hsh(b.id*11,day)<.45&&!badWx(day*24+22);return{sp,night,ns:sp[(hsh(b.id,day+3)*sp.length)|0]}}
-const pastSpot=b=>{const ps=pastures(b);const k=ps[0];return k?[k.x+1.5,k.y+1]:[b.ent[0]+.5,b.ent[1]+.5]};

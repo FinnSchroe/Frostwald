@@ -61,15 +61,21 @@ function startPlace(type,mv){if(!mv&&!window.TUT&&!window.PLOK&&BT[type]&&(BT[ty
  let x,y;if(mv){x=mv.x;y=mv.y}else{const t=w2t(cam.x,cam.y);x=t[0]-Math.floor(d.w/2);y=t[1]-Math.floor(d.h/2)}
  ghost={type,rot,x:clamp(x,0,N-d.w),y:clamp(y,0,N-d.h),mv,v:mv?mv.v:rnd()*5|0};evalGhost()}
 function rotGhost(){if(!ghost)return;const d0=DB(ghost);ghost.rot=((ghost.rot||0)+1)%4;const d=DB(ghost);const cx=ghost.x+d0.w/2,cy=ghost.y+d0.h/2;ghost.x=clamp(Math.round(cx-d.w/2),GX0,GX0+GW-d.w);ghost.y=clamp(Math.round(cy-d.h/2),GY0,GY0+GH-d.h);evalGhost()}
+// Abgeschnittenes Wegstück auf kürzestem Weg wieder anbinden: möglichst wenige neue Felder, vorhandene Wege kosten nichts
+function reconnect(ent,m){const s0=ix(ent[0],ent[1]),dist=new Map(),prev=new Map(),H=[];const push=(d,i)=>{H.push([d,i]);H.sort((a,b)=>a[0]-b[0])};
+ const comp=[s0],seen=new Set([s0]);for(let i=0;i<comp.length;i++){const c=comp[i];for(const[a,b]of NB){const nx=tX(c)+a,ny=tY(c)+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!seen.has(n)&&walkable(n)&&!m[n]){seen.add(n);comp.push(n)}}}
+ for(const c of comp){dist.set(c,0);prev.set(c,-1);push(0,c)}let end=-1,it=0;
+ while(H.length&&it++<6000){const[d,c]=H.shift();if(d>dist.get(c))continue;if(m[c]){end=c;break}const x=tX(c),y=tY(c);for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!passable(nx,ny))continue;const n=ix(nx,ny),w=m[n]||ROAD[n]||PLZ[n]?.01:TREE[n]?14:10;if(d+w<(dist.has(n)?dist.get(n):1e9)){dist.set(n,d+w);prev.set(n,c);push(d+w,n)}}}
+ if(end<0)return null;const p=[];for(let c=end;c!==-1;c=prev.get(c))p.push(c);return p}
 // Baut man auf einen Pfad und schneidet damit Gebäude ab, wird ein Ersatzpfad geplant. Neuer Pfad und abgerissener Pfad kosten wie sonst auch.
 function reroutePlan(g){const d=DB(g),foot=[];for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++)if(inMap(g.x+i,g.y+j))foot.push(ix(g.x+i,g.y+j));if(!foot.some(k=>ROAD[k]&&!PLZ[k]))return null;
  const r=rootTile();if(!r)return null;const sv=[];const setR=(i,v)=>{sv.push([i,ROAD[i],OCC[i]]);ROAD[i]=v};
  try{for(const k of foot){setR(k,0);OCC[k]=-1}for(const i of g.path||[])if(!ROAD[i]&&!PLZ[i])setR(i,1);
-  let m=comp(r);const add=[],self=g.mv?g.mv.id:-1;for(const b of S.b){if(!b.ent||b.id===self||!inMap(...b.ent))continue;const e=ix(b.ent[0],b.ent[1]);if(m[e]||foot.includes(e))continue;
-   const p=route(b.ent,m,true);if(!p)continue;for(const i of p){if(!ROAD[i]&&!PLZ[i]&&!add.includes(i))add.push(i);m[i]=1}}
+  let m=comp(r);const add=[],lines=[],self=g.mv?g.mv.id:-1;for(const b of S.b){if(!b.ent||b.id===self||!inMap(...b.ent))continue;const e=ix(b.ent[0],b.ent[1]);if(m[e]||foot.includes(e))continue;
+   const p=reconnect(b.ent,m);if(!p)continue;const nw=[];for(const i of p){if(!ROAD[i]&&!PLZ[i]&&!add.includes(i)){add.push(i);nw.push(i)}m[i]=1}if(nw.length){const a=p.findIndex(i=>nw.includes(i)),z=p.length-1-[...p].reverse().findIndex(i=>nw.includes(i));lines.push(p.slice(Math.max(0,a-1),z+2))}}
   for(const i of add)setR(i,1);const m2=comp(r),ents=new Set(S.b.filter(b=>b.ent&&inMap(...b.ent)).map(b=>ix(b.ent[0],b.ent[1])));
   const rm=foot.filter(k=>sv.find(x=>x[0]===k)[1]>0);for(let i=0;i<NN;i++)if(ROAD[i]===1&&!BRIDGE[i]&&!m2[i]&&!ents.has(i)&&!foot.includes(i)&&!(g.path||[]).includes(i))rm.push(i);
-  const tr2=add.filter(i=>TREE[i]).length,c=add.length*lPrice('weg')+tr2*lPrice('roden')+rm.length*lPrice('wegab');return{add,rm,tr:tr2,c}}
+  const tr2=add.filter(i=>TREE[i]).length,c=add.length*lPrice('weg')+tr2*lPrice('roden')+rm.length*lPrice('wegab');return{add,rm,tr:tr2,c,lines}}
  finally{for(let k=sv.length-1;k>=0;k--){const[i,rv,ov]=sv[k];ROAD[i]=rv;OCC[i]=ov}}}
 function evalGhost(){const g=ghost,d=DB(g),self=g.mv?g.mv.id:0;const msg=canPlace(g.type,g.x,g.y,self,g.rot),cost=g.mv?demoCost(g.mv):costOf(g.type);
  g.ok=!msg;g.path=null;g.ent=null;const en=entOf(g.type,g.x,g.y,self,g.rot);g.side=en?en.side:null;if(en){g.ent=en.e;g.face=en.face}
@@ -77,7 +83,7 @@ function evalGhost(){const g=ghost,d=DB(g),self=g.mv?g.mv.id:0;const msg=canPlac
   if(!p)g.warn='Kein Weg ins Dorf möglich, auch nicht mit einer neuen Brücke (höchstens 6 Felder Wasser).'}
  if(isCare(g)){hofGhost(g);if(!g.ok)return}
  const nm=(g.mv?`${d.n} versetzen`:d.n)+(g.type==='koppel'||g.type==='feld'?' · '+attachTxt(g):''),pc0=pathCost(g.path);g.rr=g.ok&&d.kind!=='deco'?reroutePlan(g):g.ok&&d.kind==='deco'?reroutePlan(g):null;const pc=Object.assign({},pc0,{c:pc0.c+(g.rr?g.rr.c:0)});g.pc=pc;
- if(g.ok)showBar(`<b>${nm}</b> · ${g.path?(pc.n?`Neuer Pfad: ${pc.n} ${pc.n===1?'Feld':'Felder'}${pc.t?`, ${pc.t} ${pc.t===1?'Baum':'Bäume'} fällen`:''}${pc.r?`, ${pc.r} ${pc.r===1?'Fels':'Felsen'} weg`:''}${pc.b?`, neue Brücke über ${pc.b} ${pc.b===1?'Feld':'Felder'}`:''} (${pc.c} Punkte).`:'Liegt schon am Weg.'):'Ohne Weg ins Dorf!'} ${g.side?`Eingang: ${{L:'vorne links',R:'vorne rechts',T:'hinten rechts',K:'hinten links'}[g.side]}.`:''} ${g.rr&&(g.rr.add.length||g.rr.rm.length)?`<b>Pfad wird umgelegt:</b> ${g.rr.rm.length} ${g.rr.rm.length===1?'Feld':'Felder'} Pfad weg${g.rr.add.length?`, ${g.rr.add.length} ${g.rr.add.length===1?'Feld':'Felder'} neuer Pfad (gestrichelt)${g.rr.tr?`, ${g.rr.tr} ${g.rr.tr===1?'Baum':'Bäume'} fällen`:''}`:''} (${g.rr.c} Punkte). `:''}Zum Verschieben ziehen.`,true,`Hier bauen · ${cost+pc.c}`);
+ if(g.ok)showBar(`<b>${nm}</b> · ${!g.path&&d.kind==='deco'?'':g.path?(pc.n?`Neuer Pfad: ${pc.n} ${pc.n===1?'Feld':'Felder'}${pc.t?`, ${pc.t} ${pc.t===1?'Baum':'Bäume'} fällen`:''}${pc.r?`, ${pc.r} ${pc.r===1?'Fels':'Felsen'} weg`:''}${pc.b?`, neue Brücke über ${pc.b} ${pc.b===1?'Feld':'Felder'}`:''} (${pc.c} Punkte).`:'Liegt schon am Weg.'):'Ohne Weg ins Dorf!'} ${g.side?`Eingang: ${{L:'vorne links',R:'vorne rechts',T:'hinten rechts',K:'hinten links'}[g.side]}.`:''} ${g.rr&&(g.rr.add.length||g.rr.rm.length)?`<b>Pfad wird umgelegt</b> (${g.rr.rm.length} weg, ${g.rr.add.length} neu gestrichelt): ${g.rr.c} Punkte. `:''}Zum Verschieben ziehen.`,true,`Hier bauen · ${cost+pc.c}`);
  else showBar(`<b>${nm}:</b> ${esc(msg)} Zum Verschieben ziehen.`,null,null)}
 $('mR').onclick=()=>{if(mode==='place')rotGhost()};
 $('mOK').onclick=()=>{if(mode!=='place'||!ghost||!ghost.ok)return;const g=ghost;

@@ -1,0 +1,3 @@
+function drawKlo(c,b,cx,cy){const d=DB(b),P=isoP(cx,cy),x=d.w/2-.26,y=-d.h/2+.26,lv=YPL&&YPL.klo!=null&&YPL.h===b.id?YPL.klo:(b.klo||0),SN=SNO();
+ if(lv<2){box(c,P,x-.16,y-.16,x+.16,y+.16,0,14,null,lv?'#c9a46a':'#8a5a38',lv?'#b8904e':'#7a4b2e');pf(c,[P(x-.2,y-.2,16),P(x+.2,y-.2,16),P(x+.2,y+.2,13),P(x-.2,y+.2,13)],SN?'#f4f8fd':lv?'#7a2a26':'#5a3a24');const h=P(x,y+.16,9);el(c,h[0],h[1],1.6,1.4,'#2b2238',false)}
+ else{box(c,P,x-.18,y-.18,x+.18,y+.18,0,13,null,'#c4442e','#a8342e');pf(c,[P(x-.22,y-.22,15),P(x+.22,y-.22,15),P(x+.22,y+.22,12),P(x-.22,y+.22,12)],SN?'#f4f8fd':'#59607a');const h=P(x,y+.18,8);el(c,h[0],h[1],2,2,'#fbfdff',false)}}

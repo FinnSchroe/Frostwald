@@ -68,17 +68,26 @@ function dayEst(b){const d=DB(b),pi=prodInfo(b,null);let r=0;if(pi.m)for(const p
 // Wie viele Freunde jemand haben kann: im Schnitt 4. Eigenbrötler 1 bis 2 (finden auch schwerer Freunde), Gesellige 6 bis 7.
 function frCap(p){const u=hsh(p.id,91);return u<.15?1+(hsh(p.id,92)<.5?0:1):u<.85?3+Math.floor(hsh(p.id,92)*3):6+(hsh(p.id,92)<.5?0:1)}
 const frShy=p=>hsh(p.id,91)<.15?.35:hsh(p.id,91)<.3?.7:1;
-function befriend(a,b){if(a===b||a.friends.includes(b.id)||a.partner===b.id||a.friends.length>=frCap(a)||b.friends.length>=frCap(b))return false;a.friends.push(b.id);b.friends.push(a.id);return true}
+// Freundschaft nur unter Gleichaltrigen: Kinder und Jugendliche höchstens 2 Jahre auseinander (unter 5 Jahren höchstens 1), Erwachsene nur mit Erwachsenen
+function frAgeOK(a,b){const x=ageFr(a),y=ageFr(b),ya=x<18,yb=y<18;if(ya!==yb)return false;if(!ya)return true;return Math.abs(x-y)<=(Math.min(x,y)<5?1:2)}
+function befriend(a,b){if(a===b||a.friends.includes(b.id)||a.partner===b.id||a.friends.length>=frCap(a)||b.friends.length>=frCap(b)||!frAgeOK(a,b))return false;a.friends.push(b.id);b.friends.push(a.id);return true}
 function tryFriend(prob,where){where=where||'im Dorf';const ad=S.p.filter(p=>!p.kid||ageOf(p)>=12);if(ad.length<2)return;const a=pick(ad),b=pick(ad);if(a!==b&&a.fam!==b.fam&&rnd()<prob&&befriend(a,b))news(`${a.first} und ${b.first} haben sich ${where} angefreundet.`)}
 const WHERE={bootsverleih:'beim Rudern',rennbahn:'an der Rennbahn',friedhof:'auf dem Friedhof',hafenschenke:'in der Hafenschenke',spielplatz:'auf dem Spielplatz',pfarrhaus:'im Pfarrhaus',biergarten:'im Biergarten',hackplatz:'am Hackplatz',rodelhang:'am Rodelhang',stockbahn:'an der Eisstockbahn',liederhalle:'im Gesangverein',dorfplatz:'am Brunnen',gasthaus:'im Gasthaus',eislauf:'am Weiher',tanzsaal:'beim Tanzen',kirche:'nach der Messe'};
 const bedBonus=p=>{const bd=bedOf(p);return bd?[0,.15,.3,.45][bd.lvl]+(bd.o.length>1?.3:0):0};
 function sickDays(p,sev){return(2+sev*2+rnd()*3)*(arztOn()?.55:1)*Math.max(.5,1-.1*spzSum('heal'))}
 function unlockCheck(){const p=pop();if(S.unlU==null){S.unlU=p;return}if(p<=S.unlU)return;const nu=BUILDABLE.filter(k=>BT[k].u>S.unlU&&BT[k].u<=p);const ex=isMain()&&S.unlU<EXP_MAIN&&p>=EXP_MAIN&&canExped();S.unlU=p;if(ex){news('Das Dorf ist groß genug: Unter Bauen → Sonstiges kann jetzt eine Expedition ein neues Dorf gründen.');if(S.simGh==null)toast('Ab jetzt ist eine Expedition möglich.')}if(!nu.length)return;const t=nu.map(k=>BT[k].n).join(', ');news(`Das Dorf wächst: Ab jetzt kannst du bauen: ${t}.`);if(S.simGh==null)toast(`Neu baubar: ${t}`)}
+// Tägliche Änderung der Zufriedenheit (auch für die Vorschau in der Laune-Ansicht)
+function satDelta(p,dow,st,MB,HDB){const w=worksOn(p,dow,st)||!p.sick&&(dutyOn(p,dow)||icWork(p,dow)),t=tol(p),hh0=byId(p.home);let dlt=(w?-(7-t):t)+MB+(HDB[p.home]||0)+(p.job?(HDB[p.job]||0)*.6:0)+relSat(p)+(hh0?yardBonus(hh0)+homeBonus(p,hh0):0)+mournEff(p)+(S.b.some(b=>b.type==='leuchtturm'&&built(b))?.05:0);
+ const hi=hh0&&((p.apt||0)===1?hh0.items2:hh0.items);if(SEA===0&&!(hi&&hi.ofen))dlt-=.6;if(SEA===1)dlt+=.2;if(SEA===2)dlt+=.4;if(p.sick)dlt-=1;return dlt}
+function satHDB(){const HDB={};for(const b of S.b)if(b.hd&&b.hd.length)HDB[b.id]=Math.min(.15,.04*HDECO.filter(x=>x.s===SEA&&b.hd.includes(x.id)).length);return HDB}
+// Vorschau: Zufriedenheit in zwei Wochen, wenn alles so weiterläuft
+function satIn2W(p){const day=Math.floor(gNow()/24),MB=meetBonus()+.05*spzSum('dorf'),HDB=satHDB();let s=p.sat;for(let k=1;k<=14;k++){const dow=(day+k)%7;s=clamp(s+satDelta(p,dow,careStay2(dow),MB,HDB),0,100)}return s}
+// Punkte, die jemand an einem Arbeitstag erarbeitet (vor Essen und Dorfkosten), bei Zufriedenheit sat
+function dayPts(p,sat){const b=p.job&&byId(p.job);if(!b||!built(b))return 0;const d=DB(b);if(!d.rate)return 0;const pi=d.kind==='work'?prodInfo(b,null):{m:1};const e=(sat>=50?1+(sat-50)/250:.35+.65*sat/50)*(p.train?.8:1)*offMul(p);return d.rate*e*eduMul(p,b)*(pi.m||0)*9}
 function daily(day){unlockCheck();const dow=day%7,W=Math.floor(day/7),st=careStay2(dow),ar=arztOn(),gh=day*24+24;
  const MB=meetBonus()+.05*spzSum('dorf'),HDB={};for(const b of S.b)if(b.hd&&b.hd.length)HDB[b.id]=Math.min(.15,.04*HDECO.filter(x=>x.s===SEA&&b.hd.includes(x.id)).length);
  for(const p of S.p){if(p.kid){p.sat+=(75-p.sat)*.2;continue}
-  const w=worksOn(p,dow,st)||!p.sick&&(dutyOn(p,dow)||icWork(p,dow)),t=tol(p);const hh0=byId(p.home);let dlt=(w?-(7-t):t)+MB+(HDB[p.home]||0)+(p.job?(HDB[p.job]||0)*.6:0)+relSat(p)+(hh0?yardBonus(hh0)+homeBonus(p,hh0):0)+mournEff(p)+(S.b.some(b=>b.type==='leuchtturm'&&built(b))?.05:0);if(p.fb)p.fb=Math.max(0,p.fb-1/28);
-  const h=byId(p.home),hi=h&&((p.apt||0)===1?h.items2:h.items);if(SEA===0&&!(hi&&hi.ofen))dlt-=.6;if(SEA===1)dlt+=.2;if(SEA===2)dlt+=.4;if(p.sick)dlt-=1;
+  const dlt=satDelta(p,dow,st,MB,HDB);if(p.fb)p.fb=Math.max(0,p.fb-1/28);
   p.sat=clamp(p.sat+dlt,0,100)}
  // Krankheit
  for(const p of[...S.p]){const a=ageOf(p);
@@ -119,12 +128,3 @@ function weekly(W){const ar=arztOn();{const th=taxFree();if(S.pts>th){const tx=M
 function advance(to){if(S.simGh==null)S.simGh=to;if(to-S.simGh>24*7*60)S.simGh=to-24*7*60;let g=S.simGh,day=-1,st=null;
  while(g<to-1e-9){const nx=Math.min(to,Math.floor(g)+1),dt=nx-g,hr=Math.floor(g)%24,dy=Math.floor(g/24),dow=dy%7;S.simGh=g;if(dy!==day){day=dy;st=careStay(dow)}
   if(hr>=8&&hr<17)earn(dow,dt,st);if(hr===17&&g===Math.floor(g))flush();if(Math.floor(nx/24)>dy){updSeasonAt(dy+1);daily(dy)}g=nx}S.simGh=to}
-function updSeasonAt(day){SEA=seasonOf(Math.floor(day/7))}
-const festCool=()=>Math.max(0,S.lastFest+96-gNow());
-const festActive=()=>S.fest&&S.fest.until>gNow();
-const festBonus=f=>{const raw=f.b+spzSum('fest')+S.decor.reduce((s,id)=>s+DECOR.find(d=>d.id===id).b,0),c=plazaCap();return Math.round(raw*Math.min(1,c/Math.max(1,pop())))};
-const yearOf=w=>Math.floor((w+S.yoff)/52);
-function seasonFestOpen(f){const w=curW(),yw=yWeek(w);return SEASONS[f.s]&&Math.floor(yw/13)===f.s&&yw%13>=f.w[0]&&yw%13<=f.w[1]&&(S.sf[f.id]!==yearOf(w))}
-function startFest(f){const seasonal=!!FESTS_S.includes(f),fp=festPrice(f);if(!plazaB()||S.pts<fp||(!seasonal&&(festCool()>0||pop()<f.u))||(seasonal&&!seasonFestOpen(f)))return;S.pts-=fp;const g=gNow();S.fest={id:f.id,until:g+4};
- if(seasonal)S.sf[f.id]=yearOf(curW());else S.lastFest=g;const bon=festBonus(f),sw=festSwing(f);for(const p of S.p){p.sat=clamp(p.sat+bon,0,100);p.fb=Math.max(p.fb||0,sw)}
- for(let k=0;k<(seasonal?6:4);k++)tryFriend(.6,'auf dem Fest');news(`${f.n} auf dem Dorfplatz: alle +${bon} Zufriedenheit, Festschwung für ${fmtD(sw)} Extratag.`);press(`${f.n} begeistert das Dorf`,`Auf dem Dorfplatz wurde gefeiert. Die Stimmung ist bestens.`);toast(`${f.n} beginnt! Zufriedenheit +${bon}`)}

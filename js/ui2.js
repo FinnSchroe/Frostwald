@@ -36,6 +36,15 @@ function bldAct(e){const b=byId(roomB);if(!b)return false;
 function rerender(){if(panel)renderPanel();if(roomB&&!$('room').hidden)renderRoomSide();if(cardP)renderCard()}
 
 // Personen
+// Laune und Geld: wie die Zufriedenheit die Arbeit beeinflusst und wo sie in zwei Wochen steht
+function satMoneyHtml(p){const s2=satIn2W(p),e=x=>Math.round((x>=50?1+(x-50)/250:.35+.65*x/50)*100),jb=p.job&&byId(p.job),net=x=>dayPts(p,x)*(1-(p.spend||.17)*FOODF());
+ let h=`<li><em>${Math.round(s2)}</em><span>Zufriedenheit in zwei Wochen, wenn alles so weiterläuft (jetzt ${Math.round(p.sat)})</span></li>`;
+ if(jb&&DB(jb).rate&&built(jb)){const r1=x=>Math.round(x*10)/10,mx=net(100),now=net(p.sat),fut=net(s2),d=r1(fut)-r1(now);
+  h+=`<li><em>${e(p.sat)}%</em><span>Arbeitskraft durch die Laune: bei 50 Zufriedenheit 100 %, bei voller Zufriedenheit ${e(100)} %</span></li>`;
+  h+=`<li><em>${fmt(mx)}</em><span>Punkte pro Arbeitstag höchstens, bei voller Zufriedenheit (Beruf, Eignung, Bildung und Ausbau wie jetzt, nach Essen)</span></li>`;
+  h+=`<li><em>${fmt(now)}</em><span>Punkte pro Arbeitstag jetzt, bei Zufriedenheit ${Math.round(p.sat)}</span></li>`;
+  h+=`<li><em>${fmt(fut)}</em><span>Punkte pro Arbeitstag in zwei Wochen, bei Zufriedenheit ${Math.round(s2)} (${d>=.05?'+':d<=-.05?'−':'±'}${fmt(Math.abs(d))})</span></li>`}
+ else if(!p.retired)h+=`<li><em>·</em><span>Ohne Arbeitsstelle verdient ${p.sex==='f'?'sie':'er'} nichts. Mit einer Stelle würde ${p.sex==='f'?'sie':'er'} jetzt mit ${e(p.sat)} % Kraft arbeiten.</span></li>`;return h}
 function personRow(p){const open=openP===p.id,L=loadOf(p);let jb=p.kid?jobName(p)+(ageFr(p)<10?' · betreut von '+careTxt(p,Math.floor(gNow()/24)%7,true):''):p.job?`${jobName(p)} · ${nDays(p)} ${nDays(p)===1?'Tag':'Tage'}`:jobName(p)+(L?` · ${L} ${L===1?'Tag':'Tage'} Kindergruppe`:'');
  if(LSORT==='frei'&&panel==='leute'&&!p.kid&&!p.retired){const f=freeOf(p);jb=`${f>=.05?'frei +'+fmt(f):f<=-.05?'zu viel '+fmt(-f):'genau ausgelastet'} · ${jb}`}
  return`<div class="ppl"><button data-tog="${p.id}"><div class="av" style="background:${p.look.c}">${esc(p.first[0])}</div><div><b>${esc(p.first)} ${esc(p.sur)}, ${ageOf(p)}${p.sick?' · krank':''}</b><span>${esc(jb)}</span></div><div class="bar" title="Zufriedenheit"><i style="width:${p.sat}%;background:${satCol(p.sat)}"></i></div></button>${open?(panel==='leute'?`<div class="row" style="margin:4px 0 0"><button class="btn light" data-show="${p.id}">Im Dorf zeigen</button></div>`:'')+detail(p):''}</div>`}
@@ -47,12 +56,12 @@ function detail(p){const tp=tolParts(p),t=tol(p),nm=id=>{const q=S.p.find(x=>x.i
  let tb=tabs.some(x=>x[0]===DTAB)?DTAB:tabs[0][0];let h=`<div class="det"><div class="tabs dtabs">${tabs.map(([k,l])=>`<button data-dtab="${k}" class="${tb===k?'on':''}">${l}</button>`).join('')}</div>`;
  if(p.sick)h+=`<p style="color:var(--acc)">${['','Leicht','Ernsthaft','Schwer'][p.sick.sev]} krank, noch etwa ${Math.max(1,Math.ceil((p.sick.until-gNow())/24))} Tage. ${arztOn()?'Der Arzt kümmert sich.':'Ein Arzt würde helfen.'}</p>`;
  h+='<ul>';
- if(tb==='job'){h+=`<li><em>${Math.round(eff(p)*100)}%</em><span>arbeitet mit ${Math.round(eff(p)*100)} % Kraft</span></li>`;
+ if(tb==='job'){
   {const jb=p.job&&byId(p.job),top=Object.keys(BT).filter(k=>BT[k].kind==='work'&&BT[k].job&&BT[k].rate>0).sort((a,c)=>aptOf(p,c)-aptOf(p,a)).slice(0,3);h+=`<li><em>${'★'.repeat(qualOf(p))||'·'}</em><span>Bildung: ${QW[qualOf(p)]} (bringt ${qualOf(p)*6} % mehr Leistung)</span></li>`;if(jb)h+=`<li><em>${dots3(aptOf(p,jb.type))}</em><span>Eignung für ${esc(DB(jb).n)}: ${Math.round((jobFit(p,jb)-1)*100)>=0?'+':''}${Math.round((jobFit(p,jb)-1)*100)} % Leistung</span></li>`;h+=`<li><em>·</em><span>Am besten geeignet für: ${top.map(k=>esc(BT[k].n)).join(', ')}</span></li>`}
   h+=`<li><em>${tp.job?'✓':'·'}</em><span>Traumberuf: ${esc(favName(p))}${reqMsg(p.fav)?` (${esc(reqMsg(p.fav))})`:''}</span></li>`;
   h+=`<li><em>${tp.edu?'✓':'·'}</em><span>Ausbildung: ${p.edu?esc(eduName(p.edu)):'keine'}${p.train?` · lernt gerade ${esc(eduName(p.train.k))} (noch ${Math.max(1,p.train.until-curW())} Wochen)`:''}</span></li>`;
   if(offName(p))h+=`<li><em>★</em><span>${offName(p)}: stärkt den eigenen Berufszweig im Dorf, arbeitet selbst aber etwas weniger (${Math.round((1-offMul(p))*100)} %).</span></li>`;
-  const LD=loadOf(p),wk=7*(t-LD);h+=`<li><em>${fmt(t)}</em><span>Arbeitstage, die ${p.sex==='f'?'sie':'er'} gut verträgt · ${LD?`${p.job?'arbeitet':'betreut Kinder an'} ${LD} ${LD===1?'Tag':'Tagen'} · `:''}Laune ${!LD?'steigt (keine Arbeit)':wk>.5?'steigt':wk<-.5?'sinkt':'bleibt stabil'}</span></li></ul>`;
+  const LD=loadOf(p),wk=7*(t-LD);h+=`<li><em>${fmt(t)}</em><span>Arbeitstage, die ${p.sex==='f'?'sie':'er'} gut verträgt · ${LD?`${p.job?'arbeitet an':'betreut Kinder an'} ${LD} ${LD===1?'Tag':'Tagen'} · `:''}Laune ${!LD?'steigt (keine Arbeit)':wk>.5?'steigt':wk<-.5?'sinkt':'bleibt stabil'}</span></li></ul>`;
   if(!p.retired){const ws=S.b.filter(b=>(DB(b).kind==='work'||DB(b).staff)&&built(b));
    {const jb=p.job&&byId(p.job);h+=`<div class="jobsel"><button class="btn ${JOBPICK===p.id?'':'light'}" data-jobpick="${p.id}">${jb?'Arbeitet in: <b>'+esc(DB(jb).n)+'</b>':'Arbeitsstelle wählen'} ${JOBPICK===p.id?'▲':'▼'}</button></div>`;
     if(JOBPICK===p.id){const ws=S.b.filter(b=>(DB(b).kind==='work'||DB(b).staff)&&built(b)).sort((a,c)=>((c.type===p.fav)-(a.type===p.fav))||(DB(a).n<DB(c).n?-1:1));
@@ -72,7 +81,7 @@ function detail(p){const tp=tolParts(p),t=tol(p),nm=id=>{const q=S.p.find(x=>x.i
    h+=`<li><em>${tp.job?'✓':'·'}</em><span>Traumberuf (${pc(tp.job)}) · Ausbildung passt (${pc(tp.edu)})</span></li>`;
    const bd=bedOf(p);if(bd)h+=`<li><em>${bd.lvl}</em><span>Schläft auf: ${BEDL[bd.lvl][0]}${bd.o.length>1?' (Ehebett)':''} (${pc(tp.bed)})</span></li>`;
    h+=`<li><em>${tp.fest>=.5?'✓':tp.fest?'½':'·'}</em><span>Festschwung ${pc(tp.fest)}${tp.fest?`, verfliegt in etwa ${Math.ceil(tp.fest*28/7)} Wochen`:' · ein Fest bringt ihn zurück'}</span></li>`;
-   h+=`<li><em>${Math.round((p.spend||.17)*100)}%</em><span>${p.spend>=.2?'Lebt freigiebig':p.spend<=.13?'Lebt sparsam':'Lebt bescheiden'}: so viel vom Lohn geht für Essen und Alltag drauf.</span></li>`}
+   h+=`<li><em>${Math.round((p.spend||.17)*100)}%</em><span>${p.spend>=.2?'Lebt freigiebig':p.spend<=.13?'Lebt sparsam':'Lebt bescheiden'}: so viel vom Lohn geht für Essen und Alltag drauf.</span></li>`;h+=satMoneyHtml(p)}
   h+='</ul>'}
  else if(tb==='comp'){h+='</ul>';if(ageOf(p)<8)h+='<p>Noch zu jung für Wettkämpfe.</p>';else{h+=`<table class="skt"><tr><th></th><th>jetzt</th><th>Talent</th><th>Training</th></tr>${discs().map(D=>`<tr><td>${D.n}</td><td><b>${abil(p,D.id)}</b></td><td>${talCap(p,D.id)}</td><td>${Math.round(((p.sk||{})[D.id]||0)*100)} %</td></tr>`).join('')}</table>`;
    h+=`<p>${p.wins?`${p.wins} ${p.wins===1?'Sieg':'Siege'}. `:''}${groundOf(p)?`Übt am ${esc(DB(groundOf(p)).n)}.`:'Übt gerade nirgends.'}</p>`}}

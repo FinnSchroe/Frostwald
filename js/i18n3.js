@@ -1,4 +1,12 @@
-const I18N_C=`Antwort in etwa|Reply in about
+const I18N_C=`Zuerst ziehen Familien von der Warteliste um. Sonst kommt eine neue Familie mit drei Personen, wenn die Laune im Dorf gut ist.|Families on the waiting list move first. Otherwise a new family of three arrives when the village mood is good.
+Leer. Familien von der Warteliste ziehen zuerst ein. Sonst kann die Familie unten Verwandte oder Freunde aus anderen Dörfern anschreiben.|Empty. Families on the waiting list move in first. Otherwise the family downstairs can write to relatives or friends in other villages.
+Eine Familie würde kommen|A family would come
+Drei Leute aus einem anderen Dorf ziehen ein, wenn das Dorf beim Umzug hilft. Das Angebot gilt noch|Three people from another village will move in if the village helps with the move. The offer is valid for another
+Umzug bezahlen|Pay for the move
+Ablehnen|Decline
+Abgelehnt.|Declined.
+Briefe sind unterwegs.|Letters are on their way.
+Antwort in etwa|Reply in about
 Dafür muss unten erst jemand wohnen.|Someone has to live downstairs first.
 Das Dorf ist voll.|The village is full.
 Verwandte und Freunde anschreiben|Write to relatives and friends

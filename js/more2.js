@@ -1,6 +1,38 @@
+const instEnd=p=>ageFr(p)<10?16.5:14;
+// Die Kindergruppe läuft, solange die Eltern der betreuten Kinder arbeiten: ab kurz vor dem ersten Arbeitsbeginn bis kurz nach dem letzten Feierabend
+let GWK='',GWV=new Map();
+// Jedes Kind ist in der Gruppe, solange seine eigenen Eltern arbeiten; die Aufsicht so lange, wie noch ein Kind da ist
+function grpWins(dow){const C=careCalcC(dow),k=CCK+':'+dow;if(k===GWK)return GWV;GWK=k;GWV=new Map();
+ for(const[kid,c]of C.by){if(c.how!=='gruppe'||!c.p)continue;const k2=S.p.find(q=>q.id===kid);if(!k2)continue;const hm=byId(k2.home);let s=99,e=-1;
+  if(hm)for(const q of aptMem(hm,k2.apt||0)){if(q.kid||q.id===c.p.id||!worksOn(q,dow,C.st))continue;const[a,b]=jobHrs(q);s=Math.min(s,a-.35);e=Math.max(e,b+.35)}
+  const w=e<0?[8,16.5]:[clamp(s,5.5,9),clamp(e,13,19.5)];GWV.set('k'+kid,w);const cw=GWV.get('c'+c.p.id);GWV.set('c'+c.p.id,cw?[Math.min(cw[0],w[0]),Math.max(cw[1],w[1])]:w.slice())}
+ return GWV}
+function grpWin(cid,dow){return grpWins(dow).get('c'+cid)||[8,16.5]}
+function grpKidT(p,g,home){const h=g%24,dow=Math.floor(g/24)%7,a=ageFr(p,g);if(!p.kid||a>=10||p.sick||!needsCare(p,dow))return null;const W=kidGrpWin(p,dow);if(!W||h<W[0]||h>=W[1])return null;const dh=dutyHome(p,dow);if(!dh||!dh.ent||dh===home)return null;
+ const cid=careCalcC(dow).by.get(p.id).p.id,dark=h<SUNT[SEA][0]-.3||h>=SUNT[SEA][1]+.2;if(a<3||badWx(g)||dark)return{key:'v'+dh.id,tile:dh.ent,hide:true,host:[cid]};return{key:'play'+dh.id,tile:dh.ent,anim:'play',roam:yardSpots(dh,true),host:[cid]}}
+function kidGrpWin(p,dow){const c=careCalcC(dow).by.get(p.id);return c&&c.how==='gruppe'&&c.p&&!c.p.sick?grpWins(dow).get('k'+p.id)||null:null}
+function kidTarget(p,g,home){const h=g%24,dow=Math.floor(g/24)%7,a=ageFr(p,g),bad=badWx(g);
+ if(a<10){const ki=kidInst(p,g);if(ki)return ki}else if(dow<5&&h>=8&&h<14&&CSC.has(p.id)&&!holOffDow(dow)){const s=byId(CAREB.get(p.id));if(s&&s.ent)return{key:'s',tile:s.ent,hide:true}}
+ {const gt=grpKidT(p,g,home);if(gt)return gt}
+ if(a<3||bad)return null;const pl=S.b.find(b=>b.type==='spielplatz'&&built(b)&&staffed(b));
+ if(pl&&a>=3&&a<10&&plDay(p,g)){const ad=plAdult(p,g);if(ad)return{key:'pl'+pl.id,tile:pl.ent,anim:'play',roam:workSpots(pl)}}
+ if(h>=8.5&&h<16.5){if(pl&&a>=10&&h>=14&&hsh(p.id,Math.floor(g/24))<.45)return{key:'pl'+pl.id,tile:pl.ent,anim:'play',roam:workSpots(pl)};
+  if(home&&home.ent&&(a>=10||kidSeen(p,g,home)))return{key:'play'+home.id,tile:home.ent,anim:'play',roam:yardSpots(home,true)}}
+ return null}
+// Kleine Kinder spielen nur draußen, wenn ein Erwachsener vom Haushalt auch draußen ist oder die Aufsicht der Gruppe hier ist
+// Spielplatz am Wochenende: kleinere Kinder gehen mit einem Elternteil hin, das an dem Tag frei hat
+function plDay(p,g){const d=Math.floor(g/24),dow=d%7,h=g%24;if(dow<5||badWx(g))return false;if(!(h>=10&&h<11.8||h>=14.5&&h<16.8))return false;return hsh(p.fam||p.id,d*3+(h<12?1:2))<.4}
+function plAdult(p,g){const home=byId(p.home);if(!home)return null;const dow=Math.floor(g/24)%7;return aptMem(home,p.apt||0).find(q=>!q.kid&&!isTeen(q)&&!q.sick&&!worksOn(q,dow,CARE)&&!dutyOn(q,dow))||null}
+{const o=targetOf;targetOf=function(p,g){const hh=g%24;if(!p.kid&&Math.floor(g/24)%7>=5&&(hh>=10&&hh<11.8||hh>=14.5&&hh<16.8)&&!isTeen(p)){const home=byId(p.home),pl=home&&S.b.find(b=>b.type==='spielplatz'&&built(b)&&staffed(b));if(pl&&pl.ent){for(const k of aptMem(home,p.apt||0))if(k.kid&&ageFr(k,g)>=3&&ageFr(k,g)<10&&plDay(k,g)&&plAdult(k,g)===p)return{key:'pl'+pl.id,tile:pl.ent,anim:'chat',roam:workSpots(pl)}}}return o(p,g)}}
+function kidSeen(p,g,home){const ai=p.apt||0;for(const q of aptMem(home,ai)){if(q.kid||isTeen(q))continue;const a=A.get(q.id);if(a&&!a.hide&&a.key&&(a.key.startsWith('y')||a.key.startsWith('cy')||a.key==='play'+home.id))return true}
+ const dow=Math.floor(g/24)%7;return grpHosts(dow).has(home.id)}
 // Aufsichtsperson der Kindergruppe ist tagsüber mit den Kindern draußen am Haus
-function carerTarget(p,g,home){const h=g%24,dow=Math.floor(g/24)%7;if(p.kid||h<8.5||h>=16.5||!home||!home.ent)return null;
- if(dutyOn(p,dow))return badWx(g)?{key:'cy'+home.id,tile:home.ent,hide:true}:{key:'cy'+home.id,tile:home.ent,anim:'chat',roam:yardSpots(home,true)};
+function carerTarget(p,g,home){const h=g%24,dow=Math.floor(g/24)%7;if(p.kid||h<5.5||h>=19.5||!home||!home.ent)return null;
+ const C=careCalcC(dow),isCarer=C.car.has(p.id),sickStay=C.sic.has(p.id);
+ if(sickStay)return{key:'h'+home.id,tile:home.ent,hide:true};
+ if(isCarer){const W=grpWin(p.id,dow);if(h>=W[0]&&h<W[1]){const dark=h<SUNT[SEA][0]-.3||h>=SUNT[SEA][1]+.2;return badWx(g)||dark?{key:'h'+home.id,tile:home.ent,hide:true}:{key:'cy'+home.id,tile:home.ent,anim:'chat',roam:yardSpots(home,true)}}}
+ if(h<8.5||h>=16.5)return null;
+ if(dutyOn(p,dow))return{key:'h'+home.id,tile:home.ent,hide:true};
  if(CARE&&CARE.has(p.id))return{key:'h'+home.id,tile:home.ent,hide:true};return null}
 function eduWeek(){for(const p of S.p){const a=ageFr(p);if(a>=18||a<2.5)continue;if(CSC.has(p.id))p.edw=(p.edw||0)+1;else if(CKG.has(p.id))p.edw=(p.edw||0)+.5}}
 function comeOfAge(p){const e=p.edw||0;p.ql=e>=450?3:e>=250?2:e>=80?1:0;news(`${pName(p)} ist volljährig. ${['Ohne Schulbildung','Mit etwas Schulbildung','Mit solider Schulbildung','Mit sehr guter Bildung'][p.ql]} geht es ins Arbeitsleben.`)}
@@ -43,7 +75,7 @@ function adultYard(p,g,home){const h=g%24;if(!home||!home.yard||!home.yard.lengt
 // Kinder, deren Eltern gerade zu Besuch sind, spielen im Garten der Gastgeber
 function visitKid(p,g){if(p.kid&&ageFr(p,g)>=6&&ageFr(p,g)<12&&!badWx(g)){
   // nachmittags zu Kindern befreundeter Familien mit Spielsachen
-  const h=g%24,day=Math.floor(g/24);if(h>=14&&h<16.5&&hsh(p.id,day*3)<.3){const par=S.p.find(q=>!q.kid&&q.home===p.home);if(par)for(const fid of par.friends||[]){const f=S.p.find(q=>q.id===fid),b=f&&byId(f.home);if(b&&b.ent&&b.id!==p.home&&(b.yard||[]).some(y=>YARD[y.t].kid)&&S.p.some(q=>q.kid&&q.home===b.id))return{key:'vk'+b.id,tile:b.ent,anim:'play',roam:b.yard.filter(y=>YARD[y.t].kid).map(y=>[y.x+.5,y.y+.65])}}}}
+  const h=g%24,day=Math.floor(g/24);if(h>=14&&h<16.5&&hsh(p.id,day*3)<.3){const par=S.p.find(q=>!q.kid&&q.home===p.home);if(par)for(const fid of par.friends||[]){const f=S.p.find(q=>q.id===fid),b=f&&byId(f.home);if(b&&b.ent&&b.id!==p.home&&(b.yard||[]).some(y=>YARD[y.t].kid)&&S.p.some(q=>q.kid&&q.home===b.id))return{key:'vk'+b.id,tile:b.ent,anim:'play',roam:b.yard.filter(y=>YARD[y.t].kid).map(y=>[y.x+.5,y.y+.65]),host:S.p.filter(q=>q.kid&&q.home===b.id).map(q=>q.id)}}}}
  return null}
 
 // ===================== Meer und Hafen =====================
@@ -98,6 +130,3 @@ function drawYard(c,t0,x,y,t,lit,L){const SN=SNO(),P=isoP(x,y);if(t0==='hochsitz
  else if(t0==='reck'){const a=P(-.38,0,0),b=P(.38,0,0);post(a,16,'#5a5662');post(b,16,'#5a5662');ln(c,[a[0],a[1]-15],[b[0],b[1]-15],OUT,LW*1.8);ln(c,[a[0],a[1]-15],[b[0],b[1]-15],'#c9ccd6',LW*.9);
   for(const q of[a,b])for(const s of[-1,1])ln(c,[q[0],q[1]-6],[q[0]+s*5,q[1]+2],'#5a5662',LW*.8)}
  else{box(c,P,-.38,-.1,.38,.1,4,5.5,SN?'#f4f8fd':'#a8784e','#8a5a38','#7a4b2e');box(c,P,-.38,.06,.38,.12,5.5,11,null,'#a8784e','#8a5a38');for(const a of[-.32,.32]){ln(c,P(a,0,0),P(a,0,4),OUT,LW*1.6)}}}}
-function drawKlo(c,b,cx,cy){const d=DB(b),P=isoP(cx,cy),x=d.w/2-.26,y=-d.h/2+.26,lv=YPL&&YPL.klo!=null&&YPL.h===b.id?YPL.klo:(b.klo||0),SN=SNO();
- if(lv<2){box(c,P,x-.16,y-.16,x+.16,y+.16,0,14,null,lv?'#c9a46a':'#8a5a38',lv?'#b8904e':'#7a4b2e');pf(c,[P(x-.2,y-.2,16),P(x+.2,y-.2,16),P(x+.2,y+.2,13),P(x-.2,y+.2,13)],SN?'#f4f8fd':lv?'#7a2a26':'#5a3a24');const h=P(x,y+.16,9);el(c,h[0],h[1],1.6,1.4,'#2b2238',false)}
- else{box(c,P,x-.18,y-.18,x+.18,y+.18,0,13,null,'#c4442e','#a8342e');pf(c,[P(x-.22,y-.22,15),P(x+.22,y-.22,15),P(x+.22,y+.22,12),P(x-.22,y+.22,12)],SN?'#f4f8fd':'#59607a');const h=P(x,y+.18,8);el(c,h[0],h[1],2,2,'#fbfdff',false)}}

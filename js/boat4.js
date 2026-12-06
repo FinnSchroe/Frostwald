@@ -1,3 +1,4 @@
+const pastSpot=b=>{const ps=pastures(b);const k=ps[0];return k?[k.x+1.5,k.y+1]:[b.ent[0]+.5,b.ent[1]+.5]};
 // Wo ist die Herde gerade? mode: out (mit Schäfer unterwegs), settle (zum Nachtplatz), night (allein mit den Hunden), fetch (Schäfer holt sie), ret (zurück zur Koppel)
 function herdNow(b,g){const h=g%24,day=Math.floor(g/24);const y=herdDay(b,day-1),d=herdDay(b,day);
  if(y&&y.night&&h<7.4)return{mode:'night',at:y.ns,D:y};if(y&&y.night&&h<8.3)return{mode:'fetchw',at:y.ns,D:y};if(y&&y.night&&h<9.2)return{mode:'ret',D:y};
@@ -99,4 +100,3 @@ $('mC').addEventListener('click',e=>{const x=e.target.closest('[data-chr]');if(x
 // ===================== Besorgungen: Bäcker, Krämer, Apotheke, Post, Räucherei =====================
 // Pro Haushalt geht einer, verteilt über den Tag. Höchstens drei Kunden gleichzeitig im Laden, zwei, drei warten sonst vor der Tür.
 // Nur sichtbar: Einnahmen und Laune ändern sich dadurch nicht.
-const ERRS=[['baecker','b'],['kraemer','k'],['apotheke','m'],['post','p'],['raeucherei','f']];

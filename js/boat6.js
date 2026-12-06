@@ -66,3 +66,10 @@ function newYearSky(t){const g=gNow(),HN=holNow(g);if(!HN||HN.hol.id!=='ny'||HN.
  FWK=FWK.filter(f=>t-f.t0<1.6);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='lighter';for(const f of FWK){const a=(t-f.t0)/1.6,r=8+a*46;ctx.globalAlpha=Math.max(0,1-a);for(let k=0;k<14;k++){const an=k/14*6.283;ctx.fillStyle=f.c;ctx.beginPath();ctx.arc(f.x+Math.cos(an)*r,f.y+Math.sin(an)*r+a*a*14,2.2,0,6.283);ctx.fill()}}ctx.restore()}
 {const o=doingOf;doingOf=function(p){const a=A.get(p.id),k=a&&typeof a.key==='string'?a.key:'';
  if(/^ny\d/.test(k))return'feiert Neujahr vor dem Haus';if(/^eg\d/.test(k))return'sucht Ostereier im Garten';if(/^eh\d/.test(k))return'schaut bei der Ostereiersuche zu';if(/^mb\d/.test(k))return'tanzt um den Maibaum';if(/^jf\d/.test(k))return'feiert am Johannisfeuer';if(/^mz\d/.test(k))return'geht mit der Laterne durchs Dorf';if(/^ef\d/.test(k))return'feiert Erntedank auf dem Dorfplatz';return o(p)}}
+
+// ---------- Besuch nur, wenn jemand zu Hause ist ----------
+// Besuch nur, wenn die besuchte Person gerade zu Hause ist (bei der Kindergruppe: die Aufsichtsperson)
+function atHouse(q,b){const a=A.get(q.id);if(!a||q.sick&&q.home!==b.id)return false;const k=typeof a.key==='string'?a.key:'';if(/^(v|kv|vk)\d/.test(k))return false;const t=a.goal&&a.goal.tile;if(t&&b.ent&&t[0]===b.ent[0]&&t[1]===b.ent[1])return true;const m=/^[a-z]+(\d+)/.exec(k);return!!m&&+m[1]===b.id}
+function hostHome(b,p,ids){if(ids&&ids.length){for(const id of ids){const q=S.p.find(x=>x.id===id);if(q&&q!==p&&q.home===b.id&&atHouse(q,b))return true}return false}
+ for(const q of S.p){if(q.home!==b.id||q===p)continue;if(atHouse(q,b))return true}return false}
+{const o=targetOf;targetOf=function(p,g){const r=o(p,g);if(!r||typeof r.key!=='string')return r;const m=/^(?:v|kv|vk|play)(\d+)$/.exec(r.key);if(!m)return r;const b=byId(+m[1]);if(!b||DB(b).kind!=='house'||b.id===p.home)return r;if(hostHome(b,p,r.host))return r;const home=byId(p.home);return home&&home.ent&&built(home)?{key:'h'+home.id,tile:home.ent,hide:true}:{key:'x',tile:ROADS.length?[tX(ROADS[p.id%ROADS.length]),tY(ROADS[p.id%ROADS.length])]:START,anim:'chat'}}}

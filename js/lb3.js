@@ -1,0 +1,1 @@
+setInterval(()=>{try{if(window.NOSAVE||window.VISIT||window.TUT||!$('modal').hidden||!$('room').hidden||mode)return;if(typeof tutActive==='function'&&tutActive())return;let s=null;try{s=localStorage.getItem('fw_seenver')}catch(e){}if(s&&+s>=verN(FWVER))return;upNotesShow()}catch(e){}},3000);

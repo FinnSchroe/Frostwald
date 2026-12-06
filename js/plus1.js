@@ -22,7 +22,7 @@ function dinnerDay(day){S.dinner=(S.dinner||[]).filter(d=>d.day>=day);if(S.dinne
   S.dinner.push({day,h:h.id,ai,host:host.id,g:g.map(q=>q.id)})}}}
 function dinnerOf(p,g){const D=S.dinner;if(!D||!D.length)return null;const day=Math.floor(g/24);for(const d of D){if(d.day!==day)continue;if(d.g.includes(p.id))return{d,guest:1};if(p.home===d.h&&(p.apt||0)===d.ai)return{d,guest:0}}return null}
 function dinnerGuest(p,g){const h=g%24;if(h<16.3||h>=20.2)return null;const x=dinnerOf(p,g);if(!x)return null;const b=byId(x.d.h);if(!b||!b.ent)return null;
- if(x.guest)return h>=18?{key:'v'+b.id,tile:b.ent,hide:true}:null;if(p.job&&h<17)return null;return{key:'h'+b.id,tile:b.ent,hide:true}}
+ if(x.guest)return h>=18?{key:'v'+b.id,tile:b.ent,hide:true,host:[x.d.host]}:null;if(p.job&&h<17)return null;return{key:'h'+b.id,tile:b.ent,hide:true}}
 function dinnerTxt(p,g){const x=dinnerOf(p,g),h=g%24;if(!x||h<16.3||h>=20.2)return null;const d=x.d,host=S.p.find(q=>q.id===d.host),gs=d.g.map(id=>S.p.find(q=>q.id===id)).filter(Boolean);
  if(x.guest)return h>=18?`ist zum Abendessen bei ${host?host.first+' '+host.sur:'Freunden'}`:null;
  const gn=gs.length?(gs[0].sur!==p.sur?'Familie '+gs[0].sur:gs.map(q=>q.first).join(' und ')):'Gäste';

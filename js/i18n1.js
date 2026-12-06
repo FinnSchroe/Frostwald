@@ -1,6 +1,30 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`Heiligabend: Den ganzen Nachmittag wird gekocht, abends geht es in die Kirche, danach ist Bescherung unter dem Weihnachtsbaum.|Christmas Eve: cooking all afternoon, church in the evening, then presents under the Christmas tree.
+const I18N_A=`Die Gruppe beginnt, kurz bevor die ersten Eltern zur Arbeit gehen.|The group starts shortly before the first parents leave for work.
+Jedes Kind geht nach Hause, sobald seine Eltern Feierabend haben.|Each child goes home as soon as their parents finish work.
+ist in der Kindergruppe bei|is in the childcare group at
+krank zu Hause,|sick at home,
+bleibt bei ihm|stays with him
+bleibt bei ihr|stays with her
+und fehlt bei der Arbeit|and misses work
+krank, Nachbarn schauen vorbei|sick, neighbors check in
+beim kranken Kind, fehlt bei der Arbeit|with the sick child, misses work
+Zufriedenheit in zwei Wochen, wenn alles so weiterläuft (jetzt|Contentment in two weeks if everything carries on like this (now
+Arbeitskraft durch die Laune: bei 50 Zufriedenheit 100 %, bei voller Zufriedenheit|Work output from mood: 100% at contentment 50, at full contentment
+Punkte pro Arbeitstag höchstens, bei voller Zufriedenheit (Beruf, Eignung, Bildung und Ausbau wie jetzt, nach Essen)|points per workday at most, at full contentment (job, aptitude, education and upgrades as now, after food)
+Punkte pro Arbeitstag jetzt, bei Zufriedenheit|points per workday now, at contentment
+Punkte pro Arbeitstag in zwei Wochen, bei Zufriedenheit|points per workday in two weeks, at contentment
+Ohne Arbeitsstelle verdient sie nichts. Mit einer Stelle würde sie jetzt mit|Without a job she earns nothing. With a job she would now work at
+Ohne Arbeitsstelle verdient er nichts. Mit einer Stelle würde er jetzt mit|Without a job he earns nothing. With a job he would now work at
+% Kraft arbeiten.|% output.
+Zufriedenheit in zwei Wochen, wenn alles so weiterläuft (jetzt|Contentment in two weeks if everything carries on like this (now
+Arbeitskraft durch die Laune (bei 50 % Zufriedenheit wären es 100 %) · pro Arbeitstag etwa|Work output from mood (at 50% contentment it would be 100%) · per workday about
+Punkte pro Arbeitstag in zwei Wochen (|points per workday in two weeks (
+% Arbeitskraft, etwa|% work output, about
+Pfad wird umgelegt|Path is rerouted
+weg,|removed,
+neu gestrichelt):|new, dashed):
+Heiligabend: Den ganzen Nachmittag wird gekocht, abends geht es in die Kirche, danach ist Bescherung unter dem Weihnachtsbaum.|Christmas Eve: cooking all afternoon, church in the evening, then presents under the Christmas tree.
 Frohe Weihnachten! Mittags gibt es Gänsebraten, nachmittags besuchen viele ihre Verwandten.|Merry Christmas! Roast goose at noon, and in the afternoon many visit their relatives.
 Zweiter Weihnachtstag: ein ruhiger Tag mit der Familie.|Boxing Day: a quiet day with the family.
 Zweiter Weihnachtstag|Boxing Day
@@ -918,20 +942,4 @@ Ausgebaut zu|Upgraded to
 Ausstattung verbessert|Equipment improved
 Ausstattung|Equipment
 Ausziehtisch|Extending table
-Automatisch|Automatic
-Außerhalb des Winters ist der Weiher nicht gefroren. Man trifft sich trotzdem am Ufer, nur seltener|Outside winter the pond isn't frozen. People still meet on the shore, just less often
-Bauen|Build
-Bauernhaus|Farmhouse
-Bauernhof|Farm
-Bauernschrank|Farmhouse wardrobe
-Bauerntisch|Farmhouse table
-Bäuerin|Farmer
-Bauer|Farmer
-Bautrupp|Building crew
-Beim Dorfwettkampf schickt jedes Dorf eine Person pro Disziplin. Das stärkere Team hat bessere Chancen, aber Glück gehört dazu. Das Siegerdorf bekommt|In the village contest each village sends one person per discipline. The stronger team has better chances, but luck plays its part. The winning village receives
-Belegschaft|Staff
-Bessere Werkzeuge|Better tools
-Biedermeier-Sofa|Biedermeier sofa
-Bienenkörbe unter Stroh. Honig und Wachs|Straw beehives. Honey and wax
-Bleibt am|Stays home on
-Blumenteppich|Floral rug`;
+Automatisch|Automatic`;
