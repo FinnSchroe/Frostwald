@@ -1,4 +1,5 @@
-const I18N_C=`Neues Spiel|New game
+const I18N_C=`Blasse Rohstoffe stellt noch niemand im Dorf her. Fehlt etwas, kaufen die Betriebe am Markttag bei fremden Händlern.|Faded materials are not made in the village yet. If something is missing, businesses buy it from outside traders on market day.
+Neues Spiel|New game
 Neues Spiel?|New game?
 Alle Dörfer und Fortschritte werden gelöscht.|All villages and progress will be deleted.
 Das lässt sich nicht rückgängig machen.|This cannot be undone.

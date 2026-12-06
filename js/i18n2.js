@@ -1,4 +1,7 @@
-const I18N_B=`Gerade ist niemand frei|Nobody is free right now
+const I18N_B=`Gemeinde|Council
+Gepflasterte Straße für Kutschen und Fuhrwerke|Paved road for coaches and carts
+Gerade ist hier niemand|Nobody is here right now
+Gerade ist niemand frei|Nobody is free right now
 Gerade keine Leistung|No output right now
 Gerade läuft ein Fest|A festival is running
 Gerade nicht möglich|Not possible right now
@@ -863,5 +866,4 @@ Holen|Book
 Auf die Warteliste gesetzt.|Added to the waiting list.
 Die Familie rückt auf der Liste nach vorne.|The family moves up the list.
 Die Briefe sind unterwegs.|The letters are on their way.
-Lager im Dorf:|Village stores:
-Blasse Rohstoffe stellt noch niemand im Dorf her. Fehlt etwas, kaufen die Betriebe am Markttag bei fremden Händlern.|Faded materials are not made in the village yet. If something is missing, businesses buy it from outside traders on market day.`;
+Lager im Dorf:|Village stores:`;

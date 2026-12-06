@@ -1,7 +1,11 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`Den Betreuungsplan einer Familie stellst du beim Kind selbst ein: Kind antippen.|A family's care plan is set on the child: tap the child.
-Gilt für alle Kinder unter 10 der Familie. Grau: Kindergarten, Schule oder Kindergruppe. Gelb: fest eingestellt. „!“: fehlt an dem Tag bei der Arbeit.|Applies to all of the family's children under 10. Grey: kindergarten, school or childcare group. Yellow: set by you. “!”: misses work that day.
+const I18N_A=`jetzt nicht, sondern passt auf die Kinder auf.|no longer, but looks after the children instead.
+bleibt zu Hause (vom Spiel eingeteilt):|stays at home (assigned by the game):
+, vom Spiel eingeteilt|, assigned by the game
+passt auf die eigenen Kinder auf. Ändern beim Kind unter Betreuungsplan.|looks after their own children. Change it on the child under Care plan.
+Den Betreuungsplan einer Familie stellst du beim Kind selbst ein: Kind antippen.|A family's care plan is set on the child: tap the child.
+Gilt für alle Kinder unter 10 der Familie. Ein Betreuungstag ersetzt den Arbeitstag. Grau: Kindergarten, Schule oder Kindergruppe. Gelb: fest eingestellt. „!“: vom Spiel eingeteilt.|Applies to all of the family's children under 10. A care day replaces the working day. Grey: kindergarten, school or childcare group. Yellow: set by you. “!”: assigned by the game.
 Betreuungsplan|Care plan
 Betreuung|Care
 Sonst passt ein Elternteil auf, das an dem Tag frei hat. Arbeiten alle Erwachsenen im Haus, legt der Betreuungsplan fest, wer zu Hause bleibt. Einstellen lässt er sich beim Kind. Wer aufpasst, fehlt bei der Arbeit, der Tag zählt als Arbeitstag. Ausnahme: Ein Tag pro Woche mit den eigenen Kindern zählt nicht. Dienste in der Kindergruppe zählen immer. Die Kinder gehen immer vor.|Otherwise a parent who has the day off looks after them. If all adults in the house work, the care plan sets who stays at home; it is set on the child. Whoever looks after the children misses work, and the day counts as a working day. Exception: one day a week with their own children does not count. Shifts in the childcare group always count. The children always come first.
@@ -24,7 +28,7 @@ Sonst passt ein Elternteil auf, das an dem Tag frei hat. Arbeiten alle Erwachsen
 Wer bleibt am|Who stays with the children on
 Automatisch|Automatic
 wer frei hat, sonst nach Plan|whoever has the day off, otherwise as planned
-arbeitet sonst an diesem Tag, fehlt dann bei der Arbeit|would otherwise work that day, misses work then
+arbeitet sonst an diesem Tag, der Arbeitstag fällt weg|would otherwise work that day, the working day is dropped
 laut Betreuungsplan|according to the care plan
 , fehlt dafür bei der Arbeit|, misses work for it
 die geplante Person ist krank,|the planned person is ill,
@@ -863,7 +867,4 @@ Für den Markttag zurücklegen|Set aside for market day
 Gasthaus|Inn
 Gebäude|Building
 Geld will also ausgegeben werden|So money wants to be spent
-Gemeinderat|Village council
-Gemeinde|Council
-Gepflasterte Straße für Kutschen und Fuhrwerke|Paved road for coaches and carts
-Gerade ist hier niemand|Nobody is here right now`;
+Gemeinderat|Village council`;

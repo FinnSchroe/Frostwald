@@ -62,7 +62,7 @@ const weekAbs=g=>Math.floor(g/168);
 const yWeek=w=>((w+S.yoff)%52+52)%52;
 const seasonOf=w=>Math.floor(yWeek(w)/13);
 const ageOf=p=>Math.max(0,Math.floor((weekAbs(gNow())-p.born)/52));
-const nDays=p=>p.wd.filter(Boolean).length+(typeof dutyDays==='function'&&S&&S.kgroups&&S.kgroups.length?dutyDays(p).filter(d=>!p.wd[d]).length:0)-(typeof icDays==='function'&&p.job&&icDays(p).length?1:0);
+const nDays=p=>p.wd.filter(Boolean).length+(typeof dutyDays==='function'&&S&&S.kgroups&&S.kgroups.length?dutyDays(p).filter(d=>!p.wd[d]).length:0)+(typeof icDays==='function'&&p.job?(ds=>ds.filter(d=>!p.wd[d]).length-(ds.length?1:0))(icDays(p)):0);
 let COLDV=1,GBL=null;
 function updSeason(){const g=gNow(),yw=yWeek(weekAbs(g)),fr=(g/168)%1;SEA=Math.floor(yw/13);const y=yw+fr;SNOWV=yw<=11?1:y<14?clamp(1-(y-12)/2,0,1):y>=49.5?clamp((y-49.5)/2.5,0,1):0;
  COLDV=y<13?1:y<21?1-(y-13)/8:y<38?0:clamp((y-38)/12,0,1);const k=yw%13+fr,f=k>=9?clamp((k-9)/4,0,1):0,nx=(SEA+1)%4;GBL=[0,1].map(j=>{const A=hex(GRASS[SEA][j]),B=hex(GRASS[nx][j]);return A.map((v,i)=>v+(B[i]-v)*f)})}
