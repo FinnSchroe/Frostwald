@@ -1,6 +1,25 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`Die Gruppe beginnt, kurz bevor die ersten Eltern zur Arbeit gehen.|The group starts shortly before the first parents leave for work.
+const I18N_A=`Er gehörte zum Haus, dafür gibt es nichts zurück.|It came with the house, so you get nothing back.
+Dorfkosten bezahlt|Village costs paid
+(mehr Geld war nicht da)|(there was no more money)
+fällig waren:|due were:
+Instandhaltung|upkeep
+nicht bezahlt, kommt zu den offenen Dorfkosten|not paid, added to the outstanding village costs
+(werden von den nächsten Einnahmen bezahlt)|(paid from the next earnings)
+nach Ansehen|by standing
+nach Wettkampf|by competition
+Aktuelles Können|Current skill
+Welche Disziplin?|Which discipline?
+Übungsplatz steht|practice ground built
+noch kein Übungsplatz|no practice ground yet
+Ansehen im Dorf, von 0 bis 100. Es wächst mit Freunden, Können und Siegen im Wettkampf, einem gelernten Beruf, einem eigenen Betrieb der Familie, einem Amt im Rat und einem schönen Haus.|Standing in the village, from 0 to 100. It grows with friends, skill and wins in competitions, a trained job, a family business, a council seat and a nice house.
+Talent: wie weit es jemand mit viel Training und im besten Alter bringen kann.|Talent: how far someone can get with lots of training at their best age.
+Aktuelles Können: Talent, Alter und Training zusammen. So würde es jetzt im Wettkampf aussehen.|Current skill: talent, age and training together. This is how a competition would go right now.
+Mitmachen kann man ab 8 Jahren.|Anyone from 8 can take part.
+Ein Gönner aus der Stadt schenkt dem Dorf|A benefactor from town gives the village
+Punkte, weil es festsaß. Am besten in Gewerbe stecken.|points because it was stuck. Best put them into businesses.
+Die Gruppe beginnt, kurz bevor die ersten Eltern zur Arbeit gehen.|The group starts shortly before the first parents leave for work.
 Jedes Kind geht nach Hause, sobald seine Eltern Feierabend haben.|Each child goes home as soon as their parents finish work.
 ist in der Kindergruppe bei|is in the childcare group at
 krank zu Hause,|sick at home,
@@ -929,17 +948,4 @@ Apotheker|Pharmacist
 Arbeitstage pro Woche. Antippen schaltet einen Tag um|workdays per week. Tap to toggle a day
 Arbeitstage, die|workdays that
 Arbeitstage verträgt jede und jeder. Dazu kommen bis zu +1 durch ein gutes Leben|workdays are fine for everyone. Plus up to +1 from a good life
-und bis zu +1 durch Feste|and up to +1 from festivals
-Arbeitstage|workdays
-Arbeitstag|workday
-Arbeitsplatz ansehen|View workplace
-Arbeitsstelle|Workplace
-Arztpraxis|Doctor's practice
-Arzt|Doctor
-Ärztin|Doctor
-Ausbildung|Training
-Ausgebaut zu|Upgraded to
-Ausstattung verbessert|Equipment improved
-Ausstattung|Equipment
-Ausziehtisch|Extending table
-Automatisch|Automatic`;
+und bis zu +1 durch Feste|and up to +1 from festivals`;

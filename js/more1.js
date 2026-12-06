@@ -109,7 +109,7 @@ function careCalc(dow){careSets(dow);ICCH=0;const st=new Set(),by=new Map(),prob
  // Kindergruppe: Wer Dienst hat, aber krank ist oder ein krankes Kind zu Hause hat, wird von einem anderen Elternteil der Gruppe vertreten (nicht in einem Haus mit krankem Kind)
  const gEff=new Map();(S.kgroups||[]).forEach((gr,gi)=>{const id=gr.duty&&gr.duty[dow],d=id&&S.p.find(q=>q.id===id);if(!d)return;const hk=q=>q.home+':'+(q.apt||0),bad=q=>q.sick||sickH.has(hk(q))||sickP.has(q.id);
   if(!bad(d)){gEff.set(gi,d);return}const cand=S.p.filter(q=>!q.kid&&!isTeen(q)&&gr.fams.includes(q.fam)&&!bad(q)&&!dutyMap()[dow].has(q.id));
-  cand.sort((a,b)=>(jobDay(a,dow)?1:0)-(jobDay(b,dow)?1:0)||hsh(a.id,dow)-hsh(b.id,dow));const sub=cand[0]||null;gEff.set(gi,sub);if(sub)st.add(sub.id)});
+  cand.sort((a,b)=>(jobDay(a,dow)?1:0)-(jobDay(b,dow)?1:0)||hsh(a.id,dow)-hsh(b.id,dow));const sub=cand[0]||null;gEff.set(gi,sub);if(sub){st.add(sub.id);if(jobDay(sub,dow)){const sh=byId(sub.home);if(sh)prob.push({h:sh,ai:sub.apt||0,kids:[],p:sub,dow,vert:d,gi})}}});
  for(const h of S.b){if(DB(h).kind!=='house')continue;for(let ai=0;ai<aptCaps(h).length;ai++){const m=aptMem(h,ai),ks=m.filter(q=>q.kid&&ageFr(q)<10&&!sickOn(q,dow));if(!ks.length)continue;
   const adOk=m.filter(p=>!p.kid&&!isTeen(p)&&!p.sick),need=ks.filter(q=>needsCare(q,dow));
   for(const k of ks)if(!need.includes(k))by.set(k.id,{how:CKG.has(k.id)?'kg':'sc'});
@@ -125,7 +125,7 @@ function careCalc(dow){careSets(dow);ICCH=0;const st=new Set(),by=new Map(),prob
   if(ap){use(ap,0);continue}
   const free=adOk.filter(p=>!jobDay(p,dow)||st.has(p.id));
   if(free.length){free.sort((a,b)=>(a.job?1:0)-(b.job?1:0));for(const k of need)by.set(k.id,{how:'eltern',p:free[0]});continue}
-  if(adOk.length){const sk=pl.a[dow]&&S.p.find(q=>q.id===pl.a[dow]);if(sk&&sk.sick&&sk.home===h.id&&(sk.apt||0)===ai){const f2=adOk[(hsh(dow,h.id*3+ai)*adOk.length)|0];st.add(f2.id);for(const k of need)by.set(k.id,{how:'los',p:f2});prob.push({h,ai,kids:need,p:f2,dow});continue}
+  if(adOk.length){const sk=pl.a[dow]&&S.p.find(q=>q.id===pl.a[dow]);if(sk&&sk.sick&&sk.home===h.id&&(sk.apt||0)===ai){const f2=adOk[(hsh(dow,h.id*3+ai)*adOk.length)|0];st.add(f2.id);for(const k of need)by.set(k.id,{how:'los',p:f2});prob.push({h,ai,kids:need,p:f2,dow,ill:sk});continue}
    const cnt=p=>pl.a.filter((x,d)=>x===p.id&&d!==dow).length+pl.m.filter(x=>x===p.id).length,f=adOk.slice().sort((a,b)=>cnt(a)-cnt(b)||a.wd.filter(Boolean).length-b.wd.filter(Boolean).length||hsh(a.id,need[0].fam)-hsh(b.id,need[0].fam))[0];
    pl.a[dow]=f.id;use(f,0);continue}
   for(const k of need)by.set(k.id,{how:'nachbarn'})}}
@@ -144,4 +144,3 @@ function careProbs(){const out=[];for(let d=0;d<7;d++)for(const pr of careCalcC(
 function kidProbDays(k){const o=[];for(let d=0;d<7;d++){const c=careCalcC(d).by.get(k.id);if(c&&(c.how==='los'||c.how==='plan'&&!c.man))o.push([d,c.p])}return o}
 function dutyHome(p,dow){if(dow==null)dow=Math.floor(gNow()/24)%7;const c=careCalcC(dow).by.get(p.id);return c&&c.how==='gruppe'&&c.p&&!c.p.sick?byId(c.p.home):null}
 function grpHosts(dow){const C=careCalcC(dow),o=new Set();for(const c of C.by.values())if(c.how==='gruppe'&&c.p)o.add(c.p.home);return o}
-// Kindergarten und Schule (unter 10) gehen werktags bis 16:30, ältere Schulkinder bis 14 Uhr

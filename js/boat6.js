@@ -59,7 +59,7 @@ function bdObs(ob,t,vis){for(const P of partyOf(gNow())){const b=byId(P.h);if(!b
   let p1,p2;if(ey===b.y+d.h){p1=[ex,ey];p2=[ex+1,ey]}else if(ey===b.y-1){p1=[ex,ey+1];p2=[ex+1,ey+1]}else if(ex===b.x+d.w){p1=[ex,ey];p2=[ex,ey+1]}else{p1=[ex+1,ey];p2=[ex+1,ey+1]}
   const a=W2(...p1),z=W2(...p2);ob.push([b.x+b.y+d.w+d.h+.5,()=>{const A0=[a[0],a[1]-34],Z0=[z[0],z[1]-34];ctx.strokeStyle='#6a4126';ctx.lineWidth=LW*.8;ctx.beginPath();ctx.moveTo(...A0);ctx.quadraticCurveTo((A0[0]+Z0[0])/2,(A0[1]+Z0[1])/2+7,...Z0);ctx.stroke();
    for(let k=1;k<8;k++){const u=k/8,x=(1-u)*(1-u)*A0[0]+2*u*(1-u)*(A0[0]+Z0[0])/2+u*u*Z0[0],y=(1-u)*(1-u)*A0[1]+2*u*(1-u)*((A0[1]+Z0[1])/2+7)+u*u*Z0[1];pf(ctx,[[x-2.6,y],[x+2.6,y],[x,y+5.5+Math.sin(t*3+k)*.6]],['#c4442e','#e8c25a','#2f6f8f','#3e7a52'][k%4])}}])}}
-{const o=plusObs;plusObs=function(ob,t,L,n,vis){o(ob,t,L,n,vis);try{holObs(ob,t,L,vis)}catch(e){}try{bdObs(ob,t,vis)}catch(e){}}}
+{const o=plusObs;plusObs=function(ob,t,L,n,vis){o(ob,t,L,n,vis);try{holObs(ob,t,L,vis)}catch(e){}}}
 // Neujahr: Raketen am Himmel (im Bildschirm, über allem)
 let FWK=[];
 function newYearSky(t){const g=gNow(),HN=holNow(g);if(!HN||HN.hol.id!=='ny'||HN.h<-.05||HN.h>=.45||badWx(g))return;if(Math.random()<.09)FWK.push({x:W*(.1+.8*Math.random()),y:H*(.12+.3*Math.random()),t0:t,c:['#ff6a5a','#ffd24a','#7ac0ff','#9aff8a','#ff9ae0'][Math.random()*5|0]});
@@ -73,3 +73,33 @@ function atHouse(q,b){const a=A.get(q.id);if(!a||q.sick&&q.home!==b.id)return fa
 function hostHome(b,p,ids){if(ids&&ids.length){for(const id of ids){const q=S.p.find(x=>x.id===id);if(q&&q!==p&&q.home===b.id&&atHouse(q,b))return true}return false}
  for(const q of S.p){if(q.home!==b.id||q===p)continue;if(atHouse(q,b))return true}return false}
 {const o=targetOf;targetOf=function(p,g){const r=o(p,g);if(!r||typeof r.key!=='string')return r;const m=/^(?:v|kv|vk|play)(\d+)$/.exec(r.key);if(!m)return r;const b=byId(+m[1]);if(!b||DB(b).kind!=='house'||b.id===p.home)return r;if(hostHome(b,p,r.host))return r;const home=byId(p.home);return home&&home.ent&&built(home)?{key:'h'+home.id,tile:home.ent,hide:true}:{key:'x',tile:ROADS.length?[tX(ROADS[p.id%ROADS.length]),tY(ROADS[p.id%ROADS.length])]:START,anim:'chat'}}}
+
+// ---------- Geldgeschenk, wenn das Dorf festsitzt ----------
+// Festsitzen heißt: die Kasse reicht nicht für das billigste Gewerbe, und bei den Einnahmen der letzten Tage käme sie auch in vier Spielwochen nicht dahin.
+// Nach 10 solchen Spieltagen in Folge gibt es ein Geschenk für ein Gewerbe (ab 100 Einwohnern für zwei), höchstens alle 28 Spielwochen (etwa 14 echte Tage).
+function stuckCheap(){let best=null;for(const k in BT){const d=BT[k];if(d.kind!=='work'||reqMsg(k)||resMissing(k).length)continue;const c=costOf(k);if(best==null||c<best)best=c}return best}
+function stuckDay(day){if(window.TUT||window.VISIT)return;if(!S.p.some(p=>!p.kid&&!isTeen(p)&&!p.retired)){S.stk=0;return}const cheap=stuckCheap();if(cheap==null){S.stk=0;return}
+ const L=(S.hist||[]).slice(-7),net=L.length?L.reduce((s,x)=>s+(x.m||0),0)/L.length:(S.book&&S.book.net||0),need=cheap-S.pts;
+ S.stk=need>0&&net*28<need?(S.stk||0)+1:0;
+ if(S.stk>=10&&day-(S.giftD==null?-9999:S.giftD)>=196){const amt=Math.ceil(((pop()>100?2:1)*cheap-S.pts)/10)*10;S.pts+=amt;S.giftD=day;S.giftN=(S.giftN||0)+1;S.giftMsg={amt,days:S.stk};S.stk=0;
+  news(`Ein Gönner aus der Stadt schenkt dem Dorf ${amt} Punkte, weil es festsaß. Am besten in Gewerbe stecken.`)}}
+{const o=daily;daily=function(day){o(day);try{stuckDay(day)}catch(e){}}}
+function giftModal(){const g=S.giftMsg;if(!g)return;S.giftMsg=null;const EN=LANG==='en',jl=S.p.filter(p=>!p.kid&&!isTeen(p)&&!p.retired&&!p.job).length;
+ modal(EN?`<h1>A gift for your village</h1><p><b>Your village is stuck.</b> For ${g.days} days it has earned almost nothing: the costs eat up nearly all the wages, and the treasury does not even cover the cheapest business. On its own it would never get out of this.</p><p>A benefactor from town gives you <b>${g.amt} points</b>.</p><p><b>Please invest them in businesses</b> so that money comes in again. Only work brings wages. Empty houses and people without a job only cost money.${jl?` Right now ${jl} ${jl===1?'person has':'people have'} no job.`:''}</p><div class="row"><button class="btn" data-giftbau>Build a business</button><button class="btn light" data-close>Later</button></div>`
+  :`<h1>Ein Geldgeschenk für dein Dorf</h1><p><b>Dein Dorf steckt fest.</b> Seit ${g.days} Tagen verdient es fast nichts: Die Kosten fressen den Lohn fast ganz auf, und die Kasse reicht nicht einmal für das billigste Gewerbe. Von allein käme es da nicht mehr heraus.</p><p>Ein Gönner aus der Stadt schenkt dir <b>${g.amt} Punkte</b>.</p><p><b>Bitte investiere sie in Gewerbe</b>, damit wieder Geld hereinkommt. Nur Arbeit bringt Lohn. Leere Häuser und Leute ohne Arbeit kosten nur.${jl?` Gerade ${jl===1?'hat 1 Person':`haben ${jl} Leute`} keine Arbeit.`:''}</p><div class="row"><button class="btn" data-giftbau>Gewerbe bauen</button><button class="btn light" data-close>Später</button></div>`)}
+setInterval(()=>{try{if(S&&S.giftMsg&&!window.TUT&&!window.VISIT&&!document.hidden&&$('modal').hidden)giftModal()}catch(e){}},2500);
+$('mC').addEventListener('click',e=>{if(e.target.closest('[data-giftbau]')){$('modal').hidden=true;setTimeout(()=>{bauTab='work';openPanel('bauen')},0)}});
+
+// ---------- Jedes Haus hat von Anfang an einen einfachen Tisch (Bauerntisch, verschiebbar) ----------
+// Steht dort schon etwas, sucht der Tisch eine freie Stelle; der Teppich darf darunter liegen. Wegnehmen bringt kein Geld, er war ja geschenkt.
+const TDEF='tisch_'+STYK[0];
+function tischSpot(b,ik){const P=b[ik==='items2'?'pos2':'pos']||{},I=b[ik]||{},obs=[];
+ for(const k of Object.keys(I)){const bs=k.split('#')[0];if(!FURNR[bs]||bs==='tisch')continue;const p=P[k]||DEFPOS[bs],o=ORG[bs];if(p)obs.push([p[0]+(o?.35:0),p[1]+(o?.3:0),FURNR[bs]])}
+ obs.push([DEFPOS.herd[0]+.35,DEFPOS.herd[1]+.3,FURNR.herd]);
+ const clr=q=>Math.min(...obs.map(([x,y,r])=>Math.hypot(q[0]+.35-x,q[1]+.3-y)-r-FURNR.tisch*.8));
+ if(clr(DEFPOS.tisch)>=0)return null;const mx=b.type==='kate'||b.type==='bauernhaus'||ik==='items2'?4.2:5.2;let best=null,bv=-1e9;
+ for(let x=.6;x<=mx;x+=.25)for(let y=1.2;y<=4.6;y+=.25){if(x<1.5&&y>3.4)continue;const v=Math.min(clr([x,y]),1)-Math.hypot(x-DEFPOS.tisch[0],y-DEFPOS.tisch[1])*.05;if(v>bv){bv=v;best=[Math.round(x*100)/100,Math.round(y*100)/100]}}return best}
+function giveTisch(b){if(!b||DB(b).kind!=='house')return;const n=aptCaps(b).length;for(let ai=0;ai<n;ai++){const ik=ai?'items2':'items',pk=ai?'pos2':'pos';b[ik]=b[ik]||{};if(b[ik].tisch)continue;const p=tischSpot(b,ik);b[ik].tisch=TDEF;if(p){b[pk]=b[pk]||{};b[pk].tisch=p}b.tdef=b.tdef||{};b.tdef[ik]=1}}
+function tischMig(){if(!S||S.tischV)return;S.tischV=1;for(const b of S.b)giveTisch(b)}
+{const o=placeB;placeB=function(){const b=o.apply(this,arguments);try{giveTisch(b)}catch(e){}return b}}
+{const o=restore;restore=function(){const r=o.apply(this,arguments);try{tischMig()}catch(e){}return r}}

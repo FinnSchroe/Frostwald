@@ -60,7 +60,7 @@ Voraussetzung: `pip install playwright --break-system-packages && python3 -m pla
 5. Optional das claude.ai-Artifact aktualisieren.
 
 ## Stand und Verlauf
-Version 5.51 (6. Dezember 2026).
+Version 5.54 (6. Dezember 2026).
 
 Entscheidungen und Regeln, die gelten:
 - **Freizeitgebäude brauchen Personal** (`staff:1` in `data.js`, `staffed(b)` in `core.js`). Ohne Personal: keine Treffen, keine Zufriedenheit. Ältere Bauten bekamen beim Update vier Wochen Schonfrist (`b.sg`). Gasthaus, Hafenschenke, Biergarten, Tanzsaal und Bootsverleih verdienen Geld (`rate`). Die Kirche braucht einen Pfarrer; Küster und Gemeindehelferin arbeiten im Pfarrhaus (+0,15 Glaubenszufriedenheit je Person, höchstens 2).
@@ -71,6 +71,12 @@ Entscheidungen und Regeln, die gelten:
 - **Kranke Kinder** (`careCalc` in `more.js`, `sickOn`): bleiben zu Hause, keine Gruppe, kein Kindergarten, keine Schule. Ein Elternteil bleibt bei ihnen (zuerst wer frei hat, sonst wer Gruppendienst hätte, sonst per Los) und fehlt bei der Arbeit. Gruppendienst mit krankem Kind im Haus wird von einem anderen Gruppen-Elternteil übernommen (`gEff`), die Gruppe trifft sich dann dort; wer einspringt, fehlt ebenfalls bei der Arbeit.
 - **Besuch** nur, wenn die besuchte Person zu Hause ist: Besuchsziele tragen `host:[ids]` (Freund, Gastgeber, Geburtstagskind, Gruppen-Aufsicht), `hostHome`/`atHouse` in `boat.js` prüfen das. Ohne `host` reicht jemand aus dem Haushalt.
 - **Kindergruppe-Zeiten** (`grpWins` in `more.js`): Jedes Kind ist in der Gruppe, solange seine eigenen Eltern arbeiten (`jobHrs` ± 0,35 h, Rahmen 5:30 bis 19:30, ohne arbeitende Eltern 8 bis 16:30). Die Aufsicht hat Dienst, solange noch ein Kind da ist. Im Dunkeln oder bei Unwetter drinnen.
+- **Krankheit in der Betreuung:** `careCalc` markiert Einträge in `prob` mit `sick` (krankes Kind), `ill` (geplante Betreuungsperson krank) oder `vert` (Vertretung in der Kindergruppe). `kidsHtml` zeigt sie im eigenen Abschnitt „Wegen Krankheit“, nicht unter Aufsichtsproblemen.
+- **Geburtstagsgirlande** hängt in `hdecoDraw` (`world.js`) an der Dachtraufe. An dem Tag pausiert Traufen-Deko (Slot 0), über Türkranz und Rosen (Slot 1) hängen keine Wimpel.
+- **Geldgeschenk bei Festsitzen** (`stuckDay` am Ende von `boat.js`): Ein Tag zählt als festgesessen, wenn die Kasse unter dem billigsten baubaren Gewerbe liegt und der 7-Tage-Schnitt der Tageseinnahmen ×28 (vier Spielwochen) die Lücke nicht schließt. Nach 10 Spieltagen in Folge gibt es `billigstes Gewerbe − Kasse` (ab 100 Einwohnern das Doppelte), höchstens alle 196 Spieltage (28 Spielwochen, etwa 14 echte Tage), nicht im Tutorial. Finn: soll möglichst nie wiederholt vorkommen. Hinweisfenster `giftModal` mit Knopf zum Bau-Tab Gewerbe.
+- **Leute sortieren:** zusätzlich `ansehen` (`statusOf`) und `wett` (Disziplin per Dropdown `WDISC`, Umschalter `WMODE` jetzt/Talent über `abil`/`talCap`).
+- **Geldfenster:** Dorfkosten erscheinen als „Dorfkosten bezahlt“ (Minus). Fälliges und Unbezahltes stehen klein darunter ohne Vorzeichen, damit kein verwirrendes Plus auftaucht.
+- **Tisch ab Hausbau** (`giveTisch` am Ende von `boat.js`): jede Wohnung bekommt `tisch_G` (Bauerntisch), über `placeB`, beim Teilen des Gutshauses und per Migration `tischMig` (`S.tischV`, läuft auch beim Dorfwechsel über `restore`). Steht am Standardplatz etwas, sucht `tischSpot` eine freie Stelle. `b.tdef` markiert den geschenkten Tisch: Wegnehmen bringt dann 0 Punkte.
 - Frühe Arbeitsbeginne (Bäcker) gehen auch vor Sonnenaufgang zur Arbeit (`targetOf` in `core.js`).
 - **Unwetter** (`harshWx`): Schneesturm und Starkregen treiben alle ins Haus, Außenbetriebe −25 %.
 - **Freunde**: Maximum je Person `frCap` (Schnitt 4; 15 % Eigenbrötler mit 1 bis 2, 15 % Gesellige mit 6 bis 7), immer beidseitig. Nur Gleichaltrige (`frAgeOK`): Kinder höchstens 2 Jahre auseinander, unter 5 höchstens 1; Erwachsene (ab 18) nur mit Erwachsenen.

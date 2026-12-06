@@ -1,4 +1,17 @@
-const I18N_B=`Außerhalb des Winters ist der Weiher nicht gefroren. Man trifft sich trotzdem am Ufer, nur seltener|Outside winter the pond isn't frozen. People still meet on the shore, just less often
+const I18N_B=`Arbeitstage|workdays
+Arbeitstag|workday
+Arbeitsplatz ansehen|View workplace
+Arbeitsstelle|Workplace
+Arztpraxis|Doctor's practice
+Arzt|Doctor
+Ärztin|Doctor
+Ausbildung|Training
+Ausgebaut zu|Upgraded to
+Ausstattung verbessert|Equipment improved
+Ausstattung|Equipment
+Ausziehtisch|Extending table
+Automatisch|Automatic
+Außerhalb des Winters ist der Weiher nicht gefroren. Man trifft sich trotzdem am Ufer, nur seltener|Outside winter the pond isn't frozen. People still meet on the shore, just less often
 Bauen|Build
 Bauernhaus|Farmhouse
 Bauernhof|Farm
@@ -934,10 +947,4 @@ kleineres Zuhause gesucht|looking for a smaller home
 Platz|Place
 seit|for
 Die Reihenfolge ergibt sich aus Ansehen der Familie|The order depends on the family's standing
-und Wartezeit. Wird etwas Passendes frei, zieht die Familie um und ihre alte Wohnung wird frei.|and waiting time. When something suitable frees up, the family moves and their old home becomes free.
-Nach vorne|Move up
-Von der Liste nehmen|Remove from list
-Größeres Zuhause suchen|Look for a bigger home
-Kleineres suchen|Look for a smaller one
-Leer.|Empty.
-Das Dorf ist voll, es zieht niemand mehr zu.|The village is full, nobody else is moving in.`;
+und Wartezeit. Wird etwas Passendes frei, zieht die Familie um und ihre alte Wohnung wird frei.|and waiting time. When something suitable frees up, the family moves and their old home becomes free.`;

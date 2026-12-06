@@ -91,7 +91,12 @@ function drawShelter(c,b,cx,cy,t){const P=isoP(cx,cy),SN=SNO();pf(c,[P(-.95,-.95
 
 // Jahreszeiten-Deko am Haus
 const EAVEC={};function eaveOf(t){if(EAVE[t])return EAVE[t];if(t in EAVEC)return EAVEC[t];let e=null;try{const s=specOf(ctx,t,0,'L',0,0,null);if(s&&s.f)e=[s.f[0],s.f[1],s.f[2],s.f[3],s.h]}catch(_){}EAVEC[t]=e;return e}
-function hdecoDraw(c,b,cx,cy,t,lit,L){if(b.rot&&!hdecoDraw.in){hdecoDraw.in=1;try{return withRot(b.rot&1,false,()=>hdecoDraw(c,b,cx,cy,t,lit,L))}finally{hdecoDraw.in=0}}const E=eaveOf(b.type);if(!E)return;const d=BT[b.type],P=isoP(cx,cy),hw=d.w/2,hh=d.h/2,[e0,e1,e2,e3,eh]=E,act=HDECO.filter(x=>x.s===SEA&&(b.hd||[]).includes(x.id)||HDPV&&HDPV.b===b.id&&HDPV.id===x.id);if(!act.length)return;
+function hdecoDraw(c,b,cx,cy,t,lit,L){if(b.rot&&!hdecoDraw.in){hdecoDraw.in=1;try{return withRot(b.rot&1,false,()=>hdecoDraw(c,b,cx,cy,t,lit,L))}finally{hdecoDraw.in=0}}const E=eaveOf(b.type);if(!E)return;const d=BT[b.type],P=isoP(cx,cy),hw=d.w/2,hh=d.h/2,[e0,e1,e2,e3,eh]=E,act0=HDECO.filter(x=>x.s===SEA&&(b.hd||[]).includes(x.id)||HDPV&&HDPV.b===b.id&&HDPV.id===x.id),bday=typeof partyOf==='function'&&partyOf(gNow()).some(P=>P.h===b.id),act=bday?act0.filter(x=>x.sl!==0):act0;
+ // Geburtstag: bunte Wimpelkette an der Dachtraufe, statt der Traufen-Deko an diesem Tag (damit nichts übereinander hängt)
+ if(bday){const skip=[];for(const x of act)if(x.sl===1){if(x.id==='rosen'){const r0=P(e0+.05,e3+.02,0)[0],r1=P(e0+.95,e3+.02,0)[0];skip.push([Math.min(r0,r1),Math.max(r0,r1)])}else{const wp=P((e0+e2)/2+.18,e3+.02,eh*.55)[0];skip.push([wp-9,wp+9])}}const pts=[P(e2+.03,e1,eh-2),P(e2+.03,e3+.03,eh-2),P(e0,e3+.03,eh-2)];for(const q of pts)el(c,q[0],q[1],1.3,1.3,'#3a2e28',false);
+  for(let s=0;s<2;s++){const a=pts[s],z=pts[s+1],sag=5,m=[(a[0]+z[0])/2,(a[1]+z[1])/2+sag];c.strokeStyle='#6a4126';c.lineWidth=LW*.7;c.beginPath();c.moveTo(...a);c.quadraticCurveTo(...m,...z);c.stroke();
+   for(let k=1;k<7;k++){const u=k/7,x=(1-u)*(1-u)*a[0]+2*u*(1-u)*m[0]+u*u*z[0],y=(1-u)*(1-u)*a[1]+2*u*(1-u)*m[1]+u*u*z[1];if(s===1&&skip.some(([x0,x1])=>x>x0&&x<x1))continue;pf(c,[[x-2.4,y],[x+2.4,y],[x,y+5+Math.sin(t*3+k+s*7)*.5]],['#c4442e','#e8c25a','#2f6f8f','#3e7a52'][(k+s*3)%4],false)}}}
+ if(!act.length)return;
  const glow=(p,r,col)=>{if(lit>.05&&L)L.push([p[0],p[1],r,lit*.9,col||'#ffcf6a'])};
  for(const x of act){
   if(x.sl===0){const pts=[P(e2+.03,e1,eh-3),P(e2+.03,e3+.03,eh-3),P(e0,e3+.03,eh-3)];c.strokeStyle='rgba(43,34,56,.7)';c.lineWidth=LW*.6;c.beginPath();c.moveTo(...pts[0]);c.lineTo(...pts[1]);c.lineTo(...pts[2]);c.stroke();
