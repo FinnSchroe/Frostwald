@@ -1,4 +1,13 @@
-const I18N_B=`Glühweinstand|Mulled wine stall
+const I18N_B=`Gerade niemand bei der Arbeit|Nobody at work right now
+Gerade niemand zu Hause|Nobody at home right now
+Geschlossen|Closed
+Gestern|Yesterday
+Gewerbe|Trades
+Gibt es später mehrere Dörfer, treten sie hier auch gegeneinander an|Once there are several villages, they compete against each other here too
+Glasperlenlampe|Glass-bead lamp
+Glockengeläut, Hochzeiten und Gemeinschaft|Church bells, weddings and community
+Glück|Happiness
+Glühweinstand|Mulled wine stall
 Grammophon|Gramophone
 Gründerzeit|Gründerzeit
 Gusseisenofen|Cast-iron stove
@@ -853,9 +862,4 @@ Die Briefe sind unterwegs.|The letters are on their way.
 Lager im Dorf:|Village stores:
 Blasse Rohstoffe stellt noch niemand im Dorf her. Fehlt etwas, kaufen die Betriebe am Markttag bei fremden Händlern.|Faded materials are not made in the village yet. If something is missing, businesses buy it from outside traders on market day.
 Neues Spiel|New game
-Neues Spiel?|New game?
-Alle Dörfer und Fortschritte werden gelöscht.|All villages and progress will be deleted.
-Das lässt sich nicht rückgängig machen.|This cannot be undone.
-Tipp: Vorher exportieren, dann kannst du dein Dorf später wieder laden.|Tip: export first, then you can load your village again later.
-Erst exportieren|Export first
-Ja, neu anfangen|Yes, start over`;
+Neues Spiel?|New game?`;

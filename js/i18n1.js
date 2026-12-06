@@ -1,6 +1,19 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`Unter jeder Familie steht der Betreuungsplan: Wer bleibt an welchem Tag bei den Kindern, wenn kein Kindergarten, keine Schule und keine Gruppe da ist. Antippen zum Ändern. „!“ heißt: Die Person fehlt an dem Tag bei der Arbeit. Gelb: von dir festgelegt. Grau: Kindergarten, Schule oder Gruppe.|Below each family is its care plan: who stays with the children on which day when there is no kindergarten, school or group. Tap to change. “!” means the person misses work that day. Yellow: set by you. Grey: kindergarten, school or group.
+const I18N_A=`Wenn du jetzt ablehnst, kannst du später jederzeit über den Knopf „Ranking“ mitmachen.|If you decline now, you can still join any time later with the “Ranking” button.
+Der Name ist für alle sichtbar, die mitmachen. Kein Passwort nötig. Ändern kannst du ihn später über den Knopf „Ranking“.|Your name is visible to everyone who takes part. No password needed. You can change it later with the “Ranking” button.
+Mitmachen kannst du später über den Knopf „Ranking“.|You can join later with the “Ranking” button.
+Du bist dabei als|You are taking part as
+So heißt dein Dorf|Your village's name
+Umbenennen|Rename
+Dorf umbenennen|Rename village
+Wenn du bei der Rangliste mitmachst, sehen die anderen den Namen.|If you take part in the leaderboard, others will see the name.
+Zufällig|Random
+Eins deiner Dörfer heißt schon so.|One of your villages already has that name.
+Das Dorf heißt jetzt|The village is now called
+Dein Dorf hat einen eigenen Namen bekommen:|Your village now has a name of its own:
+Ändern kannst du ihn unter Leute → Gemeinde.|You can change it under People → Council.
+Unter jeder Familie steht der Betreuungsplan: Wer bleibt an welchem Tag bei den Kindern, wenn kein Kindergarten, keine Schule und keine Gruppe da ist. Antippen zum Ändern. „!“ heißt: Die Person fehlt an dem Tag bei der Arbeit. Gelb: von dir festgelegt. Grau: Kindergarten, Schule oder Gruppe.|Below each family is its care plan: who stays with the children on which day when there is no kindergarten, school or group. Tap to change. “!” means the person misses work that day. Yellow: set by you. Grey: kindergarten, school or group.
 Sonst passt ein Elternteil auf, das an dem Tag frei hat. Arbeiten alle Erwachsenen im Haus, steht im Betreuungsplan fest, wer zu Hause bleibt. Du kannst das bei jeder Familie unten pro Tag selbst wählen. Wer aufpasst, fehlt bei der Arbeit, der Tag zählt aber als Arbeitstag. Ein Tag pro Woche mit den eigenen Kindern ist geschenkt und zählt nicht. Das gilt nicht für die Kindergruppe, die ist mehr Arbeit. Die Kinder gehen immer vor.|Otherwise a parent who has the day off looks after them. If all adults in the house work, the care plan sets who stays at home. You can choose this yourself for each family below, day by day. Whoever looks after the children misses work, but the day counts as a working day. One day a week with their own children is a gift and does not count. This does not apply to the childcare group, which is more work. The children always come first.
 Wer bleibt am|Who stays with the children on
 Automatisch|Automatic
@@ -851,13 +864,4 @@ Gerade ist hier niemand|Nobody is here right now
 Gerade ist niemand frei|Nobody is free right now
 Gerade keine Leistung|No output right now
 Gerade läuft ein Fest|A festival is running
-Gerade nicht möglich|Not possible right now
-Gerade niemand bei der Arbeit|Nobody at work right now
-Gerade niemand zu Hause|Nobody at home right now
-Geschlossen|Closed
-Gestern|Yesterday
-Gewerbe|Trades
-Gibt es später mehrere Dörfer, treten sie hier auch gegeneinander an|Once there are several villages, they compete against each other here too
-Glasperlenlampe|Glass-bead lamp
-Glockengeläut, Hochzeiten und Gemeinschaft|Church bells, weddings and community
-Glück|Happiness`;
+Gerade nicht möglich|Not possible right now`;

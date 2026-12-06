@@ -1,4 +1,9 @@
-const I18N_C=`Teilstück:|Section:
+const I18N_C=`Alle Dörfer und Fortschritte werden gelöscht.|All villages and progress will be deleted.
+Das lässt sich nicht rückgängig machen.|This cannot be undone.
+Tipp: Vorher exportieren, dann kannst du dein Dorf später wieder laden.|Tip: export first, then you can load your village again later.
+Erst exportieren|Export first
+Ja, neu anfangen|Yes, start over
+Teilstück:|Section:
 Feld gewählt|tile selected
 Felder gewählt|tiles selected
 Tippe weitere Felder dieses Wegs an, um sie hinzuzufügen oder wegzunehmen.|Tap more tiles of this road to add or remove them.

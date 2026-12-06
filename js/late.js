@@ -39,7 +39,7 @@ const expMin=()=>EXP_MAIN;
 const nbSmall=()=>villages().filter(v=>v.id!==0&&(v.pop||0)<EXP_NB);
 const canExped=()=>!!window.TUTX||isMain()&&pop()>=EXP_MAIN&&!nbSmall().length;
 function foundVillage(dir,ids){if(window.TUT||!canExped()||!freeDirs().includes(dir)||!ids.length||ids.length>5||S.pts<expedCost())return null;S.pts-=expedCost();
- const m=metaGet(),nid=m.nid||1,used=new Set(m.vs.map(v=>v.name)),name=VNAMES.find(n=>!used.has(n))||('Neudorf '+nid),old=S.vid||0;
+ const m=metaGet(),nid=m.nid||1,used=new Set(m.vs.map(v=>v.name)),name=vnRandom(used),old=S.vid||0;
  const set=ids.map(id=>S.p.find(p=>p.id===id)).filter(Boolean),copies=set.map(p=>JSON.parse(JSON.stringify(p)));
  for(const p of set)removePerson(p,null);news(`${set.map(p=>p.first).join(', ')} ${set.length>1?'brechen':'bricht'} nach ${DIRN[dir]} auf und ${set.length>1?'gründen':'gründet'} ${name}.`);S.nb[dir]=nid;
  m.nid=nid+1;m.vs.push({id:nid,name,pop:copies.length,max:MAXPOPN});metaSet(m);save();
