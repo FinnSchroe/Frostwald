@@ -43,6 +43,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-o
 #hud{position:fixed;top:calc(var(--st) + 8px);left:calc(var(--sl) + 82px);right:calc(var(--sr) + 8px);display:flex;gap:7px;flex-wrap:wrap;pointer-events:none}
 .chip{display:flex;align-items:center;gap:6px;padding:4px 12px 4px 6px;border-radius:999px;font-weight:600;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .chip svg{width:24px;height:24px;flex:none}
+.grph{cursor:pointer;user-select:none}
 .chip small{font-weight:500;font-size:13px;color:var(--mute)}
 #rail{position:fixed;left:calc(var(--sl) + 8px);top:calc(var(--st) + 8px);bottom:calc(var(--sb) + 8px);display:flex;flex-direction:column;gap:6px;justify-content:center}
 .rb{width:64px;min-height:56px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0;font-weight:600;font-size:13px}
@@ -130,7 +131,9 @@ select{font:inherit;font-size:16px;min-height:42px;border:2.5px solid var(--ink)
 #rbuy{position:absolute;left:50%;bottom:calc(var(--sb) + 8px);transform:translateX(-50%);padding:6px 8px 6px 12px;width:max-content;max-width:calc(100% - 16px);display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.25;z-index:2}
 #rbuy[hidden]{display:none}
 .resl{margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:6px;font-size:13px}.resl .tag{color:#fff}
+.upn{padding-left:18px;margin:6px 0}.upn li{margin:6px 0;line-height:1.35}
 .paper{background:#f6f0e0;border:2px solid #2b2238;border-radius:12px;padding:10px 14px;font-family:Georgia,serif}.paper .mast{font-size:22px;font-weight:700;text-align:center;border-bottom:3px double #2b2238;margin-bottom:8px}.paper article{border-bottom:1px solid rgba(43,34,56,.25);padding:6px 0}.paper h4{margin:0 0 2px;font-size:16px}.paper p{margin:0 0 2px}.paper small{opacity:.6}
+.paper article.lead h4{font-size:20px;text-transform:uppercase;letter-spacing:.5px}.paper article.lead{border-bottom:2px solid #2b2238;padding-bottom:6px}
 .dtabs{margin:6px 0 8px}.dtabs button{font-size:13px;padding:5px 4px}
 .skt{width:100%;border-collapse:collapse;font-size:14px;margin:4px 0 8px}.skt td,.skt th{padding:4px 6px;text-align:right;white-space:nowrap}.skt td:first-child,.skt th:first-child{text-align:left;white-space:normal}.skt tr+tr td{border-top:1px dashed rgba(43,34,56,.2)}
 #rvw{position:absolute;top:calc(var(--st) + 10px);right:10px;display:flex;flex-direction:column;align-items:stretch;gap:6px;z-index:2}#rvw[hidden]{display:none}#rvw .btn{padding:5px 10px;font-size:13px;flex:none}
@@ -202,10 +205,13 @@ body.visit #rail [data-p=rang]{display:flex}@media (orientation:landscape) and (
 <script src="js/ui6.js"></script>
 <script src="js/ui7.js"></script>
 <script src="js/ui8.js"></script>
+<script src="js/ui9.js"></script>
 <script src="js/boat1.js"></script>
 <script src="js/boat2.js"></script>
 <script src="js/boat3.js"></script>
 <script src="js/boat4.js"></script>
+<script src="js/boat5.js"></script>
+<script src="js/boat6.js"></script>
 <script src="js/lb1.js"></script>
 <script src="js/lb2.js"></script>
 <script src="js/tut1.js"></script>

@@ -1,4 +1,109 @@
-const I18N_B=`Feierabend. Heute kamen|Work is done. Today
+const I18N_B=`Blümchentapete|Floral wallpaper
+Brauerei|Brewery
+Brauerin|Brewer
+Brauer|Brewer
+Breiter Weg, auf dem auch Reiter unterwegs sind|A broad track used by riders too
+Bricht Stein am Berg. Muss nah am Berg stehen|Quarries stone from the mountain. Must be close to the mountain
+Brot und Brezeln. Mit einer Mühle im Dorf läuft es besser|Bread and pretzels. Works better with a mill in the village
+Brücke|Bridge
+Buden, Drehorgel, Lebkuchen und Bratäpfel für alle|Stalls, barrel organ, gingerbread and baked apples for all
+Bäckerei|Bakery
+Bäckerin|Baker
+Bäcker|Baker
+Bäuerlich|Rustic
+Bücherregal|Bookshelf
+Bürgerlich|Bourgeois
+Bürgermeisterin|Mayor
+Bürgermeister|Mayor
+Chaiselongue|Chaise longue
+Christbaum mit Kerzen|Christmas tree with candles
+Christbaum, Krippenspiel und Lebkuchen|Christmas tree, nativity play and gingerbread
+Dafür braucht es eine Ausbildung|This requires training
+Dafür fehlen noch|Still missing
+Dafür fehlen Punkte|Not enough points
+Damasttapete|Damask wallpaper
+Das Dorf ist voll|The village is full
+Das Mühlrad mahlt Korn. Muss am Wasser stehen|The water wheel grinds grain. Must be by the water
+Das Regionalfest beginnt! Gäste aus allen Dörfern sind da|The regional festival begins! Guests from all villages have arrived
+Das Regionalfest richtet|The regional festival is hosted by
+Das alte Bauernhaus, mit dem alles anfing|The old farmhouse where it all began
+Das ganze Dorf hat zugeschaut: alle +3 Zufriedenheit|The whole village watched: everyone +3 happiness
+Das nächste Fest zwischendurch geht in|The next extra festival is possible in
+Dein Dorf ist übernommen|Your village has been carried over
+Deine Leute haben|Your people have
+Der Arzt kümmert sich|The doctor is looking after it
+Der Bautrupp macht Abriss und Versetzen günstiger|The building crew makes demolishing and moving cheaper
+Der Bautrupp macht Rückbau günstiger|The building crew makes downgrading cheaper
+Der Gesangverein probt hier für den Sängerwettstreit|The choral society rehearses here for the singing contest
+Der Maibaum wird aufgestellt, alle tanzen|The maypole goes up and everyone dances
+Der Partner wohnt nicht hier|The partner doesn't live here
+Der Platz reicht für alle|There is room for everyone
+Der nächste Markttag ist noch nicht möglich|The next market day isn't possible yet
+Die Expedition geht gerade nicht|The expedition isn't possible right now
+Die Kapelle spielt, alle tanzen auf dem Platz|The band plays and everyone dances on the square
+Die Karte ist|The map is
+Die Kasse ist noch leer|The till is still empty
+Die Kosten werden abends vom Tageslohn abgezogen, bevor er in die Kassen kommt. Unter null kann das Dorf nicht fallen. Schöne Häuser, gute Möbel und Ausstattung kosten mehr Instandhaltung|Costs are taken from the day's earnings in the evening, before they reach the tills. The village can never drop below zero. Fine houses, good furniture and equipment cost more upkeep
+Die Schule braucht erst einen Lehrer|The school needs a teacher first
+Die Schule hat keinen Platz mehr|The school is full
+Die Siedler sind angekommen. Ein kleiner Hof, ein Bauernhaus und eine Kate stehen schon. Ab jetzt hat|The settlers have arrived. A small farm, a farmhouse and a cottage are already standing. From now on
+Die Tiere grasen draußen auf der Koppel|The animals are grazing out in the paddock
+Die Zeit läuft jetzt doppelt so schnell|Time now runs twice as fast
+Dieses Dorf lässt sich gerade nicht laden|This village can't be loaded right now
+Dorfkirche|Village church
+Dorfplatz vergrößern|Enlarge village square
+Dorfplatz|Village square
+Dorfschule|Village school
+Dorfwettkampf austragen|Hold village contest
+Dorfwettkampf|Village contest
+Dort ist kein Platz mehr frei|There is no free position there
+Drehorgel-Karussell|Barrel-organ carousel
+Du findest ihn unter Bauen → Treffpunkte|You'll find it under Build → Meeting places
+Dunkles Winterbier. Braucht einen Reitweg, mit Mühle besser|Dark winter beer. Needs a bridle path, better with a mill
+Dörfer der Region|Villages of the region
+Dörfern feiern zusammen. +16 Zufriedenheit und voller Festschwung|villages celebrate together. +16 happiness and full festive spirit
+Dörfer|villages
+Ehebett gebaut. Beide schlafen jetzt zufriedener|Marriage bed built. Both now sleep more contentedly
+Ehebett|Marriage bed
+Eiersuche, Osterfeuer und Festessen|Egg hunt, Easter bonfire and a feast
+Ein Arzt würde helfen|A doctor would help
+Ein Dorf um 1900: ein kleiner Hof in einer Lichtung, ringsum Wald, Berge und ein Fluss. Mit|A village around 1900: a small farm in a clearing, surrounded by forest, mountains and a river. With
+Ein besseres Bett schenkt jede Nacht etwas Zufriedenheit|A better bed gives a little happiness every night
+Ein großes Feuer in der kürzesten Nacht|A great bonfire on the shortest night
+Ein kleiner Hang mit Schlitten. Hier üben die Leute für das Schlittenrennen|A small slope with sledges. People practise here for the sledge race
+Eine glatte Bahn für Eisstockschießen. Hier wird für den Wettkampf geübt|A smooth lane for ice stock sport. People practise here for the contest
+Einmal im Monat lädt das Ursprungsdorf alle Dörfer ein. Alle werden zufriedener und bekommen vollen Festschwung. Kosten|Once a month the founding village invites all villages. Everyone gets happier and receives full festive spirit. Cost
+Einwohner bis zur ersten Wahl|inhabitants until the first election
+Einwohner, bis das Dorf voll ist|inhabitants until the village is full
+Einwohnern. Jedes Dorf hat seine eigene Kasse, Geld wandert nicht mit. Expedition|inhabitants. Every village has its own treasury, money doesn't move with them. Expedition
+Einwohnern|inhabitants
+Einwohner|inhabitants
+Eisfischen am Fluss oder Weiher. Muss am Wasser stehen|Ice fishing on the river or pond. Must be by the water
+Eisskulptur|Ice sculpture
+Eisstockbahn|Ice stock lane
+Eisstockschießen|Ice stock sport
+Eisweiher|Skating pond
+Ernsthaft|Seriously
+Erntedankfest|Harvest festival
+Erntekrone, Kürbisse und ein Festumzug|Harvest crown, pumpkins and a parade
+Erspartes über|Savings above
+Erst mindestens|First hire at least
+Erwachsene|adults
+Es gewinnt|The winner is
+Es gibt noch nicht genug Ware für den Markt|There aren't enough goods for the market yet
+Es zieht niemand mehr zu. Unter Bauen → Sonstiges können bis zu 5 Leute ein neues Dorf gründen|Nobody moves in any more. Under Build → Other, up to 5 people can found a new village
+Essen für Kinder, Alte und Leute ohne Arbeit: −|Food for children, elderly and unemployed: −
+Essen und Alltag der Arbeitenden: −|Food and daily needs of workers: −
+Expedition nach|Expedition to the
+Fachwerkhaus|Timber-frame house
+Fahrstraße|Carriage road
+Familie, lebt aber allein|family, but lives alone
+Familie, und sie ist da|family, and they are here
+Familie|Family
+Fastnacht|Carnival
+Favoriten|Favourites
+Federbett|Feather bed
+Feierabend. Heute kamen|Work is done. Today
 Felder groß. Jede Erschließung macht 12 Reihen in eine Richtung sichtbar und bebaubar. Kosten|tiles. Each expansion reveals 12 rows in one direction for building. Cost
 Felder|tiles
 Feld|tile
@@ -827,57 +932,4 @@ Drei Leute aus einem anderen Dorf ziehen ein, wenn das Dorf beim Umzug hilft. Da
 Umzug bezahlen|Pay for the move
 Ablehnen|Decline
 Abgelehnt.|Declined.
-Briefe sind unterwegs.|Letters are on their way.
-Antwort in etwa|Reply in about
-Dafür muss unten erst jemand wohnen.|Someone has to live downstairs first.
-Das Dorf ist voll.|The village is full.
-Verwandte und Freunde anschreiben|Write to relatives and friends
-Dauert ein paar Wochen. Oft wollen die Leute Hilfe beim Umzug, das kostet dann Punkte.|Takes a few weeks. People often want help with the move, which costs points.
-Aufteilung|Layout
-Das Gutshaus ist in zwei Wohnungen geteilt (5 und 4 Plätze).|The manor is split into two flats (5 and 4 places).
-Das Gutshaus ist eine große Wohnung für 9 Leute. Geteilt passen zwei Familien hinein (5 und 4 Plätze).|The manor is one large home for 9 people. Split, it fits two families (5 and 4 places).
-Wieder zusammenlegen|Merge again
-Geht erst, wenn oben niemand mehr wohnt.|Only possible when nobody lives upstairs.
-In zwei Wohnungen teilen|Split into two flats
-Dafür wohnen gerade zu viele Leute hier.|Too many people live here right now.
-Das Gutshaus hat jetzt zwei Wohnungen.|The manor now has two flats.
-Ansehen|Standing
-im Dorf: aus Freundschaften, Können, Wettkampfsiegen, Beruf, Gemeinderat, eigenem Betrieb der Familie und dem Zuhause.|in the village: from friendships, skills, contest wins, job, council, the family's own business and their home.
-Die Familie führt:|The family runs:
-Erwartet ein Kind, in etwa|Expecting a baby in about
-Ab 6 Wochen vor der Geburt bis 8 Wochen danach ist Mutterschutz.|Maternity leave runs from 6 weeks before to 8 weeks after the birth.
-Im Mutterschutz, noch etwa|On maternity leave, about
-Legt sich in etwa|Should blow over in about
-Familie sucht ein größeres Zuhause (Warteliste).|Family is looking for a bigger home (waiting list).
-Familie sucht ein kleineres Zuhause (Warteliste).|Family is looking for a smaller home (waiting list).
-Dafür ist es zu spät.|It is too late for that.
-Es ist schon ein Kind unterwegs.|A baby is already on the way.
-Das letzte Baby ist gerade erst da.|The last baby has only just arrived.
-Zu Hause ist kein Platz für ein Kind.|There is no room at home for a child.
-wünschen sich ein Kind. Es kann ein paar Wochen dauern.|wish for a child. It may take a few weeks.
-Kinderwunsch:|Wish for a baby:
-und ihr Partner wünschen sich ein Kind.|and her partner wish for a child.
-Gestern: erarbeitet|Yesterday: earned
-Essen und Alltag der Leute|food and living costs of the people
-Anteil an Dorfkosten|share of village costs
-Rücklage für Rohstoffe|reserve for materials
-ins Lager als Rohstoff|into storage as material
-für den Markt|for the market
-in die Kasse|into the till
-Gegründet von|Founded by
-führt den Betrieb und genießt dafür Ansehen.|family runs the business and gains standing for it.
-Geld im Dorf|Money in the village
-sind gerade frei. Dazu liegen|are available right now. Plus
-Punkte abholbereit in den Kassen der Betriebe.|points waiting to be collected in the businesses' tills.
-Nach dem ersten Feierabend (17 Uhr) steht hier, was der Tag gebracht und gekostet hat.|After the first end of work (5 pm) you will see here what the day earned and cost.
-Erarbeitet (alle Betriebe und Tiere)|Earned (all businesses and animals)
-Essen und Alltag der Arbeitenden|Food and living costs of workers
-Essen für Kinder, Alte und Leute ohne Arbeit|Food for children, the elderly and people without work
-Instandhaltung der Gebäude|Building upkeep
-Rücklage der Betriebe für Rohstoffe|Businesses' reserve for materials
-Als Rohstoff ins Dorflager|Into village storage as materials
-Für den Markttag zurückgelegt|Set aside for market day
-In die Kassen gekommen|Paid into the tills
-Noch offene Dorfkosten|Unpaid village costs
-Kreisabgabe letzte Woche|District levy last week
-Rücklagen, Rohstoffe und Marktware sind nicht weg: Die Rücklage kauft am Markttag Nachschub, Rohstoffe brauchst du zum Bauen, Marktware bringt am Markttag 40 % mehr.|Reserves, materials and market goods are not lost: the reserve buys supplies on market day, you need materials to build, market goods sell for 40 % more on market day.`;
+Briefe sind unterwegs.|Letters are on their way.`;

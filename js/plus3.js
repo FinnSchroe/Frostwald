@@ -1,3 +1,19 @@
+const w2tf=(wx,wy)=>{wx*=MIRV;return[(wx/HW+wy/HH)/2,(wy/HH-wx/HW)/2]};
+function gateTap(h,sx,sy){const[fx,fy]=w2tf(...s2w(sx,sy)),F=fenceTiles(h);let best=null,bd=.55;
+ for(const e of[...F.edges,...F.gates]){const px=clamp(fx,Math.min(e[0],e[2]),Math.max(e[0],e[2])),py=clamp(fy,Math.min(e[1],e[3]),Math.max(e[1],e[3])),dd=Math.hypot(fx-px,fy-py);if(dd<bd){bd=dd;best=e}}
+ if(!best){toast('Tippe direkt auf ein Zaunstück.');return}const k=ekey(best),g=F.gates.map(ekey);
+ if(g.includes(k)){if(g.length<=1){toast('Ein Tor muss bleiben, sonst kommt niemand in den Garten.');return}YPL.fg=g.filter(x=>x!==k)}else YPL.fg=[...g,k];gardenBar()}
+function fenceTap(sx,sy){if(!YPL||!YPL.fence)return;const h=byId(YPL.h),[x,y]=w2t(...s2w(sx,sy));if(!h||!inMap(x,y))return;if(YPL.fm==='g'){gateTap(h,sx,sy);return}const i=ix(x,y),a=YPL.ft||[],k=a.indexOf(i);
+ if(k>=0){a.splice(k,1)}else{const e=fenceCand(h,x,y);if(e){toast(e);return}a.push(i)}YPL.ft=a.slice();gardenBar()}
+let FBK='',FENCEB=new Set(),FBT=-1;
+const ePair=e=>{let a,b;if(e[1]===e[3]){a=inMap(e[0],e[1]-1)?ix(e[0],e[1]-1):-1;b=inMap(e[0],e[1])?ix(e[0],e[1]):-1}else{a=inMap(e[0]-1,e[1])?ix(e[0]-1,e[1]):-1;b=inMap(e[0],e[1])?ix(e[0],e[1]):-1}return a>=0&&b>=0?Math.min(a,b)+'|'+Math.max(a,b):null};
+let GATEB=new Set();const GOPEN=new Map(),GANG=new Map();
+function fenceBlock(){const tq=Math.floor(performance.now()/200);if(tq===FBT)return FENCEB;FBT=tq;const fs=S.b.filter(b=>b.fence&&(DB(b).kind==='house'||isCare(b))&&built(b)),k=netVer+':'+S.b.length+':'+fs.map(b=>b.id+'/'+(b.ft?b.ft.join('.'):'a')+'/'+(b.fg||[]).join(';')).join(',');if(k===FBK)return FENCEB;FBK=k;FENCEB=new Set();GATEB=new Set();
+ for(const h of fs){const F=fenceTiles(h);for(const e of F.edges){const p=ePair(e);if(p)FENCEB.add(p)}for(const e of F.gates){const p=ePair(e);if(p)GATEB.add(p)}}return FENCEB}
+// Tore: wer durchgeht, öffnet sie kurz; danach fallen sie wieder zu
+const gKey=(ax,ay,bx,by)=>{if(!inMap(ax,ay)||!inMap(bx,by))return null;const a=ix(ax,ay),b=ix(bx,by);return Math.min(a,b)+'|'+Math.max(a,b)};
+function gateTouch(ax,ay,bx,by){if(ax===bx&&ay===by)return;fenceBlock();if(!GATEB.size)return;const now=performance.now(),k=(x0,y0,x1,y1)=>{const q=gKey(x0,y0,x1,y1);if(q&&GATEB.has(q))GOPEN.set(q,now+900)};
+ if(ax===bx||ay===by)k(ax,ay,bx,by);else{k(ax,ay,bx,ay);k(bx,ay,bx,by);k(ax,ay,ax,by);k(ax,by,bx,by)}}
 const gateIsOpen=q=>(GOPEN.get(q)||0)>performance.now();
 function autoFence(h){return fenceEdges(h,autoFenceSet(h),null)}
 function autoFenceSet(h){if(isCare(h))return new Set((h.pt||[]).filter(i=>!OCC[i]&&!ROAD[i]&&!PLZ[i]&&!TT[i]&&!ELEV[i]));const k=h.id+':'+S.b.length+':'+netVer+':'+S.b.reduce((s,b)=>s+(b.yard?b.yard.length:0),0);const c=FCACHE.get(h.id);if(c&&c.k===k)return c.v;
@@ -10,11 +26,12 @@ function autoFenceSet(h){if(isCare(h))return new Set((h.pt||[]).filter(i=>!OCC[i
  while(q.length){const[x,y]=q.shift();for(const[a,b2]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b2,i=inMap(nx,ny)?ix(nx,ny):-1;if(i<0||set.has(i)||!ok(nx,ny))continue;set.add(i);q.push([nx,ny])}}
  // Kanten zwischen Garten und draußen; ein Tor zur Straße bleibt offen
  FCACHE.set(h.id,{k,v:set});return set}
-function fenceObs(ob,vis){if(typeof YPL!=='undefined'&&YPL&&YPL.fence){const h=byId(YPL.h);if(h){const F=fenceTiles(h),d=DB(h);ob.push([-1e9,()=>{for(let y=h.y-3;y<h.y+d.h+3;y++)for(let x=h.x-3;x<h.x+d.w+3;x++){if(!inMap(x,y))continue;const i=ix(x,y),inG=F.tiles.has(i);if(!inG&&fenceCand(h,x,y))continue;const s=W2(x,y);ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(s[0]+HW*MIRV,s[1]+HH);ctx.lineTo(s[0],s[1]+2*HH);ctx.lineTo(s[0]-HW*MIRV,s[1]+HH);ctx.closePath();ctx.fillStyle=inG?'rgba(120,220,120,.38)':'rgba(255,255,255,.14)';ctx.fill()}}])}}
+function fenceObs(ob,vis){if(typeof YPL!=='undefined'&&YPL&&YPL.fence){const h=byId(YPL.h);if(h){const F=fenceTiles(h),d=DB(h);ob.push([-1e9,()=>{for(let y=h.y-3;y<h.y+d.h+3;y++)for(let x=h.x-3;x<h.x+d.w+3;x++){if(!inMap(x,y))continue;const i=ix(x,y),inG=F.tiles.has(i),cut=!inG&&(YPL.ft||[]).includes(i);if(!inG&&!cut&&fenceCand(h,x,y))continue;const s=W2(x,y);ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(s[0]+HW*MIRV,s[1]+HH);ctx.lineTo(s[0],s[1]+2*HH);ctx.lineTo(s[0]-HW*MIRV,s[1]+HH);ctx.closePath();ctx.fillStyle=inG?'rgba(120,220,120,.38)':cut?'rgba(230,90,80,.36)':'rgba(255,255,255,.14)';ctx.fill()}}])}}
  for(const h of S.b){const pv=YPL&&YPL.fence&&YPL.h===h.id;if(!(h.fence||pv)||DB(h).kind!=='house'&&!isCare(h)||!built(h))continue;if(!vis(h.x+1,h.y+1,140))continue;const F=fenceTiles(h),SN=SNO();
   for(const e of F.edges){const a=W2(e[0],e[1]),b=W2(e[2],e[3]),key=Math.max(e[0]+e[1],e[2]+e[3])-.6;ob.push([key,()=>{if(pv){ctx.save();ctx.globalAlpha=.65}
    const post=p=>{ln(ctx,p,[p[0],p[1]-11],OUT,LW*2.4);ln(ctx,p,[p[0],p[1]-11],'#f2ead8',LW*1.2);if(SN){ctx.fillStyle='#fbfdff';ctx.fillRect(p[0]-2,p[1]-13,4,2)}};
    post(a);const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];post(m);for(const z of[4,8]){ln(ctx,[a[0],a[1]-z],[b[0],b[1]-z],OUT,LW*1.8);ln(ctx,[a[0],a[1]-z],[b[0],b[1]-z],'#f2ead8',LW*.8)}if(pv)ctx.restore()}])}
+  for(const e of F.stubs||[]){const a=W2(e[0],e[1]),b=W2(e[2],e[3]),key=e[2]+e[3]-1.2;ob.push([key,()=>{if(pv){ctx.save();ctx.globalAlpha=.65}for(const z of[4,8]){ln(ctx,[a[0],a[1]-z],[b[0],b[1]-z],OUT,LW*1.8);ln(ctx,[a[0],a[1]-z],[b[0],b[1]-z],'#f2ead8',LW*.8)}if(pv)ctx.restore()}])}
   for(const e of F.gates){const a=W2(e[0],e[1]),b=W2(e[2],e[3]),key=Math.max(e[0]+e[1],e[2]+e[3])-.55,pk=ePair(e)||ekey(e);ob.push([key,()=>{if(pv){ctx.save();ctx.globalAlpha=.75}
    const gp=p=>{ln(ctx,p,[p[0],p[1]-14],OUT,LW*3);ln(ctx,p,[p[0],p[1]-14],'#e9dcc0',LW*1.6);el(ctx,p[0],p[1]-14.5,2.2,1.4,SN?'#fbfdff':'#cdb58a')};
    // Torflügel: zu, oder beim Durchgehen in den Garten aufgeschwenkt
@@ -26,17 +43,29 @@ function fenceObs(ob,vis){if(typeof YPL!=='undefined'&&YPL&&YPL.fence){const h=b
    gp(b);if(typeof YPL!=='undefined'&&YPL&&YPL.fence&&YPL.fm==='g'&&pv){ctx.beginPath();ctx.arc((a[0]+b[0])/2,(a[1]+b[1])/2-7,9,0,7);ctx.strokeStyle='#ffcf4a';ctx.lineWidth=2;ctx.stroke()}if(pv)ctx.restore()}])}}}
 
 // ---------- Kindergarten und Schule: so lange wie der Arbeitstag der Eltern, Bringen und Abholen ----------
-const workStart=p=>7.3+hsh(p.id,3)*.6,workEnd=p=>17+hsh(p.id,3)*.5;
+const workStart=p=>jobHrs(p)[0],workEnd=p=>jobHrs(p)[1];
 function instOf(k){if(!CKG.has(k.id)&&!CSC.has(k.id))return null;const b=byId(CAREB.get(k.id));return b&&b.ent?b:null}
-function instWin(k,g){const dow=Math.floor(g/24)%7;if(dow>=5||!k.kid||ageFr(k,g)>=10)return null;const inst=instOf(k);if(!inst)return null;const home=byId(k.home);if(!home)return null;
+// Kindergarten und Schule haben feste Zeiten. Fängt die Arbeit früher an, kommt das Kind mit in den Betrieb und wird zur Öffnung gebracht; endet sie später, wird es zur Schließung abgeholt und kommt wieder mit.
+const KGO=7,KGC=17;
+function instWin(k,g){const dow=Math.floor(g/24)%7;if(dow>=5||!k.kid||ageFr(k,g)>=10)return null;{const hh=holG(g);if(hh&&hh.off)return null}const inst=instOf(k);if(!inst)return null;const home=byId(k.home);if(!home)return null;
  const ad=aptMem(home,k.apt||0).filter(q=>!q.kid&&!isTeen(q)&&!q.sick);if(!ad.length)return{inst,s:7.8,e:16.5,bring:null,pick:null};
- const wk=ad.filter(q=>worksOn(q,dow,CARE));if(wk.length){const br=[...wk].sort((a,b)=>workStart(a)-workStart(b))[0],pk=[...wk].sort((a,b)=>workEnd(a)-workEnd(b))[0];return{inst,s:workStart(br)-.4,e:workEnd(pk),bring:br,pick:pk}}
- const fr=ad[0];return{inst,s:7.8,e:13,bring:fr,pick:fr}}
-// Kind: 0 = unterwegs mit dem Elternteil hin, 1 = drin, 2 = wartet auf Abholung
-function kidInst(p,g){const W=instWin(p,g);if(!W)return null;const h=g%24,i=W.inst;
- if(h>=W.s&&h<W.s+.4)return W.bring?{key:'br'+i.id,tile:i.ent,anim:null}:{key:(i.type==='schule'?'s':'kg'+i.id),tile:i.ent,hide:true};
- if(h>=W.s+.4&&h<W.e)return{key:i.type==='schule'?'s':'kg'+i.id,tile:i.ent,hide:true};
- if(h>=W.e&&h<W.e+.35)return W.pick?{key:'ab'+i.id,tile:i.ent,anim:'chat'}:null;return null}
+ const wk=ad.filter(q=>worksOn(q,dow,CARE)),idle=ad.filter(q=>!wk.includes(q));if(!wk.length){const fr=ad[0];return{inst,s:7.8,e:13,bring:fr,pick:fr}}
+ const H=q=>jobHrs(q),st=Math.min(...wk.map(q=>H(q)[0])),en=Math.min(...wk.map(q=>H(q)[1]));let bring,s,early=null,pick,e,late=null;
+ if(idle.length){bring=idle[0];s=Math.max(KGO,st-.4)}
+ else{const lt=wk.filter(q=>H(q)[0]-.4>=KGO).sort((a,b)=>H(a)[0]-H(b)[0]);if(lt.length){bring=lt[0];s=H(bring)[0]-.4}else{bring=[...wk].sort((a,b)=>H(b)[0]-H(a)[0])[0];s=KGO;early=[H(bring)[0]-.1,KGO]}}
+ if(idle.length){pick=idle[0];e=Math.min(KGC-.3,en)}
+ else{const ok=wk.filter(q=>H(q)[1]<=KGC).sort((a,b)=>H(a)[1]-H(b)[1]);if(ok.length){pick=ok[0];e=H(pick)[1]}else{pick=[...wk].sort((a,b)=>H(a)[1]-H(b)[1])[0];e=KGC-.35;late=[KGC,H(pick)[1]]}}
+ return{inst,s,e,bring,pick,early,late}}
+// Kind: 0 = unterwegs mit dem Elternteil hin, 1 = drin, 2 = wartet auf Abholung; davor oder danach evtl. mit im Betrieb
+function kidInst(p,g){const W=instWin(p,g);if(!W)return null;const h=g%24,i=W.inst,kin=i.type==='schule'?'s':'kg'+i.id;
+ if(W.early&&h>=W.early[0]&&h<W.early[1]){const jb=byId(W.bring.job);if(jb&&jb.ent)return{key:'kj'+jb.id,tile:jb.ent,hide:true}}
+ if(h>=W.s&&h<W.s+.4)return W.bring?{key:'br'+i.id,tile:i.ent,anim:null}:{key:kin,tile:i.ent,hide:true};
+ if(h>=W.s+.4&&h<W.e)return{key:kin,tile:i.ent,hide:true};
+ if(h>=W.e&&h<W.e+.35)return W.pick?{key:'ab'+i.id,tile:i.ent,anim:'chat'}:null;
+ if(W.late&&h>=W.late[0]&&h<W.late[1]){const jb=byId(W.pick.job);if(jb&&jb.ent)return{key:'kj'+jb.id,tile:jb.ent,hide:true}}
+ return null}
+// Zeiten, in denen jemand kurz von der Arbeit weg ist, um Kinder zu bringen oder abzuholen
+function awayOf(p,d){const out=[],home=byId(p.home);if(!home||!p.job)return out;const g=d*24+12;for(const k of aptMem(home,p.apt||0)){if(!k.kid)continue;const W=instWin(k,g);if(!W)continue;if(W.bring===p&&W.early)out.push([W.s-.15,W.s+.45]);if(W.pick===p&&W.late)out.push([W.e-.15,W.e+.45])}return out}
 // Elternteil: bringt morgens vor der Arbeit, holt nach der Arbeit ab
 function parentInst(p,g){if(p.kid||isTeen(p))return null;const home=byId(p.home);if(!home)return null;const h=g%24;
  for(const k of aptMem(home,p.apt||0)){if(!k.kid)continue;const W=instWin(k,g);if(!W)continue;if(W.bring===p&&h>=W.s&&h<W.s+.4)return{key:'br'+W.inst.id,tile:W.inst.ent,anim:'chat'};if(W.pick===p&&h>=W.e&&h<W.e+.35)return{key:'ab'+W.inst.id,tile:W.inst.ent,anim:'chat'}}return null}
@@ -94,28 +123,3 @@ function careHtml(b){careSets(0);const kg=b.type==='kindergarten',per=CAREPER[b.
  h+=`<p><b>${HOF}:</b> ${hofTiles(b).length} Felder, eingezäunt. Für zwei volle ${kg?'Gruppen':'Klassen'} braucht es mindestens ${HOFN[b.type]}.</p><div class="row" style="margin:0">`;
  h+=rm<2?`<button class="btn light" data-clup${S.pts<clCost(b)?' disabled':''}>Zweiter ${kg?'Gruppenraum':'Klassenraum'}: +${per} Plätze, eine Stelle mehr · ${clCost(b)}</button>`:'';
  return h+`<button class="btn light" data-hof>${HOF} einrichten</button></div></div>`}
-function hofHtml(b){const kg=b.type==='kindergarten',ys=b.yard||[];let h=`<p>Der ${kg?'Spielhof':'Schulhof'} ist eingezäunt. In den Pausen spielen die Kinder hier, die ${kg?'Betreuungskräfte':'Lehrkräfte'} passen auf. Spielgeräte machen die Pausen schöner.</p>`;
- h+=`<h3>Hofzaun</h3><div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${hofTiles(b).length} Felder</b><span>Mindestens ${HOFN[b.type]} Felder, damit zwei volle ${kg?'Gruppen':'Klassen'} Platz haben. Felder und Tore kannst du anpassen.</span></div><button class="btn light" data-fedit>Anpassen</button></div>`;
- if(ys.length){h+='<h3>Im Hof</h3>';ys.forEach((y,i)=>{if(YARD[y.t].hide)return;h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${YARD[y.t].n}</b><span>${esc(YARD[y.t].d)}</span></div><button class="btn light" data-yrem="${i}">Abbauen</button></div>`})}
- h+='<h3>Spielgeräte</h3><p class="lt">Wähle etwas aus. Es erscheint als Vorschau im Hof, ein anderes Feld antippen verschiebt es. Bezahlt wird beim Bestätigen.</p>';
- for(const k of['sandkasten','schaukel','wippe','rutsche','kletter','reck','bank']){const y=YARD[k],on=YPL&&YPL.t===k;h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto${on?';background:#ffe9a8':''}"><div><b>${y.n}</b><span>${esc(y.d)}</span></div><button class="btn ${on?'':'light'}" data-ybuy="${k}"${S.pts<yPrice(k)&&!on?' disabled':''}>${on?'Gewählt':'Wählen · '+yPrice(k)}</button></div>`}return h}
-// ===================== Winter: Schlittschuhlaufen auf Fluss und Weiher =====================
-// Die Eisbahn bleibt der Treffpunkt; vereinzelt laufen Leute in der freien Zeit draußen auf dem Eis
-let ICEK='',ICEA=[];
-function iceAreas(){const k=netVer+':'+S.b.length+':'+GW+':'+GH;if(k===ICEK)return ICEA;ICEK=k;ICEA=[];const seen=new Set(),hs=S.b.filter(b=>DB(b).kind==='house');if(!hs.length)return ICEA;
- const cx=hs.reduce((s,b)=>s+b.x,0)/hs.length,cy=hs.reduce((s,b)=>s+b.y,0)/hs.length;
- for(let y=GY0;y<GY0+GH;y++)for(let x=GX0;x<GX0+GW;x++){const i=ix(x,y);if(!TT[i]||TT[i]===4||TT[i]===2||BRIDGE[i]||seen.has(i)||Math.hypot(x-cx,y-cy)>22)continue;
-  let land=null;for(const[a,b]of NB){const nx=x+a,ny=y+b;if(inMap(nx,ny)){const n=ix(nx,ny);if(!TT[n]&&!OCC[n]&&!TREE[n]&&!ELEV[n]){land=[nx,ny];break}}}if(!land)continue;
-  const sp=[];for(let j=-2;j<=2;j++)for(let q=-2;q<=2;q++){const X=x+q,Y=y+j;if(inMap(X,Y)){const n=ix(X,Y);if(TT[n]&&TT[n]!==4&&TT[n]!==2&&!BRIDGE[n]){sp.push([X+.5,Y+.5]);seen.add(n)}}}
-  if(sp.length>=5)ICEA.push({land,sp,d:Math.hypot(x-cx,y-cy)})}ICEA.sort((a,b)=>a.d-b.d);ICEA=ICEA.slice(0,6);return ICEA}
-// Wie viele passen gleichzeitig hinein: Treffpunkte haben Plätze, Besucher kommen und gehen; wer zu früh kommt, wartet kurz vor der Tür
-const MEETCAP={spielplatz:10,bootsverleih:8,hafenschenke:16,gasthaus:22,eislauf:20,biergarten:16,tanzsaal:30,rennbahn:14,kirche:40,pfarrhaus:15,hackplatz:10,rodelhang:16,stockbahn:10,liederhalle:26};
-const meetCap=b=>b.type==='dorfplatz'?plazaCap():(MEETCAP[b.type]||DB(b).w*DB(b).h*3)*(1+.5*((b.up&&Object.keys(b.up).length)||0)/4);
-const qSpots=b=>{const e=b.ent||[b.x,b.y],o=[];for(let k=0;k<8;k++){const a=k/8*6.283+.4,r=.9+(k%3)*.35;o.push([e[0]+.5+Math.cos(a)*r,e[1]+.5+Math.sin(a)*r*.7])}return o};
-// Belegungsplan: Zeitfenster in Viertelstunden, je Gast ein Besuch von 1 bis 1¾ Stunden
-function slotPlan(ps,cap,t0,t1,dmin,dmax,seed){const B=Math.round((t1-t0)*4),occ=new Array(B).fill(0),wq=new Array(B).fill(0),wcap=Math.max(2,Math.ceil(cap*.2)),plan=new Map();
- ps=ps.slice().sort((a,c)=>hsh(a.id,seed)-hsh(c.id,seed));
- for(const p of ps){const pref=Math.floor(hsh(p.id,seed+11)*(B*.55)),du=Math.round((dmin+hsh(p.id,seed+13)*(dmax-dmin))*4);let got=-1;
-  for(let st=pref;st+du<=B;st++){let ok=true;for(let k=st;k<st+du;k++)if(occ[k]>=cap){ok=false;break}if(ok){got=st;break}}if(got<0)continue;for(let k=got;k<got+du;k++)occ[k]++;
-  let ws=null;if(got>pref){const w0=Math.max(pref,got-2);let ok=true;for(let k=w0;k<got;k++)if(wq[k]>=wcap){ok=false;break}if(ok){for(let k=w0;k<got;k++)wq[k]++;ws=t0+w0/4}}
-  plan.set(p.id,{s:t0+got/4,e:t0+(got+du)/4,ws})}return plan}

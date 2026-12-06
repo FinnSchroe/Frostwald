@@ -1,4 +1,57 @@
-const I18N_C=`Nach Betrieb|By business
+const I18N_C=`Antwort in etwa|Reply in about
+Dafür muss unten erst jemand wohnen.|Someone has to live downstairs first.
+Das Dorf ist voll.|The village is full.
+Verwandte und Freunde anschreiben|Write to relatives and friends
+Dauert ein paar Wochen. Oft wollen die Leute Hilfe beim Umzug, das kostet dann Punkte.|Takes a few weeks. People often want help with the move, which costs points.
+Aufteilung|Layout
+Das Gutshaus ist in zwei Wohnungen geteilt (5 und 4 Plätze).|The manor is split into two flats (5 and 4 places).
+Das Gutshaus ist eine große Wohnung für 9 Leute. Geteilt passen zwei Familien hinein (5 und 4 Plätze).|The manor is one large home for 9 people. Split, it fits two families (5 and 4 places).
+Wieder zusammenlegen|Merge again
+Geht erst, wenn oben niemand mehr wohnt.|Only possible when nobody lives upstairs.
+In zwei Wohnungen teilen|Split into two flats
+Dafür wohnen gerade zu viele Leute hier.|Too many people live here right now.
+Das Gutshaus hat jetzt zwei Wohnungen.|The manor now has two flats.
+Ansehen|Standing
+im Dorf: aus Freundschaften, Können, Wettkampfsiegen, Beruf, Gemeinderat, eigenem Betrieb der Familie und dem Zuhause.|in the village: from friendships, skills, contest wins, job, council, the family's own business and their home.
+Die Familie führt:|The family runs:
+Erwartet ein Kind, in etwa|Expecting a baby in about
+Ab 6 Wochen vor der Geburt bis 8 Wochen danach ist Mutterschutz.|Maternity leave runs from 6 weeks before to 8 weeks after the birth.
+Im Mutterschutz, noch etwa|On maternity leave, about
+Legt sich in etwa|Should blow over in about
+Familie sucht ein größeres Zuhause (Warteliste).|Family is looking for a bigger home (waiting list).
+Familie sucht ein kleineres Zuhause (Warteliste).|Family is looking for a smaller home (waiting list).
+Dafür ist es zu spät.|It is too late for that.
+Es ist schon ein Kind unterwegs.|A baby is already on the way.
+Das letzte Baby ist gerade erst da.|The last baby has only just arrived.
+Zu Hause ist kein Platz für ein Kind.|There is no room at home for a child.
+wünschen sich ein Kind. Es kann ein paar Wochen dauern.|wish for a child. It may take a few weeks.
+Kinderwunsch:|Wish for a baby:
+und ihr Partner wünschen sich ein Kind.|and her partner wish for a child.
+Gestern: erarbeitet|Yesterday: earned
+Essen und Alltag der Leute|food and living costs of the people
+Anteil an Dorfkosten|share of village costs
+Rücklage für Rohstoffe|reserve for materials
+ins Lager als Rohstoff|into storage as material
+für den Markt|for the market
+in die Kasse|into the till
+Gegründet von|Founded by
+führt den Betrieb und genießt dafür Ansehen.|family runs the business and gains standing for it.
+Geld im Dorf|Money in the village
+sind gerade frei. Dazu liegen|are available right now. Plus
+Punkte abholbereit in den Kassen der Betriebe.|points waiting to be collected in the businesses' tills.
+Nach dem ersten Feierabend (17 Uhr) steht hier, was der Tag gebracht und gekostet hat.|After the first end of work (5 pm) you will see here what the day earned and cost.
+Erarbeitet (alle Betriebe und Tiere)|Earned (all businesses and animals)
+Essen und Alltag der Arbeitenden|Food and living costs of workers
+Essen für Kinder, Alte und Leute ohne Arbeit|Food for children, the elderly and people without work
+Instandhaltung der Gebäude|Building upkeep
+Rücklage der Betriebe für Rohstoffe|Businesses' reserve for materials
+Als Rohstoff ins Dorflager|Into village storage as materials
+Für den Markttag zurückgelegt|Set aside for market day
+In die Kassen gekommen|Paid into the tills
+Noch offene Dorfkosten|Unpaid village costs
+Kreisabgabe letzte Woche|District levy last week
+Rücklagen, Rohstoffe und Marktware sind nicht weg: Die Rücklage kauft am Markttag Nachschub, Rohstoffe brauchst du zum Bauen, Marktware bringt am Markttag 40 % mehr.|Reserves, materials and market goods are not lost: the reserve buys supplies on market day, you need materials to build, market goods sell for 40 % more on market day.
+Nach Betrieb|By business
 erarbeitet|earned
 Kosten|costs
 zurückgelegt|set aside
@@ -780,7 +833,7 @@ Tiere liefern jeden Tag Waren, das Geld kommt abends in die Kasse. Auf der Koppe
 Punkte aus|points from
 im Spiel (Jahr|in the game (year
 1 echter Tag sind 2 Spielwochen, ein Jahr hat 52 Wochen und vier Jahreszeiten. Mit 16 dürfen Jugendliche einen Tag pro Woche arbeiten, mit 18 sind sie volljährig. Paare bekommen Kinder (mit Mutterschutz), Leute werden krank und alt.|1 real day is 2 game weeks; a year has 52 weeks and four seasons. At 16 teenagers may work at weekends, at 18 they are adults. Couples have children (with maternity leave), people fall ill and grow old.
-Ein neues Haus steht erst leer. Im Haus legst du fest, ob ein Single oder eine Familie (3 bis 4 Leute) gesucht wird. Ins erste selbst gebaute Haus zieht sofort jemand ein, ins zweite und dritte nach wenigen Tagen. Danach dauert es Tage bis Wochen, in einem zufriedenen Dorf kürzer. Freie Plätze in bewohnten Wohnungen bleiben frei. Unter Leute → Gemeinde → Leerstand siehst du alle leeren Wohnungen und Gewerbe mit freien Stellen. Fachwerkhaus und geteiltes Gutshaus haben zwei Wohnungen. Familien können sich auf die Warteliste für ein größeres oder kleineres Zuhause setzen lassen. Tippe oben auf die Punkte für eine Übersicht über Einnahmen und Kosten.|A new house starts empty. In the house you decide whether to look for a single person or a family (3 to 4 people). Someone moves into your first self-built house right away, into the second and third within a few days. After that it takes days to weeks, less in a contented village. Free places in occupied flats stay free. Under People → Community → Vacancies you see all empty flats and businesses with open jobs. The timber-frame house and the divided manor have two flats. Families can join the waiting list for a bigger or smaller home. Tap the points at the top for an overview of income and costs.
+Ein neues Haus steht erst leer. Im Haus legst du fest, ob ein Single oder eine Familie (3 bis 4 Leute) gesucht wird. In die ersten beiden selbst gebauten Häuser zieht sofort jemand ein, ins dritte und vierte nach wenigen Tagen. Danach dauert es Tage bis Wochen, in einem zufriedenen Dorf kürzer. Freie Plätze in bewohnten Wohnungen bleiben frei. Unter Leute → Gemeinde → Leerstand siehst du alle leeren Wohnungen und Gewerbe mit freien Stellen. Fachwerkhaus und geteiltes Gutshaus haben zwei Wohnungen. Familien können sich auf die Warteliste für ein größeres oder kleineres Zuhause setzen lassen. Tippe oben auf die Punkte für eine Übersicht über Einnahmen und Kosten.|A new house starts empty. In the house you decide whether to look for a single person or a family (3 to 4 people). Someone moves into your first two self-built houses right away, into the third and fourth within a few days. After that it takes days to weeks, less in a contented village. Free places in occupied flats stay free. Under People → Community → Vacancies you see all empty flats and businesses with open jobs. The timber-frame house and the divided manor have two flats. Families can join the waiting list for a bigger or smaller home. Tap the points at the top for an overview of income and costs.
 Falls das Speichern als Datei nicht klappt: Text kopieren und zum Beispiel in einer Notiz oder E-Mail an dich selbst ablegen.|If saving as a file doesn't work: copy the text and keep it, for example in a note or an email to yourself.
 Dein Dorf ist übernommen. Neu sind Jahreszeiten, Betten, Kinder, die erwachsen werden, Geburten, Krankheit und Ärzte, Ausbildung, Koppeln mit Tieren, Ausstattung für Gewerbe, Möbel zum Verschieben, ein größerer Dorfplatz und mehr Land zum Erschließen.|Your village has been carried over. New: seasons, beds, children who grow up, births, illness and doctors, training, pastures with animals, business equipment, movable furniture, a bigger village square and more land to open up.
 . Arbeitstage stellst du jetzt pro Wochentag ein.|. You now set working days per weekday.
@@ -825,7 +878,7 @@ Deko für die Jahreszeiten. Einmal gekauft, hängt sie jedes Jahr wieder auf, so
 , freut sich darüber (etwas mehr Laune, solange sie hängt). Abhängen geht jederzeit, dann kommt sie nicht wieder.|is pleased (a bit more cheer while it is up). You can take it down at any time; then it won't come back.
 Kinder unter 10 brauchen immer jemanden, der auf sie aufpasst. Hier siehst du, wer das an welchem Tag ist, und wo es hakt.|Children under 10 always need someone looking after them. Here you see who that is on each day, and where there are gaps.
 Kinder unter 10 brauchen immer jemanden, der auf sie aufpasst. An Werktagen übernehmen das Kindergarten und Schule, so lange die Eltern arbeiten: Morgens bringt ein Elternteil die Kinder hin, nach der Arbeit holt eins sie ab. Sonst passt ein Elternteil auf, das an dem Tag frei hat. Arbeiten alle Erwachsenen im Haus, entscheidet das Los: Einer bleibt bei den Kindern und fehlt bei der Arbeit. Die Kinder gehen immer vor.|Children under 10 always need someone looking after them. On weekdays the kindergarten and school do this for as long as the parents work: in the morning a parent drops the children off, after work one picks them up. Otherwise a parent who has the day off looks after them. If all adults in the house work, the lot decides: one stays with the children and misses work. The children always come first.
-helfen sich bis zu vier Familien. Du legst fest, wer an welchem Tag aufpasst: Eltern oder Großeltern. An diesen Tagen arbeitet die Person nicht, der Tag zählt aber als Arbeitstag. Die Kinder der Gruppe spielen dann gemeinsam bei ihr. Daraus entstehen Freundschaften, manchmal auch Streit. Eine Gruppe muss nicht jeden Tag abdecken.|up to four families help each other. You decide who looks after the children on which day: parents or grandparents. On those days the person doesn't work, but the day counts as a working day. The group's children then play together at their home. This leads to friendships, and sometimes to quarrels. A group doesn't have to cover every day.
+helfen sich bis zu drei Familien. Du legst fest, wer an welchem Tag aufpasst: Eltern oder Großeltern. An diesen Tagen arbeitet die Person nicht, der Tag zählt aber als Arbeitstag. Die Kinder der Gruppe spielen dann gemeinsam bei ihr. Daraus entstehen Freundschaften, manchmal auch Streit. Eine Gruppe muss nicht jeden Tag abdecken.|up to three families help each other. You decide who looks after the children on which day: parents or grandparents. On those days the person doesn't work, but the day counts as a working day. The group's children then play together at their home. This leads to friendships, and sometimes to quarrels. A group doesn't have to cover every day.
 Jede Betreuungskraft schafft 8 Plätze, mehr Plätze baust du im Kindergarten aus.|Each carer handles 8 places; you add more places in the kindergarten.
 Keine. Alle Kinder sind die ganze Woche versorgt, ohne dass jemand bei der Arbeit fehlt.|None. All children are looked after all week without anyone missing work.
 fehlt bei der Arbeit:|misses work:

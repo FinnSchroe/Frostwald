@@ -1,3 +1,8 @@
+const ANIM={kuh:{n:'Kuh',p:40,at:['hof'],good:'Milch',unit:'Kannen',per:2,price:.25,life:[10,14],names:['Liese','Berta','Rosi','Erna','Mira','Flecki','Paula','Hanne']},
+ huhn:{n:'Hühnerschar',p:12,at:['hof'],good:'Eier',unit:'',per:6,price:.03,life:[3,5]},
+ ziege:{n:'Ziege',p:20,at:['hof','schaefer'],good:'Ziegenmilch',unit:'Kannen',per:1,price:.3,life:[8,12],names:['Zilli','Meckie','Heidi','Lotti']},
+ schaf:{n:'Schaf',p:20,at:['schaefer'],good:'Wolle',unit:'Bund',per:.2,price:1.5,life:[6,9],names:['Wolke','Flocke','Bella','Lämmchen']},
+ pferd:{n:'Pferd',p:70,at:['hof','post'],good:null,boost:.05,life:[18,25],names:['Max','Fuchs','Hansi','Brauner','Liesl']}};
 const BEDL=[['Strohsack',0],['Holzbett',15],['Federbett',35],['Himmelbett',70]];
 
 const SLOTS=[['tapete','Tapete'],['boden','Teppich'],['vorhang','Vorhänge'],['sitz','Sitzecke'],['tisch','Tisch'],['licht','Licht'],['ofen','Ofen'],['musik','Musik'],['schrank','Schrank'],['wand','Wandschmuck'],['glaube','Glaube'],['spiel','Spielecke']];

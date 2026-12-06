@@ -79,7 +79,7 @@ function deer(c,x,y,f,ph,mv,ty){c.save();c.translate(x,y);c.scale(f*MIRV,1);cons
 function person(c,p,x,y,s,anim,t,mv,ph,det){const L0=LW;LW=L0/Math.max(.2,s*(p.kid?.74:1));try{return person0(c,p,x,y,s,anim,t,mv,ph,det)}finally{LW=L0}}
 function person0(c,p,x,y,s,anim,t,mv,ph,det){const kid=p.kid,f=p.sex==='f',L=p.look,k=kid?.74:1,warm=COLDV<.15+hsh(p.id||1,3)*.7,CC=warm?(L.cs||(L.cs=mix(L.c,'#fff4dc',.38))):L.c;c.save();c.translate(x,y);c.scale(s*k,s*k);
  if(anim==='swim'){const lw0=LW;el(c,0,0,9,3.4,'rgba(255,255,255,.35)',false);c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=lw0*.8;c.beginPath();c.ellipse(0,0,7+Math.sin(t*3+(p.id||0))*1.5,2.6,0,0,6.283);c.stroke();el(c,0,-4,5,5,'#f2c9a5');c.strokeStyle=OUT;c.lineWidth=lw0;c.beginPath();c.arc(0,-4,5,0,6.283);c.stroke();c.beginPath();c.arc(0,-5,5.2,Math.PI,0);c.fillStyle=f?L.r||L.h:L.h==='#efe6d0'?'#7a5a3a':L.h;c.fill();c.stroke();const sw2=Math.sin(t*4+(p.id||0));ln(c,[-5,-1],[-9,-3+sw2*2],OUT,lw0*2.2);ln(c,[5,-1],[9,-3-sw2*2],OUT,lw0*2.2);ln(c,[-5,-1],[-9,-3+sw2*2],'#f2c9a5',lw0*1.1);ln(c,[5,-1],[9,-3-sw2*2],'#f2c9a5',lw0*1.1);c.restore();return}
- if(anim==='sit'||anim==='pew')c.translate(0,3);
+ if(anim==='sit'||anim==='pew'||anim==='cards')c.translate(0,3);
  const lw=LW*1.15;if(anim!=='ride')el(c,0,0,6.5,2.5,'rgba(50,60,100,.25)',false);
  let bob=0,sw=0;if(mv){sw=Math.sin(ph);bob=Math.abs(Math.cos(ph))*1.2}
  if(anim==='dance'){bob=Math.abs(Math.sin(t*6+p.id))*3;sw=Math.sin(t*6+p.id)*.8}if(anim==='play'){bob=Math.max(0,Math.sin(t*4+p.id))*4}if(anim==='skate'){sw=Math.sin(t*3+p.id)*.6}
@@ -104,6 +104,9 @@ function person0(c,p,x,y,s,anim,t,mv,ph,det){const kid=p.kid,f=p.sex==='f',L=p.l
  else if(anim==='play'){arm([4,-16],[7,-22]);arm([-4,-16],[-6,-10]);el(c,8,-24,1.8,1.8,'#fbfdff')}
  else if(anim==='skate'){arm([4,-16],[10,-15]);arm([-4,-16],[-10,-14])}
  else if(anim==='ride'){arm([4,-16],[8,-12]);arm([-4,-16],[3,-11])}
+ else if(anim==='serve'){arm([4,-16],[8,-21]);arm([-4,-16],[-6,-11]);pf(c,[[5,-21.5],[11.5,-21.5],[12,-20.5],[4.5,-20.5]],'#b08a5a');cyl(c,6.8,-22,1.5,3.2,'#e8c25a','#fbf6e6');cyl(c,9.8,-22,1.5,3.2,'#e8c25a','#fbf6e6')}
+ else if(anim==='cards'){const a=Math.sin(t*.9+(p.id||0)*2),pl=Math.max(0,Math.sin(t*.7+(p.id||0)*1.7)-.75)*8;arm([4,-16],[6,-13-pl]);arm([-4,-16],[-3,-13]);
+  c.save();c.translate(4.5,-14-pl*.5);c.rotate(-.25+a*.05);for(let i=0;i<4;i++){c.save();c.rotate((i-1.5)*.22);c.fillStyle='#fbf6e6';c.strokeStyle=OUT;c.lineWidth=LW*.55;c.beginPath();c.rect(-1.1,-4.2,2.2,3.4);c.fill();c.stroke();c.fillStyle=i%2?'#c4442e':'#2a2a3a';c.fillRect(-.45,-3.6,.9,.9);c.restore()}c.restore()}
  else if(anim==='sit'||anim==='pew'){const a=Math.sin(t*1.5+(p.id||0));arm([4,-16],[7,-12+a*.6]);arm([-4,-16],[-6,-12]);if(anim==='sit'&&hsh(p.id||1,8)<.6){cyl(c,7.6,-11+a*.6,1.8,4,'#e8c25a','#fbf6e6')}}
  else if(anim==='chat'){const a=Math.sin(t*2+(p.id||0))*.5;arm([4,-16],[6,-11+a]);arm([-4,-16],[-6,-9.5])}
  else{arm([4,-16],[5.5+sw*.6,-9.5-sw]);arm([-4,-16],[-5.5-sw*.6,-9.5+sw])}

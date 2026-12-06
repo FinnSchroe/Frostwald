@@ -1,6 +1,41 @@
+// Aufsichtsperson der Kindergruppe ist tagsüber mit den Kindern draußen am Haus
+function carerTarget(p,g,home){const h=g%24,dow=Math.floor(g/24)%7;if(p.kid||h<8.5||h>=16.5||!home||!home.ent)return null;
+ if(dutyOn(p,dow))return badWx(g)?{key:'cy'+home.id,tile:home.ent,hide:true}:{key:'cy'+home.id,tile:home.ent,anim:'chat',roam:yardSpots(home,true)};
+ if(CARE&&CARE.has(p.id))return{key:'h'+home.id,tile:home.ent,hide:true};return null}
+function eduWeek(){for(const p of S.p){const a=ageFr(p);if(a>=18||a<2.5)continue;if(CSC.has(p.id))p.edw=(p.edw||0)+1;else if(CKG.has(p.id))p.edw=(p.edw||0)+.5}}
+function comeOfAge(p){const e=p.edw||0;p.ql=e>=450?3:e>=250?2:e>=80?1:0;news(`${pName(p)} ist volljährig. ${['Ohne Schulbildung','Mit etwas Schulbildung','Mit solider Schulbildung','Mit sehr guter Bildung'][p.ql]} geht es ins Arbeitsleben.`)}
+const qualOf=p=>{if(p.ql==null){if(p.kid||ageOf(p)<18)return 0;p.ql=Math.floor(hsh(p.id||1,43)*2.6)}return p.ql};
+const QW=['keine','einfache','solide','sehr gute'];
+const aptOf=(p,t)=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))%997;return clamp(.2+.6*hsh(p.id||1,h)+(t===p.fav?.25:0),0,1)};
+const jobFit=(p,b)=>.82+.22*aptOf(p,b.type)+.06*qualOf(p);
+const dots3=v=>v>=.75?'●●●':v>=.5?'●●○':v>=.25?'●○○':'○○○';
+// Kindergruppen aufräumen, alte Gruppen (Familien-Rotation) übernehmen
+function kgFix(){S.kgroups=S.kgroups||[];for(const gr of S.kgroups){if(!gr.duty){gr.duty=[0,1,2,3,4,5,6].map(d=>{const f=gr.fams[((gr.rota||[])[d]||0)%Math.max(1,gr.fams.length)],ad=parentsOf(f);const fr=ad.filter(p=>!jobDay(p,d));return(fr[0]||null)&&fr[0].id});delete gr.rota}}kgBump()}
+function groupWeek(){let ch=false;for(const gr of S.kgroups||[]){const n0=gr.fams.length;gr.fams=gr.fams.filter(f=>youngKids(f).length);if(gr.fams.length!==n0){ch=true;if(gr.fams.length)news('Eine Familie verlässt die Kindergruppe: Ihre Kinder sind jetzt groß genug.')}
+  const hs=helpersOf(gr).map(x=>x.p.id);gr.duty=(gr.duty||[]).map(id=>id&&hs.includes(id)?id:null);
+  if(gr.fams.length<2)continue;
+  const ad=helpersOf(gr).map(x=>x.p);if(ad.length<2)continue;const a=ad[(rnd()*ad.length)|0],b=ad[(rnd()*ad.length)|0];if(a===b||a.partner===b.id)continue;
+  if(rnd()<.18*frShy(a)&&befriend(a,b)){news(`${a.first} und ${b.first} sind über die Kindergruppe Freunde geworden.`)}
+  else if(rnd()<.05&&typeof startFight==='function')startFight(a,b,1,'die Kindergruppe')}
+ const n1=(S.kgroups||[]).length;S.kgroups=(S.kgroups||[]).filter(g=>g.fams.length>=1);if(S.kgroups.length!==n1)news('Eine Kindergruppe hat sich aufgelöst: Die Kinder sind groß geworden.');kgBump()}
+function startFight(a,b,str,why){if(fighting(a)||fighting(b))return;const W=curW();S.fights=S.fights||[];S.fights.push({a:a.id,b:b.id,str,ctx:'freunde',why,job:null,until:W+1+(rnd()*2|0)});a.sat=clamp(a.sat-5,0,100);b.sat=clamp(b.sat-5,0,100);news(`${a.first} und ${b.first} streiten über ${why}.`)}
+
+// ===================== Garten am Haus (Außen einrichten) und Abort =====================
+const YARD={feuerstelle:{n:'Feuerstelle',p:20,d:'Abends sitzt die Familie am Feuer.',kid:0},teich:{n:'Gartenteich',p:45,d:'Ein kleiner Teich mit Seerosen.',kid:0},
+ gemuesebeet:{n:'Gemüsebeet',p:18,d:'Kohl, Bohnen und Salat für die Küche.',kid:0},sauna:{n:'Sauna',p:90,d:'Eine kleine Holzsauna, im Winter beliebt.',kid:0},
+ schaukel:{n:'Schaukel',p:25,d:'Zwischen zwei Pfosten, für die Kinder.',kid:1},sandkasten:{n:'Sandkasten',p:15,d:'Mit Eimer und Schaufel.',kid:1},
+ wippe:{n:'Wippe',p:20,d:'Für zwei Kinder.',kid:1},baumhaus:{n:'Baumhaus',p:60,d:'In einer alten Linde, mit Strickleiter.',kid:1},
+ rutsche:{n:'Rutsche',p:35,d:'Holzrutsche mit Leiter.',kid:1,care:1},kletter:{n:'Klettergerüst',p:40,d:'Aus Rundhölzern, zum Klettern und Hangeln.',kid:1,care:1},reck:{n:'Turnreck',p:22,d:'Eine Eisenstange zwischen zwei Pfosten, zum Turnen.',kid:1,care:1},bank:{n:'Gartenbank',p:12,d:'Zum Ausruhen und Zuschauen.',kid:0},
+ hochsitz:{n:'Hochsitz',p:0,d:'Hochsitz der Jägerei am Waldrand.',kid:0,hide:1}};
+const yPrice=k=>Math.round(YARD[k].p*priceI());
+let YSET=new Map(),YVER='';
+function yardIdx(){const v=S.b.map(b=>b.yard?b.id+':'+b.yard.length:'').join();if(v===YVER)return YSET;YVER=v;YSET=new Map();for(const h of S.b)for(const y of h.yard||[])YSET.set(ix(y.x,y.y),{h,y});return YSET}
+const yardAt=i=>yardIdx().get(i);
+function yardOK(h,x,y){if(!inMap(x,y))return'Außerhalb der Karte.';const d=DB(h);if(isCare(h)){const i=ix(x,y);if(!fenceTiles(h).tiles.has(i))return'Nur innerhalb des Hofzauns.';if(TREE[i])return'Hier steht ein Baum. Erst roden.';if(yardAt(i))return'Hier steht schon etwas.';return''}if(x<h.x-2||y<h.y-2||x>=h.x+d.w+2||y>=h.y+d.h+2)return'Nur direkt am Haus (bis 2 Felder entfernt).';
+ const i=ix(x,y);if(OCC[i])return'Hier steht ein Gebäude.';if(ROAD[i])return'Nicht auf den Weg.';if(TT[i])return'Nicht ins Wasser.';if(ELEV[i])return'Zu steil.';if(TREE[i])return'Hier steht ein Baum. Erst roden.';if(yardAt(i))return'Hier steht schon etwas.';return''}
 function yardSuggest(h){const d=DB(h),F=h.fence&&typeof fenceTiles==='function'?fenceTiles(h).tiles:null,e=h.ent;let best=null,bs=1e9;
  for(let y=h.y-4;y<h.y+d.h+4;y++)for(let x=h.x-4;x<h.x+d.w+4;x++){if(!inMap(x,y)||yardOK(h,x,y))continue;const i=ix(x,y);let s=rectDist(h,x,y)*2+(F&&!F.has(i)?6:0)+(e&&Math.abs(e[0]-x)+Math.abs(e[1]-y)<=1?4:0)+hsh(x*5+1,y*3+2);if(s<bs){bs=s;best=[x,y]}}return best}
-function yardSpots(h,kid){const s=[];for(const y of h.yard||[])if(!YARD[y.t].hide&&!!YARD[y.t].kid===!!kid)s.push([y.x+.5,y.y+.65]);if(kid||!s.length)for(const q of homeSpots(h))s.push(q);return s}
+function yardSpots(h,kid){const s=[];for(const y of h.yard||[])if(!YARD[y.t].hide&&!!YARD[y.t].kid===!!kid){s.push([y.x+.5,y.y+.65]);if(kid)s.push([y.x+.5,y.y+.65],[y.x+.5,y.y+.65])}if(kid||!s.length)for(const q of homeSpots(h))s.push(q);return s}
 function yardBonus(h){return Math.min(.12,.03*(h.yard||[]).filter(y=>!YARD[y.t].hide).length)+[0,.05,.12][h.klo||0]}
 const KLO=[{n:'Plumpsklo',d:'Ein Holzhäuschen mit Herz in der Tür.',p:0},{n:'Abort mit Kalkgrube',d:'Gemauerte Grube, sauberer und riecht weniger. Etwas seltener krank.',p:35},{n:'Wasserklosett',d:'Mit Spülkasten und Rohr. Deutlich seltener krank.',p:110,req:'schmiede'}];
 function adultYard(p,g,home){const h=g%24;if(!home||!home.yard||!home.yard.length||h<18||h>=21||p.kid||badWx(g))return null;const ys=home.yard.filter(y=>!YARD[y.t].kid&&(y.t!=='sauna'||SEA===0||SEA===3)&&(y.t==='sauna'||SEA!==0));

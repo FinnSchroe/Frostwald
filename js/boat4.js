@@ -1,3 +1,29 @@
+// Wo ist die Herde gerade? mode: out (mit Schäfer unterwegs), settle (zum Nachtplatz), night (allein mit den Hunden), fetch (Schäfer holt sie), ret (zurück zur Koppel)
+function herdNow(b,g){const h=g%24,day=Math.floor(g/24);const y=herdDay(b,day-1),d=herdDay(b,day);
+ if(y&&y.night&&h<7.4)return{mode:'night',at:y.ns,D:y};if(y&&y.night&&h<8.3)return{mode:'fetchw',at:y.ns,D:y};if(y&&y.night&&h<9.2)return{mode:'ret',D:y};
+ if(!d)return null;if(h>=9.3&&h<15.5)return{mode:'out',D:d};if(h>=15.5&&h<16.4)return d.night?{mode:'settle',at:d.ns,D:d}:{mode:'ret',D:d};if(d.night&&h>=16.4)return{mode:'night',at:d.ns,D:d};return null}
+{const o=targetOf;targetOf=function(p,g){const r=o(p,g);if(p.kid||p.job==null)return r;const b=byId(p.job);if(!b||b.type!=='schaefer'||shepOf(b)!==p)return r;const k=r&&typeof r.key==='string'?r.key:'';
+ if(!/^(w\d|h\d|m\d|y\d|v\d)/.test(k)&&k!=='')return r;const H=herdNow(b,g);if(!H)return r;
+ if(H.mode==='out')return{key:'hw'+b.id,tile:b.ent,roam:H.D.sp};if(H.mode==='settle'||H.mode==='fetchw')return{key:'hn'+b.id,tile:b.ent,roam:[H.at]};if(H.mode==='ret')return{key:'hr'+b.id,tile:b.ent,roam:[pastSpot(b)]};return r}}
+const HRV=new Map();let HRVT=0;
+function inHerd(b,k){const v=HRV.get(b.id);return!!(v&&v.on&&v.ks.has(k))}
+function herdUpd(t){const dt=clamp(t-HRVT,0,.25);HRVT=t;const g=gNow();for(const b of S.b){if(b.type!=='schaefer')continue;let v=HRV.get(b.id);if(!v){v={on:false,ks:new Set(),sh:[],dg:[],ax:0,ay:0};HRV.set(b.id,v)}
+  const H=herdNow(b,g),an=herdAn(b),sp=shepOf(b),a=sp&&A.get(sp.id);let anc=null,lead=false;
+  if(H){if(H.mode==='night'||H.mode==='fetchw'&&!(a&&!a.hide&&a.key==='hn'+b.id&&Math.hypot(a.x-H.at[0],a.y-H.at[1])<1.5))anc=H.at;
+   else if(a&&!a.hide&&/^h[wnr]/.test(a.key||'')&&a.key.slice(2)===String(b.id)){anc=[a.x,a.y];lead=true;if(H.mode==='ret'&&!a.path.length&&!a.rp&&Math.hypot(a.x-pastSpot(b)[0],a.y-pastSpot(b)[1])<1.2)anc=null}
+   else if(H.mode==='fetchw')anc=H.at}
+  if(!anc||!an.length){v.on=false;v.ks=new Set();v.sh=[];continue}
+  if(!v.on){v.on=true;v.sh=an.map((x,i)=>({x:anc[0]+(hsh(i,b.id)-.5)*1.5,y:anc[1]+(hsh(b.id,i)-.5)*1.5,f:1,mv:false}))}
+  v.ks=new Set(an.map(x=>x[1]));while(v.sh.length<an.length)v.sh.push({x:anc[0],y:anc[1],f:1,mv:false});v.sh.length=an.length;v.ax=anc[0];v.ay=anc[1];v.lead=lead;v.night=H.mode==='night';
+  const sl=v.night||H.mode==='fetchw';v.sh.forEach((s,i)=>{const ang=hsh(i,b.id*3)*6.283+(sl?t*.02:0),rr=.55+hsh(b.id,i*5)*(sl?1.1:1.3),gx=anc[0]+Math.cos(ang)*rr-(lead?.6:0),gy=anc[1]+Math.sin(ang)*rr*.8-(lead?.4:0);
+   const dx=gx-s.x,dy=gy-s.y,d=Math.hypot(dx,dy);if(d>9){s.x=gx;s.y=gy;s.mv=false;return}if(d>.15){const st=Math.min(d,(lead?1.3:.35)*dt*(1+d*.3));s.x+=dx/d*st;s.y+=dy/d*st;s.mv=true;const sx=(dx-dy)*MIRV;if(Math.abs(sx)>.02)s.f=sx>0?1:-1}else s.mv=false})}}
+// Hunde: draußen bei der Herde, sonst tagsüber am Hof
+function dogPos(b,x,i,t,v){const g=gNow(),h=g%24;if(v&&v.on){const ang=t*(v.night?.12:.6)*(i%2?1:-1)+i*2.1,rr=v.night?1.9+.3*Math.sin(t*.3+i):1.7+.5*Math.sin(t*.7+i);return{x:v.ax+Math.cos(ang)*rr,y:v.ay+Math.sin(ang)*rr*.8,mv:!v.night||Math.sin(t*.2+i)>.6,f:Math.sin(ang)>0?1:-1}}
+ if(h<6.5||h>=20||!b.ent)return null;const w=wanderPos(x.id*13,t*.7,-1.4,1.4,-1.2,1.2),c=pastSpot(b);return{x:c[0]+w[0]*.9,y:c[1]+w[1]*.7,mv:w[3],f:w[2]}}
+{const o=plusObs;plusObs=function(ob,t,L,n,vis){o(ob,t,L,n,vis);herdUpd(t);for(const b of S.b){if(b.type!=='schaefer')continue;const v=HRV.get(b.id),an=herdAn(b);
+  if(v&&v.on)v.sh.forEach((s,i)=>{if(!vis(s.x,s.y,20))return;const c=W2(s.x,s.y),A0=an[i];if(!A0)return;ob.push([s.x+s.y-.5,()=>animal(ctx,A0[0].t,c[0],c[1],.75,v.night?0:t,i+b.id,s.f*MIRV,s.mv)])});
+  (b.dogs||[]).forEach((x,i)=>{const q=dogPos(b,x,i,t,v);if(!q||!vis(q.x,q.y,20))return;const c=W2(q.x,q.y);ob.push([q.x+q.y-.5,()=>drawDog(ctx,c[0],c[1],q.f*MIRV,q.mv,t,x.col)])})}}}
+{const o=prodInfo;prodInfo=function(b,dow,st){const r=o(b,dow,st);if(b.type!=='schaefer'||!r.m)return r;const n=(b.dogs||[]).length;if(n){r.m*=1+.05*n;r.f.push(`${n} ${n===1?'Hütehund':'Hütehunde'}: +${5*n} %`)}return r}}
 function dogHtml(b){const ds=b.dogs||[],H=herdNow(b,gNow());let h=`<h3>Hütehunde (${ds.length} von ${DOGMAX})</h3><div class="kasse"><b>${H?H.mode==='night'?'Die Herde übernachtet im Wald, die Hunde passen auf.':H.mode==='out'||H.mode==='settle'||H.mode==='ret'||H.mode==='fetchw'?'Die Herde ist mit dem Schäfer unterwegs.':'Die Herde ist auf der Koppel.':'Die Herde ist auf der Koppel.'}</b><p>An manchen Tagen zieht der Schäfer mit Schafen und Ziegen durch die Wälder in der Nähe. Jeder Hund bringt +5 % Leistung. Ab zwei Hunden bleibt die Herde im Frühling und Sommer auch mal eine Nacht draußen: Die Hunde passen auf, am Morgen holt der Schäfer sie ab.</p></div>`;
  for(const x of ds)h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>🐕 ${esc(x.n)}</b><span>Hütehund</span></div><button class="btn light mini" data-dogsell="${x.id}">Verkaufen · +${Math.round(dogPrice()/3)}</button></div>`;
  if(ds.length<DOGMAX)h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>Hütehund</b><span>+5 % Leistung${ds.length===1?' · mit dem zweiten Hund kann die Herde auch nachts draußen bleiben':''}</span></div><button class="btn" data-dogbuy${S.pts<dogPrice()?' disabled':''}>${dogPrice()}</button></div>`;return h}
@@ -61,10 +87,16 @@ function chartSvg(L,key,col,unit,zero){const W=320,H=96,P=6;if(L.length<2)return
  const z=zero&&lo<0&&hi>0?`<line x1="${P}" x2="${W-P}" y1="${Y(0)}" y2="${Y(0)}" stroke="#2b2238" stroke-opacity=".35" stroke-dasharray="3 3"/>`:'';
  const fmtv=v=>(Math.abs(v)>=100?Math.round(v):Math.round(v*10)/10).toLocaleString(LANG==='en'?'en-GB':'de-DE')+unit;
  return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:84px;display:block;background:#fff;border:2px solid #2b2238;border-radius:12px">${z}<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(L.length-1)}" cy="${Y(vs[vs.length-1])}" r="3.5" fill="${col}"/></svg><div class="lt" style="display:flex;justify-content:space-between;margin:2px 2px 8px"><span>↓ ${fmtv(Math.min(...vs))} · ↑ ${fmtv(Math.max(...vs))}</span><b>${fmtv(vs[vs.length-1])}</b></div>`}
+function vilSeasonTxt(){const g=gNow(),d=doyOf(g),left=91-d%91,hol=holiOf(d);const nx=SEASONS[(SEA+1)%4];return LANG==='en'?`${tr(dateOf(g))}${hol?' · '+tr(hol.n):''}. It is ${tr(SEASONS[SEA]).toLowerCase()}, ${left===1?'one day':left+' days'} until ${tr(nx).toLowerCase()}.`:`${dateOf(g)}${hol?' · '+hol.n:''}. Es ist ${SEASONS[SEA]}, noch ${left===1?'ein Tag':left+' Tage'} bis zum ${nx}.`}
 function vilModal(){try{histRec(Math.floor(gNow()/24))}catch(e){}const A0=(S.hist||[]).map((x,i,a)=>{const w=a.slice(Math.max(0,i-6),i+1);return Object.assign({},x,{m7:Math.round(w.reduce((s,y)=>s+y.m,0)/w.length*10)/10})}),L=CHR?A0.slice(-CHR):A0;
- modal(`<h1>${esc(S.vname)}</h1><div class="row" style="margin-top:0">${window.VISIT?'':'<button class="btn light mini" data-vren>Umbenennen</button>'}<span class="lt">${stage()} · ${pop()} Einwohner</span></div>
+ modal(`<h1>${esc(S.vname)}</h1><div class="row" style="margin-top:0">${window.VISIT?'':'<button class="btn light mini" data-vren>Umbenennen</button>'}<span class="lt">${stage()} um 1900 · ${pop()} Einwohner</span></div><p>${vilSeasonTxt()}</p>
  <div class="row sortr">${[[30,'30 Tage'],[365,'1 Jahr'],[0,'Alles']].map(([v,l])=>`<button class="btn ${CHR===v?'':'light'} mini" data-chr="${v}">${l}</button>`).join('')}</div>
  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 14px"><div><h3>Einwohner</h3>${chartSvg(L,'p','#3f6fb5','',false)}</div><div><h3>Geld pro Tag</h3>${chartSvg(L,'m7','#c98a12','',true)}</div><div><h3>Zufriedenheit im Schnitt</h3>${chartSvg(L,'s','#3e7a52',' %',false)}</div></div>
  <p class="lt">Geld pro Tag: was nach Feierabend übrig bleibt, nach Löhnen und Unterhalt, gemittelt über 7 Tage. Aufgezeichnet wird ab Version 5.37, ein Punkt pro Tag.</p><div class="row"><button class="btn" data-close>Zurück ins Dorf</button></div>`)}
-{const ch=$('hTime').closest('.chip');if(ch){ch.style.cursor='pointer';ch.setAttribute('role','button');ch.title='';ch.addEventListener('click',()=>{if(mode||!$('room').hidden)return;vilModal()})}}
+{const ch=$('hTime').closest('.chip');if(ch){ch.style.cursor='pointer';ch.style.pointerEvents='auto';ch.setAttribute('role','button');ch.title='';ch.addEventListener('click',()=>{if(mode||!$('room').hidden)return;vilModal()})}}
 $('mC').addEventListener('click',e=>{const x=e.target.closest('[data-chr]');if(x){CHR=+x.dataset.chr;vilModal();return}if(e.target.closest('#mC [data-vren]')&&!window.VISIT)vnRename()});
+
+// ===================== Besorgungen: Bäcker, Krämer, Apotheke, Post, Räucherei =====================
+// Pro Haushalt geht einer, verteilt über den Tag. Höchstens drei Kunden gleichzeitig im Laden, zwei, drei warten sonst vor der Tür.
+// Nur sichtbar: Einnahmen und Laune ändern sich dadurch nicht.
+const ERRS=[['baecker','b'],['kraemer','k'],['apotheke','m'],['post','p'],['raeucherei','f']];

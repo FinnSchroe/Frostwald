@@ -125,6 +125,8 @@ function bridgeAt(x,y){const runs=[];for(const[dx,dy]of[[1,0],[0,1]]){let a=0,b=
   const s=[x-(a+1)*dx,y-(a+1)*dy],e=[x+(b+1)*dx,y+(b+1)*dy];if(!passable(...s)||!passable(...e))continue;const t=[];for(let k=-a;k<=b;k++)t.push(ix(x+k*dx,y+k*dy));if(t.length<=6)runs.push({t,dir:dx?'x':'y'})}
  runs.sort((p,q)=>p.t.length-q.t.length);return runs[0]||null}
 const workers=b=>S.p.filter(p=>p.job===b.id);
+// Freizeitgebäude mit Personal: ohne jemanden, der sich kümmert, bleiben sie zu (ältere Bauten haben eine Schonfrist)
+const staffed=b=>{const d=DB(b);if(!d.staff)return true;if(b.sg&&curW()<b.sg)return true;return S.p.some(p=>p.job===b.id&&!p.sick&&!p.retired)};
 const dwellers=b=>S.p.filter(p=>p.home===b.id);
 const abrissOn=()=>S.b.some(b=>b.type==='abriss'&&built(b)&&!b.dec&&workers(b).length>=BT.abriss.min);
 const demoCost=b=>{const c=Math.max(8,Math.round(DB(b).cost*.25));return abrissOn()?Math.ceil(c/2):c};
@@ -158,4 +160,3 @@ function family(h,size){const sur=freeSur(),fam=S.nid++,a=mkP({sur,fam,home:h.id
  if(size>=2){const b=mkP({sur,fam,home:h.id,sex:a.sex==='m'?'f':'m',age:clamp(ageOf(a)+(rnd()*10-5|0),19,60)});a.partner=b.id;b.partner=a.id;S.p.push(b);out.push(b)}
  for(let k=2;k<size;k++){const c=mkP({sur,fam,home:h.id,kid:true});S.p.push(c);out.push(c)}return out}
 function moveInFamily(h){if(pop()+1>vMax()){news(`${DB(h).n} ist fertig, aber das Dorf ist voll.`);return}news(`${DB(h).n} ist fertig und steht leer. Im Haus legst du fest, ob ein Single oder eine Familie gesucht wird.`);toast(`${DB(h).n} ist fertig: Wer soll einziehen? (im Haus)`)}
-const jobName=p=>{if(p.kid){if(typeof CSC!=='undefined'){if(CSC.has(p.id))return'Schulkind';if(CKG.has(p.id))return'Kindergartenkind'}return ageOf(p)<3?'Kleinkind':'Kind'}if(p.retired)return'im Ruhestand';const b=p.job&&byId(p.job);if(typeof isTeen==='function'&&isTeen(p))return b?DB(b).job[p.sex==='f'?1:0]+' (Aushilfe)':p.sex==='f'?'Jugendliche':'Jugendlicher';return b?DB(b).job[p.sex==='f'?1:0]:'ohne Arbeit'};

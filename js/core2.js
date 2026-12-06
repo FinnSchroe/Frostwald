@@ -1,3 +1,4 @@
+const jobName=p=>{if(p.kid){if(typeof CSC!=='undefined'){if(CSC.has(p.id))return'Schulkind';if(CKG.has(p.id))return'Kindergartenkind'}return ageOf(p)<3?'Kleinkind':'Kind'}if(p.retired)return'im Ruhestand';const b=p.job&&byId(p.job);if(typeof isTeen==='function'&&isTeen(p))return b?DB(b).job[p.sex==='f'?1:0]+' (Aushilfe)':p.sex==='f'?'Jugendliche':'Jugendlicher';return b?DB(b).job[p.sex==='f'?1:0]:'ohne Arbeit'};
 const favName=p=>BT[p.fav].job[p.sex==='f'?1:0];
 const eduName=k=>BT[k].job[0]+'/in';
 function freeBed(){const s=freeSlot();return s&&s.h}
@@ -10,7 +11,7 @@ function removePerson(p,why){S.p=S.p.filter(q=>q!==p);for(const q of S.p){q.frie
 
 // Zufriedenheit & Arbeit
 function tolParts(p){const b=p.job&&byId(p.job),h=byId(p.home);const job=b&&b.type===p.fav?.6:0,n=h?Object.values(((p.apt||0)===1?h.items2:h.items)||{}).filter(id=>ITEM[id]&&ITEM[id].s===p.style).length:0;
- const soc=p.social==='Familie'?((p.partner||S.p.some(q=>q!==p&&q.fam===p.fam&&q.home===p.home))?.4:0):(p.friends.length>=3?.4:p.friends.length>=2?.3:p.friends.length?.15:0);
+ const soc=p.social==='Familie'?((p.partner||S.p.some(q=>q!==p&&q.fam===p.fam&&q.home===p.home))?.4:0):Math.min(.4,.4*p.friends.length/Math.min(3,frCap(p)));
  const edu=b&&p.edu&&p.edu===b.type?.4:0,bd=bedOf(p),bed=bd?[0,.2,.4,.6][bd.lvl]+(bd.o.length>1?.2:0):0,int=Math.min(.6,n*.15);
  const sp=spaceBonus(p),com=Math.min(2,job+int+soc+edu+bed+sp);return{job,int,n,soc,edu,bed,sp,com,fest:Math.min(1,p.fb||0)}}
 const tol=p=>{const t=tolParts(p);return Math.min(6,3+t.com+t.fest)};
@@ -23,7 +24,7 @@ const arztOn=()=>S.b.some(b=>b.type==='arzt'&&built(b)&&!b.dec&&workers(b).some(
 function operating(t){return S.b.some(b=>b.type===t&&built(b)&&!b.dec&&workers(b).length>=BT[t].min)}
 const careAge=()=>schoolOn()?2:5;
 function careStay(dow){return typeof careCalcC==='function'&&!(S.simGh!=null&&S.simGh<gNow()-2)?careCalcC(dow).st:careStay2(dow)}
-const worksOn=(p,dow,st)=>!!(p.job&&p.wd[dow]&&!p.sick&&!p.retired&&!(st&&st.has(p.id))&&!mschutz(p)&&(!isTeen(p)||dow>=5)&&!dutyOn(p,dow));
+const worksOn=(p,dow,st)=>!!(p.job&&p.wd[dow]&&!p.sick&&!p.retired&&!(st&&st.has(p.id))&&!mschutz(p)&&(!isTeen(p)||dow>=5)&&!dutyOn(p,dow)&&!(typeof holOff==='function'&&holOff(p,dow)));
 function prodInfo(b,dow,stIn){const d=DB(b),ws=workers(b),st=dow==null?null:(stIn||careStay(dow)),pr=dow==null?ws.filter(p=>!p.sick):ws.filter(p=>worksOn(p,dow,st)),f=[];let m=1;
  if(b.dec)return{m:0,f:['geschlossen'],n:pr.length};if(b.cut)return{m:0,f:['kein Weg ins Dorf'],n:pr.length};
  if(pr.length<d.min)return{m:0,f:[`zu wenig Leute (mindestens ${d.min})`],n:pr.length};
@@ -44,14 +45,14 @@ function prodInfo(b,dow,stIn){const d=DB(b),ws=workers(b),st=dow==null?null:(stI
 function news(s){const g=S.simGh!=null?S.simGh:gNow();S.news.unshift({g,s});if(S.news.length>200)S.news.length=200}
 function earn(dow,dt,st){for(const b of S.b){const d=DB(b);if(d.kind!=='work'||!built(b))continue;const pi=prodInfo(b,dow,st);if(!pi.m)continue;let r=0;
  const dg=S.dg||(S.dg={gross:0,food:0});for(const p of workers(b))if(worksOn(p,dow,st)){const v=d.rate*eff(p)*eduMul(p,b)*pi.m*dt,fd=v*(p.spend||.17)*FOODF();r+=v-fd;dg.gross+=v;dg.food+=fd;b.wh=(b.wh||0)+dt;b.dg=b.dg||{g:0,f:0};b.dg.g+=v;b.dg.f+=fd}b.wip=(b.wip||0)+r}}
-function flush(){const bs=[];let N=0,an=0;for(const b of S.b){const d=DB(b);if(d.kind!=='work'||!built(b))continue;if(b.type==='ackerhof')fieldWork(b,b.wh||0);const ad=animDay(b);const v=(b.wip||0)+ad.pts;b.wip=0;an+=ad.pts;
+function flush(){const bs=[];let N=0,an=0;for(const b of S.b){const d=DB(b);if(d.kind!=='work'&&!(d.staff&&d.rate)||!built(b))continue;if(b.type==='ackerhof')fieldWork(b,b.wh||0);const ad=animDay(b);const v=(b.wip||0)+ad.pts;b.wip=0;an+=ad.pts;
   if(ad.pts)for(const a of b.animals)a.e=(a.e||0)+(ad.per[a.id]||0);bs.push([b,v]);N+=v}
  const F=dayFixed(),owe=(S.owe||0)+F.total,pay=Math.min(owe,N);S.owe=Math.min(owe-pay,F.total*3);const k=N>0?(N-pay)/N:0,dg=S.dg||{gross:0,food:0};
- S.book={gross:dg.gross+an,food:dg.food,dep:F.dep,maint:F.maint,paid:pay,net:N-pay,owe:S.owe,tax:(S.book&&S.book.tax)||0};S.dg={gross:0,food:0};
+ S.book={gross:dg.gross+an,food:dg.food,dep:F.dep,maint:F.maint,due:F.total,paid:pay,net:N-pay,owe:S.owe,tax:(S.book&&S.book.tax)||0};S.dg={gross:0,food:0};
  for(const[b,v0]of bs){consume(b);const v=v0*k,bg=b.dg||{g:0,f:0};b.dg={g:0,f:0};const an2=animDay(b).pts;b.bk={g:bg.g+an2,f:bg.f,fix:v0-v,fund:0,res:0,mkt:0,pend:0};b.today=v;if(v<=0)continue;let rest=v;
   if(INPUT[b.type]&&(b.fund||0)<fundTarget(b)){const put=Math.min(rest*.25,fundTarget(b)-(b.fund||0));b.fund=(b.fund||0)+put;rest-=put;b.bk.fund=put}
   const rk=resOf(b.type);if(rk&&b.keep){const want=v*b.keep/RES[rk].v*(1+.15*spz(b,'res')),room=Math.max(0,resCap(rk)-(S.res[rk]||0)),got=Math.min(want,room);S.res[rk]=(S.res[rk]||0)+got;const pc=got*RES[rk].v/(1+.15*spz(b,'res'));rest-=pc;b.kept=got;b.bk.res=pc}else b.kept=0;
-  const rs=b.resv||0,mk=Math.min(rest*rs,Math.max(0,mktCap(b)-(b.mkt||0)));b.mkt=(b.mkt||0)+mk;b.bk.mkt=mk;b.bk.pend=rest-mk;b.pend=Math.min(cap(b),(b.pend||0)+rest-mk)}}
+  const rs=b.resv||0,mk=Math.min(rest*rs,Math.max(0,mktCap(b)-(b.mkt||0)));b.mkt=(b.mkt||0)+mk;b.bk.mkt=mk;const add=rest-mk,room=Math.max(0,cap(b)-(b.pend||0));b.bk.pend=Math.min(add,room);b.bk.lost=add-b.bk.pend;b.pend=(b.pend||0)+b.bk.pend}}
 const resOf=t=>RESK.find(k=>RES[k].src===t);
 const resCap=k=>S.b.filter(b=>b.type===RES[k].src&&built(b)).reduce((s,b)=>s+40+40*upLvl(b,'lager'),0);
 const mktCap=b=>Math.round(cap(b)*.4*(1+.5*upLvl(b,'lager'))*(1+.3*spz(b,'mkt')));
@@ -64,7 +65,10 @@ function maintOf(b){const d=DB(b);if(!built(b)||b.dec||d.kind==='deco'&&b.type!=
  if(d.kind==='work')m+=(WUP.reduce((s,[k])=>s+upLvl(b,k),0)+upLvl(b,'spez')*1.5)*.12;return m}
 function dayFixed(){let dep=0;for(const p of S.p){if(p.job&&!p.retired&&!p.kid){const jb=byId(p.job);if(!(jb&&DB(jb).rate===0))continue}dep+=(p.kid&&ageOf(p)<5?.5:.8)*FOODF()}let maint=0;for(const b of S.b)maint+=maintOf(b);return{dep,maint,total:dep+maint}}
 function dayEst(b){const d=DB(b),pi=prodInfo(b,null);let r=0;if(pi.m)for(const p of workers(b))if(!p.sick&&!p.retired)r+=d.rate*eff(p)*eduMul(p,b);return{work:r*pi.m*9,anim:animDay(b).pts,pi}}
-function befriend(a,b){if(a===b||a.friends.includes(b.id)||a.partner===b.id)return false;a.friends.push(b.id);b.friends.push(a.id);return true}
+// Wie viele Freunde jemand haben kann: im Schnitt 4. Eigenbrötler 1 bis 2 (finden auch schwerer Freunde), Gesellige 6 bis 7.
+function frCap(p){const u=hsh(p.id,91);return u<.15?1+(hsh(p.id,92)<.5?0:1):u<.85?3+Math.floor(hsh(p.id,92)*3):6+(hsh(p.id,92)<.5?0:1)}
+const frShy=p=>hsh(p.id,91)<.15?.35:hsh(p.id,91)<.3?.7:1;
+function befriend(a,b){if(a===b||a.friends.includes(b.id)||a.partner===b.id||a.friends.length>=frCap(a)||b.friends.length>=frCap(b))return false;a.friends.push(b.id);b.friends.push(a.id);return true}
 function tryFriend(prob,where){where=where||'im Dorf';const ad=S.p.filter(p=>!p.kid||ageOf(p)>=12);if(ad.length<2)return;const a=pick(ad),b=pick(ad);if(a!==b&&a.fam!==b.fam&&rnd()<prob&&befriend(a,b))news(`${a.first} und ${b.first} haben sich ${where} angefreundet.`)}
 const WHERE={bootsverleih:'beim Rudern',rennbahn:'an der Rennbahn',friedhof:'auf dem Friedhof',hafenschenke:'in der Hafenschenke',spielplatz:'auf dem Spielplatz',pfarrhaus:'im Pfarrhaus',biergarten:'im Biergarten',hackplatz:'am Hackplatz',rodelhang:'am Rodelhang',stockbahn:'an der Eisstockbahn',liederhalle:'im Gesangverein',dorfplatz:'am Brunnen',gasthaus:'im Gasthaus',eislauf:'am Weiher',tanzsaal:'beim Tanzen',kirche:'nach der Messe'};
 const bedBonus=p=>{const bd=bedOf(p);return bd?[0,.15,.3,.45][bd.lvl]+(bd.o.length>1?.3:0):0};
@@ -73,7 +77,7 @@ function unlockCheck(){const p=pop();if(S.unlU==null){S.unlU=p;return}if(p<=S.un
 function daily(day){unlockCheck();const dow=day%7,W=Math.floor(day/7),st=careStay2(dow),ar=arztOn(),gh=day*24+24;
  const MB=meetBonus()+.05*spzSum('dorf'),HDB={};for(const b of S.b)if(b.hd&&b.hd.length)HDB[b.id]=Math.min(.15,.04*HDECO.filter(x=>x.s===SEA&&b.hd.includes(x.id)).length);
  for(const p of S.p){if(p.kid){p.sat+=(75-p.sat)*.2;continue}
-  const w=worksOn(p,dow,st)||!p.sick&&(dutyOn(p,dow)||p.job&&icWork(p,dow)),t=tol(p);const hh0=byId(p.home);let dlt=(w?-(7-t):t)+MB+(HDB[p.home]||0)+(p.job?(HDB[p.job]||0)*.6:0)+relSat(p)+(hh0?yardBonus(hh0)+homeBonus(p,hh0):0)+mournEff(p)+(S.b.some(b=>b.type==='leuchtturm'&&built(b))?.05:0);if(p.fb)p.fb=Math.max(0,p.fb-1/28);
+  const w=worksOn(p,dow,st)||!p.sick&&(dutyOn(p,dow)||icWork(p,dow)),t=tol(p);const hh0=byId(p.home);let dlt=(w?-(7-t):t)+MB+(HDB[p.home]||0)+(p.job?(HDB[p.job]||0)*.6:0)+relSat(p)+(hh0?yardBonus(hh0)+homeBonus(p,hh0):0)+mournEff(p)+(S.b.some(b=>b.type==='leuchtturm'&&built(b))?.05:0);if(p.fb)p.fb=Math.max(0,p.fb-1/28);
   const h=byId(p.home),hi=h&&((p.apt||0)===1?h.items2:h.items);if(SEA===0&&!(hi&&hi.ofen))dlt-=.6;if(SEA===1)dlt+=.2;if(SEA===2)dlt+=.4;if(p.sick)dlt-=1;
   p.sat=clamp(p.sat+dlt,0,100)}
  // Krankheit
@@ -124,11 +128,3 @@ function seasonFestOpen(f){const w=curW(),yw=yWeek(w);return SEASONS[f.s]&&Math.
 function startFest(f){const seasonal=!!FESTS_S.includes(f),fp=festPrice(f);if(!plazaB()||S.pts<fp||(!seasonal&&(festCool()>0||pop()<f.u))||(seasonal&&!seasonFestOpen(f)))return;S.pts-=fp;const g=gNow();S.fest={id:f.id,until:g+4};
  if(seasonal)S.sf[f.id]=yearOf(curW());else S.lastFest=g;const bon=festBonus(f),sw=festSwing(f);for(const p of S.p){p.sat=clamp(p.sat+bon,0,100);p.fb=Math.max(p.fb||0,sw)}
  for(let k=0;k<(seasonal?6:4);k++)tryFriend(.6,'auf dem Fest');news(`${f.n} auf dem Dorfplatz: alle +${bon} Zufriedenheit, Festschwung für ${fmtD(sw)} Extratag.`);press(`${f.n} begeistert das Dorf`,`Auf dem Dorfplatz wurde gefeiert. Die Stimmung ist bestens.`);toast(`${f.n} beginnt! Zufriedenheit +${bon}`)}
-const festSwing=f=>{const c=plazaCap();return Math.round((FESTS_S.includes(f)?1:(f.sw||.5))*Math.min(1,c/Math.max(1,pop()))*100)/100};
-const fmtD=v=>String(Math.round(v*10)/10).replace('.',',');
-const festById=id=>FESTS.find(f=>f.id===id)||FESTS_S.find(f=>f.id===id)||({markttag:{id,n:'Markttag'},wettkampf:{id,n:'Wettkampf'},regional:{id,n:'Regionalfest'},cup:{id,n:'Dorfwettkampf'}}[id]||null);
-
-// Bauen, Abreißen, Versetzen
-function placeB(type,x,y,rot){const d=DT(type,rot||0),b={id:S.nid++,type,x,y,rot:rot||0,v:rnd()*5|0,pend:0,items:{},beds:[],ext:[],done:now()+(d.kind==='deco'?1500:d.kind==='house'?20000:30000),moved:d.kind!=='house',dec:0,under:0};
- if(typeof resOf==='function'&&resOf(type))b.keep=.25;if(INPUT[type]){b.inv={};for(const k in INPUT[type])b.inv[k]=INPUT[type][k]*10}
- b.dur=b.done-now();const en=entOf(type,x,y,b.id,b.rot);occupy(b,true);if(en){b.ent=en.e;b.face=en.face}S.b.push(b);rebuildNet();return b}

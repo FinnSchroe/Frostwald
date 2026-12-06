@@ -1,4 +1,4 @@
-const FWVER='5.41 · 6. Dezember';
+const FWVER='5.46 · 6. Dezember';
 // ---------- Konstanten & Kataloge (um 1900) ----------
 const N=56,HW=32,HH=16; // N = Startgröße der Karte
 const DAYMS=86400000,GHMS=DAYMS/336; // 1 echter Tag = 2 Spielwochen
@@ -38,8 +38,8 @@ const BT={
  weberei:{req:['schaefer'],n:'Weberei',kind:'work',w:3,h:2,job:['Weber','Weberin'],slots:4,min:2,rate:2.88,cost:300,u:50,syn:'schaefer',d:'Webstühle für Tuch. Mit einer Schäferei besser.'},
  schule:{n:'Dorfschule',kind:'work',w:3,h:2,job:['Lehrer','Lehrerin'],slots:1,min:1,rate:0,cost:320,u:20,d:'Vormittags lernen Kinder von 6 bis 18, nachmittags Erwachsene einen Beruf. Eine Klasse mit bis zu 14 Kindern je Lehrkraft, dazu Küche und eingezäunter Schulhof. Bringt kein Geld, aber die Eltern können arbeiten.'},
  kindergarten:{n:'Kindergarten',kind:'work',w:2,h:2,job:['Kindergärtner','Kindergärtnerin'],slots:1,min:1,rate:0,cost:160,u:10,d:'Betreut an Werktagen Kinder von 2½ bis 6 Jahren, damit die Eltern arbeiten können. Eine Gruppe mit bis zu 10 Kindern je Betreuungskraft, dazu Küche und eingezäunter Spielhof. Bringt kein Geld.'},
- pfarrhaus:{n:'Pfarrhaus',kind:'work',w:2,h:2,job:['Pfarrer','Gemeindeschwester'],slots:2,min:1,rate:.6,cost:220,u:100,d:'Seelsorge, Gottesdienst und ein offenes Haus. Gläubige Leute sind zufriedener, sonntags kommen sie hierher.'},
- spielplatz:{req:['schreiner'],n:'Spielplatz',kind:'meet',open:1,w:2,h:2,cost:70,u:30,f:.12,c:0,sea:[.4,1,1.3,1],d:'Schaukel, Wippe und Sandkasten für alle Kinder des Dorfes. Nachmittags spielen hier die Kinder.'},
+ pfarrhaus:{n:'Pfarrhaus',kind:'work',w:2,h:2,job:['Küster','Gemeindehelferin'],slots:2,min:1,rate:.6,cost:220,u:100,d:'Seelsorge, Gottesdienst und ein offenes Haus. Gläubige Leute sind zufriedener, sonntags kommen sie hierher.'},
+ spielplatz:{req:['schreiner'],n:'Spielplatz',kind:'meet',job:['Spielplatzwart','Spielplatzwartin'],slots:1,staff:1,open:1,w:2,h:2,cost:70,u:30,f:.12,c:0,sea:[.4,1,1.3,1],d:'Schaukel, Wippe und Sandkasten für alle Kinder des Dorfes. Nachmittags spielen hier die Kinder.'},
  steg:{req:['fischer'],n:'Bootssteg',kind:'deco',w:1,h:1,cost:40,u:30,need:'coast',d:'Holzsteg ins Meer mit zwei Liegeplätzen für Boote. Antippen, um ihn zu verlängern.'},
  fischerei:{req:['bootsbauer'],n:'Fischerei',kind:'work',w:3,h:2,job:['Fischer','Fischerin'],slots:5,min:2,rate:2.44,cost:260,u:40,need:'coast',d:'Große Fischerei am Meer. Jeder Fischer braucht ein Boot und einen Liegeplatz am Steg.'},
  raeucherei:{req:['fischerei'],need:'nearsea',n:'Räucherei',kind:'work',w:2,h:2,job:['Räucherer','Räucherin'],slots:2,min:1,rate:2.88,cost:150,u:50,d:'Räuchert den Fang über Buchenholz. Duftet bis ins Dorf.'},
@@ -47,25 +47,25 @@ const BT={
  leuchtturm:{req:['fischerei'],n:'Leuchtturm',kind:'deco',w:1,h:1,cost:300,u:150,need:'coast',d:'Weist nachts den Booten den Weg. Das ganze Dorf ist stolz darauf (etwas mehr Laune).'},
  feuerwehr:{req:['schmiede'],n:'Feuerwehrhaus',kind:'work',w:2,h:2,job:['Feuerwehrmann','Feuerwehrfrau'],slots:0,min:0,rate:0,cost:240,u:30,d:'Freiwillige Feuerwehr. Wer mitmacht, übt zweimal die Woche nach Feierabend und rückt bei einem Brand aus. Manchmal löschen sie das Feuer, bevor etwas passiert, sonst bleibt deutlich weniger Schaden.'},
  flusshafen:{req:['saege','kraemer'],n:'Flusshafen',kind:'work',w:3,h:2,job:['Flussschiffer','Flussschifferin'],slots:3,min:1,rate:0,cost:280,u:30,need:'river',d:'Schiffer fahren Waren den Fluss hinunter zum Meer und verkaufen sie dort. Das hebt die Einnahmen der Gewerbe bis 10 Felder im Umkreis, um bis zu 20 %. Jeder Schiffer braucht ein Boot. Im Winter ist der Fluss zugefroren.'},
- bootsverleih:{req:['steg','bootsbauer'],n:'Bootsverleih',kind:'meet',w:2,h:2,cost:150,u:45,f:.25,c:.06,sea:[0,1,1.4,.8],need:'coast',d:'Ruderboote für Ausflüge aufs Meer und den Fluss hinauf. Braucht eigene Boote und Liegeplätze am Steg.'},
- hafenschenke:{req:['fischerei'],n:'Hafenschenke',kind:'meet',w:2,h:2,cost:180,u:50,f:.3,c:.05,sea:[1.1,1,1.3,1],need:'coast',d:'Fischer, Seemannsgarn und ein Krug Bier mit Blick aufs Meer.'},
+ bootsverleih:{req:['steg','bootsbauer'],n:'Bootsverleih',kind:'meet',job:['Bootsverleiher','Bootsverleiherin'],slots:1,staff:1,rate:.2,w:2,h:2,cost:150,u:45,f:.25,c:.06,sea:[0,1,1.4,.8],need:'coast',d:'Ruderboote für Ausflüge aufs Meer und den Fluss hinauf. Braucht eigene Boote und Liegeplätze am Steg.'},
+ hafenschenke:{req:['fischerei'],n:'Hafenschenke',kind:'meet',job:['Schankwirt','Schankwirtin'],slots:2,staff:1,rate:.5,w:2,h:2,cost:180,u:50,f:.3,c:.05,sea:[1.1,1,1.3,1],need:'coast',d:'Fischer, Seemannsgarn und ein Krug Bier mit Blick aufs Meer.'},
  arzt:{req:['schule'],n:'Arztpraxis',kind:'work',w:2,h:2,job:['Arzt','Ärztin'],slots:1,min:1,rate:2.84,cost:260,u:45,qual:2,d:'Kranke werden schneller gesund, Geburten sind sicherer. Nur mit ausgebildetem Arzt.'},
  apotheke:{req:['arzt'],n:'Apotheke',qual:1,kind:'work',w:2,h:2,job:['Apotheker','Apothekerin'],slots:2,min:1,rate:3.08,cost:340,u:85,d:'Salben und Tinkturen aus Kräutern.'},
  post:{req:['kraemer'],n:'Poststation',qual:1,kind:'work',w:3,h:2,job:['Postillion','Posthalterin'],slots:3,min:2,rate:3.3,cost:520,u:110,road:3,d:'Postkutschen halten hier. Braucht eine Fahrstraße.'},
  dorfplatz:{n:'Dorfplatz',kind:'meet',w:3,h:3,cost:60,u:0,plaza:1,f:.2,c:.03,sea:[.8,1,1.2,1],d:'Mit Brunnen. Hier feiert das Dorf seine Feste.'},
- gasthaus:{n:'Gasthaus',kind:'meet',w:3,h:2,cost:140,u:6,f:.3,c:.04,sea:[1.3,1,.7,1.1],d:'Abends trifft man sich hier. Es entstehen Freundschaften.'},
- eislauf:{req:['dorfplatz'],n:'Eisweiher',kind:'meet',w:3,h:3,cost:180,u:25,f:.32,c:.07,sea:[1.3,.5,1.3,.5],d:'Im Winter Schlittschuhlaufen bei Laternenlicht, im Sommer ein Badeweiher. Gut für Freundschaften und Paare.'},
- biergarten:{req:['gasthaus'],n:'Biergarten',kind:'meet',open:1,w:3,h:2,cost:160,u:35,f:.3,c:.06,sea:[.12,1,1.6,.8],d:'Lange Tische unter Kastanien. Im Sommer der beliebteste Treffpunkt, im Winter ist hier kaum etwas los.'},
- tanzsaal:{req:['gasthaus'],n:'Tanzsaal',kind:'meet',w:3,h:2,cost:300,u:60,f:.3,c:.13,sea:[1.2,1,.8,1.1],d:'Musik und Tanz am Abend. Hier finden sich Paare.'},
- rennbahn:{n:'Pferderennbahn',kind:'meet',need:'pferd',ground:'reit',w:4,h:3,cost:280,u:100,f:.2,c:.04,sea:[.5,1,1.2,1],d:'Ovale Sandbahn mit Holzzaun. Hier trainieren Reiter für das Pferderennen. Braucht ein Pferd im Dorf.'},
+ gasthaus:{n:'Gasthaus',kind:'meet',job:['Wirt','Wirtin'],slots:2,staff:1,rate:.55,w:3,h:2,cost:140,u:6,f:.3,c:.04,sea:[1.3,1,.7,1.1],d:'Abends trifft man sich hier. Es entstehen Freundschaften.'},
+ eislauf:{req:['dorfplatz'],n:'Eisweiher',kind:'meet',job:['Weiherwart','Weiherwartin'],slots:1,staff:1,w:3,h:3,cost:180,u:25,f:.32,c:.07,sea:[1.3,.5,1.3,.5],d:'Im Winter Schlittschuhlaufen bei Laternenlicht, im Sommer ein Badeweiher. Gut für Freundschaften und Paare.'},
+ biergarten:{req:['gasthaus'],n:'Biergarten',kind:'meet',job:['Kellner','Kellnerin'],slots:2,staff:1,rate:.4,open:1,w:3,h:2,cost:160,u:35,f:.3,c:.06,sea:[.12,1,1.6,.8],d:'Lange Tische unter Kastanien. Im Sommer der beliebteste Treffpunkt, im Winter ist hier kaum etwas los.'},
+ tanzsaal:{req:['gasthaus'],n:'Tanzsaal',kind:'meet',job:['Saaldiener','Saaldienerin'],slots:1,staff:1,rate:.2,w:3,h:2,cost:300,u:60,f:.3,c:.13,sea:[1.2,1,.8,1.1],d:'Musik und Tanz am Abend. Hier finden sich Paare.'},
+ rennbahn:{n:'Pferderennbahn',kind:'meet',job:['Stallmeister','Stallmeisterin'],slots:1,staff:1,need:'pferd',ground:'reit',w:4,h:3,cost:280,u:100,f:.2,c:.04,sea:[.5,1,1.2,1],d:'Ovale Sandbahn mit Holzzaun. Hier trainieren Reiter für das Pferderennen. Braucht ein Pferd im Dorf.'},
  jaeger:{n:'Jägerei',kind:'work',w:2,h:2,job:['Jäger','Jägerin'],slots:2,min:1,rate:2.16,cost:110,u:12,need:'forest',out:'chat',d:'Jagt Rehe und Wildschweine im Wald. Mit Hochsitzen in der Nähe wird die Jagd ergiebiger.'},
- kirche:{req:['dorfplatz'],n:'Dorfkirche',kind:'meet',w:3,h:3,cost:700,u:180,f:.25,c:.16,d:'Glockengeläut, Hochzeiten und Gemeinschaft.'},
+ kirche:{req:['dorfplatz'],n:'Dorfkirche',kind:'meet',job:['Pfarrer','Pfarrerin'],slots:1,staff:1,w:3,h:3,cost:700,u:180,f:.25,c:.16,d:'Glockengeläut, Hochzeiten und Gemeinschaft.'},
  papiermuehle:{req:['saege'],n:'Papiermühle',kind:'work',w:2,h:2,job:['Papiermacher','Papiermacherin'],slots:2,min:1,rate:2.88,cost:220,u:60,need:'water',d:'Schöpft Papier aus Holzbrei. Muss am Wasser stehen.'},
  zeitung:{req:['kraemer','schule'],n:'Dorfzeitung',kind:'work',w:2,h:2,job:['Redakteur','Redakteurin'],slots:2,min:1,rate:3.22,cost:260,u:130,d:'Druckerpresse und Redaktion. Berichtet über Feste, Wettkämpfe, Neubauten und Klatsch im Dorf.'},
- hackplatz:{req:['holzf'],n:'Hackplatz',kind:'meet',ground:'holz',w:3,h:2,cost:150,u:20,f:.12,c:.02,d:'Hackklötze und Holzstapel. Hier üben die Leute für den Holzhack-Wettkampf.'},
- rodelhang:{n:'Rodelhang',kind:'meet',ground:'lauf',w:3,h:3,cost:170,u:40,f:.15,c:.03,d:'Ein kleiner Hang mit Schlitten. Hier üben die Leute für das Schlittenrennen. Ohne Schnee wird mit Holzwagen den Hang hinunter geübt.'},
- stockbahn:{req:['eislauf'],n:'Eisstockbahn',kind:'meet',ground:'eis',w:3,h:2,cost:200,u:75,f:.15,c:.03,d:'Eine glatte Bahn für Eisstockschießen. Hier wird für den Wettkampf geübt. Im Sommer gleiten die Stöcke auf Holzbohlen.'},
- liederhalle:{req:['gasthaus'],n:'Liederhalle',kind:'meet',ground:'sang',w:3,h:2,cost:240,u:120,f:.18,c:.05,d:'Der Gesangverein probt hier für den Sängerwettstreit.'},
+ hackplatz:{req:['holzf'],n:'Hackplatz',kind:'meet',job:['Platzwart','Platzwartin'],slots:1,staff:1,ground:'holz',w:3,h:2,cost:150,u:20,f:.12,c:.02,d:'Hackklötze und Holzstapel. Hier üben die Leute für den Holzhack-Wettkampf.'},
+ rodelhang:{n:'Rodelhang',kind:'meet',job:['Hangwart','Hangwartin'],slots:1,staff:1,ground:'lauf',w:3,h:3,cost:170,u:40,f:.15,c:.03,d:'Ein kleiner Hang mit Schlitten. Hier üben die Leute für das Schlittenrennen. Ohne Schnee wird mit Holzwagen den Hang hinunter geübt.'},
+ stockbahn:{req:['eislauf'],n:'Eisstockbahn',kind:'meet',job:['Bahnwart','Bahnwartin'],slots:1,staff:1,ground:'eis',w:3,h:2,cost:200,u:75,f:.15,c:.03,d:'Eine glatte Bahn für Eisstockschießen. Hier wird für den Wettkampf geübt. Im Sommer gleiten die Stöcke auf Holzbohlen.'},
+ liederhalle:{req:['gasthaus'],n:'Liederhalle',kind:'meet',job:['Chorleiter','Chorleiterin'],slots:1,staff:1,ground:'sang',w:3,h:2,cost:240,u:120,f:.18,c:.05,d:'Der Gesangverein probt hier für den Sängerwettstreit.'},
  unterstand:{req:['koppel'],n:'Unterstand',kind:'deco',w:2,h:2,cost:45,u:8,need:'koppel',d:'Überdachter Offenstall direkt an der Koppel. Hier überwintern bis zu 4 Tiere, die im Stall keinen Platz haben.'},
  friedhof:{n:'Friedhof',kind:'deco',need:'glaube',w:3,h:3,cost:90,u:100,d:'Mit Mauer, Kapelle und Gräbern. Wer stirbt, wird hier beerdigt. Grabbesuche trösten die Angehörigen.'},
  koppel:{req:['hof'],n:'Koppel',kind:'deco',w:3,h:2,cost:30,u:0,d:'Weide mit Zaun. Tiere vom Hof oder der Schäferei grasen hier, wenn sie nah genug ist.'},
@@ -95,9 +95,3 @@ const UPN={jaeger:['Neue Büchsen','Wildkammer','Laternen','Hochsitz','hs'],kind
  papiermuehle:['Neue Schöpfsiebe','Papierlager','Fenster','Holländer-Mahlwerk','inp'],zeitung:['Neue Lettern','Papierlager','Fenster','Schnellpresse','dorf']};
 const upName=(t,k)=>{const u=UPN[t];if(!u)return(WUP.find(w=>w[0]===k)||[k,k])[1];return u[{werkzeug:0,lager:1,licht:2,spez:3}[k]]};
 const upEff=t=>UPN[t]?UPN[t][4]:null;
-
-const ANIM={kuh:{n:'Kuh',p:40,at:['hof'],good:'Milch',unit:'Kannen',per:2,price:.25,life:[10,14],names:['Liese','Berta','Rosi','Erna','Mira','Flecki','Paula','Hanne']},
- huhn:{n:'Hühnerschar',p:12,at:['hof'],good:'Eier',unit:'',per:6,price:.03,life:[3,5]},
- ziege:{n:'Ziege',p:20,at:['hof','schaefer'],good:'Ziegenmilch',unit:'Kannen',per:1,price:.3,life:[8,12],names:['Zilli','Meckie','Heidi','Lotti']},
- schaf:{n:'Schaf',p:20,at:['schaefer'],good:'Wolle',unit:'Bund',per:.2,price:1.5,life:[6,9],names:['Wolke','Flocke','Bella','Lämmchen']},
- pferd:{n:'Pferd',p:70,at:['hof','post'],good:null,boost:.05,life:[18,25],names:['Max','Fuchs','Hansi','Brauner','Liesl']}};

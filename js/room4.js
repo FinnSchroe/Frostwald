@@ -20,6 +20,8 @@ function kitchen(c,R,u,b,t,n,add,L){const B=(a,b0,a1,b1,z0,z1,tp,l,rr)=>box(c,R,
 
 // Wer nutzt welches Möbelstück? Kochen am Ofen, Essen am Tisch, abends im Sessel
 let FURNSP=null;
+// Gasthaus: an manchen Tischen wird abends Karten gespielt (mindestens zwei am Tisch)
+function cardsAt(b,i,n,g){const ti=Math.floor(i/4),hr=(g==null?gNow():g)%24;if(ti>4||hr<15||n<ti*4+2)return false;return hsh(b.id*13+ti,Math.floor((g==null?gNow():g)/24))<(ti===0?.75:.4)}
 function furnSpots(b,hr,it){const pos=b[IK()[1]]||{},P=sl=>pos[sl]||DEFPOS[sl],o=[];
  const tp=P('tisch'),op=P('ofen'),sp=P('sitz'),hp=herdHere(b)?P('herd'):null,TZ=tszOf(b),SX=[1,1.45,1.9][TZ],cx=tp[0]+.05,cy=tp[1]+.1,hx=.75*SX,hy=.62;
  if(hr>=16.3&&hr<17.6){if(hp)o.push([hp[0]+.1,hp[1]+.9,'chat']);else if(it.ofen)o.push([op[0]+.9,op[1]+.6,'chat'])}

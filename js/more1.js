@@ -10,37 +10,47 @@ const dateOf=g=>dateTxt(doyOf(g));
 const doyFor=(m,d)=>{let r=d-1;for(let i=0;i<m;i++)r+=MLEN[i];return Math.round(((r-334+365)%365)*364/365)};
 const bdOf=p=>(yWeek(p.born)*7+((hsh(p.id||1,31)*7)|0))%364;
 const HOLI=[
- {m:11,d:24,n:'Heiligabend',b:3,t:'Heiligabend: Die Familien feiern zu Hause, viele gehen abends in die Kirche.'},
- {m:11,d:25,n:'Erster Weihnachtstag',b:2,t:'Frohe Weihnachten! Im ganzen Dorf duftet es nach Gänsebraten.'},
- {m:0,d:1,n:'Neujahr',b:2,t:'Neujahr: Um Mitternacht krachten Böller, alle wünschen sich ein gutes neues Jahr.'},
- {m:3,d:8,n:'Ostern',b:2,t:'Ostern: Die Kinder suchen bunte Eier, die Glocken läuten.'},
- {m:4,d:1,n:'Maifeiertag',b:2,t:'Erster Mai: Auf dem Dorfplatz wird ein Maibaum aufgestellt.'},
- {m:5,d:24,n:'Johannisnacht',b:2,t:'Johannisnacht: Am Abend brennen Feuer, die Jungen springen darüber.'},
- {m:9,d:2,n:'Erntedank',b:2,t:'Erntedank: Körbe voller Früchte schmücken die Kirche.'},
- {m:10,d:11,n:'Martinstag',b:1,t:'Martinstag: Die Kinder ziehen mit Laternen durchs Dorf.'}];
+ {m:11,d:24,n:'Heiligabend',b:6,off:1,id:'xe',t:'Heiligabend: Den ganzen Nachmittag wird gekocht, abends geht es in die Kirche, danach ist Bescherung unter dem Weihnachtsbaum.'},
+ {m:11,d:25,n:'Erster Weihnachtstag',b:4,off:1,id:'x1',t:'Frohe Weihnachten! Mittags gibt es Gänsebraten, nachmittags besuchen viele ihre Verwandten.'},
+ {m:11,d:26,n:'Zweiter Weihnachtstag',b:2,off:1,id:'x2',t:'Zweiter Weihnachtstag: ein ruhiger Tag mit der Familie.'},
+ {m:0,d:1,n:'Neujahr',b:4,off:1,id:'ny',t:'Neujahr: Um Mitternacht standen alle vor den Häusern, Raketen stiegen in den Himmel.'},
+ {m:3,d:8,n:'Ostern',b:4,off:1,id:'os',t:'Ostern: Die Glocken läuten, am Vormittag suchen die Kinder bunte Eier in den Gärten.'},
+ {m:4,d:1,n:'Maifeiertag',b:4,off:1,id:'ma',pz:1,t:'Erster Mai: Auf dem Dorfplatz steht der Maibaum, am Nachmittag wird darum getanzt.'},
+ {m:5,d:24,n:'Johannisnacht',b:3,id:'jo',pz:1,t:'Johannisnacht: Am Abend brennt auf dem Dorfplatz ein großes Feuer, die Jungen springen darüber.'},
+ {m:9,d:2,n:'Erntedank',b:3,off:1,id:'ed',pz:1,t:'Erntedank: Körbe voller Früchte schmücken die Kirche, nachmittags feiert das Dorf auf dem Platz.'},
+ {m:10,d:11,n:'Martinstag',b:2,id:'mt',pz:1,t:'Martinstag: Am Abend ziehen die Kinder mit Laternen durchs Dorf.'}];
+// Feiertag heute (für den Wochentag dow, wenn es um heute geht)
+const holG=g=>holiOf(doyOf(Math.floor(g/24)*24+12));
+// Wer arbeitet auch an Feiertagen?
+const HOLWORK=new Set(['baecker','gasthaus','hafenschenke','biergarten','tanzsaal','kirche','pfarrhaus','arzt','feuerwehr','hof','schaefer','leuchtturm','bootsverleih','eislauf','rodelhang','spielplatz','hackplatz','stockbahn','rennbahn','liederhalle']);
+function holOff(p,dow){if(!S||!p.job)return false;const g=S.simGh!=null?S.simGh:gNow(),day=Math.floor(g/24);if(day%7!==dow)return false;const h=holG(g);if(!h||!h.off)return false;const b=byId(p.job);return!(b&&HOLWORK.has(b.type))}
 const holiOf=doy=>{const[m,d]=mdOf(doy);return HOLI.find(h=>h.m===m&&h.d===d)};
-function calDay(day){const g=day*24+1,doy=doyOf(g),hol=holiOf(doy);S.party=null;
- if(hol){news(hol.t);for(const p of S.p)p.sat=clamp(p.sat+hol.b,0,100);if(hol.m===11&&hol.d===24)press('Frohe Weihnachten!','Das ganze Dorf wünscht sich ein gesegnetes Fest. Am Heiligabend war die Kirche voll.')}
+function calDay(day){const g=day*24+1,doy=doyOf(g),hol=holiOf(doy);S.party=null;S.parties=[];
+ if(hol){news(hol.t+(hol.pz&&!plazaB()?' Ohne Dorfplatz feiert jede Familie für sich.':''));for(const p of S.p)p.sat=clamp(p.sat+hol.b,0,100);if(hol.m===11&&hol.d===24)press('Frohe Weihnachten!','Das ganze Dorf wünscht sich ein gesegnetes Fest. Am Heiligabend war die Kirche voll.')}
  const bd=S.p.filter(p=>bdOf(p)===doy);
  for(const p of bd){const a=ageOf(p);p.sat=clamp(p.sat+8,0,100);const h=byId(p.home);
   news(`${pName(p)} hat heute Geburtstag und wird ${a}. ${p.kid?'Am Nachmittag gibt es Kuchen.':'Abends kommen Familie und Freunde vorbei.'}`);
-  if(h&&!S.party)S.party={day,h:h.id,p:p.id};
+  if(h){// Teilen sich zwei Geburtstagskinder einen großen Teil ihrer Leute, feiern sie zusammen
+   const circ=q=>new Set(q.friends||[]),me=circ(p);
+   const joint=S.parties.find(P=>P.ps.some(id=>{const q=S.p.find(x=>x.id===id);if(!q)return false;const o=circ(q),sh=[...me].filter(x=>o.has(x)).length+(me.has(q.id)?1:0);return q.home===p.home||sh>=Math.max(1,.5*Math.min(me.size,o.size))}));
+   if(joint)joint.ps.push(p.id);else S.parties.push({day,h:h.id,p:p.id,ps:[p.id]});if(!S.party)S.party=S.parties[0]}
   if(a%10===0&&a>=30)press(`Runder Geburtstag`,`${pName(p)} feiert den ${a}. Geburtstag. Das halbe Dorf hat gratuliert.`)}}
 // Wer geht heute Abend zur Geburtstagsfeier?
-function partyGuest(p,g){const P=S.party;if(!P||Math.floor(g/24)!==P.day)return null;const h=g%24;if(h<17.5||h>=21.5)return null;const b=byId(P.h),host=S.p.find(q=>q.id===P.p);if(!b||!host||!b.ent)return null;
- if(p.home===b.id)return{key:'h'+b.id,tile:b.ent,hide:true};
- const fr=(host.friends||[]).includes(p.id)||(p.friends||[]).includes(host.id),fam=p.fam===host.fam||p.partner===host.id;
- if(!(fr||fam)&&!(p.kid&&S.p.some(q=>q.home===p.home&&!q.kid&&((host.friends||[]).includes(q.id)||q.fam===host.fam))))return null;
- return{key:'v'+b.id,tile:b.ent,hide:true}}
+function partyOf(g){const day=Math.floor(g/24);return(S.parties||(S.party?[Object.assign({ps:[S.party.p]},S.party)]:[])).filter(P=>P.day===day)}
+function partyGuest(p,g){const h=g%24;if(h<17.5||h>=21.5)return null;const Ps=partyOf(g);if(!Ps.length)return null;
+ for(const P of Ps){const b=byId(P.h);if(!b||!b.ent)continue;if(p.home===b.id)return{key:'h'+b.id,tile:b.ent,hide:true};if(P.ps.includes(p.id))return{key:'v'+b.id,tile:b.ent,hide:true}}
+ for(const P of Ps){const b=byId(P.h);if(!b||!b.ent)continue;const hosts=P.ps.map(id=>S.p.find(q=>q.id===id)).filter(Boolean);
+  const ok=hosts.some(host=>(host.friends||[]).includes(p.id)||(p.friends||[]).includes(host.id)||p.fam===host.fam||p.partner===host.id)||p.kid&&S.p.some(q=>q.home===p.home&&!q.kid&&hosts.some(host=>(host.friends||[]).includes(q.id)||q.fam===host.fam));
+  if(ok)return{key:'v'+b.id,tile:b.ent,hide:true}}return null}
 
 // ===================== Glaube =====================
 const relOf=p=>{if(typeof p.fth!=='number'){const v=hsh(p.id||1,41);p.fth=Math.round((v<.45?v*.33:v<.85?.15+(v-.45)*.9:.5+(v-.85)*3.3)*100)/100}return p.fth};
 const relWord=r=>r<.12?'gar nicht gläubig':r<.3?'wenig gläubig':r<.55?'gläubig':r<.8?'sehr gläubig':'tief fromm';
-const churchOf=()=>S.b.find(b=>(b.type==='kirche'||b.type==='pfarrhaus')&&built(b)&&b.ent);
-function relSat(p){const r=relOf(p);if(r<.05)return 0;let s=0;if(S.b.some(b=>b.type==='kirche'&&built(b)))s+=.5;if(typeof operating==='function'&&operating('pfarrhaus'))s+=.3;
+const churchOf=()=>S.b.find(b=>b.type==='kirche'&&built(b)&&b.ent&&staffed(b))||(!S.b.some(b=>b.type==='kirche'&&built(b))?S.b.find(b=>b.type==='pfarrhaus'&&built(b)&&b.ent&&workers(b).length):null);
+function relSat(p){const r=relOf(p);if(r<.05)return 0;let s=0;if(S.b.some(b=>b.type==='kirche'&&built(b)&&staffed(b)))s+=.5;s+=.15*Math.min(2,S.p.filter(q=>{const b=q.job&&byId(q.job);return b&&b.type==='pfarrhaus'&&!q.sick&&built(b)}).length);
  const h=byId(p.home),hi=h&&((p.apt||0)===1?h.items2:h.items);if(hi&&hi.glaube)s+=.3;return r*(Math.min(.9,s)-.35)*.6}
 function churchGoer(p,g){const h=g%24,dow=Math.floor(g/24)%7,doy=doyOf(g),hol=holiOf(doy),r=relOf(p);
- const sun=dow===6&&h>=9.5&&h<11.5,xmas=hol&&hol.m===11&&hol.d===24&&h>=17&&h<18.5;if(!sun&&!xmas)return null;
+ const sun=(dow===6||hol&&['os','x1','x2','ed','ny'].includes(hol.id))&&h>=9.5&&h<11.5,xmas=hol&&hol.m===11&&hol.d===24&&h>=17&&h<18.5;if(!sun&&!xmas)return null;
  if(r<.3&&!(xmas&&r>=.1))return null;if(p.sick)return null;const c=churchOf();if(!c)return null;return{key:'k'+c.id,tile:c.ent,hide:true}}
 
 // ===================== Kinderbetreuung, Kindergruppen, Schule, Qualifikation =====================
@@ -60,7 +70,8 @@ let CKG=new Set(),CSC=new Set(),CAREB=new Map();
 function careSets(dow){CKG=new Set();CSC=new Set();CAREB=new Map();
  for(const[ty,set,lo,hi]of[['kindergarten',CKG,2.5,6],['schule',CSC,6,18]]){const bs=S.b.filter(b=>b.type===ty).map(b=>({b,c:careCap(b)})).filter(o=>o.c>0);let bi=0;
   for(const p of S.p.filter(p=>{const a=ageFr(p);return a>=lo&&a<hi}).sort((a,b)=>a.born-b.born)){while(bi<bs.length&&bs[bi].c<=0)bi++;if(bi>=bs.length)break;set.add(p.id);CAREB.set(p.id,bs[bi].b.id);bs[bi].c--}}}
-const needsCare=(p,dow)=>{const a=ageFr(p);return a<10&&(dow>=5||!CKG.has(p.id)&&!CSC.has(p.id))};
+const holOffDow=dow=>{const g=S.simGh!=null?S.simGh:gNow();if(Math.floor(g/24)%7!==dow)return false;const h=holG(g);return!!(h&&h.off)};
+const needsCare=(p,dow)=>{const a=ageFr(p);return a<10&&(dow>=5||holOffDow(dow)||!CKG.has(p.id)&&!CSC.has(p.id))};
 const groupOf=fam=>(S.kgroups||[]).find(g=>g.fams.includes(fam));
 function hhAdults(h,ai){return aptMem(h,ai).filter(p=>!p.kid&&!isTeen(p)&&!p.sick)}
 // Eltern = Erwachsene im Haushalt der Kinder einer Familie; Großeltern = ältere Verwandte
@@ -70,6 +81,14 @@ function grandOf(f){const pa=parentsOf(f);if(!pa.length)return[];const ya=Math.m
 function helpersOf(gr){const m=new Map();for(const f of gr.fams){for(const p of parentsOf(f))if(!m.has(p.id))m.set(p.id,{p,r:p.sex==='f'?'Mutter':'Vater',f});for(const p of grandOf(f))if(!m.has(p.id))m.set(p.id,{p,r:p.sex==='f'?'Oma':'Opa',f})}return[...m.values()]}
 const youngKids=f=>S.p.filter(p=>p.fam===f&&p.kid&&ageFr(p)<10);
 function kgBump(){S.kgv=(S.kgv||0)+1}
+// Braucht eine Familie die Kindergruppe noch? Nur wenn ein Kind unter 10 keinen Platz in Kindergarten oder Schule hat.
+function famNeedsGroup(f){careSets(0);return youngKids(f).some(k=>!CKG.has(k.id)&&!CSC.has(k.id))}
+function kgPrune(){if(!S.kgroups||!S.kgroups.length)return;careSets(0);const need=f=>youngKids(f).some(k=>!CKG.has(k.id)&&!CSC.has(k.id));
+ for(let gi=S.kgroups.length-1;gi>=0;gi--){const gr=S.kgroups[gi],gone=gr.fams.filter(f=>!need(f));if(!gone.length)continue;
+  gr.fams=gr.fams.filter(need);const keep=new Set(helpersOf(gr).map(x=>x.p.id)),freed=[];
+  gr.duty=gr.duty.map((id,d)=>{if(id&&!keep.has(id)){freed.push(d);return null}return id});
+  for(const f of gone)news(`Familie ${famName(f)} braucht die Kindergruppe nicht mehr und ist ausgetreten.${freed.length&&gr.fams.length?` Am ${freed.map(d=>WD[d]).join(', ')} passt in der Gruppe jetzt niemand mehr auf.`:''}`);
+  if(!gr.fams.length)S.kgroups.splice(gi,1);kgBump()}}
 let DUTYV=-1,DUTY=null;
 function dutyMap(){const v=(S.kgv||0)*1000+(S.kgroups||[]).length;if(DUTY&&v===DUTYV)return DUTY;DUTYV=v;DUTY=[0,1,2,3,4,5,6].map(()=>new Set());for(const g of S.kgroups||[])(g.duty||[]).forEach((id,d)=>{if(id)DUTY[d].add(id)});return DUTY}
 function dutyOn(p,dow){return dutyMap()[dow].has(p.id)}
@@ -114,47 +133,17 @@ function dutyHome(p,dow){if(dow==null)dow=Math.floor(gNow()/24)%7;const gr=group
 // Kindergarten und Schule (unter 10) gehen werktags bis 16:30, ältere Schulkinder bis 14 Uhr
 const instEnd=p=>ageFr(p)<10?16.5:14;
 function kidTarget(p,g,home){const h=g%24,dow=Math.floor(g/24)%7,a=ageFr(p,g),bad=badWx(g);
- if(a<10){const ki=kidInst(p,g);if(ki)return ki}else if(dow<5&&h>=8&&h<14&&CSC.has(p.id)){const s=byId(CAREB.get(p.id));if(s&&s.ent)return{key:'s',tile:s.ent,hide:true}}
+ if(a<10){const ki=kidInst(p,g);if(ki)return ki}else if(dow<5&&h>=8&&h<14&&CSC.has(p.id)&&!holOffDow(dow)){const s=byId(CAREB.get(p.id));if(s&&s.ent)return{key:'s',tile:s.ent,hide:true}}
  if(h>=8.5&&h<16.5&&a<10&&needsCare(p,dow)){const dh=dutyHome(p,dow);if(dh&&dh.ent&&dh!==home){if(a<3||bad)return{key:'v'+dh.id,tile:dh.ent,hide:true};return{key:'play'+dh.id,tile:dh.ent,anim:'play',roam:yardSpots(dh,true)}}}
- if(a<3||bad)return null;const pl=S.b.find(b=>b.type==='spielplatz'&&built(b));
+ if(a<3||bad)return null;const pl=S.b.find(b=>b.type==='spielplatz'&&built(b)&&staffed(b));
+ if(pl&&a>=3&&a<10&&plDay(p,g)){const ad=plAdult(p,g);if(ad)return{key:'pl'+pl.id,tile:pl.ent,anim:'play',roam:workSpots(pl)}}
  if(h>=8.5&&h<16.5){if(pl&&a>=10&&h>=14&&hsh(p.id,Math.floor(g/24))<.45)return{key:'pl'+pl.id,tile:pl.ent,anim:'play',roam:workSpots(pl)};
   if(home&&home.ent&&(a>=10||kidSeen(p,g,home)))return{key:'play'+home.id,tile:home.ent,anim:'play',roam:yardSpots(home,true)}}
  return null}
 // Kleine Kinder spielen nur draußen, wenn ein Erwachsener vom Haushalt auch draußen ist oder die Aufsicht der Gruppe hier ist
+// Spielplatz am Wochenende: kleinere Kinder gehen mit einem Elternteil hin, das an dem Tag frei hat
+function plDay(p,g){const d=Math.floor(g/24),dow=d%7,h=g%24;if(dow<5||badWx(g))return false;if(!(h>=10&&h<11.8||h>=14.5&&h<16.8))return false;return hsh(p.fam||p.id,d*3+(h<12?1:2))<.4}
+function plAdult(p,g){const home=byId(p.home);if(!home)return null;const dow=Math.floor(g/24)%7;return aptMem(home,p.apt||0).find(q=>!q.kid&&!isTeen(q)&&!q.sick&&!worksOn(q,dow,CARE)&&!dutyOn(q,dow))||null}
+{const o=targetOf;targetOf=function(p,g){const hh=g%24;if(!p.kid&&Math.floor(g/24)%7>=5&&(hh>=10&&hh<11.8||hh>=14.5&&hh<16.8)&&!isTeen(p)){const home=byId(p.home),pl=home&&S.b.find(b=>b.type==='spielplatz'&&built(b)&&staffed(b));if(pl&&pl.ent){for(const k of aptMem(home,p.apt||0))if(k.kid&&ageFr(k,g)>=3&&ageFr(k,g)<10&&plDay(k,g)&&plAdult(k,g)===p)return{key:'pl'+pl.id,tile:pl.ent,anim:'chat',roam:workSpots(pl)}}}return o(p,g)}}
 function kidSeen(p,g,home){const ai=p.apt||0;for(const q of aptMem(home,ai)){if(q.kid||isTeen(q))continue;const a=A.get(q.id);if(a&&!a.hide&&a.key&&(a.key.startsWith('y')||a.key.startsWith('cy')||a.key==='play'+home.id))return true}
  const dow=Math.floor(g/24)%7;return(S.kgroups||[]).some(gr=>{const id=gr.duty&&gr.duty[dow],d=id&&S.p.find(q=>q.id===id);return d&&d.home===home.id&&!d.sick})}
-// Aufsichtsperson der Kindergruppe ist tagsüber mit den Kindern draußen am Haus
-function carerTarget(p,g,home){const h=g%24,dow=Math.floor(g/24)%7;if(p.kid||h<8.5||h>=16.5||!home||!home.ent)return null;
- if(dutyOn(p,dow))return badWx(g)?{key:'cy'+home.id,tile:home.ent,hide:true}:{key:'cy'+home.id,tile:home.ent,anim:'chat',roam:yardSpots(home,true)};
- if(CARE&&CARE.has(p.id))return{key:'h'+home.id,tile:home.ent,hide:true};return null}
-function eduWeek(){for(const p of S.p){const a=ageFr(p);if(a>=18||a<2.5)continue;if(CSC.has(p.id))p.edw=(p.edw||0)+1;else if(CKG.has(p.id))p.edw=(p.edw||0)+.5}}
-function comeOfAge(p){const e=p.edw||0;p.ql=e>=450?3:e>=250?2:e>=80?1:0;news(`${pName(p)} ist volljährig. ${['Ohne Schulbildung','Mit etwas Schulbildung','Mit solider Schulbildung','Mit sehr guter Bildung'][p.ql]} geht es ins Arbeitsleben.`)}
-const qualOf=p=>{if(p.ql==null){if(p.kid||ageOf(p)<18)return 0;p.ql=Math.floor(hsh(p.id||1,43)*2.6)}return p.ql};
-const QW=['keine','einfache','solide','sehr gute'];
-const aptOf=(p,t)=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))%997;return clamp(.2+.6*hsh(p.id||1,h)+(t===p.fav?.25:0),0,1)};
-const jobFit=(p,b)=>.82+.22*aptOf(p,b.type)+.06*qualOf(p);
-const dots3=v=>v>=.75?'●●●':v>=.5?'●●○':v>=.25?'●○○':'○○○';
-// Kindergruppen aufräumen, alte Gruppen (Familien-Rotation) übernehmen
-function kgFix(){S.kgroups=S.kgroups||[];for(const gr of S.kgroups){if(!gr.duty){gr.duty=[0,1,2,3,4,5,6].map(d=>{const f=gr.fams[((gr.rota||[])[d]||0)%Math.max(1,gr.fams.length)],ad=parentsOf(f);const fr=ad.filter(p=>!jobDay(p,d));return(fr[0]||null)&&fr[0].id});delete gr.rota}}kgBump()}
-function groupWeek(){let ch=false;for(const gr of S.kgroups||[]){const n0=gr.fams.length;gr.fams=gr.fams.filter(f=>youngKids(f).length);if(gr.fams.length!==n0){ch=true;if(gr.fams.length)news('Eine Familie verlässt die Kindergruppe: Ihre Kinder sind jetzt groß genug.')}
-  const hs=helpersOf(gr).map(x=>x.p.id);gr.duty=(gr.duty||[]).map(id=>id&&hs.includes(id)?id:null);
-  if(gr.fams.length<2)continue;
-  const ad=helpersOf(gr).map(x=>x.p);if(ad.length<2)continue;const a=ad[(rnd()*ad.length)|0],b=ad[(rnd()*ad.length)|0];if(a===b||a.partner===b.id)continue;
-  if(rnd()<.18&&!a.friends.includes(b.id)){a.friends.push(b.id);b.friends.push(a.id);news(`${a.first} und ${b.first} sind über die Kindergruppe Freunde geworden.`)}
-  else if(rnd()<.05&&typeof startFight==='function')startFight(a,b,1,'die Kindergruppe')}
- const n1=(S.kgroups||[]).length;S.kgroups=(S.kgroups||[]).filter(g=>g.fams.length>=1);if(S.kgroups.length!==n1)news('Eine Kindergruppe hat sich aufgelöst: Die Kinder sind groß geworden.');kgBump()}
-function startFight(a,b,str,why){if(fighting(a)||fighting(b))return;const W=curW();S.fights=S.fights||[];S.fights.push({a:a.id,b:b.id,str,ctx:'freunde',why,job:null,until:W+1+(rnd()*2|0)});a.sat=clamp(a.sat-5,0,100);b.sat=clamp(b.sat-5,0,100);news(`${a.first} und ${b.first} streiten über ${why}.`)}
-
-// ===================== Garten am Haus (Außen einrichten) und Abort =====================
-const YARD={feuerstelle:{n:'Feuerstelle',p:20,d:'Abends sitzt die Familie am Feuer.',kid:0},teich:{n:'Gartenteich',p:45,d:'Ein kleiner Teich mit Seerosen.',kid:0},
- gemuesebeet:{n:'Gemüsebeet',p:18,d:'Kohl, Bohnen und Salat für die Küche.',kid:0},sauna:{n:'Sauna',p:90,d:'Eine kleine Holzsauna, im Winter beliebt.',kid:0},
- schaukel:{n:'Schaukel',p:25,d:'Zwischen zwei Pfosten, für die Kinder.',kid:1},sandkasten:{n:'Sandkasten',p:15,d:'Mit Eimer und Schaufel.',kid:1},
- wippe:{n:'Wippe',p:20,d:'Für zwei Kinder.',kid:1},baumhaus:{n:'Baumhaus',p:60,d:'In einer alten Linde, mit Strickleiter.',kid:1},
- rutsche:{n:'Rutsche',p:35,d:'Holzrutsche mit Leiter.',kid:1,care:1},kletter:{n:'Klettergerüst',p:40,d:'Aus Rundhölzern, zum Klettern und Hangeln.',kid:1,care:1},reck:{n:'Turnreck',p:22,d:'Eine Eisenstange zwischen zwei Pfosten, zum Turnen.',kid:1,care:1},bank:{n:'Gartenbank',p:12,d:'Zum Ausruhen und Zuschauen.',kid:0},
- hochsitz:{n:'Hochsitz',p:0,d:'Hochsitz der Jägerei am Waldrand.',kid:0,hide:1}};
-const yPrice=k=>Math.round(YARD[k].p*priceI());
-let YSET=new Map(),YVER='';
-function yardIdx(){const v=S.b.map(b=>b.yard?b.id+':'+b.yard.length:'').join();if(v===YVER)return YSET;YVER=v;YSET=new Map();for(const h of S.b)for(const y of h.yard||[])YSET.set(ix(y.x,y.y),{h,y});return YSET}
-const yardAt=i=>yardIdx().get(i);
-function yardOK(h,x,y){if(!inMap(x,y))return'Außerhalb der Karte.';const d=DB(h);if(isCare(h)){const i=ix(x,y);if(!fenceTiles(h).tiles.has(i))return'Nur innerhalb des Hofzauns.';if(TREE[i])return'Hier steht ein Baum. Erst roden.';if(yardAt(i))return'Hier steht schon etwas.';return''}if(x<h.x-2||y<h.y-2||x>=h.x+d.w+2||y>=h.y+d.h+2)return'Nur direkt am Haus (bis 2 Felder entfernt).';
- const i=ix(x,y);if(OCC[i])return'Hier steht ein Gebäude.';if(ROAD[i])return'Nicht auf den Weg.';if(TT[i])return'Nicht ins Wasser.';if(ELEV[i])return'Zu steil.';if(TREE[i])return'Hier steht ein Baum. Erst roden.';if(yardAt(i))return'Hier steht schon etwas.';return''}

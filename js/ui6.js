@@ -1,3 +1,26 @@
+function rcUp(){if(!RDRAG&&RD0&&RD0.sl&&!RPREV&&!UPREV&&roomTab==='e')askRemove(RD0.sl);if(RDRAG){rcDragged=true;if(!RPREV)save()}if(RDRAG&&RD0&&RD0.bed){const bd=RD0.bed;bd.p=[clamp(bd.p[0],.1,RX-1),clamp(bd.p[1],.1,RY-1.95)]}RDRAG=null;RD0=null}
+rcv.addEventListener('pointerup',rcUp);rcv.addEventListener('pointercancel',rcUp);
+
+// Spätspiel-Oberfläche
+function bookHtml(){const B=S.book;let h='<h3>Haushaltsbuch</h3>';if(!B)return h+'<p>Nach dem ersten Feierabend steht hier, was der Tag gebracht und gekostet hat.</p>';
+ h+=`<div class="kasse"><b>Gestern: ${Math.round(B.net)} Punkte übrig von ${Math.round(B.gross)} erarbeiteten</b><p>Essen und Alltag der Arbeitenden: −${Math.round(B.food)} · Essen für Kinder, Alte und Leute ohne Arbeit: −${fmt(B.dep)} · Instandhaltung der Gebäude: −${fmt(B.maint)}${B.owe>=1?` · noch offen: ${Math.round(B.owe)}`:''}</p>
+  <p>Die Kosten gehen abends vom Tageslohn ab, bevor er in die Kassen kommt. Schöne Häuser, gute Möbel und Ausstattung kosten mehr Instandhaltung.</p>
+  <p><b>Kreisabgabe:</b> Erspartes über ${taxFree()} Punkten verliert jede Woche 12 % an den Landkreis.${B.tax?` Letzte Woche: −${B.tax}.`:''} Geld will also ausgegeben werden.</p></div>`;return h}
+function villageHtml(){const vs=villages(),cost=expedCost(),fd=freeDirs(),ok=canExped();
+ let h=`<h3>Neue Dörfer</h3>`;
+ if(!isMain())h+=`<p>Expeditionen brechen immer vom Ursprungsdorf auf. Dafür braucht es dort mindestens ${EXP_MAIN} Einwohner, und jedes Nachbardorf, auch dieses hier, braucht mindestens ${EXP_NB}.</p>`;
+ else{const sm=nbSmall();h+=`<p>Hat das Dorf mindestens ${EXP_MAIN} Einwohner (jetzt ${pop()}) und jedes Nachbardorf mindestens ${EXP_NB}, kannst du eine Expedition ausrüsten: Bis zu 5 Leute ziehen in eine Himmelsrichtung los und gründen ein neues Dorf mit höchstens ${MAXPOPN} Einwohnern. Jedes Dorf hat seine eigene Kasse, Geld wandert nicht mit. Expedition: ${cost} Punkte.</p>`;
+  if(fd.length)h+=`<div class="row">${fd.map(d=>`<button class="btn light" data-exped="${d}"${!ok||S.pts<cost?' disabled':''}>${DIRN[d]}</button>`).join('')}</div>`;else h+='<p>In alle Richtungen gibt es schon Nachbardörfer.</p>';
+  if(pop()<EXP_MAIN)h+=`<p>Noch ${EXP_MAIN-pop()} Einwohner bis zur nächsten Expedition.</p>`;
+  if(sm.length)h+=`<p>Noch zu klein: ${sm.map(v=>`${esc(v.name)} (${v.pop||0} von ${EXP_NB})`).join(', ')}.</p>`}
+ if(vs.length>1){h+='<h3>Dörfer der Region</h3>';for(const v of vs){const me=v.id===(S.vid||0);h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(v.name)}${v.id===0?' (Ursprungsdorf)':''}</b><span>${me?pop():v.pop||0} von ${v.max||MAXPOPN} Einwohnern</span></div>${me?'<span class="pr">hier bist du</span>':`<button class="btn light" data-vgo="${v.id}">Hinwandern</button>`}</div>`}
+  h+='<p>Am Kartenrand stehen Wegweiser zu den Nachbardörfern. Antippen bringt dich hinüber.</p>'}
+ return h}
+function groundHtml(b){const D=DISC.find(x=>x.id===DB(b).ground),tr=(b.tr||[]).map(id=>S.p.find(p=>p.id===id)).filter(Boolean);
+ let h=`<div class="kasse"><b>Trainingsgruppe ${D.n} (${tr.length} von 6)</b><p>Wer hier übt, kommt an Werktagen abends von 17:30 bis 19:30 Uhr und wird langsam besser, aber nur bis an sein Talent heran. Das Alter zählt mit: Am besten ist man zwischen ${D.peak[0]} und ${D.peak[1]} Jahren. Üben macht auch ein wenig zufriedener.</p></div>`;
+ for(const p of tr)h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(pName(p))}, ${ageOf(p)}</b><span>Jetzt ${abil(p,D.id)} · Talent ${talCap(p,D.id)} (${talWord(p.tal[D.id])}) · Training ${Math.round((p.sk[D.id]||0)*100)} %</span></div><button class="btn light" data-trrem="${p.id}">Raus</button></div>`;
+ if(tr.length<6){const cand=S.p.filter(p=>ageOf(p)>=8&&!tr.includes(p)).sort((a,c2)=>c2.tal[D.id]-a.tal[D.id]);h+=`<div class="row"><select data-tradd="${b.id}" aria-label="In die Trainingsgruppe"><option value="">Jemanden zum Training holen …</option>${cand.map(p=>`<option value="${p.id}">${esc(pName(p))}, ${ageOf(p)} · jetzt ${abil(p,D.id)}, Talent ${talCap(p,D.id)}${groundOf(p)?' · übt woanders':''}</option>`).join('')}</select></div>`}
+ return h}
 function compHtml(){const cool=compCool(),fee=compFee();let h=`<h3>Wettkämpfe</h3><p>Vier Disziplinen. Die acht Besten des Dorfs treten an, aber auch die Tagesform zählt: Nicht immer gewinnt die oder der Stärkste. Jeder Mensch hat eigene Talente, das Alter spielt mit, und auf den Trainingsplätzen (Bauen → Treffpunkte) werden die Leute besser. Startgeld ${fee} Punkte.${cool>0?` Nächster Wettkampf in ${dur(realMin(cool))}.`:''}</p>`;
  for(const D of discs()){const best=S.p.filter(p=>ageOf(p)>=8).sort((a,b)=>abil(b,D.id)-abil(a,D.id)).slice(0,3);h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${D.n}</b><span>Favoriten: ${best.map(p=>`${esc(p.first)} ${abil(p,D.id)}`).join(', ')||'niemand'}</span></div><button class="btn" data-comp="${D.id}"${cool>0||S.pts<fee||festActive()?' disabled':''}>Austragen</button></div>`}
  if(!multi())return h+'<p>Gibt es später mehrere Dörfer, treten sie hier auch gegeneinander an.</p>';
@@ -34,7 +57,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 
 function resHtml(){return`<div class="resl"><b>Lager im Dorf:</b> ${RESK.map(k=>{const c=resCap(k),v=Math.floor(S.res[k]||0);return`<span class="tag" style="background:${RES[k].c};${!c&&!v?'opacity:.55':''}">${RES[k].n} ${v}${c?'/'+c:''}</span>`}).join(' ')}<br><small>Blasse Rohstoffe stellt noch niemand im Dorf her. Fehlt etwas, kaufen die Betriebe am Markttag bei fremden Händlern.</small></div>`}
 function paperHtml(){const P=S.paper||[];let h=`<div class="paper"><div class="mast">${esc(S.vname)}er Dorfbote</div>`;if(!P.length)return h+'<p>Die Redaktion wartet noch auf Neuigkeiten.</p></div>';
- return h+P.map(a=>`<article><h4>${esc(a.h)}</h4><p>${esc(a.t)}</p><small>${gLabel(a.g)} · Woche ${weekOf(a.g)}</small></article>`).join('')+'</div>'}
+ const now=gNow(),P2=[...P.filter(a=>a.top&&a.top>now),...P.filter(a=>!(a.top&&a.top>now))];return h+P2.map(a=>`<article${a.top&&a.top>now?' class="lead"':''}><h4>${esc(a.h)}</h4><p>${esc(a.t)}</p><small>${gLabel(a.g)} · Woche ${weekOf(a.g)}</small></article>`).join('')+'</div>'}
 // Räume in größeren Häusern
 const ROOMS={fachwerk:[['stube','Stube'],['kammer','Kammer']],gutshaus:[['stube','Salon'],['kammer','Schlafzimmer'],['kueche','Küche']]};
 let RVIEW='stube';
@@ -68,21 +91,3 @@ function socExtra(p){let h='';const st=statusOf(p);{const bd=bdOf(p),today=doyOf
  else if(mschutz(p))h+=`<li><em>♥</em><span>Im Mutterschutz, noch etwa ${Math.max(1,p.ms-curW())} Wochen.</span></li>`;
  for(const f of(S.fights||[]).filter(f=>f.a===p.id||f.b===p.id)){const o=S.p.find(q=>q.id===(f.a===p.id?f.b:f.a));if(!o)continue;h+=`<li><em>⚡</em><span>${['','Kleiner Streit','Heftiger Streit','Großer Krach'][f.str]} mit ${esc(o.first)} über ${esc(f.why)}. Legt sich in etwa ${Math.max(1,f.until-curW())} ${f.until-curW()>1?'Wochen':'Woche'}.</span></li>`}
  const e=(S.wl||[]).find(x=>x.fam===p.fam&&!x.pid),eo=(S.wl||[]).find(x=>x.pid===p.id);if(e&&!p.kid)h+=`<li><em>·</em><span>Familie sucht ein ${e.dir==='up'?'größeres':'kleineres'} Zuhause (Warteliste).</span></li>`;if(eo)h+=`<li><em>·</em><span>Möchte ein eigenes Zuhause (Warteliste).</span></li>`;return h}
-function wishOf(p){if(p.kid)return null;const m=p.sex==='f'?p:S.p.find(q=>q.id===p.partner);if(!m||!m.partner)return null;const f=S.p.find(q=>q.id===m.partner);if(!f||f.home!==m.home||(f.apt||0)!==(m.apt||0))return null;
- if(!fertile(m)||ageOf(f)<18||ageOf(m)<18)return null;let no='';if(m.preg)no='Es ist schon ein Kind unterwegs.';else if(m.ms&&curW()<m.ms+4)no='Das letzte Baby ist gerade erst da.';
- else{const h=byId(m.home),cap=h&&aptCaps(h)[m.apt||0]||0;if(h&&aptLoad(h,m.apt||0)>=cap)no='Zu Hause ist kein Platz für ein Kind.';else if(roomFull())no='Das Dorf ist voll.'}return{m,f,no}}
-function wishHtml(p){const w=wishOf(p);if(!w)return'';if(w.m.wish)return`<p>${esc(w.m.first)} und ${esc(w.f.first)} wünschen sich ein Kind. Es kann ein paar Wochen dauern.</p><div class="row"><button class="btn light" data-nowish="${w.m.id}">Kinderwunsch zurücknehmen</button></div>`;
- return`<div class="row"><button class="btn light" data-wish="${w.m.id}"${w.no?' disabled':''}>Kinderwunsch: ${esc(w.m.first)} & ${esc(w.f.first)}</button></div>${w.no?`<p>${w.no}</p>`:''}`}
-function bkLine(k){const f=v=>fmtP(v);return`Gestern: erarbeitet ${f(k.g)}${k.f>=.5?` · Essen und Alltag der Leute −${f(k.f)}`:''}${k.fix>=.5?` · Anteil an Dorfkosten −${f(k.fix)}`:''}${k.fund>=.5?` · Rücklage für Rohstoffe −${f(k.fund)}`:''}${k.res>=.5?` · ins Lager als Rohstoff −${f(k.res)}`:''}${k.mkt>=.5?` · für den Markt −${f(k.mkt)}`:''} → <b>in die Kasse ${f(k.pend)}</b>`}
-function moneyModal(){const B=S.book,ws=S.b.filter(b=>DB(b).kind==='work'&&built(b)&&b.bk).sort((a,c)=>c.bk.g-a.bk.g);const f=v=>fmtP(v||0),m=v=>Math.abs(v||0)>=.05?'−'+f(v):'0';
- const tot=S.b.reduce((s,b)=>s+(b.pend||0),0);let h=`<h1>Geld im Dorf</h1><p><b>${fmtP(S.pts)} Punkte</b> sind gerade frei. Dazu liegen ${f(tot)} Punkte abholbereit in den Kassen der Betriebe.</p>${tot>=.1?`<div class="row"><button class="btn" data-colall>Alles einsammeln · +${f(tot)}</button></div>`:''}`;
- if(!B)return modal(h+'<p>Nach dem ersten Feierabend (17 Uhr) steht hier, was der Tag gebracht und gekostet hat.</p><div class="row"><button class="btn" data-close>Schließen</button></div>');
- const T=ws.reduce((a,b)=>{for(const k of['g','f','fix','fund','res','mkt','pend'])a[k]+=b.bk[k]||0;return a},{g:0,f:0,fix:0,fund:0,res:0,mkt:0,pend:0});
- h+=`<h3>Gestern</h3><table class="skt mtab"><tr><td>Erarbeitet (alle Betriebe und Tiere)</td><td><b>${f(T.g)}</b></td></tr>
-  <tr><td>Essen und Alltag der Arbeitenden</td><td>${m(T.f)}</td></tr>
-  <tr><td>Essen für Kinder, Alte und Leute ohne Arbeit</td><td>${m(B.dep)}</td></tr><tr><td>Instandhaltung der Gebäude</td><td>${m(B.maint)}</td></tr>
-  ${T.fund>=.5?`<tr><td>Rücklage der Betriebe für Rohstoffe</td><td>−${f(T.fund)}</td></tr>`:''}${T.res>=.5?`<tr><td>Als Rohstoff ins Dorflager</td><td>−${f(T.res)}</td></tr>`:''}${T.mkt>=.5?`<tr><td>Für den Markttag zurückgelegt</td><td>−${f(T.mkt)}</td></tr>`:''}
-  <tr><td><b>In die Kassen gekommen</b></td><td><b>${f(T.pend)}</b></td></tr>${B.owe>=1?`<tr><td>Noch offene Dorfkosten</td><td>${f(B.owe)}</td></tr>`:''}${B.tax?`<tr><td>Kreisabgabe letzte Woche</td><td>−${f(B.tax)}</td></tr>`:''}</table>
-  ${foodCap()?`<p><b>Kornspeicher:</b> ${Math.floor(S.food||0)} von ${foodCap()} Zentnern. ${(S.food||0)>=1?'Solange etwas darin ist, kostet Essen 35 % weniger.':'Leer, das Essen kostet gerade den vollen Preis.'}</p>`:''}<p>Rücklagen, Rohstoffe und Marktware sind nicht weg: Die Rücklage kauft am Markttag Nachschub, Rohstoffe brauchst du zum Bauen, Marktware bringt am Markttag 40 % mehr.</p><h3>Nach Betrieb</h3>`;
- h+=`<table class="skt mtab"><tr><th></th><th>erarbeitet</th><th>Kosten</th><th>zurückgelegt</th><th>Kasse</th></tr>${ws.map(b=>{const k=b.bk;return`<tr><td>${esc(DB(b).n)}</td><td>${f(k.g)}</td><td>${m(k.f+k.fix)}</td><td>${f(k.fund+k.res+k.mkt)}</td><td><b>${f(k.pend)}</b></td></tr>`}).join('')}</table>
-  <p><b>Kosten</b> heißt: Essen der Leute im Betrieb und ihr Anteil an den Dorfkosten. Gerade am Anfang bleibt deshalb von einem Arbeitstag nur ein Teil übrig.</p><div class="row"><button class="btn" data-close>Schließen</button></div>`;modal(h)}

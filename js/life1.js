@@ -57,9 +57,9 @@ const wlBumpCost=()=>Math.round(60*priceI());
 const ordSize=(h,i,k)=>k==='single'?1:Math.min(4,aptCaps(h)[i]||3);
 const avgSatV=()=>S.p.length?S.p.reduce((s,p)=>s+(p.sat||0),0)/S.p.length:60;
 const ordMul=()=>clamp(1.6-.012*avgSatV(),.6,1.5);
-const QUICKN=3;
-// Die ersten selbst gebauten Häuser: 1. sofort, 2. binnen 3 Tagen, 3. binnen einer Woche; danach normal
-const QUICKD=[0,3,7];
+const QUICKN=4;
+// Die ersten selbst gebauten Häuser: 1. und 2. sofort, 3. binnen 3 Tagen, 4. binnen einer Woche; danach normal
+const QUICKD=[0,0,3,7];
 function orderStart(h,i,k){h.ord=h.ord||{};const q=S.quick||0;if(q<QUICKN&&pop()+pregCount()+ordSize(h,i,k)<=vMax()){S.quick=q+1;if(!QUICKD[q]){orderArrive(h,i,k);return}
   const g=gNow(),d=QUICKD[q]*24*(.3+.7*rnd())*Math.min(1,ordMul());h.ord[i]={k,at:g+d,until:Math.floor((g+d)/168),q:1};news(`Für ${DB(h).n} wird ${k==='single'?'eine alleinstehende Person':'eine Familie'} gesucht. Die Anzeige hängt im Kreisblatt.`);return}
  const g=gNow(),d=(i>0?(14+rnd()*42):(1+rnd()*13))*24*ordMul();h.ord[i]={k,at:g+d,until:Math.floor((g+d)/168)};news(`Für ${DB(h).n}${aptCaps(h).length>1?(i?' (oben)':' (unten)'):''} wird ${k==='single'?'eine alleinstehende Person':'eine Familie'} gesucht. Die Anzeige hängt im Kreisblatt.`)}
@@ -71,7 +71,7 @@ function orderTick(W){const GG=S.simGh!=null?S.simGh:gNow();for(const h of S.b){
   else{o.at=GG+(7+rnd()*14)*24;o.until=Math.floor(o.at/168);news(`Für ${DB(h).n} hat sich noch niemand gemeldet. Die Anzeige läuft weiter.`)}}}}
 function orderArrive(h,i,k){const src=aptCaps(h).length>1?aptMem(h,1-i).filter(p=>!p.kid)[0]:null,sg=k==='single',relv=src&&rnd()<.5;const f=family3(h,i,{clans:relv?src.clans:null,single:sg,famOnly:!sg,cap:aptCaps(h)[i]});
  if(relv){const kk=pick(['cousin','cousin','neffe','onkel']);f.filter(p=>!p.kid)[0].rel={id:src.id,k:kk};news(`${f[0].first} ${f[0].sur} ist mit ${pName(src)} verwandt.`)}
- else if(src){const ad=aptMem(h,1-i).filter(p=>!p.kid);for(const a of f.filter(p=>!p.kid))for(const b of ad){if(!a.friends.includes(b.id))a.friends.push(b.id);if(!b.friends.includes(a.id))b.friends.push(a.id)}news(`${f[0].first} ${f[0].sur} ist mit Familie ${src.sur} befreundet.`)}
+ else if(src){const ad=aptMem(h,1-i).filter(p=>!p.kid);for(const a of f.filter(p=>!p.kid))for(const b of ad)befriend(a,b);news(`${f[0].first} ${f[0].sur} ist mit Familie ${src.sur} befreundet.`)}
  if(sg){news(`${pName(f[0])} zieht ins ${DB(h).n}.`);toast(`Neu im Dorf: ${pName(f[0])}`)}else{news(`Neue Nachbarn: Familie ${f[0].sur} zieht ins ${DB(h).n} (${f.length} Personen).`);toast(`Neue Nachbarn: Familie ${f[0].sur}`);kidNote(f)}}
 // alte Spielstände: Briefe/Angebote der 2. Wohnung übernehmen
 function ordFix(){if(S.quick==null)S.quick=Math.min(QUICKN,Math.max(0,S.b.filter(b=>DB(b).kind==='house'&&dwellers(b).length).length-1));for(const h of S.b){if(h.rec){h.ord=h.ord||{};h.ord[h.rec.i]={k:(h.want||[])[h.rec.i]==='single'?'single':'fam',until:h.rec.until};h.rec=null}

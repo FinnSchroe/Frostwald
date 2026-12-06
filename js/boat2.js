@@ -1,3 +1,18 @@
+// Ein Teil des Bootspreises geht an den Bootsbauer im Dorf
+function bbIncome(p){const bb=S.b.filter(x=>x.type==='bootsbauer'&&built(x)&&!x.dec)[0];if(bb){bb.pend=Math.min(cap(bb),(bb.pend||0)+p*.4)}}
+
+// ---------- Ansichten ----------
+function fishBoatHtml(b){const P=bplan(dayNow()),o=P.fish[b.id]||{small:[],big:[],seats:0,crew:0},sh=shedsOf(b),big=b.big||0,d=DB(b),st=stegsAll(),tot=st.reduce((s,x)=>s+berthsOf(x),0);
+ let h=`<p>Jeder Fischer braucht einen Platz im Boot. Ruderboote stehen in einem <b>Bootsverschlag</b> bei der Fischerei. Morgens fahren die Fischer vom Steg hinaus. Im Winter nur aufs Meer, denn der Fluss ist zugefroren, und der Fang ist kleiner.</p>`;
+ h+=`<div class="kasse"><b>Heute: ${o.seats} von ${o.crew} Fischern haben ein Boot</b><p>${sh.length} ${sh.length===1?'Ruderboot':'Ruderboote'}${big?` · ${big} ${big===1?'Kutter':'Kutter'} (je ${BIGCREW} Leute, liegt fest am Steg)`:''} · Liegeplätze an allen Stegen: ${tot}.${iced()?' Gerade ist Winter: nur aufs Meer, weniger Fang.':''}</p></div>`;
+ const noB=o.small.filter(x=>!x.berth&&x.pid===null).length;if(!st.length)h+='<p style="color:var(--acc)">Es gibt noch keinen Steg. Ohne Steg können die Boote nirgends ablegen.</p>';
+ else if(!iced()&&o.seats<o.crew&&o.crew<=sh.length+big*BIGCREW)h+='<p style="color:var(--acc)">Am Steg ist kein Platz mehr frei. Verlängere den Steg oder baue einen weiteren.</p>';
+ h+='<div class="row" style="margin:6px 0">';if(sh.length+big*BIGCREW<d.slots)h+=`<button class="btn" data-shed${smallBuilder()?'':' disabled'}>Bootsverschlag mit Boot · ${shedPrice()}</button>`;
+ if(big<1)h+=`<button class="btn light" data-bigboat${bigOK()?'':' disabled'}>Kutter bestellen · ${bigPrice()}</button>`;h+='</div>';
+ if(!smallBuilder())h+='<p>Boote baut der Bootsbauer. Er braucht mindestens eine Person.</p>';
+ if(big<1)h+=`<p>Ein <b>Kutter</b> fasst ${BIGCREW} Fischer und belegt zwei Liegeplätze. ${bigOK()?'Der Bootsbauer kann ihn bauen.':`Geht ab ${BIGPOP} Einwohnern, wenn beim Bootsbauer mindestens zwei Leute arbeiten.`}</p>`;
+ if(sh.length)h+=`<div class="row" style="margin:6px 0"><button class="btn light" data-shedsell>Letzten Verschlag verkaufen · +${Math.round(shedPrice()*.3)}</button></div>`;
+ return h}
 function stegHtml(b){const P=bplan(dayNow()),a=P.free.get(b.id)||[],used=a.filter(Boolean).length,n=berthsOf(b),lev=b.lev||0;
  const lab=t=>{if(!t)return'frei';const f=byId(+t.slice(1).split('_')[0]),k=t[0];return k==='B'?'Kutter':k==='R'?'Leihboot':'Ruderboot'+(f?'':'')};
  let h=`<div class="kasse"><b>Liegeplätze: ${used} von ${n} belegt</b><p>${a.map((t,i)=>`${i+1}: ${lab(t)}`).join(' · ')}</p></div><p>Boote legen am nächsten Steg mit freiem Platz an. Ein Kutter braucht zwei Plätze hintereinander.</p>`;
@@ -8,7 +23,7 @@ function rentHtmlB(b){const n=b.rb||0,u=rentUsable(b),cap=4;let h=`<div class="k
 {const o=meetInfo;meetInfo=function(b){return(b.type==='bootsverleih'?rentHtmlB(b):'')+o(b)}}
 {const o=meetBonus;meetBonus=function(){let s=0;for(const b of S.b){const d=DB(b);if(d.kind!=='meet'||d.ground||!built(b))continue;s+=.05*meetW(b)}return Math.min(.3,s)}}
 // Klicks
-function boatClick(G){let x;const b=byId(roomB);
+function boatClick(G){let x;const b=byId(roomB);if(x=G('[data-gshed]')){const hb=byId(+x.dataset.gshed);if(hb){cancelPreview();$('room').hidden=true;roomViews();closePanel();mode='shed';SHP={b:hb.id,at:null,g:1};focusB(hb,1.3);shedBar()}return true}
  if(G('[data-shed]')){if(b&&(b.type==='fischerei'||b.type==='flusshafen'))shedStart(b);return true}
  if(G('[data-bigboat]')){if(!b||!bigOK()||(b.big||0)>=1)return true;if(!pay(bigPrice()))return true;bbIncome(bigPrice());b.big=(b.big||0)+1;BPLAN.key='';toast('Der Kutter ist fertig und liegt am Steg.');news(`Der Bootsbauer hat einen Kutter für die ${DB(b).n} gebaut.`);save();rerender();return true}
  if(G('[data-shedsell]')){if(!b)return true;const sh=shedsOf(b);if(!sh.length)return true;const y=sh[sh.length-1];b.yard.splice(b.yard.indexOf(y),1);S.pts+=Math.round(shedPrice()*.3);BPLAN.key='';toast('Verschlag und Boot verkauft.');updHud();save();rerender();return true}
@@ -84,6 +99,7 @@ function harborHtml(b){const dow=dayNow()%7,crew=hbCrew(b,dow),c=hbCenter(b),sh=
  h+=`<p><b>Weg zum Hafen:</b> ${LVL[b.rl||0]||'keiner'}. ${(b.rl||0)<3?'Ein besserer Weg erhöht den Zuschlag.':'Bestens angebunden.'}</p>`;
  if(!T)h+=`<p style="color:var(--acc)">Vom Hafen führt kein Wasserweg zum Kartenrand.</p>`;else h+=`<p><b>Fahrplan:</b> ab halb neun flussab, zurück gegen ${Math.floor(T.d)}:${String(Math.round(T.d%1*60)).padStart(2,'0')} Uhr. Bei Sturm bleiben die Boote liegen.</p>`;
  h+=`<p><b>Boote:</b> ${sh.length} von ${slotsOf(b)}. ${sh.length<workers(b).length?'Nicht alle Schiffer haben ein Boot.':''}</p>`;
+ h+=gshedOf(b)?'<p><b>Gästeschuppen:</b> steht. Außer im Winter kommen Gäste auch mit dem Boot den Fluss herauf.</p>':`<p><b>Gästeschuppen:</b> Mit einem Schuppen für fremde Boote kommen öfter Gäste, außer im Winter. <button class="btn light mini" data-gshed="${b.id}">Bauen · ${gshedPrice()}</button></p>`;
  if(near.length){h+='<h3>Gewerbe im Umkreis</h3>';for(const x of near){const bo=hbBoost(x,dow);h+=`<div class="lt">${esc(DB(x).n)} · ${LVL[x.rl||0]||'ohne Weg'} · ${bo&&bo.h===b?'+'+Math.round(bo.v*100)+' %':bo?'über einen anderen Hafen':'gerade kein Zuschlag'}</div>`}}else h+='<p>Im Umkreis gibt es noch keine Gewerbe, die verkaufen.</p>';
  return h+'</div>'}
 function harborBoatHtml(b){const sh=shedsOf(b);let h=`<p>Jeder Schiffer braucht ein Boot. Es steht in einem Bootsverschlag am Hafen. Einen Steg braucht der Flusshafen nicht.</p><h3>Bootsverschläge (${sh.length} von ${slotsOf(b)})</h3>`;
@@ -102,22 +118,3 @@ const rebuildCost=b=>Math.round(costOf(b.type)*(.2+.6*(b.burn||0)));
 // Täglich: sehr selten bricht irgendwo Feuer aus (höchstens ein Brand alle 30 Tage)
 function fireDay(day){fireRun(day*24);if(window.TUT||S.fire||pop()<15)return;if(day-(S.lastFire||-999)<30)return;const bs=S.b.filter(canBurn);if(bs.length<6)return;
  for(const b of bs){const p=(1/9000)*(SEA===0?1.6:1)*(FIRE_RISK.has(b.type)?2:1);if(rnd()>=p)continue;fireStart(b,day);break}}
-function fireStart(b,day){const g0=day*24+8+rnd()*13,eff=fwEff(),stop=rnd()<.45*eff,dmg=stop?0:clamp((.55+.45*rnd())*(1-.6*eff),.2,1);let sp=null;
- if(!stop&&rnd()<.3*(1-.7*eff)){const c=bCenter(b);let bd=1e9;for(const o of S.b){if(o===b||!canBurn(o))continue;const d=rectGap(b,o);if(d<=2){const oc=bCenter(o),dd=Math.hypot(oc[0]-c[0],oc[1]-c[1]);if(dd<bd){bd=dd;sp=o}}}}
- S.fire={b:sp?[b.id,sp.id]:[b.id],g0,g1:g0+(stop?1:2.5),stop,dmg,on:false,eff:Math.round(eff*100)};S.lastFire=day}
-const rectGap=(a,o)=>{const da=DB(a),dob=DB(o);return Math.max(0,o.x-(a.x+da.w),a.x-(o.x+dob.w),o.y-(a.y+da.h),a.y-(o.y+dob.h))};
-function fireRun(g){const F=S.fire;if(!F)return;g=g==null?gNow():g;const bs=F.b.map(byId).filter(Boolean);if(!bs.length){S.fire=null;return}
- if(!F.on&&g>=F.g0&&g<F.g1){F.on=true;const n=DB(bs[0]).n;news(`Feuer im ${n}!${fwB()?' Die Feuerwehr rückt aus.':''}`);if(!window.TUT&&S.simGh==null)toast(`Feuer im ${n}!`)}
- if(g<F.g1)return;S.fire=null;const n=DB(bs[0]).n;
- if(F.stop){news(`Die Feuerwehr hat den Brand im ${n} gelöscht, bevor Schaden entstand.`);press('Brand rechtzeitig gelöscht',`Im ${n} brach Feuer aus. Die freiwillige Feuerwehr war schnell zur Stelle und konnte Schlimmeres verhindern.`);return}
- bs.forEach((b,i)=>burnB(b,i?F.dmg*.7:F.dmg));
- news(`${n} ist ${F.dmg>=.6?'bis auf die Mauern ausgebrannt':'teilweise ausgebrannt'}${bs[1]?`, das Feuer griff auf ${DB(bs[1]).n} über`:''}.${fwB()?' Die Feuerwehr hat den Schaden begrenzt.':''} Wiederaufbau über das Gebäude.`);
- press('Großfeuer im Dorf',`Ein Brand hat ${n}${bs[1]?' und '+DB(bs[1]).n:''} schwer beschädigt. ${fwB()?'Die freiwillige Feuerwehr verhinderte Schlimmeres.':'Das Dorf hat noch keine Feuerwehr.'}`)}
-function burnB(b,d){b.burn=Math.max(.2,Math.min(1,d));b.ann=1;const W=curW();
- if(DB(b).kind==='house'){const hl=S.p.filter(p=>p.home===b.id),gs=new Map();for(const p of hl){const k=p.apt||0;if(!gs.has(k))gs.set(k,[]);gs.get(k).push(p)}
-  for(const[apt,g]of gs){const hosts=S.b.filter(h=>DB(h).kind==='house'&&built(h)&&h!==b&&S.p.some(q=>q.home===h.id&&!g.includes(q)));const host=hosts.find(h=>S.p.some(q=>q.home===h.id&&g.some(a=>!a.kid&&((a.friends||[]).includes(q.id)||kin(a,q)))))||hosts[0];
-   if(!host){for(const p of g)p.shel={until:W+3,host:b.id,from:b.id,apt};continue}const hp=S.p.find(q=>q.home===host.id);
-   for(const p of g){p.home=host.id;p.apt=hp?hp.apt||0:0;p.shel={until:W+3,host:host.id,from:b.id,apt}}
-   news(`${g.length>1?'Familie '+g[0].sur:pName(g[0])} kommt nach dem Brand bei ${hp?pName(hp):'Nachbarn'} unter. Wird ${DB(b).n} nicht in drei Wochen wieder aufgebaut und findet sich keine freie Wohnung, ${g.length>1?'ziehen sie':'zieht '+(g[0].sex==='f'?'sie':'er')} weg.`)}
-  ensureBeds()}
- rebuildNet()}

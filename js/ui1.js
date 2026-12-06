@@ -18,7 +18,7 @@ let icoN=null;
 function updHud(){const g=gNow(),avg=S.p.reduce((s,p)=>s+p.sat,0)/Math.max(1,S.p.length),yw=yWeek(weekAbs(g)),left=13-yw%13;
  $('hPts').textContent=fmtP(S.pts);$('hPop').textContent=pop();$('hSat').textContent=Math.round(avg)+' %';
  $('hMouth').setAttribute('d',avg>=60?'M8 14.5q4 3.5 8 0':avg>=40?'M8 15.5h8':'M8 16.5q4-3.5 8 0');
- $('hTime').textContent=gLabel(g);{const hol=holiOf(doyOf(g));$('hWeek').textContent=LANG==='en'?`${S.vname} · ${dateOf(g)}${hol?' · '+tr(hol.n):''} · ${tr(SEASONS[SEA])} · ${tr(stage())} around 1900`:`${S.vname} · ${dateOf(g)}${hol?' · '+hol.n:''} · ${SEASONS[SEA]} · ${stage()} um 1900`}
+ $('hTime').textContent=gLabel(g);{const hol=holiOf(doyOf(g));$('hWeek').textContent=`${S.vname} · ${LANG==='en'?tr(dateOf(g)):dateOf(g)}`}
  const nt=daylight(g%24)<.5;if(nt!==icoN){icoN=nt;$('hIco').innerHTML=nt?MOON:SUN}}
 // Panels
 function railOn(n){for(const b of document.querySelectorAll('.rb'))b.classList.toggle('on',b.dataset.p===n)}
@@ -57,23 +57,34 @@ function endMode(){const wasPlaza=mode==='plaza',wasYard=mode==='yard'&&YPL;if(w
  if(mode==='hdprev'&&HDPV){const b=byId(HDPV.b),bk=HDPV.back;HDPV=null;mode=null;$('mbar').classList.remove('on');$('mX').textContent='Abbrechen';if(b){openRoom(b);roomTab=bk;renderRoomSide()}return}
  if(mode==='hsitz'&&HSP){if(HSP.at){HSP.at=null;hsBar();return}const b=byId(HSP.b);HSP=null;mode=null;$('mbar').classList.remove('on');$('mX').textContent='Abbrechen';if(b){openRoom(b);roomTab='wk';renderRoomSide()}return}mode=null;ghost=null;$('mbar').classList.remove('on');$('mX').textContent='Abbrechen';railOn(panel);if(wasPlaza)openPanel('feste')}
 $('mX').onclick=endMode;
-function startPlace(type,mv){if(!mv&&!window.TUT&&!window.PLOK&&BT[type]&&BT[type].kind==='work'){const fr=S.p.filter(p=>!p.kid&&!isTeen(p)&&!p.job&&!p.retired&&!p.sick).length,mn=BT[type].min||1;if(fr<mn){cfAsk(`${tr('Gerade hat niemand im Dorf Zeit für ein neues Gewerbe.')} ${tr('Ohne Leute verdient es nichts, kostet aber Unterhalt und verfällt nach vier Wochen. Baue besser zuerst Häuser, damit Leute zuziehen.')}<br><b>${tr('Trotzdem bauen?')}</b>`,()=>{window.PLOK=1;try{startPlace(type,mv)}finally{window.PLOK=0}});return}}closePanel();roomB=null;$('room').hidden=true;mode='place';const rot=mv?mv.rot||0:0,d=DT(type,rot);
+function startPlace(type,mv){if(!mv&&!window.TUT&&!window.PLOK&&BT[type]&&(BT[type].kind==='work'||BT[type].staff)){const fr=S.p.filter(p=>!p.kid&&!isTeen(p)&&!p.job&&!p.retired&&!p.sick).length,mn=BT[type].min||1;if(fr<mn){cfAsk(`${tr('Gerade hat niemand im Dorf Zeit für ein neues Gewerbe.')} ${tr('Ohne Leute verdient es nichts, kostet aber Unterhalt und verfällt nach vier Wochen. Baue besser zuerst Häuser, damit Leute zuziehen.')}<br><b>${tr('Trotzdem bauen?')}</b>`,()=>{window.PLOK=1;try{startPlace(type,mv)}finally{window.PLOK=0}});return}}closePanel();roomB=null;$('room').hidden=true;mode='place';const rot=mv?mv.rot||0:0,d=DT(type,rot);
  let x,y;if(mv){x=mv.x;y=mv.y}else{const t=w2t(cam.x,cam.y);x=t[0]-Math.floor(d.w/2);y=t[1]-Math.floor(d.h/2)}
  ghost={type,rot,x:clamp(x,0,N-d.w),y:clamp(y,0,N-d.h),mv,v:mv?mv.v:rnd()*5|0};evalGhost()}
 function rotGhost(){if(!ghost)return;const d0=DB(ghost);ghost.rot=((ghost.rot||0)+1)%4;const d=DB(ghost);const cx=ghost.x+d0.w/2,cy=ghost.y+d0.h/2;ghost.x=clamp(Math.round(cx-d.w/2),GX0,GX0+GW-d.w);ghost.y=clamp(Math.round(cy-d.h/2),GY0,GY0+GH-d.h);evalGhost()}
+// Baut man auf einen Pfad und schneidet damit Gebäude ab, wird ein Ersatzpfad geplant. Neuer Pfad und abgerissener Pfad kosten wie sonst auch.
+function reroutePlan(g){const d=DB(g),foot=[];for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++)if(inMap(g.x+i,g.y+j))foot.push(ix(g.x+i,g.y+j));if(!foot.some(k=>ROAD[k]&&!PLZ[k]))return null;
+ const r=rootTile();if(!r)return null;const sv=[];const setR=(i,v)=>{sv.push([i,ROAD[i],OCC[i]]);ROAD[i]=v};
+ try{for(const k of foot){setR(k,0);OCC[k]=-1}for(const i of g.path||[])if(!ROAD[i]&&!PLZ[i])setR(i,1);
+  let m=comp(r);const add=[],self=g.mv?g.mv.id:-1;for(const b of S.b){if(!b.ent||b.id===self||!inMap(...b.ent))continue;const e=ix(b.ent[0],b.ent[1]);if(m[e]||foot.includes(e))continue;
+   const p=route(b.ent,m,true);if(!p)continue;for(const i of p){if(!ROAD[i]&&!PLZ[i]&&!add.includes(i))add.push(i);m[i]=1}}
+  for(const i of add)setR(i,1);const m2=comp(r),ents=new Set(S.b.filter(b=>b.ent&&inMap(...b.ent)).map(b=>ix(b.ent[0],b.ent[1])));
+  const rm=foot.filter(k=>sv.find(x=>x[0]===k)[1]>0);for(let i=0;i<NN;i++)if(ROAD[i]===1&&!BRIDGE[i]&&!m2[i]&&!ents.has(i)&&!foot.includes(i)&&!(g.path||[]).includes(i))rm.push(i);
+  const tr2=add.filter(i=>TREE[i]).length,c=add.length*lPrice('weg')+tr2*lPrice('roden')+rm.length*lPrice('wegab');return{add,rm,tr:tr2,c}}
+ finally{for(let k=sv.length-1;k>=0;k--){const[i,rv,ov]=sv[k];ROAD[i]=rv;OCC[i]=ov}}}
 function evalGhost(){const g=ghost,d=DB(g),self=g.mv?g.mv.id:0;const msg=canPlace(g.type,g.x,g.y,self,g.rot),cost=g.mv?demoCost(g.mv):costOf(g.type);
  g.ok=!msg;g.path=null;g.ent=null;const en=entOf(g.type,g.x,g.y,self,g.rot);g.side=en?en.side:null;if(en){g.ent=en.e;g.face=en.face}
  if(g.ok&&en&&ROOTM){const keep=[];for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++){const k=ix(g.x+i,g.y+j);keep.push([k,OCC[k]]);OCC[k]=-1}let p=route(g.ent,ROOTM,true);if(!p){const q=route(g.ent,ROOTM,true,true);if(q&&bridgeRunsOK(q))p=q}for(const[k,v]of keep)OCC[k]=v;g.path=p;
   if(!p)g.warn='Kein Weg ins Dorf möglich, auch nicht mit einer neuen Brücke (höchstens 6 Felder Wasser).'}
  if(isCare(g)){hofGhost(g);if(!g.ok)return}
- const nm=(g.mv?`${d.n} versetzen`:d.n)+(g.type==='koppel'||g.type==='feld'?' · '+attachTxt(g):''),pc=pathCost(g.path);g.pc=pc;
- if(g.ok)showBar(`<b>${nm}</b> · ${g.path?(pc.n?`Neuer Pfad: ${pc.n} ${pc.n===1?'Feld':'Felder'}${pc.t?`, ${pc.t} ${pc.t===1?'Baum':'Bäume'} fällen`:''}${pc.r?`, ${pc.r} ${pc.r===1?'Fels':'Felsen'} weg`:''}${pc.b?`, neue Brücke über ${pc.b} ${pc.b===1?'Feld':'Felder'}`:''} (${pc.c} Punkte).`:'Liegt schon am Weg.'):'Ohne Weg ins Dorf!'} ${g.side?`Eingang: ${{L:'vorne links',R:'vorne rechts',T:'hinten rechts',K:'hinten links'}[g.side]}.`:''} Zum Verschieben ziehen.`,true,`Hier bauen · ${cost+pc.c}`);
+ const nm=(g.mv?`${d.n} versetzen`:d.n)+(g.type==='koppel'||g.type==='feld'?' · '+attachTxt(g):''),pc0=pathCost(g.path);g.rr=g.ok&&d.kind!=='deco'?reroutePlan(g):g.ok&&d.kind==='deco'?reroutePlan(g):null;const pc=Object.assign({},pc0,{c:pc0.c+(g.rr?g.rr.c:0)});g.pc=pc;
+ if(g.ok)showBar(`<b>${nm}</b> · ${g.path?(pc.n?`Neuer Pfad: ${pc.n} ${pc.n===1?'Feld':'Felder'}${pc.t?`, ${pc.t} ${pc.t===1?'Baum':'Bäume'} fällen`:''}${pc.r?`, ${pc.r} ${pc.r===1?'Fels':'Felsen'} weg`:''}${pc.b?`, neue Brücke über ${pc.b} ${pc.b===1?'Feld':'Felder'}`:''} (${pc.c} Punkte).`:'Liegt schon am Weg.'):'Ohne Weg ins Dorf!'} ${g.side?`Eingang: ${{L:'vorne links',R:'vorne rechts',T:'hinten rechts',K:'hinten links'}[g.side]}.`:''} ${g.rr&&(g.rr.add.length||g.rr.rm.length)?`<b>Pfad wird umgelegt:</b> ${g.rr.rm.length} ${g.rr.rm.length===1?'Feld':'Felder'} Pfad weg${g.rr.add.length?`, ${g.rr.add.length} ${g.rr.add.length===1?'Feld':'Felder'} neuer Pfad (gestrichelt)${g.rr.tr?`, ${g.rr.tr} ${g.rr.tr===1?'Baum':'Bäume'} fällen`:''}`:''} (${g.rr.c} Punkte). `:''}Zum Verschieben ziehen.`,true,`Hier bauen · ${cost+pc.c}`);
  else showBar(`<b>${nm}:</b> ${esc(msg)} Zum Verschieben ziehen.`,null,null)}
 $('mR').onclick=()=>{if(mode==='place')rotGhost()};
 $('mOK').onclick=()=>{if(mode!=='place'||!ghost||!ghost.ok)return;const g=ghost;
  const pcc=(g.pc&&g.pc.c)||0;
- if(g.mv){if(!pay(demoCost(g.mv)+pcc))return;if(g.pc&&g.pc.b&&g.path){for(const i of g.path){if(TT[i]&&!BRIDGE[i])BRIDGE[i]=1;if(!ROAD[i]&&!PLZ[i]){ROAD[i]=1;TREE[i]=0}}}moveB(g.mv,g.x,g.y,g.rot);toast(`${DB(g).n} wird versetzt.`)}
- else{if(reqMsg(g.type))return;{const mr=resMissing(g.type);if(mr.length){toast('Dafür fehlen noch '+mr.map(([r,n])=>`${n} ${RES[r].n}`).join(', ')+'.');return}}if(S.pts<costOf(g.type)+pcc){toast(`Dafür fehlen noch ${Math.ceil(costOf(g.type)+pcc-S.pts)} Punkte.`);return}payRes(g.type);pay(costOf(g.type)+pcc);if(g.pc&&g.pc.b&&g.path){for(const i of g.path){if(TT[i]&&!BRIDGE[i])BRIDGE[i]=1;if(!ROAD[i]&&!PLZ[i]){ROAD[i]=1;TREE[i]=0}}}placeB(g.type,g.x,g.y,g.rot);toast(`${DB(g).n} wird gebaut …${g.pc&&g.pc.b?' Die Brücke gleich mit.':''}`)}
+ const applyRR=()=>{if(g.rr)for(const i of g.rr.add){if(!ROAD[i]&&!PLZ[i]){ROAD[i]=1;TREE[i]=0}}};
+ if(g.mv){if(!pay(demoCost(g.mv)+pcc))return;applyRR();if(g.pc&&g.pc.b&&g.path){for(const i of g.path){if(TT[i]&&!BRIDGE[i])BRIDGE[i]=1;if(!ROAD[i]&&!PLZ[i]){ROAD[i]=1;TREE[i]=0}}}moveB(g.mv,g.x,g.y,g.rot);toast(`${DB(g).n} wird versetzt.`)}
+ else{if(reqMsg(g.type))return;{const mr=resMissing(g.type);if(mr.length){toast('Dafür fehlen noch '+mr.map(([r,n])=>`${n} ${RES[r].n}`).join(', ')+'.');return}}if(S.pts<costOf(g.type)+pcc){toast(`Dafür fehlen noch ${Math.ceil(costOf(g.type)+pcc-S.pts)} Punkte.`);return}payRes(g.type);pay(costOf(g.type)+pcc);applyRR();if(g.pc&&g.pc.b&&g.path){for(const i of g.path){if(TT[i]&&!BRIDGE[i])BRIDGE[i]=1;if(!ROAD[i]&&!PLZ[i]){ROAD[i]=1;TREE[i]=0}}}placeB(g.type,g.x,g.y,g.rot);toast(`${DB(g).n} wird gebaut …${g.pc&&g.pc.b?' Die Brücke gleich mit.':''}`)}
  const c=W2(g.x+DB(g).w/2,g.y+DB(g).h/2);puff(c[0],c[1]-10,14);endMode();save()};
 let LTOOL='roden';
 const LCOST={roden:1,pflanzen:3,weg:2,wegab:1,bach:15,fluss:30,fuellen:10};
@@ -97,22 +108,3 @@ function landAt(sx,sy){if(LTOOL==='roden'){rodeAt(sx,sy);return}const[x,y]=w2t(.
  else if(LTOOL==='fluss'){if(TT[i]!==2)return fail('Tippe auf einen Bach.');if(ROAD[i])return fail('Über diesen Bach führt ein Weg. Erst den Weg verlegen.');if(!nbw(WET))return fail('Der Flussarm muss an Fluss, Weiher oder einen anderen Flussarm grenzen.');if(!pay(c))return;TT[i]=3}
  else if(LTOOL==='fuellen'){if(!TT[i])return fail('Hier ist kein Wasser.');if(!(S.dug||[]).includes(i))return fail('Nur selbst gegrabene Bäche und Flussarme lassen sich zuschütten.');if(OCC[i])return fail('Hier steht etwas.');if(!pay(c))return;TT[i]=0;BRIDGE[i]=0;S.dug=S.dug.filter(k=>k!==i)}
  puff(p[0],p[1]-6,8);rebuildNet();updHud();save()}
-function rodeAt(sx,sy){const[x,y]=w2t(...s2w(sx,sy));if(!inMap(x,y))return;const i=ix(x,y);if(!TREE[i])return;const c=TREE[i]===4?3:1;if(S.pts<c){toast('Keine Punkte mehr zum Roden.');return}
- S.pts-=c;TREE[i]=0;const p=W2(x+.5,y+.5);puff(p[0],p[1]-14,8);updHud()}
-function bridgeTap(sx,sy){const[x,y]=w2t(...s2w(sx,sy));if(!inMap(x,y)||!TT[ix(x,y)]){toast('Tippe direkt aufs Wasser.');return}if(BRIDGE[ix(x,y)]){toast('Hier ist schon eine Brücke.');return}
- const br=bridgeAt(x,y);if(!br){toast('Hier geht keine Brücke: auf beiden Seiten braucht es freies Ufer, höchstens 6 Felder Wasser.');return}
- const cost=12*br.t.length;if(!pay(cost))return;for(const i of br.t){BRIDGE[i]=1;ROAD[i]=Math.max(1,ROAD[i])}
- for(const i of[br.t[0],br.t[br.t.length-1]]){}rebuildNet();const r=rootTile();const m=comp(r);
- for(const i of[br.t[0],br.t[br.t.length-1]]){if(!m[i]){route([i%N,i/N|0],m)}}rebuildNet();
- const c=W2(x+.5,y+.5);puff(c[0],c[1],16);toast(`Brücke gebaut (${cost} Punkte).`);endMode();save()}
-
-// Wege
-let segPart=false,segTap=null;
-function wegPanel(){if(!selSeg||!selSeg.length){closePanel();return}const L=ROAD[selSeg[0]],n=selSeg.length,br=selSeg.some(i=>BRIDGE[i]);$('pT').textContent=LVL[L]+(br?' mit Brücke':'');
- let h=`<p>${LVLD[L]} ${segPart?`<b>Teilstück:</b> ${n} ${n===1?'Feld':'Felder'} gewählt. Tippe weitere Felder dieses Wegs an, um sie hinzuzufügen oder wegzunehmen.`:`Dieser Abschnitt ist ${n} ${n===1?'Feld':'Felder'} lang.`}</p><div class="row"><button class="btn light" data-segpart>${segPart?'Ganzen Abschnitt wählen':'Nur einzelne Felder wählen'}</button></div><p>Reitwege bringen angeschlossenen Gewerben +10 %, Fahrstraßen +20 %. Schmiede und Brauerei brauchen einen Reitweg, die Poststation eine Fahrstraße. Auf Fahrstraßen kann man nicht bauen.</p><div class="row">`;
- if(L<3){const c=upCost(L)*n,bl=selSeg.filter(i=>BRIDGE[i]&&BRIDGE[i]<L+1).length;h+=`<button class="btn" data-up${bl?' disabled':''}>Zu ${LVL[L+1]} ausbauen · ${c}</button>`}
- if(L>1){const c=downCost(L)*n;h+=`<button class="btn light" data-down>Zurückbauen · ${c}</button>`}
- h+='</div>';if(L>1&&abrissOn())h+='<p>Der Bautrupp macht Rückbau günstiger.</p>';
- if(br){const r=bridgeRun(selSeg.find(i=>BRIDGE[i])),b=BLV[r.lv],nx=BLV[r.lv+1];h+=`<h3>Brücke</h3><div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${b.n}</b> · ${r.t.length} ${r.t.length===1?'Feld':'Felder'}<span>${esc(b.d)}${nx?` Nächste Stufe: ${nx.n}.`:''}</span></div>${nx?`<button class="btn light" data-brup>Ausbauen · ${brUpCost(r)}</button>`:''}</div>`;
-  if(L<3&&r.lv<L+1)h+=`<p class="lt">Für einen ${LVL[L+1]} muss erst die Brücke ausgebaut werden.</p>`}
- $('pB').innerHTML=h}

@@ -1,6 +1,163 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`Anderes Gerät|Another device
+const I18N_A=`Heiligabend: Den ganzen Nachmittag wird gekocht, abends geht es in die Kirche, danach ist Bescherung unter dem Weihnachtsbaum.|Christmas Eve: cooking all afternoon, church in the evening, then presents under the Christmas tree.
+Frohe Weihnachten! Mittags gibt es Gänsebraten, nachmittags besuchen viele ihre Verwandten.|Merry Christmas! Roast goose at noon, and in the afternoon many visit their relatives.
+Zweiter Weihnachtstag: ein ruhiger Tag mit der Familie.|Boxing Day: a quiet day with the family.
+Zweiter Weihnachtstag|Boxing Day
+Neujahr: Um Mitternacht standen alle vor den Häusern, Raketen stiegen in den Himmel.|New Year: at midnight everyone stood outside their houses as rockets rose into the sky.
+Ostern: Die Glocken läuten, am Vormittag suchen die Kinder bunte Eier in den Gärten.|Easter: the bells ring, and in the morning the children hunt for colored eggs in the gardens.
+Erster Mai: Auf dem Dorfplatz steht der Maibaum, am Nachmittag wird darum getanzt.|May Day: the maypole stands on the village square, and in the afternoon people dance around it.
+Johannisnacht: Am Abend brennt auf dem Dorfplatz ein großes Feuer, die Jungen springen darüber.|Midsummer Night: in the evening a big fire burns on the village square, and the young jump over it.
+Erntedank: Körbe voller Früchte schmücken die Kirche, nachmittags feiert das Dorf auf dem Platz.|Harvest festival: baskets of fruit decorate the church, and in the afternoon the village celebrates on the square.
+Martinstag: Am Abend ziehen die Kinder mit Laternen durchs Dorf.|St Martin's Day: in the evening the children walk through the village with lanterns.
+Ohne Dorfplatz feiert jede Familie für sich.|Without a village square every family celebrates on its own.
+feiert Geburtstag zusammen mit|celebrates a birthday together with
+wartet aufs Christkind|waits for the Christ Child
+kocht das Weihnachtsessen|cooks the Christmas dinner
+hilft beim Weihnachtsessen|helps with the Christmas dinner
+Bescherung unter dem Weihnachtsbaum|opening presents under the tree
+sitzt beim Festessen|sits at the festive dinner
+spielt mit den Geschenken|plays with the presents
+brät die Weihnachtsgans|roasts the Christmas goose
+deckt den Festtisch|sets the festive table
+isst Gänsebraten|eats roast goose
+feiert Neujahr vor dem Haus|celebrates New Year outside the house
+sucht Ostereier im Garten|hunts for Easter eggs in the garden
+schaut bei der Ostereiersuche zu|watches the Easter egg hunt
+tanzt um den Maibaum|dances around the maypole
+feiert am Johannisfeuer|celebrates at the midsummer fire
+geht mit der Laterne durchs Dorf|walks through the village with a lantern
+feiert Erntedank auf dem Dorfplatz|celebrates the harvest on the village square
+feiert Geburtstag|celebrates a birthday
+Tage mit den Kindern der Kindergruppe.|days with the children of the child group.
+Tag mit den Kindern der Kindergruppe.|day with the children of the child group.
+Tage laut Betreuungsplan bei den eigenen Kindern (♥ ein Tag davon zählt nicht).|days with their own children per the care plan (♥ one of them doesn't count).
+Tag laut Betreuungsplan bei den eigenen Kindern (♥ ein Tag davon zählt nicht).|day with their own children per the care plan (♥ it doesn't count).
+Das zählt als Arbeit, auch ohne Arbeitsstelle.|That counts as work, even without a job.
+Ist eine Kasse voll, verfällt alles, was darüber hinaus verdient wird. Sammle also regelmäßig ein.|When a cash box is full, anything earned beyond that is lost. So collect regularly.
+Davon nicht bezahlt, weil das Geld nicht reichte|Of that, unpaid because money ran short
+Offene Dorfkosten von früher nachgezahlt|Earlier village costs paid off
+Verfallen, weil Kassen voll waren|Lost because cash boxes were full
+verfallen)|lost)
+nach freier Arbeitslast|by free workload
+Wer noch Luft hat, steht oben.|Those with spare capacity come first.
+Wer zu viel arbeitet, steht oben.|Those who work too much come first.
+Gezählt werden Arbeitstage und Kinderbetreuung gegen die Tage, die jemand gut verträgt. Nochmal tippen dreht die Reihenfolge um.|Workdays and childcare are counted against the days someone handles well. Tap again to reverse the order.
+genau ausgelastet|fully booked
+zu viel |too much 
+Tage Kindergruppe|days child group
+Tag Kindergruppe|day child group
+Tage pro Woche mit den Kindern der Kindergruppe. Das zählt als Arbeit, auch ohne Arbeitsstelle.|days a week with the children of the child group. That counts as work, even without a job.
+Tag pro Woche mit den Kindern der Kindergruppe. Das zählt als Arbeit, auch ohne Arbeitsstelle.|day a week with the children of the child group. That counts as work, even without a job.
+Für eine Kindergruppe kann sie trotzdem Tage übernehmen (Leute → Kinder).|She can still take days for a child group (People → Children).
+Für eine Kindergruppe kann er trotzdem Tage übernehmen (Leute → Kinder).|He can still take days for a child group (People → Children).
+Ohne Arbeitsstelle.|No job.
+hat keine Arbeitsstelle, also keine festen Arbeitstage.|has no job, so no fixed workdays.
+betreut Kinder an|looks after children on
+frei +|free +
+Hat eine Familie kein Kind mehr, das die Gruppe braucht (alle im Kindergarten, in der Schule oder groß genug), tritt sie von selbst aus. Ihre Tage sind dann offen und tauchen als Aufsichtsproblem auf, bis du sie neu verteilst.|If a family no longer has a child who needs the group (all in kindergarten, at school or old enough), it leaves on its own. Its days are then open and show up as supervision problems until you reassign them.
+braucht keine Gruppe|needs no group
+Zu einer Gruppe|To a group
+Zu welcher Gruppe soll Familie|Which group should the family join: 
+braucht die Kindergruppe nicht mehr und ist ausgetreten.|no longer needs the child group and has left.
+passt in der Gruppe jetzt niemand mehr auf.|nobody in the group looks after the children anymore.
+ist mit im Betrieb (|is along at the workplace (
+), bis Kindergarten oder Schule aufmacht oder die Arbeit vorbei ist|) until kindergarten or school opens or work is over
+Kindergarten und Schule haben von 7 bis 17 Uhr offen. Fängt die Arbeit früher an, kommt das Kind mit in den Betrieb und wird zur Öffnung gebracht; der Betrieb macht dafür kurz zu, wenn dort sonst niemand ist. Abends genauso. Wer bringt und wer abholt, regelt sich von selbst.|Kindergarten and school are open from 7 to 17. If work starts earlier, the child comes along to the workplace and is taken over when they open; the business closes briefly for that if nobody else is there. Same in the evening. Who brings and who picks up sorts itself out.
+tut sich schwer mit neuen Freunden|finds it hard to make new friends
+sehr gesellig|very sociable
+hat keinen Platz für neue Freunde|has no room for new friends
+kümmert sich hier|looks after this place
+kümmern sich hier|look after this place
+Ohne Personal kommt niemand her, und das Gebäude bringt keine Zufriedenheit. |Without staff nobody comes here, and the building adds no contentment. 
+Bringt Geld: Die Einnahmen landen um 17 Uhr in der Kasse. |Earns money: takings go into the cash box at 17:00. 
+Ohne Pfarrer gibt es keinen Gottesdienst. Küster und Gemeindehelferin arbeiten im Pfarrhaus. |Without a pastor there is no service. Sexton and parish helper work in the parsonage. 
+Geschlossen: Es fehlt ein |Closed: missing a 
+Geschlossen: Es fehlt eine |Closed: missing a 
+Gerade hat niemand im Dorf Zeit. Unter Leute siehst du, wer wo arbeitet.|Nobody in the village has time right now. Under People you see who works where.
+Wirtin|Innkeeper
+Wirt|Innkeeper
+Schankwirtin|Tavern keeper
+Schankwirt|Tavern keeper
+Kellnerin|Waitress
+Kellner|Waiter
+Saaldienerin|Hall attendant
+Saaldiener|Hall attendant
+Chorleiterin|Choir leader
+Chorleiter|Choir leader
+Pfarrerin|Pastor
+Bootsverleiherin|Boat hirer
+Bootsverleiher|Boat hirer
+Stallmeisterin|Stable master
+Stallmeister|Stable master
+Weiherwartin|Pond keeper
+Weiherwart|Pond keeper
+Spielplatzwartin|Playground keeper
+Spielplatzwart|Playground keeper
+Platzwartin|Grounds keeper
+Platzwart|Grounds keeper
+Hangwartin|Slope keeper
+Hangwart|Slope keeper
+Bahnwartin|Rink keeper
+Bahnwart|Rink keeper
+Küster|Sexton
+Gemeindehelferin|Parish helper
+kein Personal|no staff
+Ein Kaufmann ist zu Gast: Die Ware bringt gerade 70 % mehr statt 40 %.|A merchant is visiting: goods currently fetch 70% more instead of 40%.
+Kaufmann aus|merchant from
+auf Wanderschaft, aus|wandering, from
+Kaufmann zu Gast: +15 %|Merchant visiting: +15%
+Kaufmann zu Gast|Merchant visiting
+Besuch im Gasthaus|A guest at the inn
+Gästeschuppen|Guest boat shed
+Hier lagern Gäste ihre Boote.|Guests store their boats here.
+Tippe ein grünes Feld nahe dem Flusshafen an. Hier lagern Gäste ihre Boote.|Tap a green tile near the river harbor. Guests store their boats here.
+Gästeschuppen für|Guest boat shed for
+Punkte bauen?|points: build it?
+Der Gästeschuppen steht. Jetzt kommen auch Gäste mit dem Boot den Fluss herauf.|The guest boat shed is ready. Now guests also come up the river by boat.
+steht. Außer im Winter kommen Gäste auch mit dem Boot den Fluss herauf.|is built. Except in winter, guests also come up the river by boat.
+Mit einem Schuppen für fremde Boote kommen öfter Gäste, außer im Winter.|With a shed for visitors' boats, guests come more often, except in winter.
+Gästekammern:|Guest rooms:
+Ab und zu machen Wanderer für ein paar Tage Rast, manchmal sind es Kaufleute. Gäste bringen dem Gasthaus mehr Geld. Solange ein Kaufmann da ist, verkaufen die Gewerbe 15 % mehr, und ein Markttag bringt 70 % statt 40 % mehr.|Now and then wanderers rest here for a few days, sometimes they are merchants. Guests bring the inn more money. While a merchant is here, businesses sell 15% more, and a market day brings 70% instead of 40% more.
+Gäste kommen erst, wenn jemand im Gasthaus bedient.|Guests only come once someone serves at the inn.
+Gäste kommen oft: zu Fuß, übers Meer und mit dem Boot den Fluss herauf.|Guests come often: on foot, across the sea and up the river by boat.
+Gäste kommen gelegentlich: zu Fuß und mit dem Boot am Gästeanleger des Stegs.|Guests come now and then: on foot and by boat at the jetty's guest berth.
+Gäste kommen selten, zu Fuß. Ein Steg am Meer oder ein Flusshafen mit Gästeschuppen bringt mehr.|Guests come rarely, on foot. A jetty by the sea or a river harbor with a guest boat shed brings more.
+ist unterwegs hierher|is on the way here
+Wanderer aus|wanderer from
+Ein Kaufmann ist angekommen:|A merchant has arrived:
+Ein Wanderer ist angekommen:|A wanderer has arrived:
+Wanderer zu Gast:|Wanderer visiting:
+zu Fuß angereist|arrived on foot
+mit dem Boot übers Meer gekommen|came by boat across the sea
+mit dem Boot den Fluss heraufgekommen|came up the river by boat
+Bleibt etwa |Stays about 
+ Tage im Gasthaus.| days at the inn.
+ Tage. Solange verkaufen die Gewerbe mehr, und ein Markttag lohnt sich besonders.| days. Meanwhile businesses sell more, and a market day pays off especially well.
+, sucht gute Ware. Wer jetzt einen Markttag abhält, macht ein besonders gutes Geschäft.|, is looking for good wares. Anyone holding a market day now does especially good business.
+, macht einige Tage Rast im Dorf.|, is resting a few days in the village.
+Pfad wird umgelegt:|Path is rerouted:
+Felder Pfad weg|path tiles removed
+Feld Pfad weg|path tile removed
+Felder neuer Pfad (gestrichelt)|tiles of new path (dashed)
+Feld neuer Pfad (gestrichelt)|tile of new path (dashed)
+Alle gehen ins Haus. Arbeit im Freien läuft langsamer.|Everyone heads indoors. Outdoor work slows down.
+Arbeit im Freien ruht|outdoor work stops
+Schneesturm|Snowstorm
+Starkregen|Heavy rain
+Rote Felder hängen nicht am Garten und bleiben draußen. Ein Haus hat nur einen zusammenhängenden Garten.|Red tiles are cut off from the garden and stay outside. A house has only one connected garden.
+kauft ein:|shopping:
+wartet vor dem Laden:|waiting outside the shop:
+bringt die Einkäufe nach Hause|carrying the shopping home
+geht mit Freunden spazieren|out for a walk with friends
+spielt bei Freunden|playing at a friend's
+feiert bei Freunden|at a party with friends
+feiert beim Dorffest mit|celebrating at the village festival
+wartet auf Einlass:|waiting to get in:
+wartet auf den Gottesdienst|waiting for the church service
+hütet die Herde im Wald|herding the flock in the woods
+bringt die Herde zurück|bringing the flock back
+Anderes Gerät|Another device
 Dein Ranglisten-Zugang wurde auf einem anderen Gerät benutzt (Stand|Your leaderboard access was used on another device (as of
 ). Damit sich die Spielstände nicht gegenseitig überschreiben, lädt dieses Gerät gerade nichts hoch.|). So that the saves do not overwrite each other, this device is not uploading anything for now.
 Dörfer vom Server holen|Get villages from the server
@@ -343,9 +500,10 @@ Erinnerung aus|Reminder off
 Erinnerung jede Woche|Weekly reminder
 Der Browser hält den Spielstand dauerhaft fest.|The browser keeps the save permanently.
 Der Browser darf den Spielstand bei Platzmangel löschen.|The browser may delete the save when space runs low.
-Ins erste selbst gebaute Haus zieht sofort jemand ein.|Someone moves into your first self-built house right away.
-Fürs zweite Haus meldet sich spätestens nach 3 Tagen jemand.|For the second house someone answers within 3 days at most.
-Fürs dritte Haus meldet sich spätestens nach einer Woche jemand.|For the third house someone answers within a week at most.
+In deine ersten beiden selbst gebauten Häuser zieht sofort jemand ein.|Someone moves into your first two self-built houses right away.
+Auch ins zweite selbst gebaute Haus zieht sofort jemand ein.|Someone moves into your second self-built house right away too.
+Fürs dritte Haus meldet sich spätestens nach 3 Tagen jemand.|For the third house someone answers within 3 days at most.
+Fürs vierte Haus meldet sich spätestens nach einer Woche jemand.|For the fourth house someone answers within a week at most.
 Schmale Planken auf Pfählen, nur für Fußgänger.|Narrow planks on piles, for walkers only.
 Holzbrücke|Wooden bridge
 Holzsteg|Footbridge
@@ -776,109 +934,4 @@ Bessere Werkzeuge|Better tools
 Biedermeier-Sofa|Biedermeier sofa
 Bienenkörbe unter Stroh. Honig und Wachs|Straw beehives. Honey and wax
 Bleibt am|Stays home on
-Blumenteppich|Floral rug
-Blümchentapete|Floral wallpaper
-Brauerei|Brewery
-Brauerin|Brewer
-Brauer|Brewer
-Breiter Weg, auf dem auch Reiter unterwegs sind|A broad track used by riders too
-Bricht Stein am Berg. Muss nah am Berg stehen|Quarries stone from the mountain. Must be close to the mountain
-Brot und Brezeln. Mit einer Mühle im Dorf läuft es besser|Bread and pretzels. Works better with a mill in the village
-Brücke|Bridge
-Buden, Drehorgel, Lebkuchen und Bratäpfel für alle|Stalls, barrel organ, gingerbread and baked apples for all
-Bäckerei|Bakery
-Bäckerin|Baker
-Bäcker|Baker
-Bäuerlich|Rustic
-Bücherregal|Bookshelf
-Bürgerlich|Bourgeois
-Bürgermeisterin|Mayor
-Bürgermeister|Mayor
-Chaiselongue|Chaise longue
-Christbaum mit Kerzen|Christmas tree with candles
-Christbaum, Krippenspiel und Lebkuchen|Christmas tree, nativity play and gingerbread
-Dafür braucht es eine Ausbildung|This requires training
-Dafür fehlen noch|Still missing
-Dafür fehlen Punkte|Not enough points
-Damasttapete|Damask wallpaper
-Das Dorf ist voll|The village is full
-Das Mühlrad mahlt Korn. Muss am Wasser stehen|The water wheel grinds grain. Must be by the water
-Das Regionalfest beginnt! Gäste aus allen Dörfern sind da|The regional festival begins! Guests from all villages have arrived
-Das Regionalfest richtet|The regional festival is hosted by
-Das alte Bauernhaus, mit dem alles anfing|The old farmhouse where it all began
-Das ganze Dorf hat zugeschaut: alle +3 Zufriedenheit|The whole village watched: everyone +3 happiness
-Das nächste Fest zwischendurch geht in|The next extra festival is possible in
-Dein Dorf ist übernommen|Your village has been carried over
-Deine Leute haben|Your people have
-Der Arzt kümmert sich|The doctor is looking after it
-Der Bautrupp macht Abriss und Versetzen günstiger|The building crew makes demolishing and moving cheaper
-Der Bautrupp macht Rückbau günstiger|The building crew makes downgrading cheaper
-Der Gesangverein probt hier für den Sängerwettstreit|The choral society rehearses here for the singing contest
-Der Maibaum wird aufgestellt, alle tanzen|The maypole goes up and everyone dances
-Der Partner wohnt nicht hier|The partner doesn't live here
-Der Platz reicht für alle|There is room for everyone
-Der nächste Markttag ist noch nicht möglich|The next market day isn't possible yet
-Die Expedition geht gerade nicht|The expedition isn't possible right now
-Die Kapelle spielt, alle tanzen auf dem Platz|The band plays and everyone dances on the square
-Die Karte ist|The map is
-Die Kasse ist noch leer|The till is still empty
-Die Kosten werden abends vom Tageslohn abgezogen, bevor er in die Kassen kommt. Unter null kann das Dorf nicht fallen. Schöne Häuser, gute Möbel und Ausstattung kosten mehr Instandhaltung|Costs are taken from the day's earnings in the evening, before they reach the tills. The village can never drop below zero. Fine houses, good furniture and equipment cost more upkeep
-Die Schule braucht erst einen Lehrer|The school needs a teacher first
-Die Schule hat keinen Platz mehr|The school is full
-Die Siedler sind angekommen. Ein kleiner Hof, ein Bauernhaus und eine Kate stehen schon. Ab jetzt hat|The settlers have arrived. A small farm, a farmhouse and a cottage are already standing. From now on
-Die Tiere grasen draußen auf der Koppel|The animals are grazing out in the paddock
-Die Zeit läuft jetzt doppelt so schnell|Time now runs twice as fast
-Dieses Dorf lässt sich gerade nicht laden|This village can't be loaded right now
-Dorfkirche|Village church
-Dorfplatz vergrößern|Enlarge village square
-Dorfplatz|Village square
-Dorfschule|Village school
-Dorfwettkampf austragen|Hold village contest
-Dorfwettkampf|Village contest
-Dort ist kein Platz mehr frei|There is no free position there
-Drehorgel-Karussell|Barrel-organ carousel
-Du findest ihn unter Bauen → Treffpunkte|You'll find it under Build → Meeting places
-Dunkles Winterbier. Braucht einen Reitweg, mit Mühle besser|Dark winter beer. Needs a bridle path, better with a mill
-Dörfer der Region|Villages of the region
-Dörfern feiern zusammen. +16 Zufriedenheit und voller Festschwung|villages celebrate together. +16 happiness and full festive spirit
-Dörfer|villages
-Ehebett gebaut. Beide schlafen jetzt zufriedener|Marriage bed built. Both now sleep more contentedly
-Ehebett|Marriage bed
-Eiersuche, Osterfeuer und Festessen|Egg hunt, Easter bonfire and a feast
-Ein Arzt würde helfen|A doctor would help
-Ein Dorf um 1900: ein kleiner Hof in einer Lichtung, ringsum Wald, Berge und ein Fluss. Mit|A village around 1900: a small farm in a clearing, surrounded by forest, mountains and a river. With
-Ein besseres Bett schenkt jede Nacht etwas Zufriedenheit|A better bed gives a little happiness every night
-Ein großes Feuer in der kürzesten Nacht|A great bonfire on the shortest night
-Ein kleiner Hang mit Schlitten. Hier üben die Leute für das Schlittenrennen|A small slope with sledges. People practise here for the sledge race
-Eine glatte Bahn für Eisstockschießen. Hier wird für den Wettkampf geübt|A smooth lane for ice stock sport. People practise here for the contest
-Einmal im Monat lädt das Ursprungsdorf alle Dörfer ein. Alle werden zufriedener und bekommen vollen Festschwung. Kosten|Once a month the founding village invites all villages. Everyone gets happier and receives full festive spirit. Cost
-Einwohner bis zur ersten Wahl|inhabitants until the first election
-Einwohner, bis das Dorf voll ist|inhabitants until the village is full
-Einwohnern. Jedes Dorf hat seine eigene Kasse, Geld wandert nicht mit. Expedition|inhabitants. Every village has its own treasury, money doesn't move with them. Expedition
-Einwohnern|inhabitants
-Einwohner|inhabitants
-Eisfischen am Fluss oder Weiher. Muss am Wasser stehen|Ice fishing on the river or pond. Must be by the water
-Eisskulptur|Ice sculpture
-Eisstockbahn|Ice stock lane
-Eisstockschießen|Ice stock sport
-Eisweiher|Skating pond
-Ernsthaft|Seriously
-Erntedankfest|Harvest festival
-Erntekrone, Kürbisse und ein Festumzug|Harvest crown, pumpkins and a parade
-Erspartes über|Savings above
-Erst mindestens|First hire at least
-Erwachsene|adults
-Es gewinnt|The winner is
-Es gibt noch nicht genug Ware für den Markt|There aren't enough goods for the market yet
-Es zieht niemand mehr zu. Unter Bauen → Sonstiges können bis zu 5 Leute ein neues Dorf gründen|Nobody moves in any more. Under Build → Other, up to 5 people can found a new village
-Essen für Kinder, Alte und Leute ohne Arbeit: −|Food for children, elderly and unemployed: −
-Essen und Alltag der Arbeitenden: −|Food and daily needs of workers: −
-Expedition nach|Expedition to the
-Fachwerkhaus|Timber-frame house
-Fahrstraße|Carriage road
-Familie, lebt aber allein|family, but lives alone
-Familie, und sie ist da|family, and they are here
-Familie|Family
-Fastnacht|Carnival
-Favoriten|Favourites
-Federbett|Feather bed`;
+Blumenteppich|Floral rug`;

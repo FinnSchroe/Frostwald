@@ -1,3 +1,22 @@
+function fireStart(b,day){const g0=day*24+8+rnd()*13,eff=fwEff(),stop=rnd()<.45*eff,dmg=stop?0:clamp((.55+.45*rnd())*(1-.6*eff),.2,1);let sp=null;
+ if(!stop&&rnd()<.3*(1-.7*eff)){const c=bCenter(b);let bd=1e9;for(const o of S.b){if(o===b||!canBurn(o))continue;const d=rectGap(b,o);if(d<=2){const oc=bCenter(o),dd=Math.hypot(oc[0]-c[0],oc[1]-c[1]);if(dd<bd){bd=dd;sp=o}}}}
+ S.fire={b:sp?[b.id,sp.id]:[b.id],g0,g1:g0+(stop?1:2.5),stop,dmg,on:false,eff:Math.round(eff*100)};S.lastFire=day}
+const rectGap=(a,o)=>{const da=DB(a),dob=DB(o);return Math.max(0,o.x-(a.x+da.w),a.x-(o.x+dob.w),o.y-(a.y+da.h),a.y-(o.y+dob.h))};
+function fireRun(g){const F=S.fire;if(!F)return;g=g==null?gNow():g;const bs=F.b.map(byId).filter(Boolean);if(!bs.length){S.fire=null;return}
+ if(!F.on&&g>=F.g0&&g<F.g1){F.on=true;const n=DB(bs[0]).n;news(`Feuer im ${n}!${fwB()?' Die Feuerwehr rückt aus.':''}`);if(!window.TUT&&S.simGh==null)toast(`Feuer im ${n}!`)}
+ if(g<F.g1)return;S.fire=null;const n=DB(bs[0]).n;
+ if(F.stop){news(`Die Feuerwehr hat den Brand im ${n} gelöscht, bevor Schaden entstand.`);press('Brand rechtzeitig gelöscht',`Im ${n} brach Feuer aus. Die freiwillige Feuerwehr war schnell zur Stelle und konnte Schlimmeres verhindern.`);return}
+ bs.forEach((b,i)=>burnB(b,i?F.dmg*.7:F.dmg));
+ news(`${n} ist ${F.dmg>=.6?'bis auf die Mauern ausgebrannt':'teilweise ausgebrannt'}${bs[1]?`, das Feuer griff auf ${DB(bs[1]).n} über`:''}.${fwB()?' Die Feuerwehr hat den Schaden begrenzt.':''} Wiederaufbau über das Gebäude.`);
+ press('Großfeuer im Dorf',`Ein Brand hat ${n}${bs[1]?' und '+DB(bs[1]).n:''} schwer beschädigt. ${fwB()?'Die freiwillige Feuerwehr verhinderte Schlimmeres.':'Das Dorf hat noch keine Feuerwehr.'}`)}
+function burnB(b,d){b.burn=Math.max(.2,Math.min(1,d));b.ann=1;const W=curW();
+ if(DB(b).kind==='house'){const hl=S.p.filter(p=>p.home===b.id),gs=new Map();for(const p of hl){const k=p.apt||0;if(!gs.has(k))gs.set(k,[]);gs.get(k).push(p)}
+  for(const[apt,g]of gs){const hosts=S.b.filter(h=>DB(h).kind==='house'&&built(h)&&h!==b&&S.p.some(q=>q.home===h.id&&!g.includes(q)));const host=hosts.find(h=>S.p.some(q=>q.home===h.id&&g.some(a=>!a.kid&&((a.friends||[]).includes(q.id)||kin(a,q)))))||hosts[0];
+   if(!host){for(const p of g)p.shel={until:W+3,host:b.id,from:b.id,apt};continue}const hp=S.p.find(q=>q.home===host.id);
+   for(const p of g){p.home=host.id;p.apt=hp?hp.apt||0:0;p.shel={until:W+3,host:host.id,from:b.id,apt}}
+   news(`${g.length>1?'Familie '+g[0].sur:pName(g[0])} kommt nach dem Brand bei ${hp?pName(hp):'Nachbarn'} unter. Wird ${DB(b).n} nicht in drei Wochen wieder aufgebaut und findet sich keine freie Wohnung, ${g.length>1?'ziehen sie':'zieht '+(g[0].sex==='f'?'sie':'er')} weg.`)}
+  ensureBeds()}
+ rebuildNet()}
 // Wiederaufbau: Bauzeit wie ein halber Neubau, danach ziehen die Bewohner zurück
 function rebuildB(b){const c=rebuildCost(b);if(!pay(c))return false;const dur=(DB(b).kind==='house'?20000:30000)*(.4+.6*b.burn);b.burn=0;b.done=now()+dur;b.dur=dur;b.ann=0;
  const back=S.p.filter(p=>p.shel&&p.shel.from===b.id);for(const p of back){p.home=b.id;p.apt=p.shel.apt||0;p.shel=null}if(back.length)news(`${back[0].sur} ${back.length>1?'ziehen':'zieht'} zurück in ${DB(b).n}, sobald es fertig ist.`);
@@ -41,7 +60,7 @@ for(const id of['rB','pB'])$(id).addEventListener('click',e=>{const G=s=>e.targe
  if(G('[data-fwup]')){const nx=FW_LV[(b.fwl||0)+1];if(nx&&pay(Math.round(nx.p*priceI()))){b.fwl=(b.fwl||0)+1;toast(`Die Feuerwehr hat jetzt: ${nx.n}.`);save();rerender()}return}});
 
 // ===================== Freundschaften: Nachbarn, Kollegen, Schul- und Kindergartenkinder, Vereine =====================
-const FRMAX=p=>ageOf(p)<16?5:8;
+const FRMAX=p=>frCap(p);
 function frCtx(){const hs=S.b.filter(b=>DB(b).kind==='house'&&built(b)),res=new Map(),near=new Map(),job=new Map(),care=new Map(),trm=new Map(),tr=new Map();
  for(const p of S.p){if(p.home!=null){if(!res.has(p.home))res.set(p.home,[]);res.get(p.home).push(p)}if(p.job!=null){if(!job.has(p.job))job.set(p.job,[]);job.get(p.job).push(p)}const cb=typeof CAREB!=='undefined'&&CAREB.get(p.id);if(cb!=null&&cb!==false){if(!care.has(cb))care.set(cb,[]);care.get(cb).push(p)}}
  for(const h of hs){const L=[];for(const h2 of hs)if(Math.hypot(h2.x-h.x,h2.y-h.y)<=7)for(const q of res.get(h2.id)||[])L.push(q);near.set(h.id,L)}
@@ -56,18 +75,20 @@ function frCand(p,C){const a=ageOf(p),out=[];const add=(q,w,why)=>{if(!q||q===p|
 const FRWHY={n:'als Nachbarn',j:'bei der Arbeit',c:'in der Gruppe',v:'im Verein',d:'im Dorf'};
 function frSym(){const ids=new Map(S.p.map(p=>[p.id,p]));for(const p of S.p){p.friends=[...new Set((p.friends||[]).filter(id=>ids.has(id)&&id!==p.id))];for(const id of p.friends){const q=ids.get(id);q.friends=q.friends||[];if(!q.friends.includes(p.id))q.friends.push(p.id)}}}
 function frForm(silent){frSym();const C=frCtx();let nn=0;
- for(const p of S.p){p.friends=p.friends||[];if(ageOf(p)<4||p.friends.length>=FRMAX(p))continue;const pr=.1/(1+p.friends.length*.7);if(rnd()>=pr)continue;
+ for(const p of S.p){p.friends=p.friends||[];if(ageOf(p)<4||p.friends.length>=FRMAX(p))continue;const pr=.1*frShy(p)/(1+p.friends.length*.7);if(rnd()>=pr)continue;
   const cs=frCand(p,C);if(!cs.length)continue;const tot=cs.reduce((s,c)=>s+c[1],0);let r=rnd()*tot,pick2=cs[0];for(const c of cs){r-=c[1];if(r<=0){pick2=c;break}}
   const[q,,why]=pick2;q.friends=q.friends||[];if(befriend(p,q)){nn++;if(!silent&&nn<=2&&rnd()<.25)news(`${p.first} und ${q.first} haben sich ${FRWHY[why]} angefreundet.`)}}
  return nn}
 function frSeed(){if(!S||S.frV)return;S.frV=1;for(let k=0;k<28;k++)frForm(true)}
+// Ältere Spielstände: zu viele Freunde auf das persönliche Maximum kürzen (immer beidseitig)
+function frTrim(){if(!S||S.frcV)return;S.frcV=1;frSym();const by=new Map(S.p.map(p=>[p.id,p]));for(const p of [...S.p].sort((a,b)=>hsh(a.id,93)-hsh(b.id,93))){let n=0;while(p.friends.length>frCap(p)&&n++<40){const fs=p.friends.map(id=>by.get(id)).filter(Boolean).sort((a,b)=>(b.friends.length-frCap(b))-(a.friends.length-frCap(a)));const q=fs[0];if(!q){p.friends=p.friends.slice(0,frCap(p));break}p.friends=p.friends.filter(id=>id!==q.id);q.friends=q.friends.filter(id=>id!==p.id)}}}
 // Kinder bringen beim Zuzug kein unmögliches Alter mit: Eltern sind bei der Geburt mindestens 19
 function kidAgeFix(list){const W=curW();for(const k of list){if(!k.kid)continue;const par=S.p.filter(q=>!q.kid&&q.fam===k.fam&&q.home===k.home&&!q.rel&&q.id!==k.id&&ageOf(q)>=18);if(!par.length)continue;
   const yb=Math.max(...par.map(q=>q.born)),need=yb+19*52;if(k.born<need)k.born=Math.min(W,need+((hsh(k.id,5)*40)|0))}}
 {const o=family3;family3=function(h,i,o2){const out=o(h,i,o2);try{kidAgeFix(out)}catch(e){}return out}}
 function kidAgeMig(){if(!S||S.kaV)return;S.kaV=1;kidAgeFix(S.p.filter(p=>p.kid))}
-{const o=daily;daily=function(day){o(day);try{if(!S.frV)frSeed();if(!S.kaV)kidAgeMig();if(S.simGh==null||day%2===0)frForm(S.simGh!=null)}catch(e){}}}
-try{frSeed();kidAgeMig()}catch(e){}
+{const o=daily;daily=function(day){o(day);try{if(!S.frV)frSeed();if(!S.frcV)frTrim();if(!S.kaV)kidAgeMig();if(S.simGh==null||day%2===0)frForm(S.simGh!=null)}catch(e){}}}
+try{frSeed();frTrim();kidAgeMig()}catch(e){}
 
 // Gemeinsam unterwegs: Spaziergänge unter Freunden, Kinder besuchen Freunde zum Spielen
 let FRP={k:''};
@@ -100,29 +121,3 @@ function herdSpots(b){const k=b.id+':'+netVer+':'+S.b.length+':'+SEA;const c=HSP
 function herdDay(b,day){if(SEA===0||!herdAn(b).length||!b.ent||!built(b)||b.dec)return null;if(hsh(b.id*7,day)>=.4||badWx(day*24+11))return null;const sp=herdSpots(b);if(sp.length<2)return null;
  const night=(b.dogs||[]).length>=2&&(SEA===1||SEA===2)&&hsh(b.id*11,day)<.45&&!badWx(day*24+22);return{sp,night,ns:sp[(hsh(b.id,day+3)*sp.length)|0]}}
 const pastSpot=b=>{const ps=pastures(b);const k=ps[0];return k?[k.x+1.5,k.y+1]:[b.ent[0]+.5,b.ent[1]+.5]};
-// Wo ist die Herde gerade? mode: out (mit Schäfer unterwegs), settle (zum Nachtplatz), night (allein mit den Hunden), fetch (Schäfer holt sie), ret (zurück zur Koppel)
-function herdNow(b,g){const h=g%24,day=Math.floor(g/24);const y=herdDay(b,day-1),d=herdDay(b,day);
- if(y&&y.night&&h<7.4)return{mode:'night',at:y.ns,D:y};if(y&&y.night&&h<8.3)return{mode:'fetchw',at:y.ns,D:y};if(y&&y.night&&h<9.2)return{mode:'ret',D:y};
- if(!d)return null;if(h>=9.3&&h<15.5)return{mode:'out',D:d};if(h>=15.5&&h<16.4)return d.night?{mode:'settle',at:d.ns,D:d}:{mode:'ret',D:d};if(d.night&&h>=16.4)return{mode:'night',at:d.ns,D:d};return null}
-{const o=targetOf;targetOf=function(p,g){const r=o(p,g);if(p.kid||p.job==null)return r;const b=byId(p.job);if(!b||b.type!=='schaefer'||shepOf(b)!==p)return r;const k=r&&typeof r.key==='string'?r.key:'';
- if(!/^(w\d|h\d|m\d|y\d|v\d)/.test(k)&&k!=='')return r;const H=herdNow(b,g);if(!H)return r;
- if(H.mode==='out')return{key:'hw'+b.id,tile:b.ent,roam:H.D.sp};if(H.mode==='settle'||H.mode==='fetchw')return{key:'hn'+b.id,tile:b.ent,roam:[H.at]};if(H.mode==='ret')return{key:'hr'+b.id,tile:b.ent,roam:[pastSpot(b)]};return r}}
-const HRV=new Map();let HRVT=0;
-function inHerd(b,k){const v=HRV.get(b.id);return!!(v&&v.on&&v.ks.has(k))}
-function herdUpd(t){const dt=clamp(t-HRVT,0,.25);HRVT=t;const g=gNow();for(const b of S.b){if(b.type!=='schaefer')continue;let v=HRV.get(b.id);if(!v){v={on:false,ks:new Set(),sh:[],dg:[],ax:0,ay:0};HRV.set(b.id,v)}
-  const H=herdNow(b,g),an=herdAn(b),sp=shepOf(b),a=sp&&A.get(sp.id);let anc=null,lead=false;
-  if(H){if(H.mode==='night'||H.mode==='fetchw'&&!(a&&!a.hide&&a.key==='hn'+b.id&&Math.hypot(a.x-H.at[0],a.y-H.at[1])<1.5))anc=H.at;
-   else if(a&&!a.hide&&/^h[wnr]/.test(a.key||'')&&a.key.slice(2)===String(b.id)){anc=[a.x,a.y];lead=true;if(H.mode==='ret'&&!a.path.length&&!a.rp&&Math.hypot(a.x-pastSpot(b)[0],a.y-pastSpot(b)[1])<1.2)anc=null}
-   else if(H.mode==='fetchw')anc=H.at}
-  if(!anc||!an.length){v.on=false;v.ks=new Set();v.sh=[];continue}
-  if(!v.on){v.on=true;v.sh=an.map((x,i)=>({x:anc[0]+(hsh(i,b.id)-.5)*1.5,y:anc[1]+(hsh(b.id,i)-.5)*1.5,f:1,mv:false}))}
-  v.ks=new Set(an.map(x=>x[1]));while(v.sh.length<an.length)v.sh.push({x:anc[0],y:anc[1],f:1,mv:false});v.sh.length=an.length;v.ax=anc[0];v.ay=anc[1];v.lead=lead;v.night=H.mode==='night';
-  const sl=v.night||H.mode==='fetchw';v.sh.forEach((s,i)=>{const ang=hsh(i,b.id*3)*6.283+(sl?t*.02:0),rr=.55+hsh(b.id,i*5)*(sl?1.1:1.3),gx=anc[0]+Math.cos(ang)*rr-(lead?.6:0),gy=anc[1]+Math.sin(ang)*rr*.8-(lead?.4:0);
-   const dx=gx-s.x,dy=gy-s.y,d=Math.hypot(dx,dy);if(d>9){s.x=gx;s.y=gy;s.mv=false;return}if(d>.15){const st=Math.min(d,(lead?1.3:.35)*dt*(1+d*.3));s.x+=dx/d*st;s.y+=dy/d*st;s.mv=true;const sx=(dx-dy)*MIRV;if(Math.abs(sx)>.02)s.f=sx>0?1:-1}else s.mv=false})}}
-// Hunde: draußen bei der Herde, sonst tagsüber am Hof
-function dogPos(b,x,i,t,v){const g=gNow(),h=g%24;if(v&&v.on){const ang=t*(v.night?.12:.6)*(i%2?1:-1)+i*2.1,rr=v.night?1.9+.3*Math.sin(t*.3+i):1.7+.5*Math.sin(t*.7+i);return{x:v.ax+Math.cos(ang)*rr,y:v.ay+Math.sin(ang)*rr*.8,mv:!v.night||Math.sin(t*.2+i)>.6,f:Math.sin(ang)>0?1:-1}}
- if(h<6.5||h>=20||!b.ent)return null;const w=wanderPos(x.id*13,t*.7,-1.4,1.4,-1.2,1.2),c=pastSpot(b);return{x:c[0]+w[0]*.9,y:c[1]+w[1]*.7,mv:w[3],f:w[2]}}
-{const o=plusObs;plusObs=function(ob,t,L,n,vis){o(ob,t,L,n,vis);herdUpd(t);for(const b of S.b){if(b.type!=='schaefer')continue;const v=HRV.get(b.id),an=herdAn(b);
-  if(v&&v.on)v.sh.forEach((s,i)=>{if(!vis(s.x,s.y,20))return;const c=W2(s.x,s.y),A0=an[i];if(!A0)return;ob.push([s.x+s.y-.5,()=>animal(ctx,A0[0].t,c[0],c[1],.75,v.night?0:t,i+b.id,s.f*MIRV,s.mv)])});
-  (b.dogs||[]).forEach((x,i)=>{const q=dogPos(b,x,i,t,v);if(!q||!vis(q.x,q.y,20))return;const c=W2(q.x,q.y);ob.push([q.x+q.y-.5,()=>drawDog(ctx,c[0],c[1],q.f*MIRV,q.mv,t,x.col)])})}}}
-{const o=prodInfo;prodInfo=function(b,dow,st){const r=o(b,dow,st);if(b.type!=='schaefer'||!r.m)return r;const n=(b.dogs||[]).length;if(n){r.m*=1+.05*n;r.f.push(`${n} ${n===1?'Hütehund':'Hütehunde'}: +${5*n} %`)}return r}}
