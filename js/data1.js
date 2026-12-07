@@ -1,4 +1,4 @@
-const FWVER='5.67 · 7. Dezember';
+const FWVER='5.71 · 7. Dezember';
 // ---------- Konstanten & Kataloge (um 1900) ----------
 const N=56,HW=32,HH=16; // N = Startgröße der Karte
 const DAYMS=86400000,GHMS=DAYMS/336; // 1 echter Tag = 2 Spielwochen
@@ -23,7 +23,7 @@ const BT={
  holzf:{n:'Holzfällerhütte',kind:'work',w:2,h:2,job:['Holzfäller','Holzfällerin'],slots:2,min:1,rate:2.16,cost:60,u:0,need:'forest',out:'chop',d:'Fällt Bäume im Wald ringsum. Braucht viel Wald in der Nähe.'},
  fischer:{n:'Fischerhütte',kind:'work',w:2,h:2,job:['Fischer','Fischerin'],slots:2,min:1,rate:2.16,cost:80,u:3,need:'water',out:'fish',d:'Fischt am Fluss oder Weiher. Im Winter hacken die Fischer morgens erst ein Loch ins Eis, über Nacht friert es wieder zu. Muss am Wasser stehen.'},
  imker:{n:'Imkerei',kind:'work',w:2,h:2,job:['Imker','Imkerin'],slots:1,min:1,rate:2.16,cost:70,u:5,d:'Bienenkörbe unter Stroh. Honig und Wachs.'},
- muehle:{n:'Wassermühle',qual:1,kind:'work',w:2,h:2,job:['Müller','Müllerin'],slots:2,min:1,rate:2.36,cost:170,u:8,need:'water',d:'Das Mühlrad mahlt Korn. Muss am Wasser stehen.'},
+ muehle:{n:'Wassermühle',qual:1,kind:'work',w:2,h:2,job:['Müller','Müllerin'],slots:2,min:1,rate:2.36,cost:170,u:8,need:'flow',d:'Das Mühlrad mahlt Korn. Muss am Fluss oder an einem Flussarm stehen, am Bach geht es mit 15 % weniger Leistung.'},
  baecker:{req:['muehle'],n:'Bäckerei',kind:'work',w:2,h:2,job:['Bäcker','Bäckerin'],slots:2,min:1,rate:2.56,cost:140,u:15,syn:'muehle',d:'Brot und Brezeln. Mit einer Mühle im Dorf läuft es besser.'},
  koehler:{req:['holzf'],n:'Köhlerei',kind:'work',w:2,h:2,job:['Köhler','Köhlerin'],slots:2,min:1,rate:2.28,cost:100,u:10,need:'forest',out:'chop',d:'Holzkohle aus dem rauchenden Meiler. Braucht Wald.'},
  schaefer:{n:'Schäferei',kind:'work',w:3,h:2,job:['Schäfer','Schäferin'],slots:2,min:1,rate:2.16,cost:130,u:12,out:'fork',d:'Schafe im Pferch, Wolle für das Dorf.'},
@@ -47,7 +47,7 @@ const BT={
  bootsbauer:{req:['steg','saege'],n:'Bootsbauer',kind:'work',w:3,h:2,job:['Bootsbauer','Bootsbauerin'],slots:3,min:1,rate:2.56,cost:240,u:35,need:'coast',d:'Baut Ruderboote für Fischerei und Bootsverleih, ab 120 Einwohnern auch Kutter. Ein Teil jedes Bootspreises kommt in seine Kasse.'},
  leuchtturm:{req:['fischerei'],n:'Leuchtturm',kind:'deco',w:1,h:1,cost:300,u:150,need:'coast',d:'Weist nachts den Booten den Weg. Das ganze Dorf ist stolz darauf (etwas mehr Laune).'},
  feuerwehr:{req:['schmiede'],n:'Feuerwehrhaus',kind:'work',w:2,h:2,job:['Feuerwehrmann','Feuerwehrfrau'],slots:0,min:0,rate:0,cost:240,u:30,d:'Freiwillige Feuerwehr. Wer mitmacht, übt zweimal die Woche nach Feierabend und rückt bei einem Brand aus. Manchmal löschen sie das Feuer, bevor etwas passiert, sonst bleibt deutlich weniger Schaden.'},
- flusshafen:{req:['saege','kraemer'],n:'Flusshafen',kind:'work',w:3,h:2,job:['Flussschiffer','Flussschifferin'],slots:3,min:1,rate:0,cost:280,u:30,need:'river',d:'Schiffer fahren Waren den Fluss hinunter zum Meer und verkaufen sie dort. Das hebt die Einnahmen der Gewerbe bis 10 Felder im Umkreis, um bis zu 20 %. Jeder Schiffer braucht ein Boot. Im Winter ist der Fluss zugefroren.'},
+ flusshafen:{req:['saege','kraemer'],n:'Flusshafen',kind:'work',w:3,h:2,job:['Flussschiffer','Flussschifferin'],slots:3,min:1,rate:0,cost:280,u:30,need:'river',d:'Muss am Fluss oder an einem Flussarm stehen. Schiffer fahren Waren den Fluss hinunter zum Meer und verkaufen sie dort. Das hebt die Einnahmen der Gewerbe bis 10 Felder im Umkreis, um bis zu 20 %. Jeder Schiffer braucht ein Boot. Im Winter ist der Fluss zugefroren.'},
  bootsverleih:{req:['steg','bootsbauer'],n:'Bootsverleih',kind:'meet',job:['Bootsverleiher','Bootsverleiherin'],slots:1,staff:1,rate:.2,w:2,h:2,cost:150,u:45,f:.25,c:.06,sea:[0,1,1.4,.8],need:'coast',d:'Ruderboote für Ausflüge aufs Meer und den Fluss hinauf. Braucht eigene Boote und Liegeplätze am Steg.'},
  hafenschenke:{req:['fischerei'],n:'Hafenschenke',kind:'meet',job:['Schankwirt','Schankwirtin'],slots:2,staff:1,rate:.5,w:2,h:2,cost:180,u:50,f:.3,c:.05,sea:[1.1,1,1.3,1],need:'coast',d:'Fischer, Seemannsgarn und ein Krug Bier mit Blick aufs Meer.'},
  arzt:{req:['schule'],n:'Arztpraxis',kind:'work',w:2,h:2,job:['Arzt','Ärztin'],slots:1,min:1,rate:2.84,cost:260,u:45,qual:2,d:'Kranke werden schneller gesund, Geburten sind sicherer. Nur mit ausgebildetem Arzt.'},
@@ -61,7 +61,7 @@ const BT={
  rennbahn:{n:'Pferderennbahn',kind:'meet',job:['Stallmeister','Stallmeisterin'],slots:1,staff:1,need:'pferd',ground:'reit',w:4,h:3,cost:280,u:100,f:.2,c:.04,sea:[.5,1,1.2,1],d:'Ovale Sandbahn mit Holzzaun. Hier trainieren Reiter für das Pferderennen. Braucht ein Pferd im Dorf.'},
  jaeger:{n:'Jägerei',kind:'work',w:2,h:2,job:['Jäger','Jägerin'],slots:2,min:1,rate:2.16,cost:110,u:12,need:'forest',out:'chat',d:'Jagt Rehe und Wildschweine im Wald. Mit Hochsitzen in der Nähe wird die Jagd ergiebiger.'},
  kirche:{req:['dorfplatz'],n:'Dorfkirche',kind:'meet',job:['Pfarrer','Pfarrerin'],slots:1,staff:1,w:3,h:3,cost:700,u:180,f:.25,c:.16,d:'Glockengeläut, Hochzeiten und Gemeinschaft.'},
- papiermuehle:{req:['saege'],n:'Papiermühle',kind:'work',w:2,h:2,job:['Papiermacher','Papiermacherin'],slots:2,min:1,rate:2.88,cost:220,u:60,need:'water',d:'Schöpft Papier aus Holzbrei. Muss am Wasser stehen.'},
+ papiermuehle:{req:['saege'],n:'Papiermühle',kind:'work',w:2,h:2,job:['Papiermacher','Papiermacherin'],slots:2,min:1,rate:2.88,cost:220,u:60,need:'flow',d:'Schöpft Papier aus Holzbrei, das Wasserrad treibt die Stampfen. Muss am Fluss oder an einem Flussarm stehen, am Bach geht es mit 15 % weniger Leistung.'},
  zeitung:{req:['kraemer','schule'],n:'Dorfzeitung',kind:'work',w:2,h:2,job:['Redakteur','Redakteurin'],slots:2,min:1,rate:3.22,cost:260,u:130,d:'Druckerpresse und Redaktion. Berichtet über Feste, Wettkämpfe, Neubauten und Klatsch im Dorf.'},
  hackplatz:{req:['holzf'],n:'Hackplatz',kind:'meet',job:['Platzwart','Platzwartin'],slots:1,staff:1,ground:'holz',w:3,h:2,cost:150,u:20,f:.12,c:.02,d:'Hackklötze und Holzstapel. Hier üben die Leute für den Holzhack-Wettkampf.'},
  rodelhang:{n:'Rodelhang',kind:'meet',job:['Hangwart','Hangwartin'],slots:1,staff:1,ground:'lauf',w:3,h:3,cost:170,u:40,f:.15,c:.03,d:'Ein kleiner Hang mit Schlitten. Hier üben die Leute für das Schlittenrennen. Ohne Schnee wird mit Holzwagen den Hang hinunter geübt.'},

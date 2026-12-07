@@ -1,3 +1,34 @@
+function daily(day){unlockCheck();const dow=day%7,W=Math.floor(day/7),st=careStay2(dow),ar=arztOn(),gh=day*24+24;
+ const MB=meetBonus()+.05*spzSum('dorf'),HDB={};for(const b of S.b)if(b.hd&&b.hd.length)HDB[b.id]=Math.min(.15,.04*HDECO.filter(x=>x.s===SEA&&b.hd.includes(x.id)).length);
+ for(const p of S.p){if(p.kid){p.sat+=(75-p.sat)*.2;continue}
+  const dlt=satDelta(p,dow,st,MB,HDB);if(p.fb)p.fb=Math.max(0,p.fb-1/28);
+  p.sat=clamp(p.sat+dlt,0,100)}
+ // Krankheit
+ for(const p of[...S.p]){const a=ageOf(p);
+  if(p.sick){if(gh>=p.sick.until){const pd=S.pan&&S.pan.until>W;let dr=p.sick.sev>=3?(ar?.002:.03):p.sick.sev===2?(ar?.0003:.004):0;if(a>70||a<2)dr*=2;
+    if(pd&&S.pan.dead>=S.pan.cap)dr=0;if(rnd()<dr){if(pd)S.pan.dead++;mournDeath(p);removePerson(p,`${pName(p)} ist nach schwerer Krankheit verstorben.`);continue}
+    p.sick=null;p.imm=W+6;news(`${p.first} ist wieder gesund.`)}else if(p.sick.until-gh>24*21)p.sick.until=gh+24*7;continue}
+  if(p.imm&&W<p.imm)continue;
+  const kh=byId(p.home);let ch=.0025*(SEA===0?2:SEA===3?1.3:1)*(a>65?2:1)*(ar?.6:1)*[1,.85,.7][(kh&&kh.klo)||0];if(rnd()<ch){const sev=rnd()<.7?1:rnd()<.8?2:3;p.sick={sev,until:gh+sickDays(p,sev)*24};news(`${p.first} ist ${['','leicht','ernsthaft','schwer'][sev]} erkrankt.`)}}
+ if(!(S.pan&&S.pan.until>W)&&W>(S.week0+20)&&W>(S.lastPan||-99)+20&&rnd()<.00015){S.lastPan=W;S.pan={until:W+4,dead:0,cap:Math.floor(pop()/3)};news('Eine Grippewelle zieht durchs Land.');toast('Eine Grippewelle zieht durchs Land! Ein Arzt hilft sehr.');
+  for(const p of S.p)if(!p.sick&&!(p.imm&&W<p.imm)&&rnd()<.4){const sev=rnd()<.6?1:2+(rnd()<.3);p.sick={sev,until:gh+sickDays(p,sev)*24*1.5}}}
+ // Betriebe & Treffpunkte
+ for(const b of S.b){const d=DB(b);if(!built(b))continue;
+  if(d.kind==='work'){if(d.need==='forest')b.res=forestAt(b.x+d.w/2,b.y+d.h/2);
+   if(!b.dec){if(workers(b).length<d.min){b.under=(b.under||0)+1;if(b.under>=DECAY[0]){b.dec=1;b.closed=0;news(LANG==='en'?`${tr(d.n)}: no staff for four weeks. It has closed and is starting to decay. Demolish or reopen?`:`${d.n} steht seit vier Wochen ohne Leute da und hat geschlossen. Es beginnt zu verfallen: abreißen oder wieder eröffnen?`);if(S.simGh==null)toast(`${d.n} hat geschlossen und verfällt.`)}}else b.under=0}
+   else decayStep(b,d)}
+  if(d.kind==='house'&&b.moved){const empty=!dwellers(b).length&&!(b.ord&&Object.keys(b.ord).length);
+   if(!b.dec){if(empty){b.under=(b.under||0)+1;if(b.under>=DECAY[0]){b.dec=1;b.closed=0;news(`${d.n} steht seit vier Wochen leer und beginnt zu verfallen: abreißen oder renovieren?`);if(S.simGh==null)toast(`${d.n} steht leer und verfällt.`)}}else b.under=0}
+   else if(empty)decayStep(b,d);else{b.dec=0;b.under=0;b.closed=0}}
+  if(d.kind==='meet'){const sw=d.ground?1:typeof meetW==='function'?meetW(b):(d.sea||[1,1,1,1])[SEA],f=Math.min(.6,d.f*sw);for(let k=0;k<2;k++)tryFriend(f,WHERE[b.type]);
+   if(rnd()<d.c*3*sw){const sg=adults().filter(p=>!p.partner&&ageOf(p)<60&&ageOf(p)>=18),a=pick(sg);if(a){const fr=sg.filter(q=>q!==a&&a.friends.includes(q.id)&&!kin(a,q)&&agesOK(a,q));if(fr.length){const b2=pick(fr);a.partner=b2.id;b2.partner=a.id;
+    news(b.type==='kirche'?`Hochzeit! ${a.first} und ${b2.first} haben geheiratet.`:`${a.first} und ${b2.first} sind jetzt ein Paar.`);if(b.type==='kirche')press('Hochzeit in der Dorfkirche',`${pName(a)} und ${pName(b2)} haben sich das Jawort gegeben. Das ganze Dorf gratuliert.`);
+    coupleMove(a,b2)}}}}}
+ // Zuzug
+ const avg=S.p.reduce((s,p)=>s+p.sat,0)/Math.max(1,S.p.length);
+ zuzug(avg);
+ govTrim();trainDay();affairs();fights();tempDay();rentDay();orderTick(curW());calDay(day+1);dinnerDay(day+1);if(typeof fireDay==='function')fireDay(day+1);
+ if(dow===6)weekly(W+1)}
 function weekly(W){const ar=arztOn();{const th=taxFree();if(S.pts>th){const tx=Math.round((S.pts-th)*.12);S.pts-=tx;S.book=S.book||{};S.book.tax=tx;S.taxSum=(S.taxSum||0)+tx}else if(S.book)S.book.tax=0}
  for(const b of S.b){if(!b.animals||!b.animals.length)continue;for(const a of[...b.animals])if(W>=a.die){b.animals=b.animals.filter(x=>x!==a);const yr=Math.round((W-a.born)/52);
   news(`${ANIM[a.t].n}${a.n?' '+a.n:''} vom ${DB(b).n} ist mit ${yr} Jahren gestorben.${a.e?` Sie hat ${Math.round(a.e)} Punkte eingebracht.`:''}`)}}
@@ -99,23 +130,3 @@ function targetOf(p,g){const h=g%24,day=Math.floor(g/24),dow=day%7,sl=hsh(p.id,3
  const blk=Math.floor(h/1.5);if(!bad&&hsh(p.id,day*20+blk)<.5&&ROADS.length){if(pz&&hsh(p.id,blk+day)<.6)return{key:'st'+blk,tile:plazaSpot(pz,blk,p.id),anim:'chat'};
   const r=ROADS[(hsh(p.id*3,blk+day)*ROADS.length)|0];return{key:'st'+blk,tile:[tX(r),tY(r)],anim:'chat'}}
  return homeT}
-function updAgents(dt,g){for(const p of S.p){let a=A.get(p.id);const tg=targetOf(p,g);
- if(!a){const ar=p.arr&&ROADS.length;delete p.arr;const st=ar?[tX(ROADS[0]),tY(ROADS[0])]:tg.tile;a={x:st[0]+.5,y:st[1]+.5,tx:st[0],ty:st[1],path:[],key:ar?'':tg.key,hide:ar?false:!!tg.hide,anim:ar?null:tg.anim||null,skate:ar?null:tg.skate||null,ph:rnd()*6,o:(hsh(p.id,9)-.5)*.45,mv:false,goal:ar?null:tg,rt:rnd()*3};A.set(p.id,a)}
- if(tg.key!==a.key||a.nv!==netVer&&a.path.length){a.key=tg.key;a.nv=netVer;{const cx=Math.floor(a.x),cy=Math.floor(a.y);if(inMap(cx,cy)&&!walkable(ix(cx,cy))&&a.goal&&a.goal.roam){const pre=roamPath([cx,cy],null);if(pre&&pre.length){const r0=pre[pre.length-1];a.path=[...pre,...bfs(r0,tg.tile)];a.tx=cx;a.ty=cy}else a.path=bfs([a.tx,a.ty],tg.tile)}else a.path=bfs([a.tx,a.ty],tg.tile)}a.goal=tg;a.hide=false;a.anim=null;a.skate=null;a.rp=null;a.rt=0}
- else if(tg.hide&&!a.hide&&a.goal&&!a.goal.hide&&!a.path.length){a.goal=tg;a.rp=null;a.anim=null;a.skate=null;a.path=bfs([a.tx,a.ty],tg.tile);if(!a.path.length)a.hide=true}
- else if(!tg.hide&&a.hide&&a.goal&&a.goal.hide&&!a.path.length){a.goal=tg;a.hide=false;a.anim=tg.anim||null;a.rt=rnd()*2}
- else if(a.goal&&tg.roam)a.goal.roam=tg.roam;
- a.mv=false;{const nw=a.path.length?a.path[0]:a.rp&&a.rp[0];if(nw){const cx=Math.floor(a.x),cy=Math.floor(a.y),nx=Math.floor(nw[0]),ny=Math.floor(nw[1]);if((cx!==nx||cy!==ny)&&Math.hypot(nw[0]-a.x,nw[1]-a.y)<1.3&&typeof gateTouch==='function')gateTouch(cx,cy,nx,ny)}}
- if(a.path.length){const w=a.path[0],gx=w[0]+.5+a.o*.6,gy=w[1]+.5-a.o*.6,dx=gx-a.x,dy=gy-a.y,d=Math.hypot(dx,dy),st=1.6*dt*(S.rs>.05&&typeof snowSpd==='function'?snowSpd(a):1);a.mv=true;a.ph+=dt*11;
-  if(d<=st||d>6){a.x=gx;a.y=gy;a.tx=w[0];a.ty=w[1];a.path.shift();if(!a.path.length&&a.goal){a.hide=!!a.goal.hide;a.anim=a.goal.anim||null;a.skate=a.goal.skate||null;a.rt=1+rnd()*4}}else{a.x+=dx/d*st;a.y+=dy/d*st}}
- else if(a.goal&&a.goal.roam&&a.goal.roam.length&&!a.hide&&!a.skate){if(!a.rp){a.rt=(a.rt||0)-dt;if(a.rt<=0){const r0=a.goal.roam[(rnd()*a.goal.roam.length)|0],tt=[Math.floor(r0[0]),Math.floor(r0[1])],pp=roamPath([Math.floor(a.x),Math.floor(a.y)],tt);
-   if(pp){a.rp=pp.map(q=>[q[0]+.5+(rnd()-.5)*.3,q[1]+.5+(rnd()-.5)*.3]);a.rp.push([r0[0]+(rnd()-.5)*.4,r0[1]+(rnd()-.5)*.4]);a.anim=a.goal.anim==='skate'?'skate':null}else a.rt=3}}
-  else{const w=a.rp[0],dx=w[0]-a.x,dy=w[1]-a.y,d=Math.hypot(dx,dy),st=1.1*dt;if(d<=st||d>3){a.x=w[0];a.y=w[1];a.tx=Math.floor(w[0]);a.ty=Math.floor(w[1]);a.rp.shift();if(!a.rp.length){a.rp=null;a.anim=a.goal.anim||null;a.rt=5+rnd()*12}}else{a.mv=true;a.ph+=dt*10;a.x+=dx/d*st;a.y+=dy/d*st}}}}
- for(const id of A.keys())if(!S.p.some(p=>p.id===id))A.delete(id)}
-const TRAF=[];
-function updTraffic(dt){let n2=0,n3=0;for(const i of ROADS){if(ROAD[i]>=2)n2++;if(ROAD[i]>=3)n3++}
- const want=[...Array(Math.min(4,n2/10|0)).fill(2),...Array(Math.min(2,n3/12|0)).fill(3)];while(TRAF.length>want.length)TRAF.pop();
- for(let k=0;k<want.length;k++){if(!TRAF[k]||TRAF[k].lv!==want[k]||TRAF[k].nv!==netVer&&!(ROAD[TRAF[k].t]>=want[k])){const c=ROADS.filter(i=>ROAD[i]>=want[k]);if(!c.length)continue;const s=pick(c);TRAF[k]={lv:want[k],x:tX(s)+.5,y:tY(s)+.5,t:s,prev:-1,c:pick(COATS),nv:netVer}}
-  const v=TRAF[k],tx=tX(v.t)+.5,ty=tY(v.t)+.5,dx=tx-v.x,dy=ty-v.y,d=Math.hypot(dx,dy),st=(v.lv===3?1.3:1.1)*dt;
-  if(d<=st||d>3){v.x=tx;v.y=ty;const x=tX(v.t),y=tY(v.t),opts=NB.map(([a,b])=>[x+a,y+b]).filter(([a,b])=>inMap(a,b)&&ROAD[ix(a,b)]>=v.lv).map(([a,b])=>ix(a,b));
-   const o2=opts.filter(i=>i!==v.prev);v.prev=v.t;v.t=o2.length?pick(o2):opts.length?opts[0]:v.t}else{v.x+=dx/d*st;v.y+=dy/d*st;v.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?1:3)}}}

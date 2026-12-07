@@ -993,4 +993,9 @@ Am Kartenrand führt ein Wegweiser zurück|A signpost at the map edge leads back
 Am Kartenrand stehen Wegweiser zu den Nachbardörfern. Antippen bringt dich hinüber|Signposts at the map edge lead to the neighbouring villages. Tap one to travel there
 Apotheke|Pharmacy
 Apothekerin|Pharmacist
-Apotheker|Pharmacist`;
+Apotheker|Pharmacist
+Arbeitstage pro Woche. Antippen schaltet einen Tag um|workdays per week. Tap to toggle a day
+Arbeitstage, die|workdays that
+Arbeitstage verträgt jede und jeder. Dazu kommen bis zu +1 durch ein gutes Leben|workdays are fine for everyone. Plus up to +1 from a good life
+und bis zu +1 durch Feste|and up to +1 from festivals
+Arbeitstage|workdays`;

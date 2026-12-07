@@ -13,7 +13,7 @@ const s2w=(sx,sy)=>[(sx-W/2)/zoom+cam.x,(sy-H/2)/zoom+cam.y];
 const w2s=(wx,wy)=>[(wx-cam.x)*zoom+W/2,(wy-cam.y)*zoom+H/2];
 const w2t=(wx,wy)=>{wx*=MIRV;return[Math.floor((wx/HW+wy/HH)/2),Math.floor((wy/HH-wx/HW)/2)]};
 function weather(g){const nk=Math.floor((g-12)/24),blk=Math.floor(g/3);const sn=hsh(blk,5)<.3?1:0,sn2=hsh(blk+1,5)<.3?1:0,fr=(g/3)%1,pr=sn*(1-sm(.8,1,fr))+sn2*sm(.8,1,fr),sea=seasonOf(weekAbs(g));
- const st=SNOWV>.5&&sn&&hsh(blk,9)<.08?pr:0;return{aur:hsh(nk,77)<[.25,.08,0,.14][sea]?(.65+.35*hsh(nk,78))*aurEnv(nk,g)*(1-.7*(SNOWV>.5?pr:0)):0,snow:SNOWV>.5?pr:0,storm:st,rain:SNOWV<=.5&&sea!==2?pr*(hsh(blk,13)<.3?1:.8):sea===2?pr*(hsh(blk,13)<.25?.95:.3):0}}
+ const st=SNOWV>.5&&sn&&hsh(blk,9)<.08?pr:0;return{aur:hsh(nk,77)<[.42,.12,0,.22][sea]?(.65+.35*hsh(nk,78))*aurEnv(nk,g)*(1-.45*(SNOWV>.5?pr:0)):0,snow:SNOWV>.5?pr:0,storm:st,rain:SNOWV<=.5&&sea!==2?pr*(hsh(blk,13)<.3?1:.8):sea===2?pr*(hsh(blk,13)<.25?.95:.3):0}}
 function occupied(b){for(const p of S.p){const a=A.get(p.id);if(a&&a.hide&&!a.path.length&&(a.key==='h'+b.id||a.key==='w'+b.id||a.key==='m'+b.id||a.key==='s'&&b.type==='schule'))return true}return false}
 function litOf(b,h,n){const k=DB(b).kind;if(n<.02||b.dec)return 0;if(k==='deco'||k==='meet'&&(DB(b).plaza||b.type==='eislauf'))return n;
  if((b.type==='tanzsaal'||b.type==='gasthaus'||b.type==='kirche'||b.type==='biergarten'&&SEA!==0)&&h>16&&h<23)return n;if(k==='work'&&workers(b).length&&h>=7&&h<17.5)return n;return occupied(b)?n:0}

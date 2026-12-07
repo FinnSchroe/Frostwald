@@ -74,21 +74,21 @@ function pavPaint(root){for(const cv of(root||document).querySelectorAll('canvas
 
 // ---------- Eisloch: Im Winter hacken Fischer am Fluss oder Weiher morgens erst ein Loch ins Eis. Über Nacht friert es wieder zu. ----------
 const ICEW=i=>TT[i]===1||TT[i]===3,IHC=new Map();
-// Höchstens zwei Fischer teilen sich ein Eisloch; bei mehr Leuten werden mehrere Löcher gehackt, möglichst weit auseinander.
+// Jeder Fischer hackt sein eigenes Eisloch (möglichst weit auseinander) und hält die Angelschnur genau hinein.
 function iceHoles(b,g){if(SEA!==0||!b||b.type!=='fischer'||!built(b))return[];const day=Math.floor(g/24),k=day+':'+netVer+':'+S.p.length,c0=IHC.get(b.id);if(c0&&c0.k===k)return c0.v;let v=[];
  const c=[];for(const s of workSpots(b)){const X=Math.floor(s[0]),Y=Math.floor(s[1]);for(const[a,d]of NB){const x=X+a,y=Y+d;if(inMap(x,y)&&ICEW(ix(x,y)))c.push({spot:[X+.5+a*.28,Y+.5+d*.28],hole:[x+.5-a*.18,y+.5-d*.18]})}}
  const dow=day%7,ws=workers(b).filter(p=>worksOn(p,dow,CARE)).sort((a,q)=>a.id-q.id);
  // Eislöcher anderer Fischerhütten am selben Ufer nicht mitbenutzen (mindestens anderthalb Felder Abstand)
  {const tk=S.b.filter(x=>x.type==='fischer'&&x.id<b.id&&built(x)).flatMap(x=>iceHoles(x,g)).map(o=>o.hole),far=o=>tk.every(q=>Math.hypot(q[0]-o.hole[0],q[1]-o.hole[1])>=1.6),cf=c.filter(far);if(cf.length)c.splice(0,c.length,...cf)}
- if(c.length&&ws.length){const n=Math.min(c.length,Math.ceil(ws.length/2)),first=c[(hsh(b.id,day)*c.length)|0];v=[first];
+ if(c.length&&ws.length){const n=Math.min(c.length,ws.length),first=c[(hsh(b.id,day)*c.length)|0];v=[first];
   while(v.length<n){let best=null,bd=-1;for(const o of c){if(v.includes(o))continue;const d=Math.min(...v.map(q=>Math.hypot(q.hole[0]-o.hole[0],q.hole[1]-o.hole[1])));if(d>bd){bd=d;best=o}}if(!best)break;v.push(best)}
-  v=v.map((o,i)=>{const mine=ws.filter((p,j)=>Math.floor(j/2)===i);const h0=Math.min(...mine.map(p=>jobHrs(p)[0]));return Object.assign({},o,{h0:h0+.35,h1:h0+1.15,ids:mine.map(p=>p.id)})});
+  v=v.map((o,i)=>{const mine=ws.filter((p,j)=>j===i);const h0=Math.min(...mine.map(p=>jobHrs(p)[0]));return Object.assign({},o,{h0:h0+.35,h1:h0+1.15,ids:mine.map(p=>p.id)})});
   // Wer übrig bleibt (mehr als zwei je Loch, weil das Ufer zu kurz ist), geht zum Loch mit den wenigsten Leuten
   for(const p of ws)if(!v.some(o=>o.ids.includes(p.id))){const o=v.slice().sort((a,q)=>a.ids.length-q.ids.length)[0];o.ids.push(p.id)}}
  IHC.set(b.id,{k,v});return v}
 function iceHole(b,g,p){const v=iceHoles(b,g);if(!v.length)return null;return p&&v.find(o=>o.ids.includes(p.id))||v[0]}
-{const o=targetOf;targetOf=function(p,g){const t=o.apply(this,arguments);try{if(t&&t.anim==='fish'&&(!t.roam||!t.roam.length))return Object.assign({},t,{hide:true,anim:null,roam:null});if(t&&t.anim==='fish'&&SEA===0&&typeof t.key==='string'&&/^w\d+$/.test(t.key)){const H=iceHole(byId(+t.key.slice(1)),g,p);if(H){const k2=H.ids.indexOf(p.id),dx=H.hole[0]-H.spot[0],dy=H.hole[1]-H.spot[1],sp=k2>0?[H.spot[0]+dy*.8*(k2%2?1:-1),H.spot[1]-dx*.8*(k2%2?1:-1)]:H.spot,r=[sp];
-  return(g%24)<H.h1?Object.assign({},t,{key:t.key+'c',anim:'chop',roam:r}):Object.assign({},t,{roam:r})}}}catch(e){}return t}}
+{const o=targetOf;targetOf=function(p,g){const t=o.apply(this,arguments);try{if(t&&t.anim==='fish'&&(!t.roam||!t.roam.length))return Object.assign({},t,{hide:true,anim:null,roam:null});if(t&&t.anim==='fish'&&SEA===0&&typeof t.key==='string'&&/^w\d+$/.test(t.key)){const H=iceHole(byId(+t.key.slice(1)),g,p);if(H){const k2=H.ids.indexOf(p.id),f0=[H.hole[0]-.234,H.hole[1]+.359],okT=q=>{const X=Math.floor(q[0]),Y=Math.floor(q[1]);if(!inMap(X,Y))return false;const i=ix(X,Y);return!TREE[i]&&!OCC[i]&&!ELEV[i]&&TT[i]!==4},sp=k2>0?[f0[0]+.45*k2,f0[1]+.2*k2]:okT(f0)?f0:H.spot,r=[sp];
+  return(g%24)<H.h1?Object.assign({},t,{key:t.key+'c',anim:'chop',roam:r,exact:1}):Object.assign({},t,{roam:r,exact:1})}}}catch(e){}return t}}
 function iceObs(ob,t,vis){if(SEA!==0)return;const g=gNow(),h=g%24;for(const b of S.b){if(b.type!=='fischer')continue;for(const H of iceHoles(b,g)){if(h<H.h0)continue;
  const[x,y]=H.hole;if(vis&&!vis(x,y,40))continue;const pr=clamp((h-H.h0)/(H.h1-H.h0),0,1),fr=h>=21?clamp((h-21)/3,0,1):0,w=W2(x,y);
  ob.push([x+y-1.6,()=>{ctx.save();ctx.translate(w[0],w[1]);

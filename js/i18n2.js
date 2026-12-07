@@ -1,9 +1,4 @@
-const I18N_B=`Arbeitstage pro Woche. Antippen schaltet einen Tag um|workdays per week. Tap to toggle a day
-Arbeitstage, die|workdays that
-Arbeitstage verträgt jede und jeder. Dazu kommen bis zu +1 durch ein gutes Leben|workdays are fine for everyone. Plus up to +1 from a good life
-und bis zu +1 durch Feste|and up to +1 from festivals
-Arbeitstage|workdays
-Arbeitstag|workday
+const I18N_B=`Arbeitstag|workday
 Arbeitsplatz ansehen|View workplace
 Arbeitsstelle|Workplace
 Arztpraxis|Doctor's practice
@@ -991,4 +986,15 @@ Familie sucht ein kleineres Zuhause (Warteliste).|Family is looking for a smalle
 Dafür ist es zu spät.|It is too late for that.
 Es ist schon ein Kind unterwegs.|A baby is already on the way.
 Das letzte Baby ist gerade erst da.|The last baby has only just arrived.
-Zu Hause ist kein Platz für ein Kind.|There is no room at home for a child.`;
+Zu Hause ist kein Platz für ein Kind.|There is no room at home for a child.
+wünschen sich ein Kind. Es kann ein paar Wochen dauern.|wish for a child. It may take a few weeks.
+Kinderwunsch:|Wish for a baby:
+und ihr Partner wünschen sich ein Kind.|and her partner wish for a child.
+Gestern: erarbeitet|Yesterday: earned
+Essen und Alltag der Leute|food and living costs of the people
+Anteil an Dorfkosten|share of village costs
+Rücklage für Rohstoffe|reserve for materials
+ins Lager als Rohstoff|into storage as material
+für den Markt|for the market
+in die Kasse|into the till
+Gegründet von|Founded by`;

@@ -1,15 +1,4 @@
-const I18N_C=`wünschen sich ein Kind. Es kann ein paar Wochen dauern.|wish for a child. It may take a few weeks.
-Kinderwunsch:|Wish for a baby:
-und ihr Partner wünschen sich ein Kind.|and her partner wish for a child.
-Gestern: erarbeitet|Yesterday: earned
-Essen und Alltag der Leute|food and living costs of the people
-Anteil an Dorfkosten|share of village costs
-Rücklage für Rohstoffe|reserve for materials
-ins Lager als Rohstoff|into storage as material
-für den Markt|for the market
-in die Kasse|into the till
-Gegründet von|Founded by
-führt den Betrieb und genießt dafür Ansehen.|family runs the business and gains standing for it.
+const I18N_C=`führt den Betrieb und genießt dafür Ansehen.|family runs the business and gains standing for it.
 Geld im Dorf|Money in the village
 sind gerade frei. Dazu liegen|are available right now. Plus
 Punkte abholbereit in den Kassen der Betriebe.|points waiting to be collected in the businesses' tills.
@@ -992,7 +981,23 @@ Gemauertes Häuschen mit Ziegeldach. Statt in die Grube streut man trockenen Tor
 ist auf dem Torfklosett|is in the peat closet
 geht zum Klohäuschen|goes to the privy hut
 Das Klohäuschen steht jetzt hier.|The privy hut is here now.
-Für ein Klohäuschen wurde ein Baum am Haus gefällt.|A tree next to a house was felled to make room for a privy hut.`;
+Für ein Klohäuschen wurde ein Baum am Haus gefällt.|A tree next to a house was felled to make room for a privy hut.
+Freies Feld neben Wasser oder Bach antippen. Wege brauchen darüber eine Brücke.|Tap a free tile next to water or a stream. Paths need a bridge to cross it.
+Das Klohäuschen steht jetzt hier.|The privy hut is here now.
+am Fluss|by a river
+Muss direkt an einem Fluss oder Flussarm stehen. Am See, Weiher oder Meer dreht sich kein Mühlrad.|Must stand right by a river or a river arm. No mill wheel turns at a lake, pond or the sea.
+Das Mühlrad mahlt Korn. Muss am Fluss oder an einem Flussarm stehen.|The mill wheel grinds grain. Must stand by a river or a river arm.
+Schöpft Papier aus Holzbrei, das Wasserrad treibt die Stampfen. Muss am Fluss oder an einem Flussarm stehen.|Makes paper from wood pulp; the water wheel drives the stampers. Must stand by a river or a river arm.
+am Fluss oder Bach|by a river or stream
+Muss am Fluss oder an einem Flussarm stehen.|Must stand by a river or a river arm.
+Muss direkt an einem Fluss, Flussarm oder Bach stehen. Am See, Weiher oder Meer dreht sich kein Mühlrad.|Must stand right by a river, river arm or stream. No mill wheel turns at a lake, pond or the sea.
+Muss direkt an einem Fluss oder Flussarm stehen, nicht am See, Weiher oder Meer.|Must stand right by a river or river arm, not at a lake, pond or the sea.
+Das Mühlrad mahlt Korn. Muss am Fluss oder an einem Flussarm stehen, am Bach geht es mit 15 % weniger Leistung.|The mill wheel grinds grain. Must stand by a river or river arm; by a stream it works with 15 % less output.
+Schöpft Papier aus Holzbrei, das Wasserrad treibt die Stampfen. Muss am Fluss oder an einem Flussarm stehen, am Bach geht es mit 15 % weniger Leistung.|Makes paper from wood pulp; the water wheel drives the stampers. Must stand by a river or river arm; by a stream it works with 15 % less output.
+Ein Flussarm muss an den Fluss, ans Meer oder an einen Flussarm grenzen, der mit ihnen verbunden ist. Ein See oder Weiher reicht nicht.|A river arm must border the river, the sea or a river arm connected to them. A lake or pond is not enough.
+Dann hinge ein Flussarm nicht mehr am Fluss oder Meer. Erst das Ende zuschütten.|Then a river arm would no longer be connected to the river or sea. Fill in the end first.
+Dann hinge ein Bach an keinem Wasser mehr. Erst das Ende zuschütten.|Then a stream would no longer be connected to any water. Fill in the end first.
+Bach antippen. Ein Flussarm muss über Flussarme am Fluss oder Meer hängen. Dann gehen Mühle und Flusshafen.|Tap a stream. A river arm must connect to the river or sea through river arms. Then the mill and river harbour work there.`;
 const I18N_RAW=I18N_A+"\n"+I18N_B+"\n"+I18N_C;
 const I18N={};for(const ln of I18N_RAW.split('\n')){const i=ln.indexOf('|');if(i>0)I18N[ln.slice(0,i)]=ln.slice(i+1)}
 const I18N_RE=(()=>{const ks=Object.keys(I18N).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return new RegExp('(?<![A-Za-zÄÖÜäöüß])('+ks.join('|')+')(?![A-Za-zÄÖÜäöüß])','g')})();

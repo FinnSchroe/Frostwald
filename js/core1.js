@@ -83,9 +83,25 @@ function entOf(type,x,y,self,rot){rot=rot||0;const d=DT(type,rot);if(d.kind==='d
   const ok=G[sd].filter(okT);if(ok.length){const r=ok.find(([a,b])=>ROAD[ix(a,b)]>0)||ok[0];return{e:[r[0],r[1]],face:r[2],side:sd}}}
  for(const sd of pref){const ok=G[sd].filter(okT);if(ok.length){const r=ok.find(([a,b])=>ROAD[ix(a,b)]>0)||ok[0];return{e:[r[0],r[1]],face:r[2],side:sd}}}return null}
 function forestAt(cx,cy){let n=0;for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){const x=Math.floor(cx+i),y=Math.floor(cy+j);if(inMap(x,y)&&Math.hypot(i,j)<=5.5&&(TREE[ix(x,y)]===1||TREE[ix(x,y)]===2||TREE[ix(x,y)]===3))n++}return n}
+// Fließgewässer: der Fluss aus der Kartenerzeugung und gegrabene Flussarme, die über Fluss oder Flussarme mit dem Fluss oder dem Meer verbunden sind.
+// Seen, Weiher, Bäche und Meer selbst zählen nicht als Fließgewässer.
+function riverBand(x,y){const hz=S.rv2&&(S.seaDir==='se'||S.seaDir==='nw'),ra=hz?x:y,rb=hz?y:x,ph=S.ph,cx=Math.round(38+Math.sin(ra*.16+ph)*5+Math.sin(ra*.05+ph*2)*4);return rb>=cx-1&&rb<=cx&&((x-POND[0])/3.2)**2+((y-POND[1])/2.3)**2>=1}
+let FLW=null,FLWK='';
+function flowNet(){const k=GX0+','+GY0+','+GW+','+GH+','+(S.dug||[]).length+','+(S.dugV||0);if(FLW&&FLWK===k)return FLW;FLWK=k;FLW=new Uint8Array(TT.length);const q=[];
+ for(let y=GY0;y<GY0+GH;y++)for(let x=GX0;x<GX0+GW;x++){const i=ix(x,y);if(TT[i]===1&&riverBand(x,y)){FLW[i]=1;q.push(i)}else if(TT[i]===4){FLW[i]=2;q.push(i)}}
+ while(q.length){const i=q.pop(),x=i%N,y=i/N|0;for(const[a,b]of NB){if(!inMap(x+a,y+b))continue;const j=ix(x+a,y+b);if(!FLW[j]&&TT[j]===3){FLW[j]=1;q.push(j)}}}return FLW}
+function flowAt(x,y){return inMap(x,y)&&flowNet()[ix(x,y)]===1}
+// Gegrabenes Wasser ohne Anbindung: Flussarme müssen über Flussarme am Fluss oder Meer hängen, Bäche an irgendeinem Wasser (Fluss, See, Weiher, Meer, Flussarm)
+function dugLoose(){const F=flowNet(),dug=new Set(S.dug||[]),ok=new Uint8Array(TT.length),q=[];
+ for(let y=GY0;y<GY0+GH;y++)for(let x=GX0;x<GX0+GW;x++){const i=ix(x,y);if(TT[i]===1||TT[i]===4||TT[i]===3&&F[i]||TT[i]===2&&!dug.has(i)){ok[i]=1;q.push(i)}}
+ while(q.length){const i=q.pop(),x=i%N,y=i/N|0;for(const[a,b]of NB){if(!inMap(x+a,y+b))continue;const j=ix(x+a,y+b);if(!ok[j]&&TT[j]===2){ok[j]=1;q.push(j)}}}
+ for(const i of dug){if(TT[i]===3&&!F[i]||TT[i]===2&&!ok[i])return i}return-1}
+const millSite=(type,x,y,w,h)=>{let f=0,b=0;for(let j=0;j<h;j++)for(let i=0;i<w;i++)for(const[a,c]of NB){const X=x+i+a,Y=y+j+c;if(X>=x&&X<x+w&&Y>=y&&Y<y+h||!inMap(X,Y))continue;if(flowAt(X,Y))f=1;else if(TT[ix(X,Y)]===2)b=1}return f?'fluss':b?'bach':''};
 function needOK(type,x,y,rot){const d=DT(type,rot||0);if(!d.need)return'';
  if(d.need==='water'){for(let j=-1;j<=d.h;j++)for(let i=-1;i<=d.w;i++)if(inMap(x+i,y+j)&&WET(ix(x+i,y+j)))return'';return'Muss direkt am Wasser stehen. Ein Bach reicht nicht, erst ein Flussarm.'}
  if(d.need==='coast'){if(!nearSea(x,y,d.w,d.h))return'Muss direkt am Meer stehen.'}
+ if(d.need==='flow'){if(millSite(type,x,y,d.w,d.h))return'';return'Muss direkt an einem Fluss, Flussarm oder Bach stehen. Am See, Weiher oder Meer dreht sich kein Mühlrad.'}
+ if(d.need==='river'){for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++)for(const[a,b]of NB){const X=x+i+a,Y=y+j+b;if((X<x||X>=x+d.w||Y<y||Y>=y+d.h)&&flowAt(X,Y))return''}return'Muss direkt an einem Fluss oder Flussarm stehen, nicht am See, Weiher oder Meer.'}
  if(d.need==='river'){for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++)for(const[a,b]of NB){const X=x+i+a,Y=y+j+b;if((X<x||X>=x+d.w||Y<y||Y>=y+d.h)&&inMap(X,Y)&&(TT[ix(X,Y)]===1||TT[ix(X,Y)]===3))return''}return'Muss direkt am Fluss stehen.'}
  if(d.need==='nearsea'){for(let j=-6;j<d.h+6;j++)for(let i=-6;i<d.w+6;i++)if(inMap(x+i,y+j)&&TT[ix(x+i,y+j)]===4)return'';return'Muss in der Nähe vom Meer stehen (höchstens 6 Felder).'}
  if(d.need==='pferd')return horseCount()>0?'':'Braucht mindestens ein Pferd im Dorf (am Bauernhof unter Tiere).';
@@ -137,28 +153,3 @@ const demoCost=b=>{const c=Math.max(8,Math.round(DB(b).cost*.25));return abrissO
 const upCost=L=>[0,0,4,10][L+1]||0;
 const downCost=L=>{const c=[0,0,2,3][L]||0;return abrissOn()?Math.max(1,Math.ceil(c/2)):c};
 function typeCount(t){return S.b.filter(b=>b.type===t).length}
-// Aufbauhilfe gilt für alles, was Geld kostet: bis 4 Einwohner 60 %, ab 30 Einwohnern voller Preis
-const priceT=()=>(1+pop()/12)*earlyF(pop()), priceI=()=>(1+pop()/60)*earlyF(pop());
-// Aufbauhilfe: Bis 4 Einwohner kostet alles 60 %, ab 30 Einwohnern wieder den vollen Preis (dazwischen gleitend)
-function earlyF(n){return EF0(n)}const EF0=n=>n>=30?1:.6+.4*Math.max(0,n-4)/26;
-function costOf(t){const d=BT[t],ef=earlyF(pop());if(d.kind==='house'){const n=S.b.filter(b=>DB(b).kind==='house').length;return Math.round((d.cost+(t==='kate'?20:30)*Math.max(0,n-1))*(1+pop()/24)*ef)}
- if(t==='laterne')return Math.round(d.cost*priceI());if(d.kind==='work')return Math.round(d.cost*(1+.25*typeCount(t))*priceT());return Math.round(d.cost*priceT())}
-const itemPrice=x=>Math.round(x.p*priceI());const decorPrice=d=>Math.round(d.p*priceT());const animPrice=a=>Math.round(ANIM[a].p*priceI());
-const DECAY=[28,28,84],DECN=['','verfällt','verfällt stark','Ruine'],DECM=[0,.15,.4,.75];
-function decayStep(b,d){b.closed=(b.closed||0)+1;const o=b.dec;if(b.closed>=DECAY[2])b.dec=3;else if(b.closed>=DECAY[1])b.dec=2;if(b.dec>o)news(`${d.n} ${b.dec===3?'ist nur noch eine Ruine':'verfällt weiter'}.`)}
-const festPrice=f=>Math.round(f.p+(f.h||0)*pop());const reopenCost=b=>Math.round(DB(b).cost*(DB(b).kind==='house'?(1+pop()/24)*earlyF(pop()):priceT())*DECM[b.dec||0]);
-const mktFee=()=>Math.round(20+2*pop());
-const unique=t=>BT[t].kind==='meet'||!!BT[t].one;
-const plazaB=()=>S.b.find(b=>b.type==='dorfplatz'&&built(b));
-const plazaCap=()=>{const b=plazaB();return b?(9+(b.ext||[]).length)*3:0};
-const plazaExtCost=b=>Math.round((12+2*(b.ext||[]).length)*priceI());
-function plazaCanAdd(b,x,y){if(!inMap(x,y))return false;const k=ix(x,y);if(OCC[k]||TREE[k]||TT[k]||ELEV[k])return false;return NB.some(([a,c])=>inMap(x+a,y+c)&&OCC[ix(x+a,y+c)]===b.id)}
-
-// Leute
-function usedNames(){return new Set(S.p.map(p=>p.first))}
-const curW=()=>weekAbs(S&&S.simGh!=null?S.simGh:gNow());
-function mkP(o){const sex=o.sex||(rnd()<.5?'m':'f'),kid=!!o.kid,used=usedNames();
- const pool=(kid?(sex==='m'?KM_NAMES:KF_NAMES):(sex==='m'?M_NAMES:F_NAMES)).filter(n=>!used.has(n));
- const age=o.age!=null?o.age:kid?2+(rnd()*11|0):19+(rnd()*40|0);delete o.age;
- const P0=Object.assign({id:S.nid++,first:pick(pool.length?pool:(sex==='m'?M_NAMES:F_NAMES)),sur:'Neu',sex,kid,born:curW()-age*52-(rnd()*51|0),fam:0,home:null,job:null,wd:[1,1,1,0,0,0,0],sat:72,
-  style:pick(STYK),social:rnd()<.5?'Familie':'Freunde',fav:pick(WORKS),edu:null,train:null,sick:null,partner:null,friends:[],native:false,tal:mkTal(),sk:{holz:0,lauf:0,eis:0,sang:0,reit:0},spend:Math.round((.1+rnd()*.15)*100)/100,wins:0,look:{c:pick(COATS),h:pick(HATS),r:pick(HAIR),hs:rnd()*3|0}},o,{sex,kid});if(!P0.clans)P0.clans=[P0.fam];return P0}
