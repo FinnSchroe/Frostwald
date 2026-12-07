@@ -6,7 +6,7 @@ let CSYNC=0;function careSync(){if(CSYNC||!S||!S.p)return;CSYNC=1;let ch=[];try{
  if(ch.length){kgBump();const by=new Map();for(const[p,d]of ch){if(!by.has(p))by.set(p,[]);by.get(p).push(d)}return[...by].map(([p,ds])=>LANG==='en'?`${p.first} works again on ${ds.map(d=>tr(WD[d])).join(', ')}.`:`${p.first} arbeitet am ${ds.map(d=>WD[d]).join(', ')} wieder.`)}return[]}
 function kidProbDays(k){const o=[];for(let d=0;d<7;d++){const c=careCalcC(d).by.get(k.id);if(c&&(c.how==='los'||c.how==='plan'&&c.man!==1))o.push([d,c.p])}return o}
 // Was eine Person an jedem Wochentag für die Kinder tut: 'g' Kindergruppe, 'm' von Hand, 'c' vom Spiel (kostet Arbeit), 'h' vom Spiel (♥, kostet nichts), 'f' voreingestellt (hat frei), 0 nichts
-function careDayKinds(p){const o=[];for(let d=0;d<7;d++){if(dutyOn(p,d)){o.push('g');continue}let r=0;for(const c of careCalcC(d).by.values()){if(c.p!==p)continue;if(c.how==='plan')r=c.man===1?'m':'c';else if(c.how==='los')r='c';else if(c.how==='eltern'&&c.auto&&!r)r='f';if(r&&r!=='f')break}o.push(r)}return o}
+function careDayKinds(p){const o=[];for(let d=0;d<7;d++){if(dutyOn(p,d)){o.push('g');continue}let r=0;for(const c of careCalcC(d).by.values()){if(c.p!==p)continue;if(c.how==='plan')r=c.man===1?'m':c.man===2?'h':'c';else if(c.how==='los')r='c';else if(c.how==='eltern'&&c.auto&&!r)r='f';if(r&&r!=='f')break}o.push(r)}return o}
 // Brauchen die Kinder im Haushalt von p am Tag d jemanden aus der Familie (also keine Gruppe, kein Kindergarten, keine Schule)?
 function famCareNeed(p,d){for(const k of S.p){if(!k.kid||k.home!==p.home||(k.apt||0)!==(p.apt||0))continue;const c=careCalcC(d).by.get(k.id);if(c&&(c.how==='plan'||c.how==='eltern'||c.how==='los'))return k.fam}return 0}
 function dutyHome(p,dow){if(dow==null)dow=Math.floor(gNow()/24)%7;const c=careCalcC(dow).by.get(p.id);return c&&c.how==='gruppe'&&c.p&&!c.p.sick?byId(c.p.home):null}
@@ -22,8 +22,11 @@ function grpWins(dow){const C=careCalcC(dow),k=CCK+':'+dow;if(k===GWK)return GWV
   const w=e<0?[8,16.5]:[clamp(s,5.5,9),clamp(e,13,19.5)];GWV.set('k'+kid,w);const cw=GWV.get('c'+c.p.id);GWV.set('c'+c.p.id,cw?[Math.min(cw[0],w[0]),Math.max(cw[1],w[1])]:w.slice())}
  return GWV}
 function grpWin(cid,dow){return grpWins(dow).get('c'+cid)||[8,16.5]}
-function grpKidT(p,g,home){const h=g%24,dow=Math.floor(g/24)%7,a=ageFr(p,g);if(!p.kid||a>=10||p.sick||!needsCare(p,dow))return null;const W=kidGrpWin(p,dow);if(!W||h<W[0]||h>=W[1])return null;const dh=dutyHome(p,dow);if(!dh||!dh.ent||dh===home)return null;
- const cid=careCalcC(dow).by.get(p.id).p.id,dark=h<SUNT[SEA][0]-.3||h>=SUNT[SEA][1]+.2;if(a<3||badWx(g)||dark)return{key:'v'+dh.id,tile:dh.ent,hide:true,host:[cid]};return{key:'play'+dh.id,tile:dh.ent,anim:'play',roam:yardSpots(dh,true),host:[cid]}}
+// Die Kindergruppe ist immer zusammen: alle Kinder und die Aufsicht sind gemeinsam drinnen oder gemeinsam draußen (vormittags und nachmittags je eine Runde, wenn es hell ist und das Wetter passt)
+function grpOut(g){const h=g%24,dark=h<SUNT[SEA][0]-.3||h>=SUNT[SEA][1]+.2;return!badWx(g)&&!dark&&(h>=9.5&&h<11.75||h>=14.25&&h<16.25)}
+function grpKidT(p,g,home){const h=g%24,dow=Math.floor(g/24)%7,a=ageFr(p,g);if(!p.kid||a>=10||p.sick||!needsCare(p,dow))return null;const W=kidGrpWin(p,dow);if(!W||h<W[0]||h>=W[1])return null;const dh=dutyHome(p,dow);if(!dh||!dh.ent)return null;
+ const cid=careCalcC(dow).by.get(p.id).p.id,out=grpOut(g);if(dh===home)return out?{key:'play'+dh.id,tile:dh.ent,anim:'play',roam:yardSpots(dh,true)}:{key:'h'+dh.id,tile:dh.ent,hide:true};
+ if(!out)return{key:'v'+dh.id,tile:dh.ent,hide:true,host:[cid]};return{key:'play'+dh.id,tile:dh.ent,anim:'play',roam:yardSpots(dh,true),host:[cid]}}
 function kidGrpWin(p,dow){const c=careCalcC(dow).by.get(p.id);return c&&c.how==='gruppe'&&c.p&&!c.p.sick?grpWins(dow).get('k'+p.id)||null:null}
 function kidTarget(p,g,home){const h=g%24,dow=Math.floor(g/24)%7,a=ageFr(p,g),bad=badWx(g);
  if(a<10){const ki=kidInst(p,g);if(ki)return ki}else if(dow<5&&h>=8&&h<14&&CSC.has(p.id)&&!holOffDow(dow)){const s=byId(CAREB.get(p.id));if(s&&s.ent)return{key:'s',tile:s.ent,hide:true}}
@@ -44,7 +47,7 @@ function kidSeen(p,g,home){const ai=p.apt||0;for(const q of aptMem(home,ai)){if(
 function carerTarget(p,g,home){const h=g%24,dow=Math.floor(g/24)%7;if(p.kid||h<5.5||h>=19.5||!home||!home.ent)return null;
  const C=careCalcC(dow),isCarer=C.car.has(p.id),sickStay=C.sic.has(p.id);
  if(sickStay)return{key:'h'+home.id,tile:home.ent,hide:true};
- if(isCarer){const W=grpWin(p.id,dow);if(h>=W[0]&&h<W[1]){const dark=h<SUNT[SEA][0]-.3||h>=SUNT[SEA][1]+.2;return badWx(g)||dark?{key:'h'+home.id,tile:home.ent,hide:true}:{key:'cy'+home.id,tile:home.ent,anim:'chat',roam:yardSpots(home,true)}}}
+ if(isCarer){const W=grpWin(p.id,dow);if(h>=W[0]&&h<W[1]){return!grpOut(g)?{key:'h'+home.id,tile:home.ent,hide:true}:{key:'cy'+home.id,tile:home.ent,anim:'chat',roam:yardSpots(home,true)}}}
  if(h<8.5||h>=16.5)return null;
  if(dutyOn(p,dow))return{key:'h'+home.id,tile:home.ent,hide:true};
  if(CARE&&CARE.has(p.id))return{key:'h'+home.id,tile:home.ent,hide:true};return null}
@@ -72,7 +75,7 @@ const YARD={feuerstelle:{n:'Feuerstelle',p:20,d:'Abends sitzt die Familie am Feu
  schaukel:{n:'Schaukel',p:25,d:'Zwischen zwei Pfosten, für die Kinder.',kid:1},sandkasten:{n:'Sandkasten',p:15,d:'Mit Eimer und Schaufel.',kid:1},
  wippe:{n:'Wippe',p:20,d:'Für zwei Kinder.',kid:1},baumhaus:{n:'Baumhaus',p:60,d:'In einer alten Linde, mit Strickleiter.',kid:1},
  rutsche:{n:'Rutsche',p:35,d:'Holzrutsche mit Leiter.',kid:1,care:1},kletter:{n:'Klettergerüst',p:40,d:'Aus Rundhölzern, zum Klettern und Hangeln.',kid:1,care:1},reck:{n:'Turnreck',p:22,d:'Eine Eisenstange zwischen zwei Pfosten, zum Turnen.',kid:1,care:1},bank:{n:'Gartenbank',p:12,d:'Zum Ausruhen und Zuschauen.',kid:0},
- hochsitz:{n:'Hochsitz',p:0,d:'Hochsitz der Jägerei am Waldrand.',kid:0,hide:1}};
+ hochsitz:{n:'Hochsitz',p:0,d:'Hochsitz der Jägerei am Waldrand.',kid:0,hide:1},klohaus:{n:'Klohäuschen',p:0,d:'Das Klo hinterm Haus.',kid:0,hide:1}};
 const yPrice=k=>Math.round(YARD[k].p*priceI());
 let YSET=new Map(),YVER='';
 function yardIdx(){const v=S.b.map(b=>b.yard?b.id+':'+b.yard.length:'').join();if(v===YVER)return YSET;YVER=v;YSET=new Map();for(const h of S.b)for(const y of h.yard||[])YSET.set(ix(y.x,y.y),{h,y});return YSET}
@@ -83,7 +86,7 @@ function yardSuggest(h){const d=DB(h),F=h.fence&&typeof fenceTiles==='function'?
  for(let y=h.y-4;y<h.y+d.h+4;y++)for(let x=h.x-4;x<h.x+d.w+4;x++){if(!inMap(x,y)||yardOK(h,x,y))continue;const i=ix(x,y);let s=rectDist(h,x,y)*2+(F&&!F.has(i)?6:0)+(e&&Math.abs(e[0]-x)+Math.abs(e[1]-y)<=1?4:0)+hsh(x*5+1,y*3+2);if(s<bs){bs=s;best=[x,y]}}return best}
 function yardSpots(h,kid){const s=[];for(const y of h.yard||[])if(!YARD[y.t].hide&&!!YARD[y.t].kid===!!kid){s.push([y.x+.5,y.y+.65]);if(kid)s.push([y.x+.5,y.y+.65],[y.x+.5,y.y+.65])}if(kid||!s.length)for(const q of homeSpots(h))s.push(q);return s}
 function yardBonus(h){return Math.min(.12,.03*(h.yard||[]).filter(y=>!YARD[y.t].hide).length)+[0,.05,.12][h.klo||0]}
-const KLO=[{n:'Plumpsklo',d:'Ein Holzhäuschen mit Herz in der Tür.',p:0},{n:'Abort mit Kalkgrube',d:'Gemauerte Grube, sauberer und riecht weniger. Etwas seltener krank.',p:35},{n:'Wasserklosett',d:'Mit Spülkasten und Rohr. Deutlich seltener krank.',p:110,req:'schmiede'}];
+const KLO=[{n:'Plumpsklo',d:'Ein Holzhäuschen mit Herz in der Tür.',p:0},{n:'Abort mit Kalkgrube',d:'Gemauerte Grube, sauberer und riecht weniger. Etwas seltener krank.',p:35},{n:'Torfstreuklosett',d:'Gemauertes Häuschen mit Ziegeldach. Statt in die Grube streut man trockenen Torf, Eimer und Klappe macht der Schmied. Riecht kaum noch, deutlich seltener krank.',p:110,req:'schmiede'}];
 function adultYard(p,g,home){const h=g%24;if(!home||!home.yard||!home.yard.length||h<18||h>=21||p.kid||badWx(g))return null;const ys=home.yard.filter(y=>!YARD[y.t].kid&&(y.t!=='sauna'||SEA===0||SEA===3)&&(y.t==='sauna'||SEA!==0));
  if(!ys.length||hsh(p.id,Math.floor(g/24)+5)>.45)return null;return{key:'y'+home.id,tile:home.ent,anim:'chat',roam:ys.map(y=>[y.x+.5,y.y+.75])}}
 // Kinder, deren Eltern gerade zu Besuch sind, spielen im Garten der Gastgeber
@@ -92,6 +95,8 @@ function visitKid(p,g){if(p.kid&&ageFr(p,g)>=6&&ageFr(p,g)<12&&!badWx(g)){
   const h=g%24,day=Math.floor(g/24);if(h>=14&&h<16.5&&hsh(p.id,day*3)<.3){const par=S.p.find(q=>!q.kid&&q.home===p.home);if(par)for(const fid of par.friends||[]){const f=S.p.find(q=>q.id===fid),b=f&&byId(f.home);if(b&&b.ent&&b.id!==p.home&&(b.yard||[]).some(y=>YARD[y.t].kid)&&S.p.some(q=>q.kid&&q.home===b.id))return{key:'vk'+b.id,tile:b.ent,anim:'play',roam:b.yard.filter(y=>YARD[y.t].kid).map(y=>[y.x+.5,y.y+.65]),host:S.p.filter(q=>q.kid&&q.home===b.id).map(q=>q.id)}}}}
  return null}
 
+// Wer gerade in der Kindergruppe ist, geht nicht allein zu Freunden: die Gruppe bleibt zusammen
+{const o=visitKid;visitKid=function(p,g){const h=g%24,dow=Math.floor(g/24)%7;if(p.kid&&ageFr(p,g)<10&&needsCare(p,dow)){const W=kidGrpWin(p,dow);if(W&&h>=W[0]&&h<W[1])return null}return o(p,g)}}
 // ===================== Meer und Hafen =====================
 const SEAN={sw:[0,1],se:[1,0],nw:[-1,0],ne:[0,-1]};
 function seaV(x,y){const d=S.seaDir;if(!d)return -99;const ph=S.ph||0,w=(a)=>Math.sin(a*.23+ph)*1.2+vn((S.seed||1)+12,a,a*.5,6)*2.4;
@@ -119,6 +124,3 @@ function drawSteg(c,b,cx,cy,t){const P=isoP(cx,cy),n=SEAN[S.seaDir]||[0,1],lo=[-
  const pts=[[lo[0],lo[1]],[hi[0],lo[1]],[hi[0],hi[1]],[lo[0],hi[1]]];for(const[a,bb]of[[lo[0]+.08,lo[1]+.08],[hi[0]-.08,lo[1]+.08],[hi[0]-.08,hi[1]-.08],[lo[0]+.08,hi[1]-.08]]){const q=P(a,bb,4);ln(c,[q[0],q[1]+9],q,OUT,LW*2.4);ln(c,[q[0],q[1]+9],q,'#6a4126',LW*1.2)}
  pf(c,pts.map(([a,bb])=>P(a,bb,4)),SNO()?'#eef3fa':'#a8784e');const along=n[0]?0:1;for(let k=1;k<14;k++){const f=k/14;if(along){const y=lo[1]+(hi[1]-lo[1])*f;ln(c,P(lo[0],y,4),P(hi[0],y,4),'rgba(70,40,20,.35)',LW*.6)}else{const x=lo[0]+(hi[0]-lo[0])*f;ln(c,P(x,lo[1],4),P(x,hi[1],4),'rgba(70,40,20,.35)',LW*.6)}}
  const e=P(lo[0]+(hi[0]-lo[0])*(n[0]>0?.85:n[0]<0?.15:.5),lo[1]+(hi[1]-lo[1])*(n[1]>0?.85:n[1]<0?.15:.5),4);cyl(c,e[0],e[1],3,5,'#7a4b2e','#5a3424')}
-function drawLighthouse(c,cx,cy,t,lit,L){const P=isoP(cx,cy),b=P(0,0,0);el(c,b[0],b[1],14,7,'#9aa0ad');for(let k=0;k<5;k++){const r0=11-k*1.2,r1=11-(k+1)*1.2;pf(c,[[b[0]-r0,b[1]-k*14],[b[0]+r0,b[1]-k*14],[b[0]+r1,b[1]-(k+1)*14],[b[0]-r1,b[1]-(k+1)*14]],k%2?'#f6f2ea':'#c4442e')}
- const tp=[b[0],b[1]-70];pf(c,[[tp[0]-7,tp[1]],[tp[0]+7,tp[1]],[tp[0]+7,tp[1]-10],[tp[0]-7,tp[1]-10]],'#ffe9a0');pf(c,[[tp[0]-9,tp[1]-10],[tp[0]+9,tp[1]-10],[tp[0],tp[1]-20]],'#2b2238');
- if(lit>.05){const a=t*1.4,dx=Math.cos(a)*140,dy=Math.sin(a)*40;c.save();c.globalAlpha=.25*lit;c.fillStyle='#fff3c0';c.beginPath();c.moveTo(tp[0],tp[1]-5);c.lineTo(tp[0]+dx-dy*.3,tp[1]-5+dy-18);c.lineTo(tp[0]+dx+dy*.3,tp[1]-5+dy+18);c.closePath();c.fill();c.restore();if(L)L.push([tp[0],tp[1]-5,60,lit,'#fff0b0'])}}

@@ -1,3 +1,21 @@
+function hostHome(b,p,ids){if(ids&&ids.length){for(const id of ids){const q=S.p.find(x=>x.id===id);if(q&&q!==p&&q.home===b.id&&atHouse(q,b))return true}return false}
+ for(const q of S.p){if(q.home!==b.id||q===p)continue;if(atHouse(q,b))return true}return false}
+{const o=targetOf;targetOf=function(p,g){const r=o(p,g);if(!r||typeof r.key!=='string')return r;const m=/^(?:v|kv|vk|play)(\d+)$/.exec(r.key);if(!m)return r;const b=byId(+m[1]);if(!b||DB(b).kind!=='house'||b.id===p.home)return r;if(hostHome(b,p,r.host))return r;const home=byId(p.home);return home&&home.ent&&built(home)?{key:'h'+home.id,tile:home.ent,hide:true}:{key:'x',tile:ROADS.length?[tX(ROADS[p.id%ROADS.length]),tY(ROADS[p.id%ROADS.length])]:START,anim:'chat'}}}
+
+// ---------- Geldgeschenk, wenn das Dorf festsitzt ----------
+// Festsitzen heißt: die Kasse reicht nicht für das billigste Gewerbe, und bei den Einnahmen der letzten Tage käme sie auch in vier Spielwochen nicht dahin.
+// Nach 10 solchen Spieltagen in Folge gibt es ein Geschenk für ein Gewerbe (ab 100 Einwohnern für zwei), höchstens alle 28 Spielwochen (etwa 14 echte Tage).
+function stuckCheap(){let best=null;for(const k in BT){const d=BT[k];if(d.kind!=='work'||reqMsg(k)||resMissing(k).length)continue;const c=costOf(k);if(best==null||c<best)best=c}return best}
+function stuckDay(day){if(window.TUT||window.VISIT)return;if(!S.p.some(p=>!p.kid&&!isTeen(p)&&!p.retired)){S.stk=0;return}const cheap=stuckCheap();if(cheap==null){S.stk=0;return}
+ const L=(S.hist||[]).slice(-7),net=L.length?L.reduce((s,x)=>s+(x.m||0),0)/L.length:(S.book&&S.book.net||0),need=cheap-S.pts;
+ S.stk=need>0&&net*28<need?(S.stk||0)+1:0;
+ if(S.stk>=10&&day-(S.giftD==null?-9999:S.giftD)>=196){const amt=Math.ceil(((pop()>100?2:1)*cheap-S.pts)/10)*10;S.pts+=amt;S.giftD=day;S.giftN=(S.giftN||0)+1;S.giftMsg={amt,days:S.stk};S.stk=0;
+  news(LANG==='en'?`A benefactor from town gives the village ${amt} points because it was stuck. Best put them into businesses.`:`Ein Gönner aus der Stadt schenkt dem Dorf ${amt} Punkte, weil es festsaß. Am besten in Gewerbe stecken.`)}}
+{const o=daily;daily=function(day){o(day);try{stuckDay(day)}catch(e){}}}
+function giftModal(){const g=S.giftMsg;if(!g)return;S.giftMsg=null;const EN=LANG==='en',jl=S.p.filter(p=>!p.kid&&!isTeen(p)&&!p.retired&&!p.job).length;
+ modal(EN?`<h1>A gift for your village</h1><p><b>Your village is stuck.</b> For ${g.days} days it has earned almost nothing: the costs eat up nearly all the wages, and the treasury does not even cover the cheapest business. On its own it would never get out of this.</p><p>A benefactor from town gives you <b>${g.amt} points</b>.</p><p><b>Please invest them in businesses</b> so that money comes in again. Only work brings wages. Empty houses and people without a job only cost money.${jl?` Right now ${jl} ${jl===1?'person has':'people have'} no job.`:''}</p><div class="row"><button class="btn" data-giftbau>Build a business</button><button class="btn light" data-close>Later</button></div>`
+  :`<h1>Ein Geldgeschenk für dein Dorf</h1><p><b>Dein Dorf steckt fest.</b> Seit ${g.days} Tagen verdient es fast nichts: Die Kosten fressen den Lohn fast ganz auf, und die Kasse reicht nicht einmal für das billigste Gewerbe. Von allein käme es da nicht mehr heraus.</p><p>Ein Gönner aus der Stadt schenkt dir <b>${g.amt} Punkte</b>.</p><p><b>Bitte investiere sie in Gewerbe</b>, damit wieder Geld hereinkommt. Nur Arbeit bringt Lohn. Leere Häuser und Leute ohne Arbeit kosten nur.${jl?` Gerade ${jl===1?'hat 1 Person':`haben ${jl} Leute`} keine Arbeit.`:''}</p><div class="row"><button class="btn" data-giftbau>Gewerbe bauen</button><button class="btn light" data-close>Später</button></div>`)}
+setInterval(()=>{try{if(S&&S.giftMsg&&!window.TUT&&!window.VISIT&&!document.hidden&&$('modal').hidden)giftModal()}catch(e){}},2500);
 $('mC').addEventListener('click',e=>{if(e.target.closest('[data-giftbau]')){$('modal').hidden=true;setTimeout(()=>{bauTab='work';openPanel('bauen')},0)}});
 
 // ---------- Jedes Haus hat von Anfang an einen einfachen Tisch (Bauerntisch, verschiebbar) ----------
@@ -117,34 +135,3 @@ const MS=[
  ['gew25',120,'25 verschiedene Gewerbe','25 different businesses',()=>workTypes()>=25],
  ['jahr5',100,'Fünf Jahre im Dorf','Five years in the village',()=>S.week0!=null&&yearOf(curW())-yearOf(S.week0)>=5],
  ['pop300',120,'300 Einwohner','300 inhabitants',()=>pop()>=300]].map(([id,b,de,en,ok])=>({id,b,de,en,ok}));
-const msRew=m=>Math.round(m.b*(1+pop()/12));
-function msNext(){const d=new Set(S.ms||[]);return MS.find(m=>!d.has(m.id))||null}
-const MS2=['bruecke','markt','kontor','eis','wett','feuer','arzt','tanz','gut','pfarr','rennbahn','post','jahr3','dorf3','pop250','gew25','jahr5'];
-function msCheck(quiet){if(!S||window.TUT||window.VISIT)return;const sat=m=>{try{return m.ok()}catch(e){return false}};
- if(!S.msV){S.msV=2;S.ms=MS.filter(sat).map(m=>m.id);return}
- if(S.msV<2){S.msV=2;S.ms=S.ms||[];for(const m of MS)if(MS2.includes(m.id)&&!S.ms.includes(m.id)&&sat(m))S.ms.push(m.id)}
- const d=new Set(S.ms=S.ms||[]);for(const m of MS){if(d.has(m.id))continue;let ok=false;try{ok=m.ok()}catch(e){}if(!ok)continue;const r=msRew(m);S.ms.push(m.id);d.add(m.id);(S.msP=S.msP||{})[m.id]=r;try{ystat().ms=(ystat().ms||0)+1}catch(e){}
-  news(LANG==='en'?`Milestone reached: ${m.en}. The reward (${r} points) is waiting under People → Community → Milestones.`:`Meilenstein erreicht: ${m.de}. Die Belohnung (${r} Punkte) liegt unter Leute → Gemeinde → Meilensteine bereit.`);if(!quiet){const EN=LANG==='en';toast(EN?`Milestone: ${m.en}! Collect ${r} points under People → Community → Milestones.`:`Meilenstein: ${m.de}! Hol dir ${r} Punkte ab unter Leute → Gemeinde → Meilensteine.`)}}}
-function msOpen(){return Object.keys(S.msP||{}).length}
-function msClaim(id,sx,sy){const r=(S.msP||{})[id];if(r==null)return;delete S.msP[id];S.pts+=r;const h=$('hPts').getBoundingClientRect();if(sx!=null)for(let i=0;i<6;i++)parts.push({k:1,x:sx+(rnd()-.5)*30,y:sy+(rnd()-.5)*20,tx:h.left+6,ty:h.top+h.height/2,l:-i*.06,ml:.9});toast(LANG==='en'?`+${r} points`:`+${r} Punkte`);updHud();save()}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-msc]');if(!t)return;const r=t.getBoundingClientRect();msClaim(t.dataset.msc,r.left+r.width/2,r.top);rerender()},true);
-{const o=daily;daily=function(day){o(day);try{msCheck(S.simGh!=null&&Math.abs(S.simGh-gNow())>2)}catch(e){}}}
-setInterval(()=>{try{if(S&&!document.hidden)msCheck(false)}catch(e){}},4000);
-function msHtml(){const EN=LANG==='en',d=new Set(S.ms||[]),nx=msNext();let h=`<p>${EN?'Milestones show what is worth doing next. Each one brings a few points, more the bigger the village.':'Meilensteine zeigen, was sich als Nächstes lohnt. Jeder bringt ein paar Punkte, je größer das Dorf, desto mehr.'}</p>`;
- const PP=S.msP||{},open=MS.filter(m=>PP[m.id]!=null),rest=MS.filter(m=>PP[m.id]==null);
- for(const m of[...open,...rest]){const done=d.has(m.id),pend=PP[m.id]!=null,isN=nx&&m.id===nx.id;h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto;${done&&!pend?'opacity:.55;':''}${isN?'background:#fff2c4;':''}${pend?'background:#dff0d6;':''}"><div><b>${done?'✓ ':''}${esc(EN?m.en:m.de)}</b>${pend?`<span>${EN?'Reached! Collect your reward.':'Erreicht! Hol dir die Belohnung ab.'}</span>`:isN?`<span>${EN?'Next milestone':'Nächster Meilenstein'}</span>`:''}</div>${pend?`<button class="btn mini" data-msc="${m.id}">${EN?'Collect':'Abholen'} +${PP[m.id]}</button>`:`<div class="lt">${done?(EN?'done':'erreicht'):'+'+msRew(m)}</div>`}</div>`}return h}
-
-// ===================== Vorschlag des Gemeinderats, einmal pro Woche =====================
-const kidsU=(a0,a1)=>S.p.filter(p=>{const a=ageFr(p);return p.kid&&a>=a0&&a<a1}).length;
-const jobless=()=>S.p.filter(p=>!p.kid&&!isTeen(p)&&!p.retired&&!p.job&&!p.sick).length;
-const canB=t=>BT[t]&&!reqMsg(t)&&!(unique(t)&&S.b.some(b=>b.type===t));
-const PROPS=[
- {id:'spiel',ok:()=>kidsU(3,12)>=4&&!typeCount('spielplatz')&&canB('spielplatz'),b:'spielplatz',de:()=>'Die Kinder brauchen einen Spielplatz. Auf der Straße zu spielen ist gefährlich.',en:()=>'The children need a playground. Playing in the street is dangerous.',done:()=>hasBuilt('spielplatz')},
- {id:'kiga',ok:()=>kidsU(0,6)>=4&&!typeCount('kindergarten')&&canB('kindergarten'),b:'kindergarten',de:()=>'Ein Kindergarten würde viele Eltern entlasten.',en:()=>'A kindergarten would take a lot off parents\' shoulders.',done:()=>hasBuilt('kindergarten')},
- {id:'schule',ok:()=>kidsU(6,14)>=3&&!typeCount('schule')&&canB('schule'),b:'schule',de:()=>'Die Kinder sollten lesen und rechnen lernen. Das Dorf braucht eine Schule.',en:()=>'The children should learn to read and count. The village needs a school.',done:()=>hasBuilt('schule')},
- {id:'gast',ok:()=>pop()>=8&&!typeCount('gasthaus')&&canB('gasthaus'),b:'gasthaus',de:()=>'Abends fehlt ein Ort zum Zusammensitzen. Ein Gasthaus wäre schön.',en:()=>'There is nowhere to sit together in the evening. An inn would be nice.',done:()=>hasBuilt('gasthaus')},
- {id:'arzt',ok:()=>pop()>=45&&!typeCount('arzt')&&canB('arzt'),b:'arzt',de:()=>'Bei so vielen Leuten braucht das Dorf einen Arzt.',en:()=>'With so many people, the village needs a doctor.',done:()=>hasBuilt('arzt')},
- {id:'feuer',ok:()=>pop()>=30&&!typeCount('feuerwehr')&&canB('feuerwehr'),b:'feuerwehr',de:()=>'Ein Brand wäre gefährlich. Eine Feuerwehr gibt Sicherheit.',en:()=>'A fire would be dangerous. A fire brigade would make everyone safer.',done:()=>hasBuilt('feuerwehr')},
- {id:'arbeit',ok:()=>jobless()>=3,de:()=>`${jobless()} Leute suchen Arbeit. Ein neues Gewerbe würde ihnen helfen.`,en:()=>`${jobless()} people are looking for work. A new business would help them.`,done:()=>jobless()<=1,tab:'work'},
- {id:'klo',ok:()=>!!kloHouse(),h:()=>kloHouse(),de:P=>{const h=byId(P.h);return`Bei Familie ${h?famName((aptMem(h,0)[0]||{}).fam):''} reicht das Plumpsklo nicht mehr. Ein Abort mit Kalkgrube hält gesünder.`},en:P=>{const h=byId(P.h);return`The ${h?famName((aptMem(h,0)[0]||{}).fam):''} family's outhouse is no longer enough. A privy with a lime pit keeps people healthier.`},done:P=>{const h=byId(P.h);return!h||(h.klo||0)>=1}},
- {id:'ofen',ok:()=>SEA===0&&!!coldHouse(),h:()=>coldHouse(),de:P=>{const h=byId(P.h);return`Familie ${h?famName((aptMem(h,0)[0]||{}).fam):''} friert. Ein Ofen in der Stube würde helfen.`},en:P=>{const h=byId(P.h);return`The ${h?famName((aptMem(h,0)[0]||{}).fam):''} family is cold. A stove in the living room would help.`},done:P=>{const h=byId(P.h);return!h||!!(h.items&&h.items.ofen)}}];

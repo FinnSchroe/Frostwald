@@ -8,7 +8,7 @@ function drawBldg(c,type,v,cx,cy,lit,L,t,det,smoke,face,dec,rot){dec=dec||0;rot=
  if(type==='biergarten'){drawBier(c,P,t,lit,L);return}if(type==='steg'){drawSteg(c,null,cx,cy,t);return}if(type==='leuchtturm'){drawLighthouse(c,cx,cy,t,lit,L);return}if(type==='spielplatz'){drawPlay(c,P,t);return}if(type==='hackplatz'){drawHack(c,P,t);return}if(type==='rodelhang'){drawRodel(c,P,t);return}if(type==='stockbahn'){drawStock(c,P,t);return}
  withRot(rot,face==='B',()=>{const P=isoP(cx,cy),fc=rot&1?(face==='R'?'L':'R'):face;const s=specOf(c,type,v,fc,t,lit,L);if(!s)return;const post=s.post;if(post)s.post=(QL,QR)=>post(QL,QR,c,P);
  bodyB(c,P,s,lit,L,det,smoke,dec)})}
-function withRot(rot,nod,fn){rot=rot||0;if(!rot&&!nod)return fn();const m=MIRV,nd=NODOOR;if(rot&1)MIRV=-MIRV;if(nod)NODOOR=true;try{return fn()}finally{MIRV=m;NODOOR=nd}}
+function withRot(rot,nod,fn){rot=rot||0;if(!rot&&!nod)return fn();const m=MIRV,nd=NODOOR,bk=BACK;if(rot&1)MIRV=-MIRV;if(nod){NODOOR=true;BACK=true}try{return fn()}finally{MIRV=m;NODOOR=nd;BACK=bk}}
 function drawPlaza(c,P,t,lit,L,det){const SN=SNO();
  const TE=typeof tempActive==='function'&&tempActive();if(TE){const pz=typeof plazaB==='function'&&plazaB(),q=pz&&typeof plazaLayout==='function'?plazaLayout(pz).pos.get('temp'):null;if(TE.id==='eisbahn'){const k=pz&&typeof plazaBox==='function'&&plazaBox(pz).big?1.15:1;tempDraw(c,k>1?(x,y,z)=>P(x*k,y*k,z):P,t,lit,L,k>1?'eisbahnG':TE.id)}else if(q){const home=TE.id==='zirkus'?[-1,-1]:TE.id==='kasperle'?[1,-1]:[-1,0],m=TE.id==='kegeln'&&q[0]>0?-1:1,dx=TE.id==='kegeln'?0:q[0]-home[0],dy=TE.id==='kegeln'?0:q[1]-home[1];tempDraw(c,(x,y,z)=>P(x*m+dx,y+dy,z),t,lit,L,TE.id)}}
  cyl(c,...P(0,0,0),11,9,'#9a94a0',SN?'#5a7aa8':'#4f8fc4');el(c,...P(0,0,9),8,4,SN?'#f6f9fe':'#6aa6d6',false);for(const a of[-.22,.22]){const p=P(a,a*-1,9);ln(c,p,[p[0],p[1]-20],OUT,LW*2.2);ln(c,p,[p[0],p[1]-20],'#8a5236',LW)}
@@ -20,6 +20,15 @@ function lantern(c,x,y,lit,L){el(c,x+2,y+1,4,1.6,'rgba(70,95,150,.2)',false);ln(
  pf(c,[[x-3.5,y-24],[x+3.5,y-24],[x+3,y-32],[x-3,y-32]],lit>.05?'#ffe08a':'#e8dcb0');pf(c,[[x-4.5,y-32],[x+4.5,y-32],[x,y-37]],'#3a3040');el(c,x,y-37,2.4,1,'#fbfdff',false);if(L&&lit>.05)L.push([x,y-28,75,lit])}
 
 // Natur
+// Eiche: kräftiger Stamm, breite runde Krone. Im Winter kahle Äste mit Schnee, im Herbst braun-orange.
+function drawOak(c,x,y,s,v,det){el(c,x+7*s,y+2*s,19*s,7*s,'rgba(70,95,150,.18)',false);c.lineCap='round';
+ const tr=(a,b,w)=>{ln(c,a,b,OUT,w+LW*1.6);ln(c,a,b,'#6b4a34',w)};tr([x,y],[x,y-20*s],5.2*s);
+ const br=[[0,-20,-12,-31],[0,-20,11,-32],[0,-22,-3,-38],[0,-21,6,-36]];for(const[a,b,cx,cy]of br)tr([x+a*s,y+b*s],[x+cx*s,y+cy*s],2.2*s);
+ if(SEA===0){c.lineWidth=LW;for(const[a,b,cx,cy]of br){ln(c,[x+cx*s,y+cy*s],[x+(cx*1.35)*s,y+(cy-5)*s],'#5a4030',1*s+.4);ln(c,[x+cx*.8*s,y+cy*.85*s],[x+(cx*.8+(cx>0?5:-5))*s,y+(cy*.85-3)*s],'#5a4030',.8*s+.4);ln(c,[x+cx*s,y+cy*s],[x+(cx*.85)*s,y+(cy-7)*s],'#5a4030',.8*s+.4);if(SNO())el(c,x+cx*s,y+(cy-.8)*s,3.4*s,1.4*s,'#f6f9fe',false)}
+  if(SNO())el(c,x,y-20.5*s,3*s,1.2*s,'#f6f9fe',false);return}
+ const K=[[],['#b5d67e','#93c063','#7aaa50'],['#5f9a44','#4c8638','#3c7230'],['#d7892f','#b8692a','#9a5a2a']][SEA],k=SEA===3&&v>.6?['#c9a24a','#a8823a','#8a6a30']:K;
+ for(const[ox,oy,r,j]of[[-10,-30,9,2],[10,-31,9,2],[0,-28,10,1],[-6,-39,10,1],[7,-40,10,0],[0,-46,9,0]]){el(c,x+ox*s,y+oy*s,r*s,r*.82*s,k[j])}
+ if(det&&SEA===3)for(let i=0;i<4;i++)el(c,x+(-8+i*5)*s,y+(1+(i%2))*s,1.6*s,.8*s,'#b8692a',false)}
 function drawTree(c,x,y,s,v,det){el(c,x+7*s,y+2*s,17*s,6.5*s,'rgba(70,95,150,.18)',false);
  pf(c,[[x-2.6*s,y+1],[x+2.6*s,y+1],[x+2.6*s,y-9*s],[x-2.6*s,y-9*s]],'#6b4630');
  const SN=SNO(),gl=SN?(v>.7?'#3a7a5c':'#33705a'):(v>.7?'#4a8a5c':'#3f7f58'),gd=SN?(v>.7?'#245a45':'#1f4f3f'):(v>.7?'#2e6644':'#285c40');

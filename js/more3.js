@@ -1,5 +1,9 @@
+function drawLighthouse(c,cx,cy,t,lit,L){const P=isoP(cx,cy),b=P(0,0,0);el(c,b[0],b[1],14,7,'#9aa0ad');for(let k=0;k<5;k++){const r0=11-k*1.2,r1=11-(k+1)*1.2;pf(c,[[b[0]-r0,b[1]-k*14],[b[0]+r0,b[1]-k*14],[b[0]+r1,b[1]-(k+1)*14],[b[0]-r1,b[1]-(k+1)*14]],k%2?'#f6f2ea':'#c4442e')}
+ const tp=[b[0],b[1]-70];pf(c,[[tp[0]-7,tp[1]],[tp[0]+7,tp[1]],[tp[0]+7,tp[1]-10],[tp[0]-7,tp[1]-10]],'#ffe9a0');pf(c,[[tp[0]-9,tp[1]-10],[tp[0]+9,tp[1]-10],[tp[0],tp[1]-20]],'#2b2238');
+ if(lit>.05){const a=t*1.4,dx=Math.cos(a)*140,dy=Math.sin(a)*40;c.save();c.globalAlpha=.25*lit;c.fillStyle='#fff3c0';c.beginPath();c.moveTo(tp[0],tp[1]-5);c.lineTo(tp[0]+dx-dy*.3,tp[1]-5+dy-18);c.lineTo(tp[0]+dx+dy*.3,tp[1]-5+dy+18);c.closePath();c.fill();c.restore();if(L)L.push([tp[0],tp[1]-5,60,lit,'#fff0b0'])}}
+
 // ---------- Zeichnen: Gartendinge und Abort ----------
-function drawYard(c,t0,x,y,t,lit,L){const SN=SNO(),P=isoP(x,y);if(t0==='hochsitz'){drawHochsitz(c,x,y,t);return}
+function drawYard(c,t0,x,y,t,lit,L,ctxb){const SN=SNO(),P=isoP(x,y);if(t0==='hochsitz'){drawHochsitz(c,x,y,t);return}if(t0==='klohaus'){const hb=ctxb&&ctxb.b,lv=hb?(YPL&&YPL.klo!=null&&YPL.h===hb.id?YPL.klo:hb.klo||0):YPL&&YPL.kmv?(byId(YPL.h)||{}).klo||0:0;if(typeof drawKloHut==='function')drawKloHut(c,P,x,y,lv);return}
  if(t0==='feuerstelle'){el(c,x,y,9,4,'#8a8494');for(let k=0;k<6;k++){const a=k/6*6.283;el(c,x+Math.cos(a)*8,y+Math.sin(a)*3.5,2.4,1.6,'#9aa0ad')}const ev=(gNow()%24)>=17.5;if(ev&&!SN){const f=Math.sin(t*9)*1.5;c.fillStyle='#ff8a2e';c.beginPath();c.moveTo(x-5,y);c.quadraticCurveTo(x,y-14-f,x+5,y);c.fill();c.fillStyle='#ffd56a';c.beginPath();c.moveTo(x-2.5,y);c.quadraticCurveTo(x,y-8-f,x+2.5,y);c.fill();if(L)L.push([x,y-5,70,.9,'#ffa050'])}else{ln(c,[x-4,y],[x+4,y-1],'#5a3424',LW*1.6)}}
  else if(t0==='teich'){c.beginPath();c.ellipse(x,y,15,6,0,0,6.283);c.fillStyle=SN?'#d6ecf8':'#5a8cbd';c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke();if(!SN){el(c,x-5,y-1,3,1.3,'#5f9a46',false);el(c,x+4,y+1,2.4,1.1,'#5f9a46',false);el(c,x+4,y,1,1,'#f6f2f2',false)}}
  else if(t0==='gemuesebeet'){pf(c,[P(-.4,-.4,0),P(.4,-.4,0),P(.4,.4,0),P(-.4,.4,0)],SN?'#eef3fa':'#8a5a36');if(!SN&&SEA!==0)for(let i=0;i<3;i++)for(let j=0;j<3;j++){const q=P(-.25+i*.25,-.25+j*.25,0);el(c,q[0],q[1]-2,3,2.4,SEA===3?'#8cc0a8':'#6aa84a',false)}}
@@ -19,6 +23,6 @@ function drawYard(c,t0,x,y,t,lit,L){const SN=SNO(),P=isoP(x,y);if(t0==='hochsitz
  else if(t0==='reck'){const a=P(-.38,0,0),b=P(.38,0,0);post(a,16,'#5a5662');post(b,16,'#5a5662');ln(c,[a[0],a[1]-15],[b[0],b[1]-15],OUT,LW*1.8);ln(c,[a[0],a[1]-15],[b[0],b[1]-15],'#c9ccd6',LW*.9);
   for(const q of[a,b])for(const s of[-1,1])ln(c,[q[0],q[1]-6],[q[0]+s*5,q[1]+2],'#5a5662',LW*.8)}
  else{box(c,P,-.38,-.1,.38,.1,4,5.5,SN?'#f4f8fd':'#a8784e','#8a5a38','#7a4b2e');box(c,P,-.38,.06,.38,.12,5.5,11,null,'#a8784e','#8a5a38');for(const a of[-.32,.32]){ln(c,P(a,0,0),P(a,0,4),OUT,LW*1.6)}}}}
-function drawKlo(c,b,cx,cy){const d=DB(b),P=isoP(cx,cy),x=d.w/2-.26,y=-d.h/2+.26,lv=YPL&&YPL.klo!=null&&YPL.h===b.id?YPL.klo:(b.klo||0),SN=SNO();
+function drawKlo(c,b,cx,cy){const d=DB(b),P=isoP(cx,cy),x=d.w/2-.26,y=-d.h/2+.26,lv=YPL&&YPL.klo!=null&&YPL.h===b.id?YPL.klo:(b.klo||0),SN=SNO();if(typeof kloOf==='function'&&kloOf(b))return;
  if(lv<2){box(c,P,x-.16,y-.16,x+.16,y+.16,0,14,null,lv?'#c9a46a':'#8a5a38',lv?'#b8904e':'#7a4b2e');pf(c,[P(x-.2,y-.2,16),P(x+.2,y-.2,16),P(x+.2,y+.2,13),P(x-.2,y+.2,13)],SN?'#f4f8fd':lv?'#7a2a26':'#5a3a24');const h=P(x,y+.16,9);el(c,h[0],h[1],1.6,1.4,'#2b2238',false)}
  else{box(c,P,x-.18,y-.18,x+.18,y+.18,0,13,null,'#c4442e','#a8342e');pf(c,[P(x-.22,y-.22,15),P(x+.22,y-.22,15),P(x+.22,y+.22,12),P(x-.22,y+.22,12)],SN?'#f4f8fd':'#59607a');const h=P(x,y+.18,8);el(c,h[0],h[1],2,2,'#fbfdff',false)}}

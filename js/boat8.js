@@ -1,3 +1,34 @@
+const msRew=m=>Math.round(m.b*(1+pop()/12));
+function msNext(){const d=new Set(S.ms||[]);return MS.find(m=>!d.has(m.id))||null}
+const MS2=['bruecke','markt','kontor','eis','wett','feuer','arzt','tanz','gut','pfarr','rennbahn','post','jahr3','dorf3','pop250','gew25','jahr5'];
+function msCheck(quiet){if(!S||window.TUT||window.VISIT)return;const sat=m=>{try{return m.ok()}catch(e){return false}};
+ if(!S.msV){S.msV=2;S.ms=MS.filter(sat).map(m=>m.id);return}
+ if(S.msV<2){S.msV=2;S.ms=S.ms||[];for(const m of MS)if(MS2.includes(m.id)&&!S.ms.includes(m.id)&&sat(m))S.ms.push(m.id)}
+ const d=new Set(S.ms=S.ms||[]);for(const m of MS){if(d.has(m.id))continue;let ok=false;try{ok=m.ok()}catch(e){}if(!ok)continue;const r=msRew(m);S.ms.push(m.id);d.add(m.id);(S.msP=S.msP||{})[m.id]=r;try{ystat().ms=(ystat().ms||0)+1}catch(e){}
+  news(LANG==='en'?`Milestone reached: ${m.en}. The reward (${r} points) is waiting under People → Community → Milestones.`:`Meilenstein erreicht: ${m.de}. Die Belohnung (${r} Punkte) liegt unter Leute → Gemeinde → Meilensteine bereit.`);if(!quiet){const EN=LANG==='en';toast(EN?`Milestone: ${m.en}! Collect ${r} points under People → Community → Milestones.`:`Meilenstein: ${m.de}! Hol dir ${r} Punkte ab unter Leute → Gemeinde → Meilensteine.`)}}}
+function msOpen(){return Object.keys(S.msP||{}).length}
+function msClaim(id,sx,sy){const r=(S.msP||{})[id];if(r==null)return;delete S.msP[id];S.pts+=r;const h=$('hPts').getBoundingClientRect();if(sx!=null)for(let i=0;i<6;i++)parts.push({k:1,x:sx+(rnd()-.5)*30,y:sy+(rnd()-.5)*20,tx:h.left+6,ty:h.top+h.height/2,l:-i*.06,ml:.9});toast(LANG==='en'?`+${r} points`:`+${r} Punkte`);updHud();save()}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-msc]');if(!t)return;const r=t.getBoundingClientRect();msClaim(t.dataset.msc,r.left+r.width/2,r.top);rerender()},true);
+{const o=daily;daily=function(day){o(day);try{msCheck(S.simGh!=null&&Math.abs(S.simGh-gNow())>2)}catch(e){}}}
+setInterval(()=>{try{if(S&&!document.hidden)msCheck(false)}catch(e){}},4000);
+function msHtml(){const EN=LANG==='en',d=new Set(S.ms||[]),nx=msNext();let h=`<p>${EN?'Milestones show what is worth doing next. Each one brings a few points, more the bigger the village.':'Meilensteine zeigen, was sich als Nächstes lohnt. Jeder bringt ein paar Punkte, je größer das Dorf, desto mehr.'}</p>`;
+ const PP=S.msP||{},open=MS.filter(m=>PP[m.id]!=null),rest=MS.filter(m=>PP[m.id]==null);
+ for(const m of[...open,...rest]){const done=d.has(m.id),pend=PP[m.id]!=null,isN=nx&&m.id===nx.id;h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto;${done&&!pend?'opacity:.55;':''}${isN?'background:#fff2c4;':''}${pend?'background:#dff0d6;':''}"><div><b>${done?'✓ ':''}${esc(EN?m.en:m.de)}</b>${pend?`<span>${EN?'Reached! Collect your reward.':'Erreicht! Hol dir die Belohnung ab.'}</span>`:isN?`<span>${EN?'Next milestone':'Nächster Meilenstein'}</span>`:''}</div>${pend?`<button class="btn mini" data-msc="${m.id}">${EN?'Collect':'Abholen'} +${PP[m.id]}</button>`:`<div class="lt">${done?(EN?'done':'erreicht'):'+'+msRew(m)}</div>`}</div>`}return h}
+
+// ===================== Vorschlag des Gemeinderats, einmal pro Woche =====================
+const kidsU=(a0,a1)=>S.p.filter(p=>{const a=ageFr(p);return p.kid&&a>=a0&&a<a1}).length;
+const jobless=()=>S.p.filter(p=>!p.kid&&!isTeen(p)&&!p.retired&&!p.job&&!p.sick).length;
+const canB=t=>BT[t]&&!reqMsg(t)&&!(unique(t)&&S.b.some(b=>b.type===t));
+const PROPS=[
+ {id:'spiel',ok:()=>kidsU(3,12)>=4&&!typeCount('spielplatz')&&canB('spielplatz'),b:'spielplatz',de:()=>'Die Kinder brauchen einen Spielplatz. Auf der Straße zu spielen ist gefährlich.',en:()=>'The children need a playground. Playing in the street is dangerous.',done:()=>hasBuilt('spielplatz')},
+ {id:'kiga',ok:()=>kidsU(0,6)>=4&&!typeCount('kindergarten')&&canB('kindergarten'),b:'kindergarten',de:()=>'Ein Kindergarten würde viele Eltern entlasten.',en:()=>'A kindergarten would take a lot off parents\' shoulders.',done:()=>hasBuilt('kindergarten')},
+ {id:'schule',ok:()=>kidsU(6,14)>=3&&!typeCount('schule')&&canB('schule'),b:'schule',de:()=>'Die Kinder sollten lesen und rechnen lernen. Das Dorf braucht eine Schule.',en:()=>'The children should learn to read and count. The village needs a school.',done:()=>hasBuilt('schule')},
+ {id:'gast',ok:()=>pop()>=8&&!typeCount('gasthaus')&&canB('gasthaus'),b:'gasthaus',de:()=>'Abends fehlt ein Ort zum Zusammensitzen. Ein Gasthaus wäre schön.',en:()=>'There is nowhere to sit together in the evening. An inn would be nice.',done:()=>hasBuilt('gasthaus')},
+ {id:'arzt',ok:()=>pop()>=45&&!typeCount('arzt')&&canB('arzt'),b:'arzt',de:()=>'Bei so vielen Leuten braucht das Dorf einen Arzt.',en:()=>'With so many people, the village needs a doctor.',done:()=>hasBuilt('arzt')},
+ {id:'feuer',ok:()=>pop()>=30&&!typeCount('feuerwehr')&&canB('feuerwehr'),b:'feuerwehr',de:()=>'Ein Brand wäre gefährlich. Eine Feuerwehr gibt Sicherheit.',en:()=>'A fire would be dangerous. A fire brigade would make everyone safer.',done:()=>hasBuilt('feuerwehr')},
+ {id:'arbeit',ok:()=>jobless()>=3,de:()=>`${jobless()} Leute suchen Arbeit. Ein neues Gewerbe würde ihnen helfen.`,en:()=>`${jobless()} people are looking for work. A new business would help them.`,done:()=>jobless()<=1,tab:'work'},
+ {id:'klo',ok:()=>!!kloHouse(),h:()=>kloHouse(),de:P=>{const h=byId(P.h);return`Bei Familie ${h?famName((aptMem(h,0)[0]||{}).fam):''} reicht das Plumpsklo nicht mehr. Ein Abort mit Kalkgrube hält gesünder.`},en:P=>{const h=byId(P.h);return`The ${h?famName((aptMem(h,0)[0]||{}).fam):''} family's outhouse is no longer enough. A privy with a lime pit keeps people healthier.`},done:P=>{const h=byId(P.h);return!h||(h.klo||0)>=1}},
+ {id:'ofen',ok:()=>SEA===0&&!!coldHouse(),h:()=>coldHouse(),de:P=>{const h=byId(P.h);return`Familie ${h?famName((aptMem(h,0)[0]||{}).fam):''} friert. Ein Ofen in der Stube würde helfen.`},en:P=>{const h=byId(P.h);return`The ${h?famName((aptMem(h,0)[0]||{}).fam):''} family is cold. A stove in the living room would help.`},done:P=>{const h=byId(P.h);return!h||!!(h.items&&h.items.ofen)}}];
 // Immer möglich, wenn nichts Dringendes ansteht: Der Rat hat in jeder Sitzung einen Vorschlag
 const newWorkType=()=>Object.keys(BT).find(t=>BT[t].kind==='work'&&BT[t].rate>0&&canB(t)&&!typeCount(t)&&!resMissing(t).length&&!BT[t].need)||null;
 PROPS.push(
@@ -63,40 +94,3 @@ function yrevHtml(i){const R=(S.yrevs||[])[i];if(!R)return'';const EN=LANG==='en
  if(R.built.length)h+=`<p><b>${EN?'Built':'Gebaut'}:</b> ${R.built.map(([t,n])=>`${n}× ${esc(BT[t]?BT[t].n:t)}`).join(', ')}</p>`;if(R.wins.length)h+=`<p><b>${EN?'Competition winners':'Wettkampfsieger'}:</b> ${R.wins.map(esc).join(', ')}</p>`;
  if((S.yrevs||[]).length>1)h+=`<div class="row">${S.yrevs.map((x,k)=>`<button class="btn ${k===i?'':'light'} mini" data-yrev="${k}">${EN?'Year':'Jahr'} ${x.yn}</button>`).join('')}</div>`;return h+'</div>'}
 {const o=daily;daily=function(day){o(day);try{if(!window.TUT&&!window.VISIT&&yearOf(Math.floor((day+1)/7))>yearOf(Math.floor(day/7)))yrevMake(day)}catch(e){}}}
-setInterval(()=>{try{if(S&&S.yrevNew&&!window.TUT&&!window.VISIT&&!document.hidden&&$('modal').hidden&&$('room').hidden&&!mode){S.yrevNew=0;modal(yrevHtml(0)+`<div class="row"><button class="btn" data-close>${LANG==='en'?'To the village':'Ins Dorf'}</button></div>`)}}catch(e){}},3000);
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-yrev]');if(!t)return;const i=+t.dataset.yrev,inM=t.closest('#mC');if(inM)modal(yrevHtml(i)+`<div class="row"><button class="btn" data-close>${LANG==='en'?'To the village':'Ins Dorf'}</button></div>`);else{const box=t.closest('.paper');if(box)box.outerHTML=yrevHtml(i)}},true);
-
-// ===================== Schnee auf den Wegen: macht langsam, wer frei hat, schaufelt =====================
-// S.rs = wie viel Schnee auf den Wegen liegt (0 bis 1), S.clr = schon frei geschaufelte Wegfelder. Geschaufelt wird ab der eigenen Haustür nach außen,
-// von Erwachsenen, die gerade nicht arbeiten und keine Kinder betreuen müssen. Neuer Schneefall deckt alles wieder zu.
-let RSG=null,CLRS=null,CLRSS=null,SHPR=new Map(),SHASG=new Map(),RDC={v:-1,m:new Map()};
-function clrSet(){if(CLRSS!==S){CLRSS=S;CLRS=new Set(S.clr||[])}return CLRS}
-function clrAdd(i){const c=clrSet();if(c.has(i))return;c.add(i);(S.clr=S.clr||[]).push(i)}
-function clrReset(){S.clr=[];CLRS=new Set();CLRSS=S;SHASG.clear();SHPR.clear()}
-function snowSpd(a){const x=Math.floor(a.x),y=Math.floor(a.y);if(!inMap(x,y))return 1;const i=ix(x,y);return ROAD[i]&&!clrSet().has(i)?1-.4*S.rs:1}
-// Wegfelder nach Weglänge ab der Haustür sortiert
-function roadOrder(h){if(RDC.v!==netVer)RDC={v:netVer,m:new Map()};if(RDC.m.has(h.id))return RDC.m.get(h.id);const out=[],seen=new Set(),q=[];
- const e=h.ent||[h.x,h.y];for(const[a,b]of[[0,0],[1,0],[0,1],[-1,0],[0,-1]]){const x=e[0]+a,y=e[1]+b;if(inMap(x,y)&&ROAD[ix(x,y)]&&!seen.has(ix(x,y))){seen.add(ix(x,y));q.push(ix(x,y))}}
- if(!q.length){const s=[...ROADS].sort((a,b)=>Math.hypot(tX(a)-e[0],tY(a)-e[1])-Math.hypot(tX(b)-e[0],tY(b)-e[1]))[0];if(s!=null){seen.add(s);q.push(s)}}
- while(q.length){const i=q.shift();out.push(i);const x=tX(i),y=tY(i);for(const[a,b]of[[1,0],[0,1],[-1,0],[0,-1]]){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const j=ix(nx,ny);if(ROAD[j]&&!seen.has(j)){seen.add(j);q.push(j)}}}
- RDC.m.set(h.id,out);return out}
-// Wer darf schaufeln? Erwachsen, gesund, gerade keine Arbeit, keine Betreuungspflicht, nicht im Rat
-function canShovel(p,g){const h=g%24,dow=Math.floor(g/24)%7;if(p.kid||isTeen(p)||p.sick||p.retired||ageOf(p)>=70)return false;
- if(worksOn(p,dow,CARE)){const[a,b]=jobHrs(p);if(h>=a-.5&&h<b+.3)return false}
- if(CARE&&CARE.has(p.id))return false;if(typeof dutyOn==='function'&&dutyOn(p,dow))return false;try{const C=careCalcC(dow);if(C.car.has(p.id)||C.sic.has(p.id))return false}catch(e){}
- const home=byId(p.home);if(!home)return false;const hh=aptMem(home,p.apt||0),kids=hh.filter(q=>q.kid&&ageFr(q,g)<10&&(A.get(q.id)||{}).key==='h'+home.id);
- if(kids.length){const ad=hh.filter(q=>!q.kid&&!isTeen(q)&&!q.sick&&(A.get(q.id)||{}).key!==undefined).sort((a,b)=>a.id-b.id);if(!ad.length||rotPick(ad,gNow(),p.home)===p)return false}return true}
-let SHVC=null;function shovelers(g){const k=Math.floor(g*6);if(SHVC&&SHVC.k===k)return SHVC.v;const v=shovelers0(g);SHVC={k,v};return v}
-function shovelers0(g){const h=g%24;if(!(S.rs>.08)||h<8||h>=16||weather(g).snow>.5)return[];return S.p.filter(p=>canShovel(p,g))}
-function shovelTile(p){const home=byId(p.home);if(!home)return null;const c=clrSet(),cur=SHASG.get(p.id);if(cur!=null&&!c.has(cur))return cur;
- const taken=new Set(SHASG.values());for(const i of roadOrder(home))if(!c.has(i)&&!taken.has(i)){SHASG.set(p.id,i);SHPR.set(p.id,0);return i}SHASG.delete(p.id);return null}
-function snowTick(g){if(RSG==null||g<RSG||g-RSG>48){RSG=g;return}const dh=g-RSG;if(dh<.02)return;RSG=g;S.rs=S.rs||0;const r0=S.rs;
- if(SNOWV>.5){const w=weather(g);if(w.snow>.3){S.rs=Math.min(1,S.rs+w.snow*.15*dh);if(S.rs>.15&&(S.clr||[]).length)clrReset()}else S.rs=Math.max(0,S.rs-.01*dh);
-  for(const p of shovelers(g)){const i=SHASG.get(p.id),a=A.get(p.id);if(i==null||!a||a.key!=='sn'+i||a.path.length||a.hide)continue;const v=(SHPR.get(p.id)||0)+dh;if(v>=.12){clrAdd(i);SHASG.delete(p.id);SHPR.delete(p.id)}else SHPR.set(p.id,v)}
-  if(S.rs>.08&&ROADS.length&&clrSet().size>=ROADS.length)S.rs=0;else{const sv=shovelers(g);if(sv.length&&clrSet().size&&sv.every(p=>shovelTile(p)==null))S.rs=0}}else S.rs=Math.max(0,S.rs-.2*dh);
- if(S.rs<=.08&&(S.clr||[]).length)clrReset();
- if(r0<.4&&S.rs>=.4&&!S.rsN){S.rsN=1;news(LANG==='en'?'Lots of snow on the paths: everyone moves more slowly. Whoever is free grabs a shovel.':'Viel Schnee auf den Wegen: Alle kommen langsamer voran. Wer gerade frei hat, greift zur Schaufel.')}
- if(S.rsN&&S.rs<=.08){S.rsN=0;news(LANG==='en'?'The paths have been shovelled clear again.':'Die Wege sind wieder frei geschaufelt.')}}
-{const o=updAgents;updAgents=function(dt,g){try{snowTick(g)}catch(e){}return o.apply(this,arguments)}}
-{const o=targetOf;targetOf=function(p,g){const r=o(p,g);try{if(S.rs>.08&&!p.kid&&r&&typeof r.key==='string'&&/^(h|y|cy|x|sn)\d*/.test(r.key)&&!r.key.startsWith('hc')){const sv=shovelers(g);if(sv.includes(p)){const i=shovelTile(p);if(i!=null)return{key:'sn'+i,tile:[tX(i),tY(i)],anim:'shovel'}}else SHASG.delete(p.id)}}catch(e){}return r}}
-{const o=doingOf;doingOf=function(p){const a=A.get(p.id);if(a&&typeof a.key==='string'&&a.key.startsWith('sn')){if(a.path&&a.path.length>1)return'geht Schnee schaufeln';const h=byId(p.home),i=+a.key.slice(2);return h&&h.ent&&Math.hypot(tX(i)-h.ent[0],tY(i)-h.ent[1])<2.5?'schaufelt den Schnee vor der Haustür':'schaufelt Schnee'}return o.apply(this,arguments)}}

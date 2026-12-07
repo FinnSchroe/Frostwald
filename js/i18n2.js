@@ -1,8 +1,4 @@
-const I18N_B=`Am Kartenrand stehen Wegweiser zu den Nachbardörfern. Antippen bringt dich hinüber|Signposts at the map edge lead to the neighbouring villages. Tap one to travel there
-Apotheke|Pharmacy
-Apothekerin|Pharmacist
-Apotheker|Pharmacist
-Arbeitstage pro Woche. Antippen schaltet einen Tag um|workdays per week. Tap to toggle a day
+const I18N_B=`Arbeitstage pro Woche. Antippen schaltet einen Tag um|workdays per week. Tap to toggle a day
 Arbeitstage, die|workdays that
 Arbeitstage verträgt jede und jeder. Dazu kommen bis zu +1 durch ein gutes Leben|workdays are fine for everyone. Plus up to +1 from a good life
 und bis zu +1 durch Feste|and up to +1 from festivals
@@ -987,4 +983,12 @@ Ansehen|Standing
 im Dorf: aus Freundschaften, Können, Wettkampfsiegen, Beruf, Gemeinderat, eigenem Betrieb der Familie und dem Zuhause.|in the village: from friendships, skills, contest wins, job, council, the family's own business and their home.
 Die Familie führt:|The family runs:
 Erwartet ein Kind, in etwa|Expecting a baby in about
-Ab 6 Wochen vor der Geburt bis 8 Wochen danach ist Mutterschutz.|Maternity leave runs from 6 weeks before to 8 weeks after the birth.`;
+Ab 6 Wochen vor der Geburt bis 8 Wochen danach ist Mutterschutz.|Maternity leave runs from 6 weeks before to 8 weeks after the birth.
+Im Mutterschutz, noch etwa|On maternity leave, about
+Legt sich in etwa|Should blow over in about
+Familie sucht ein größeres Zuhause (Warteliste).|Family is looking for a bigger home (waiting list).
+Familie sucht ein kleineres Zuhause (Warteliste).|Family is looking for a smaller home (waiting list).
+Dafür ist es zu spät.|It is too late for that.
+Es ist schon ein Kind unterwegs.|A baby is already on the way.
+Das letzte Baby ist gerade erst da.|The last baby has only just arrived.
+Zu Hause ist kein Platz für ein Kind.|There is no room at home for a child.`;

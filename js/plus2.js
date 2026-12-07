@@ -75,7 +75,7 @@ function sleepSt(p,g){const h=g%24,d=Math.floor(g/24);if(h<12){const b=bedTime(p
 // ---------- Aufs Klo: tagsüber ab und zu, nachts manchmal schlaftrunken ----------
 function kloAt(p,g){if(ageFr(p,g)<3)return null;const h=g%24,d=Math.floor(g/24);
  if(h<5){if(hsh(p.id*5+3,d)<.3){const s=.6+hsh(p.id*5+4,d)*3.8;if(h>=s&&h<s+.22)return{a:'klo',t:'stolpert schlaftrunken aufs Klo'}}return null}
- const bk=Math.floor((h-6)/3);if(bk<0||h>=23)return null;if(hsh(p.id*11+bk,d)<.4){const s=6+bk*3+.2+hsh(p.id*13+bk,d)*2.5;if(h>=s&&h<s+.18){const lv=(byId(p.home)||{}).klo||0;return{a:'klo',t:['geht zum Plumpsklo hinterm Haus','ist auf dem Abort','ist auf dem Wasserklosett'][lv]||'ist auf dem Klo'}}}return null}
+ const bk=Math.floor((h-6)/3);if(bk<0||h>=23)return null;if(hsh(p.id*11+bk,d)<.4){const s=6+bk*3+.2+hsh(p.id*13+bk,d)*2.5;if(h>=s&&h<s+.18){const lv=(byId(p.home)||{}).klo||0;return{a:'klo',t:['ist auf dem Plumpsklo','ist auf dem Abort','ist auf dem Torfklosett'][lv]||'ist auf dem Klo'}}}return null}
 
 // ---------- Was machen die Leute zu Hause? Text und Platz im Zimmer passen zusammen ----------
 function homeAct(p,g){const h=g%24,a=A.get(p.id),k=a&&a.key||'';const home=byId(p.home);

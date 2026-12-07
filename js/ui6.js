@@ -46,12 +46,15 @@ let seen=false,hasLang=true;try{seen=!!localStorage.getItem(KEY+'i');hasLang=!!l
 if(!hasLang)modal(`<h1>Frostwald</h1><p>Sprache wählen · Choose your language</p><div class="row"><button class="btn" data-lang1="de">Deutsch</button><button class="btn" data-lang1="en">English</button></div><p style="font-size:13px;opacity:.7">Später änderbar im Menü · You can change this later in the menu.</p>`);else if(!seen)intro();
 centerCam();updHud();save();
 let last=performance.now(),hudT=0,saveT=5,sideT=1,skip=0;
+let LASTG=null;
 function frame(ms){const dt=Math.min(.1,(ms-last)/1000);last=ms;FDT=dt;const t=ms/1000,g=gNow();
+ // Nach einer Pause (App im Hintergrund, Bildschirm aus) nicht alle von ihren alten Plätzen nach Hause laufen lassen: alle stehen gleich dort, wo sie jetzt sein sollten.
+ if(LASTG!=null&&g-LASTG>.5&&!window.TUT){A.clear();TRAF.length=0}LASTG=g;
  advance(g);updSeason();
  for(const b of S.b)if(!b.ann&&built(b)){b.ann=1;if(DB(b).kind==='house'&&!b.moved){b.moved=true;moveInFamily(b);save()}else if(b.dur&&DB(b).kind!=='deco'){toast(`${DB(b).n} ist fertig!`);if(b.dur>10000)press(`Neu im Dorf: ${DB(b).n}`,DB(b).d)}}
  updAgents(dt,g);updTraffic(dt);updDeer(dt);updParts(dt);
  if(roomB&&!$('room').hidden){const r=$('rc').getBoundingClientRect(),c=$('rc');if(c.width!==Math.round(r.width*DPR)){c.width=Math.round(r.width*DPR);c.height=Math.round(r.height*DPR)}const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);const b=byId(roomB);if(b)drawRooms(x,r.width,r.height,b,t,roomTab==='b'&&DB(b).kind==='house'?'kammer':'');
-  sideT-=dt;if(sideT<0){sideT=1;const pe=$('rPend');if(b&&pe){pe.textContent=fmtP(b.pend||0);const wi=$('rWip');if(wi)wi.textContent=fmtP(b.wip||0);$('rBar').style.width=(b.pend||0)/cap(b)*100+'%'}}}
+  sideT-=dt;if(sideT<0){sideT=1;const pe=$('rPend');if(b&&pe){pe.textContent=fmtP(b.pend||0);const wi=$('rWip');if(wi)wi.textContent=fmtP(b.wip||0);const ee=$('rEst');if(ee)ee.textContent=fmtP(tillEst(b).pend);$('rBar').style.width=(b.pend||0)/cap(b)*100+'%'}}}
  else if(zoom>=.7||(skip=1-skip))render(t);
  hudT-=dt;if(hudT<0){hudT=.5;updHud()}saveT-=dt;if(saveT<0){saveT=5;save()}
  requestAnimationFrame(frame)}

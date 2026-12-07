@@ -45,7 +45,7 @@ function cfAsk(txt,fn){let o=$('cfm');if(!o){o=document.createElement('div');o.i
 function cfLabel(el,sell){const row=el.closest('.opt,.slot,.kasse,.it,div');let nm='';if(el.id==='rbuyOK'){nm=$('mT')&&$('rbuy')?($('rbuy').querySelector('b')||{}).textContent||'':''}
  const b=row&&row.querySelector&&row.querySelector('b');nm=nm||(b?b.textContent:'');const bt=el.textContent.trim();return`${sell?'Wirklich verkaufen':'Wirklich kaufen'}?<br><b>${esc(nm||bt)}</b>${nm&&bt?` · ${esc(bt)}`:''}`}
 addEventListener('click',e=>{if(CFOK)return;const t=e.target;if(!t.closest||t.closest('#cfm'))return;
- const ok=t.closest('#mOK');if(ok&&(mode==='hdprev'&&HDPV||mode==='yard'&&YPL&&(YPL.fence&&!YPL.fedit||YPL.klo!=null||YPL.t&&YPL.at))){e.stopImmediatePropagation();e.preventDefault();cfAsk(`Wirklich kaufen?<br><b>${esc($('mT').textContent)}</b>`,()=>{CFOK=true;try{$('mOK').click()}finally{CFOK=false}});return}
+ const ok=t.closest('#mOK');if(ok&&(mode==='hdprev'&&HDPV||mode==='yard'&&YPL&&!YPL.kmv&&(YPL.fence&&!YPL.fedit||YPL.klo!=null||YPL.t&&YPL.at))){e.stopImmediatePropagation();e.preventDefault();cfAsk(`Wirklich kaufen?<br><b>${esc($('mT').textContent)}</b>`,()=>{CFOK=true;try{$('mOK').click()}finally{CFOK=false}});return}
  const el=t.closest(CF_BUY+','+CF_SELL);if(!el||el.disabled)return;
  if(el.id==='rbuyOK'&&typeof RREM!=='undefined'&&RREM){}
  const sell=el.matches(CF_SELL)||el.id==='rbuyOK'&&typeof RREM!=='undefined'&&!!RREM;e.stopImmediatePropagation();e.preventDefault();

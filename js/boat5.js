@@ -1,3 +1,10 @@
+function vilSeasonTxt(){const g=gNow(),d=doyOf(g),left=91-d%91,hol=holiOf(d);const nx=SEASONS[(SEA+1)%4];return LANG==='en'?`${tr(dateOf(g))}${hol?' · '+tr(hol.n):''}. It is ${tr(SEASONS[SEA]).toLowerCase()}, ${left===1?'one day':left+' days'} until ${tr(nx).toLowerCase()}.`:`${dateOf(g)}${hol?' · '+hol.n:''}. Es ist ${SEASONS[SEA]}, noch ${left===1?'ein Tag':left+' Tage'} bis zum ${nx}.`}
+function vilModal(){try{histRec(Math.floor(gNow()/24))}catch(e){}const A0=(S.hist||[]).map((x,i,a)=>{const w=a.slice(Math.max(0,i-6),i+1);return Object.assign({},x,{m7:Math.round(w.reduce((s,y)=>s+y.m,0)/w.length*10)/10})}),L=CHR?A0.slice(-CHR):A0;
+ modal(`<h1>${esc(S.vname)}</h1><div class="row" style="margin-top:0">${window.VISIT?'':'<button class="btn light mini" data-vren>Umbenennen</button>'}<span class="lt">${stage()} um 1900 · ${pop()} Einwohner</span></div><p>${vilSeasonTxt()}</p>
+ <div class="row sortr">${[[30,'30 Tage'],[365,'1 Jahr'],[0,'Alles']].map(([v,l])=>`<button class="btn ${CHR===v?'':'light'} mini" data-chr="${v}">${l}</button>`).join('')}</div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 14px"><div><h3>Einwohner</h3>${chartSvg(L,'p','#3f6fb5','',false)}</div><div><h3>Geld pro Tag</h3>${chartSvg(L,'m7','#c98a12','',true)}</div><div><h3>Zufriedenheit im Schnitt</h3>${chartSvg(L,'s','#3e7a52',' %',false)}</div></div>
+ <p class="lt">Geld pro Tag: was nach Feierabend übrig bleibt, nach Löhnen und Unterhalt, gemittelt über 7 Tage. Aufgezeichnet wird ab Version 5.37, ein Punkt pro Tag.</p><div class="row"><button class="btn" data-close>Zurück ins Dorf</button></div>`)}
+{const ch=$('hTime').closest('.chip');if(ch){ch.style.cursor='pointer';ch.style.pointerEvents='auto';ch.setAttribute('role','button');ch.title='';ch.addEventListener('click',()=>{if(mode||!$('room').hidden)return;vilModal()})}}
 $('mC').addEventListener('click',e=>{const x=e.target.closest('[data-chr]');if(x){CHR=+x.dataset.chr;vilModal();return}if(e.target.closest('#mC [data-vren]')&&!window.VISIT)vnRename()});
 
 // ===================== Besorgungen: Bäcker, Krämer, Apotheke, Post, Räucherei =====================
@@ -130,14 +137,3 @@ function wandSights(w,inn){const out=[],pz=plazaB();if(pz)out.push(plazaSpot(pz,
 function wandDayPath(w,inn,day,k){const key='D'+w.id+':'+day+':'+k+':'+netVer;if(WRC.has(key))return WRC.get(key);const pz=plazaB();let tgt;
  if(w.m&&pz)tgt=plazaSpot(pz,w.id+9,day);else{const sl=wandSights(w,inn);if(!sl.length){WRC.set(key,null);return null}tgt=sl[Math.floor(hsh(w.id*7+k,day)*sl.length)]}
  const p=tilesPath([inn.ent[0]+.5,inn.ent[1]+.5],[tgt[0]+.5,tgt[1]+.5]);WRC.set(key,p);return p}
-// Wo ist der Gast gerade? null = nicht zu sehen (im Gasthaus oder weg)
-function wandPos(w,g){const inn=byId(w.inn);if(!inn||!inn.ent||g<w.a0||g>=w.d1)return null;const ie=[inn.ent[0]+.5,inn.ent[1]+.5];
- const travel=(t0,t1,back)=>{const f=(g-t0)/(t1-t0);if(w.via==='land'){const p=landRoute(inn);if(!p)return null;return{pos:alongPath(p,back?1-f:f),mv:1}}
-  const dp=dockPt(w),dk=byId(w.dock);if(!dp||!dk)return null;let wr;if(w.via==='hafen'){const hp=hbPath(dk);wr=hp?[...hp].reverse().concat([dp]):null}else wr=waterRoute(dk,dp);const half=.55;
-  if(!back){if(f<half)return wr?{pos:alongPath(wr,f/half),boat:1}:null;return{pos:alongPath(tilesPath(dp,ie),(f-half)/(1-half)),mv:1}}
-  if(f<1-half)return{pos:alongPath(tilesPath(dp,ie),1-f/(1-half)),mv:1};return wr?{pos:alongPath(wr,1-(f-(1-half))/half),boat:1}:null};
- if(g<w.arr)return travel(w.a0,w.arr,false);if(g>=w.dep)return travel(w.dep,w.d1,true);
- const day=Math.floor(g/24),h=g%24;if(badWx(g)||day===Math.floor(w.arr/24))return null;
- const win=w.m?[[9,16.5]]:[[9.5,12],[14,17]];for(let k=0;k<win.length;k++){const[a,b]=win[k];if(h<a||h>=b)continue;if(hsh(w.id*3+k,day)<.15)return null;const p=wandDayPath(w,inn,day,k);if(!p)return null;const L=pathLen(p),tw=Math.min((b-a)*.3,L/1.6/3+.15),f=h<a+tw?(h-a)/tw:h>=b-tw?1-(h-(b-tw))/tw:1;
-  if(f>=1){const j=hsh(w.id,day*5+Math.floor(h*2));const e=p[p.length-1];return{pos:[e[0]+(j-.5)*.5,e[1]+(hsh(day,w.id)-.5)*.5],mv:0,stand:1}}return{pos:alongPath(p,f),mv:1}}
- return null}

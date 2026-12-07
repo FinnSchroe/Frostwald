@@ -508,7 +508,7 @@ Einen verkaufen|Sell one
 Bootsverschläge|Boat sheds
 Hafen|Harbour
 Vormittags lernen Kinder von 6 bis 18, nachmittags Erwachsene einen Beruf. Eine Klasse mit bis zu 14 Kindern je Lehrkraft, dazu Küche und eingezäunter Schulhof. Bringt kein Geld, aber die Eltern können arbeiten.|Children aged 6 to 18 learn here in the morning, adults learn a trade in the afternoon. One class of up to 14 children per teacher, plus a kitchen and a fenced school yard. Earns no money, but parents can work.
-Betreut an Werktagen Kinder von 2½ bis 6 Jahren, damit die Eltern arbeiten können. Eine Gruppe mit bis zu 10 Kindern je Betreuungskraft, dazu Küche und eingezäunter Spielhof. Bringt kein Geld.|Looks after children aged 2½ to 6 on workdays so their parents can work. One group of up to 10 children per carer, plus a kitchen and a fenced play yard. Earns no money.
+Betreut an Werktagen Kinder von 0 bis 6 Jahren, damit die Eltern arbeiten können. Eine Gruppe mit bis zu 10 Kindern je Betreuungskraft, dazu Küche und eingezäunter Spielhof. Bringt kein Geld.|Looks after children aged 0 to 6 on workdays so their parents can work. One group of up to 10 children per carer, plus a kitchen and a fenced play yard. Earns no money.
 Klettergerüst|Climbing frame
 Rutsche|Slide
 Holzrutsche mit Leiter.|A wooden slide with a ladder.
@@ -989,4 +989,8 @@ Achtung: kein Weg ins Dorf|Warning: no path to the village
 Alle Stellen sind besetzt|All positions are filled
 Alle sind auf dem Platz|Everyone is on the square
 Alles beginnt von vorn: eigene Kasse, eigene Häuser|Everything starts afresh: own treasury, own houses
-Am Kartenrand führt ein Wegweiser zurück|A signpost at the map edge leads back`;
+Am Kartenrand führt ein Wegweiser zurück|A signpost at the map edge leads back
+Am Kartenrand stehen Wegweiser zu den Nachbardörfern. Antippen bringt dich hinüber|Signposts at the map edge lead to the neighbouring villages. Tap one to travel there
+Apotheke|Pharmacy
+Apothekerin|Pharmacist
+Apotheker|Pharmacist`;

@@ -67,7 +67,7 @@ function workSpots(b){const key=b.id+':'+netVer+':'+S.b.length+':'+(b.yard||[]).
  if(b.type==='jaeger'){for(const y of b.yard||[])if(y.t==='hochsitz')for(const[a,c2]of[[0,1],[1,0],[0,-1],[-1,0]])s.push([y.x+a+.5,y.y+c2+.5])}
  if(b.type==='holzf'||b.type==='jaeger'){for(const i of ringTiles(b,4))if(NB.some(([a,c2])=>inMap(tX(i)+a,tY(i)+c2)&&TREE[ix(tX(i)+a,tY(i)+c2)]&&TREE[ix(tX(i)+a,tY(i)+c2)]!==4)&&!TREE[i])s.push([tX(i)+.5,tY(i)+.5])}
  if(b.type==='fischer'){for(const i of ringTiles(b,3))if(NB.some(([a,c2])=>inMap(tX(i)+a,tY(i)+c2)&&WET(ix(tX(i)+a,tY(i)+c2)))&&!TREE[i])s.push([tX(i)+.5,tY(i)+.5])}
- if(s.length<3)for(const i of ringTiles(b,1))if(!TREE[i]&&!ROAD[i]||s.length<2)s.push([tX(i)+.5,tY(i)+.5]);
+ if(s.length<3&&b.type!=='fischer')for(const i of ringTiles(b,1))if(!TREE[i]&&!ROAD[i]||s.length<2)s.push([tX(i)+.5,tY(i)+.5]);
  const open=new Set(S.b.filter(x=>x.type==='feld'||x.type==='koppel').map(x=>x.id));s=s.filter(([x,y])=>{const X=Math.floor(x),Y=Math.floor(y);if(!inMap(X,Y))return false;const i=ix(X,Y);return ELEV[i]===0&&!WET(i)&&!TREE[i]&&(!OCC[i]||open.has(OCC[i]))});
  s=s.slice(0,40);SPOTC.set(b.id,{k:key,s});return s}
 function homeSpots(h){const key=netVer+':'+S.b.length,c=SPOTC.get('h'+h.id);if(c&&c.k===key)return c.s;const s=ringTiles(h,1).filter(i=>!TREE[i]&&!ROAD[i]).map(i=>[tX(i)+.5,tY(i)+.5]).slice(0,16);SPOTC.set('h'+h.id,{k:key,s});return s}

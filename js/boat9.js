@@ -1,3 +1,41 @@
+setInterval(()=>{try{if(S&&S.yrevNew&&!window.TUT&&!window.VISIT&&!document.hidden&&$('modal').hidden&&$('room').hidden&&!mode){S.yrevNew=0;modal(yrevHtml(0)+`<div class="row"><button class="btn" data-close>${LANG==='en'?'To the village':'Ins Dorf'}</button></div>`)}}catch(e){}},3000);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-yrev]');if(!t)return;const i=+t.dataset.yrev,inM=t.closest('#mC');if(inM)modal(yrevHtml(i)+`<div class="row"><button class="btn" data-close>${LANG==='en'?'To the village':'Ins Dorf'}</button></div>`);else{const box=t.closest('.paper');if(box)box.outerHTML=yrevHtml(i)}},true);
+
+// ===================== Schnee auf den Wegen: macht langsam, wer frei hat, schaufelt =====================
+// S.rs = wie viel Schnee auf den Wegen liegt (0 bis 1), S.clr = schon frei geschaufelte Wegfelder. Geschaufelt wird ab der eigenen Haustür nach außen,
+// von Erwachsenen, die gerade nicht arbeiten und keine Kinder betreuen müssen. Neuer Schneefall deckt alles wieder zu.
+let RSG=null,CLRS=null,CLRSS=null,SHPR=new Map(),SHASG=new Map(),RDC={v:-1,m:new Map()};
+function clrSet(){if(CLRSS!==S){CLRSS=S;CLRS=new Set(S.clr||[])}return CLRS}
+function clrAdd(i){const c=clrSet();if(c.has(i))return;c.add(i);(S.clr=S.clr||[]).push(i)}
+function clrReset(){S.clr=[];CLRS=new Set();CLRSS=S;SHASG.clear();SHPR.clear()}
+function snowSpd(a){const x=Math.floor(a.x),y=Math.floor(a.y);if(!inMap(x,y))return 1;const i=ix(x,y);return ROAD[i]&&!clrSet().has(i)?1-.4*S.rs:1}
+// Wegfelder nach Weglänge ab der Haustür sortiert
+function roadOrder(h){if(RDC.v!==netVer)RDC={v:netVer,m:new Map()};if(RDC.m.has(h.id))return RDC.m.get(h.id);const out=[],seen=new Set(),q=[];
+ const e=h.ent||[h.x,h.y];for(const[a,b]of[[0,0],[1,0],[0,1],[-1,0],[0,-1]]){const x=e[0]+a,y=e[1]+b;if(inMap(x,y)&&ROAD[ix(x,y)]&&!seen.has(ix(x,y))){seen.add(ix(x,y));q.push(ix(x,y))}}
+ if(!q.length){const s=[...ROADS].sort((a,b)=>Math.hypot(tX(a)-e[0],tY(a)-e[1])-Math.hypot(tX(b)-e[0],tY(b)-e[1]))[0];if(s!=null){seen.add(s);q.push(s)}}
+ while(q.length){const i=q.shift();out.push(i);const x=tX(i),y=tY(i);for(const[a,b]of[[1,0],[0,1],[-1,0],[0,-1]]){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const j=ix(nx,ny);if(ROAD[j]&&!seen.has(j)){seen.add(j);q.push(j)}}}
+ RDC.m.set(h.id,out);return out}
+// Wer darf schaufeln? Erwachsen, gesund, gerade keine Arbeit, keine Betreuungspflicht, nicht im Rat
+function canShovel(p,g){const h=g%24,dow=Math.floor(g/24)%7;if(p.kid||isTeen(p)||p.sick||p.retired||ageOf(p)>=70)return false;
+ if(worksOn(p,dow,CARE)){const[a,b]=jobHrs(p);if(h>=a-.5&&h<b+.3)return false}
+ if(CARE&&CARE.has(p.id))return false;if(typeof dutyOn==='function'&&dutyOn(p,dow))return false;try{const C=careCalcC(dow);if(C.car.has(p.id)||C.sic.has(p.id))return false}catch(e){}
+ const home=byId(p.home);if(!home)return false;const hh=aptMem(home,p.apt||0),kids=hh.filter(q=>q.kid&&ageFr(q,g)<10&&(A.get(q.id)||{}).key==='h'+home.id);
+ if(kids.length){const ad=hh.filter(q=>!q.kid&&!isTeen(q)&&!q.sick&&(A.get(q.id)||{}).key!==undefined).sort((a,b)=>a.id-b.id);if(!ad.length||rotPick(ad,gNow(),p.home)===p)return false}return true}
+let SHVC=null;function shovelers(g){const k=Math.floor(g*6);if(SHVC&&SHVC.k===k)return SHVC.v;const v=shovelers0(g);SHVC={k,v};return v}
+function shovelers0(g){const h=g%24;if(!(S.rs>.08)||h<8||h>=16||weather(g).snow>.5)return[];return S.p.filter(p=>canShovel(p,g))}
+function shovelTile(p){const home=byId(p.home);if(!home)return null;const c=clrSet(),cur=SHASG.get(p.id);if(cur!=null&&!c.has(cur))return cur;
+ const taken=new Set(SHASG.values());for(const i of roadOrder(home))if(!c.has(i)&&!taken.has(i)){SHASG.set(p.id,i);SHPR.set(p.id,0);return i}SHASG.delete(p.id);return null}
+function snowTick(g){if(RSG==null||g<RSG||g-RSG>48){RSG=g;return}const dh=g-RSG;if(dh<.02)return;RSG=g;S.rs=S.rs||0;const r0=S.rs;
+ if(SNOWV>.5){const w=weather(g);if(w.snow>.3){S.rs=Math.min(1,S.rs+w.snow*.15*dh);if(S.rs>.15&&(S.clr||[]).length)clrReset()}else S.rs=Math.max(0,S.rs-.01*dh);
+  for(const p of shovelers(g)){const i=SHASG.get(p.id),a=A.get(p.id);if(i==null||!a||a.key!=='sn'+i||a.path.length||a.hide)continue;const v=(SHPR.get(p.id)||0)+dh;if(v>=.12){clrAdd(i);SHASG.delete(p.id);SHPR.delete(p.id)}else SHPR.set(p.id,v)}
+  if(S.rs>.08&&ROADS.length&&clrSet().size>=ROADS.length)S.rs=0;else{const sv=shovelers(g);if(sv.length&&clrSet().size&&sv.every(p=>shovelTile(p)==null))S.rs=0}}else S.rs=Math.max(0,S.rs-.2*dh);
+ if(S.rs<=.08&&(S.clr||[]).length)clrReset();
+ if(r0<.4&&S.rs>=.4&&!S.rsN){S.rsN=1;news(LANG==='en'?'Lots of snow on the paths: everyone moves more slowly. Whoever is free grabs a shovel.':'Viel Schnee auf den Wegen: Alle kommen langsamer voran. Wer gerade frei hat, greift zur Schaufel.')}
+ if(S.rsN&&S.rs<=.08){S.rsN=0;news(LANG==='en'?'The paths have been shovelled clear again.':'Die Wege sind wieder frei geschaufelt.')}}
+{const o=updAgents;updAgents=function(dt,g){try{snowTick(g)}catch(e){}return o.apply(this,arguments)}}
+{const o=targetOf;targetOf=function(p,g){const r=o(p,g);try{if(S.rs>.08&&!p.kid&&r&&typeof r.key==='string'&&/^(h|y|cy|x|sn)\d*/.test(r.key)&&!r.key.startsWith('hc')){const sv=shovelers(g);if(sv.includes(p)){const i=shovelTile(p);if(i!=null)return{key:'sn'+i,tile:[tX(i),tY(i)],anim:'shovel'}}else SHASG.delete(p.id)}}catch(e){}return r}}
+{const o=doingOf;doingOf=function(p){const a=A.get(p.id);if(a&&typeof a.key==='string'&&a.key.startsWith('sn')){if(a.path&&a.path.length>1)return'geht Schnee schaufeln';const h=byId(p.home),i=+a.key.slice(2);return h&&h.ent&&Math.hypot(tX(i)-h.ent[0],tY(i)-h.ent[1])<2.5?'schaufelt den Schnee vor der Haustür':'schaufelt Schnee'}return o.apply(this,arguments)}}
+
 // ===================== Dorfbote: Bilder zu den Artikeln =====================
 // Gebäude-Artikel bekommen ein Bild des Gebäudes (in Sepia), andere eine kleine Strichzeichnung.
 const PIC={
@@ -36,14 +74,22 @@ function pavPaint(root){for(const cv of(root||document).querySelectorAll('canvas
 
 // ---------- Eisloch: Im Winter hacken Fischer am Fluss oder Weiher morgens erst ein Loch ins Eis. Über Nacht friert es wieder zu. ----------
 const ICEW=i=>TT[i]===1||TT[i]===3,IHC=new Map();
-function iceHole(b,g){if(SEA!==0||!b||b.type!=='fischer'||!built(b))return null;const day=Math.floor(g/24),k=day+':'+netVer+':'+S.p.length,c0=IHC.get(b.id);if(c0&&c0.k===k)return c0.v;let v=null;
+// Höchstens zwei Fischer teilen sich ein Eisloch; bei mehr Leuten werden mehrere Löcher gehackt, möglichst weit auseinander.
+function iceHoles(b,g){if(SEA!==0||!b||b.type!=='fischer'||!built(b))return[];const day=Math.floor(g/24),k=day+':'+netVer+':'+S.p.length,c0=IHC.get(b.id);if(c0&&c0.k===k)return c0.v;let v=[];
  const c=[];for(const s of workSpots(b)){const X=Math.floor(s[0]),Y=Math.floor(s[1]);for(const[a,d]of NB){const x=X+a,y=Y+d;if(inMap(x,y)&&ICEW(ix(x,y)))c.push({spot:[X+.5+a*.28,Y+.5+d*.28],hole:[x+.5-a*.18,y+.5-d*.18]})}}
- if(c.length){const o=c[(hsh(b.id,day)*c.length)|0],dow=day%7;let h0=null;for(const p of workers(b))if(worksOn(p,dow,CARE)){const j=jobHrs(p)[0];if(h0==null||j<h0)h0=j}
-  if(h0!=null){o.h0=h0+.35;o.h1=h0+1.15;v=o}}
+ const dow=day%7,ws=workers(b).filter(p=>worksOn(p,dow,CARE)).sort((a,q)=>a.id-q.id);
+ // Eislöcher anderer Fischerhütten am selben Ufer nicht mitbenutzen (mindestens anderthalb Felder Abstand)
+ {const tk=S.b.filter(x=>x.type==='fischer'&&x.id<b.id&&built(x)).flatMap(x=>iceHoles(x,g)).map(o=>o.hole),far=o=>tk.every(q=>Math.hypot(q[0]-o.hole[0],q[1]-o.hole[1])>=1.6),cf=c.filter(far);if(cf.length)c.splice(0,c.length,...cf)}
+ if(c.length&&ws.length){const n=Math.min(c.length,Math.ceil(ws.length/2)),first=c[(hsh(b.id,day)*c.length)|0];v=[first];
+  while(v.length<n){let best=null,bd=-1;for(const o of c){if(v.includes(o))continue;const d=Math.min(...v.map(q=>Math.hypot(q.hole[0]-o.hole[0],q.hole[1]-o.hole[1])));if(d>bd){bd=d;best=o}}if(!best)break;v.push(best)}
+  v=v.map((o,i)=>{const mine=ws.filter((p,j)=>Math.floor(j/2)===i);const h0=Math.min(...mine.map(p=>jobHrs(p)[0]));return Object.assign({},o,{h0:h0+.35,h1:h0+1.15,ids:mine.map(p=>p.id)})});
+  // Wer übrig bleibt (mehr als zwei je Loch, weil das Ufer zu kurz ist), geht zum Loch mit den wenigsten Leuten
+  for(const p of ws)if(!v.some(o=>o.ids.includes(p.id))){const o=v.slice().sort((a,q)=>a.ids.length-q.ids.length)[0];o.ids.push(p.id)}}
  IHC.set(b.id,{k,v});return v}
-{const o=targetOf;targetOf=function(p,g){const t=o.apply(this,arguments);try{if(t&&t.anim==='fish'&&SEA===0&&typeof t.key==='string'&&/^w\d+$/.test(t.key)){const H=iceHole(byId(+t.key.slice(1)),g);if(H){const r=[H.spot];
+function iceHole(b,g,p){const v=iceHoles(b,g);if(!v.length)return null;return p&&v.find(o=>o.ids.includes(p.id))||v[0]}
+{const o=targetOf;targetOf=function(p,g){const t=o.apply(this,arguments);try{if(t&&t.anim==='fish'&&(!t.roam||!t.roam.length))return Object.assign({},t,{hide:true,anim:null,roam:null});if(t&&t.anim==='fish'&&SEA===0&&typeof t.key==='string'&&/^w\d+$/.test(t.key)){const H=iceHole(byId(+t.key.slice(1)),g,p);if(H){const k2=H.ids.indexOf(p.id),dx=H.hole[0]-H.spot[0],dy=H.hole[1]-H.spot[1],sp=k2>0?[H.spot[0]+dy*.8*(k2%2?1:-1),H.spot[1]-dx*.8*(k2%2?1:-1)]:H.spot,r=[sp];
   return(g%24)<H.h1?Object.assign({},t,{key:t.key+'c',anim:'chop',roam:r}):Object.assign({},t,{roam:r})}}}catch(e){}return t}}
-function iceObs(ob,t,vis){if(SEA!==0)return;const g=gNow(),h=g%24;for(const b of S.b){if(b.type!=='fischer')continue;const H=iceHole(b,g);if(!H||h<H.h0)continue;
+function iceObs(ob,t,vis){if(SEA!==0)return;const g=gNow(),h=g%24;for(const b of S.b){if(b.type!=='fischer')continue;for(const H of iceHoles(b,g)){if(h<H.h0)continue;
  const[x,y]=H.hole;if(vis&&!vis(x,y,40))continue;const pr=clamp((h-H.h0)/(H.h1-H.h0),0,1),fr=h>=21?clamp((h-21)/3,0,1):0,w=W2(x,y);
  ob.push([x+y-1.6,()=>{ctx.save();ctx.translate(w[0],w[1]);
   // Risse im Eis, dann das offene Loch mit Eisbrocken am Rand
@@ -51,7 +97,7 @@ function iceObs(ob,t,vis){if(SEA!==0)return;const g=gNow(),h=g%24;for(const b of
   const r=7*pr;if(r>.5){ctx.fillStyle=fr?`rgba(${Math.round(28+150*fr)},${Math.round(52+140*fr)},${Math.round(80+130*fr)},1)`:'#1f3a55';ctx.beginPath();ctx.ellipse(0,0,r*1.5,r*.75,0,0,6.283);ctx.fill();
    ctx.strokeStyle='rgba(235,245,252,.9)';ctx.lineWidth=1.2;ctx.stroke();if(!fr&&pr>=1){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(0,0,r*.9*(.6+.4*Math.sin(t*1.5)),r*.45,0,0,6.283);ctx.stroke()}
    ctx.fillStyle='#eef6fb';for(let k=0;k<5;k++){const a=k*1.26+hsh(b.id,k+9),d=r*1.5+2;ctx.beginPath();ctx.ellipse(Math.cos(a)*d,Math.sin(a)*d*.5,2.2,1.2,a,0,6.283);ctx.fill()}}
-  ctx.restore()}])}}
+  ctx.restore()}])}}}
 {const o=plusObs;plusObs=function(ob,t,L,n,vis){o(ob,t,L,n,vis);try{iceObs(ob,t,vis)}catch(e){}}}
 
 // ---------- Dorfplatz: Winterschmuck und eine Belegung ohne Überlappung ----------
@@ -64,58 +110,3 @@ function decorMig(){if(S.decV>=1)return;S.decY=S.decY||{};for(const id of S.deco
 function decorSeason(){if(!S.decor)return;const gone=[];S.decor=S.decor.filter(id=>{const d=DECOR.find(x=>x.id===id);if(d&&d.per&&SEA!==decS(d)&&((S.decY||{})[id]??-1)<nextY(decS(d))){gone.push(d);return false}return true});
  if(gone.length)news(LANG==='en'?`The season is over: decorations on the village square have been taken down (${gone.map(d=>tr(d.n)).join(', ')}). Next year you can put up new ones.`:`Die Saison ist vorbei: Schmuck auf dem Dorfplatz ist abgebaut (${gone.map(d=>d.n).join(', ')}). Im nächsten Jahr kannst du neuen aufstellen.`)}
 {const o=daily;daily=function(...a){const r=o.apply(this,a);try{decorMig();decorSeason()}catch(e){console.error(e)}return r}}
-// Belegung: Mitte = Brunnen. Jedes Ding bekommt ein eigenes Feld. Große Dinge (Karussell, Pavillon, Zirkuszelt) halten die Nachbarfelder frei.
-// Umriss des Platzes: ist er (mit Erweiterungen) ein volles Rechteck, hängen Lampions und Laternen an dessen Rand, sonst am Grundplatz
-function plazaBox(pz){const T=bTiles(pz);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of T){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1)}
- const set=new Set(T.map(([x,y])=>x+','+y));let full=true;for(let y=y0;y<y1&&full;y++)for(let x=x0;x<x1;x++)if(!set.has(x+','+y)){full=false;break}
- return full&&(x1-x0>3||y1-y0>3)?{x0,y0,x1,y1,big:1}:{x0:pz.x,y0:pz.y,x1:pz.x+3,y1:pz.y+3}}
-function plazaPosts(pz){const B=plazaBox(pz),mx=(B.x0+B.x1)/2,my=(B.y0+B.y1)/2;return[[mx,B.y0+.05],[B.x1-.05,my],[mx,B.y1-.05],[B.x0+.05,my]]}
-const PLK=[[-1,-1],[1,-1],[1,1],[-1,1]],PLE=[[0,-1],[1,0],[0,1],[-1,0]];const PLC={k:'',v:null};
-function plazaLayout(pz){const g=gNow(),day=Math.floor(g/24),te=typeof tempActive==='function'&&tempActive(),fa=festActive(),hol=typeof holG==='function'&&holG(g),[mo]=mdOf(doyOf(g)),vis=S.decor.filter(decorOn);
- const k=[pz.id,pz.x,pz.y,(pz.ext||[]).length,vis.join(','),te?te.id:'',fa?S.fest.id+(S.fest.n||0):'',mo===4?'mai':'',hol&&hol.id==='jo'?'jo':''].join('|');if(PLC.k===k)return PLC.v;
- const cx=pz.x+1.5,cy=pz.y+1.5,key=(o)=>Math.floor(cx+o[0])+','+Math.floor(cy+o[1]),occ=new Set([key([0,0])]),obj=new Set(),half=new Set(),bigs=new Set(),pos=new Map();
- const ext=(pz.ext||[]).map(([x,y])=>[x+.5-cx,y+.5-cy]),nb=(o,L)=>L.map(([a,b])=>key([o[0]+a,o[1]+b]));
- // Jedes Ding hält rundum ein Feld Abstand zu allen anderen. Nur Marktstände dürfen nebeneinander stehen.
- const solid=new Set(),take=(id,list,_big,stall)=>{for(const o of list){const kk=key(o);if(occ.has(kk)||half.has(kk))continue;
-   if(nb(o,[...PLE,...PLK]).some(n=>solid.has(n)||!stall&&obj.has(n)))continue;
-   occ.add(kk);obj.add(kk);if(!stall)solid.add(kk);pos.set(id,o);return o}return null};
- if(te&&te.id==='eisbahn')for(const o of plazaBox(pz).big?[...PLE,...PLK]:PLE)occ.add(key(o));
- // Laternenpfähle stehen auf der Kante zwischen Randfeld und Erweiterung: das Feld dahinter bleibt frei
- if(vis.includes('laternen'))for(const[a,b]of plazaPosts(pz))half.add(Math.floor(a)+','+Math.floor(b));
- if(te&&te.id==='kegeln'){const side=[[-1,-1],[-1,0],[-1,1]].every(o=>!occ.has(key(o)))?-1:1;for(const y of[-1,0,1]){const kk=key([side,y]);occ.add(kk);obj.add(kk);solid.add(kk)}pos.set('temp',[side,0])}
- if(mo===4)take('mai',[[-1,1],...PLK,...PLE,...ext]);
- if(hol&&hol.id==='jo')take('fire',[[0,1],...PLE,...ext]);
- const ord=['karussell','pavillon','bude','tanne','erntekrone','schirm','eisfigur','kuerbis','blumen','schneemann'].filter(id=>vis.includes(id));
- // Außen zuerst: so passen auf einen vergrößerten Platz mehr Dinge mit Abstand. Der Christbaum steht möglichst hinten.
- const ch=o=>Math.max(Math.abs(o[0]),Math.abs(o[1])),ALL=[...PLK,...PLE,...ext],outer=back=>ALL.slice().sort((a,b)=>ch(b)-ch(a)||(back?(a[0]+a[1])-(b[0]+b[1]):(b[0]-b[1])-(a[0]-a[1])));
- if(te&&te.id==='zirkus')take('temp',outer(false));
- if(te&&te.id==='kasperle')take('temp',outer(false));
- if(vis.includes('tanne'))take('d:tanne',outer(true));
- for(const id of ord)if(id!=='tanne')take('d:'+id,outer(false));
- if(fa&&S.fest.id==='markttag'){const n=Math.max(2,Math.min(8,S.fest.n||3));for(let i=0;i<n;i++)take('st'+i,[...PLE,...ext,...PLK],0,1)}
- const hidden=ord.filter(id=>!pos.has('d:'+id));PLC.k=k;PLC.v={pos,occ,hidden};return PLC.v}
-// PZOFF-Punkte (Maibaum, Johannisfeuer) folgen der Belegung
-{const o=pzPt;pzPt=function(pz,k){try{const q=plazaLayout(pz).pos.get(k);if(q)return[pz.x+1.5+q[0],pz.y+1.5+q[1]]}catch(e){}return o(pz,k)}}
-// Marktstand: Tisch mit Waren unter einer gestreiften Plane
-function marketStall(c,x,y,k,lit,L){const P=isoP(x,y),cols=[['#b8433a','#f3e9d6'],['#2f6f8f','#f3e9d6'],['#3e7a52','#f3e9d6'],['#c08a1e','#f3e9d6']][k%4];
- box(c,P,-.24,-.16,.24,.16,0,10,'#c99a66','#a8784e','#8a5a38');
- const goods=[['#d9733a','#e8b84a','#c4442e'],['#8a5a38','#c9a46a','#e8dcc0'],['#6a9a4a','#a8c45a','#d9473e'],['#e8dcc0','#b0a090','#7a6a5a']][(k*7)%4];for(let i=0;i<4;i++){const q=P(-.15+i*.1,-.03+(i%2)*.07,10);el(c,q[0],q[1]-2,3,2.1,goods[i%3])}
- for(const[a,b]of[[-.22,-.14],[.22,-.14],[-.22,.14],[.22,.14]]){const p=P(a,b,0);ln(c,p,[p[0],p[1]-24],OUT,LW*1.4);ln(c,p,[p[0],p[1]-24],'#8a5a38',LW*.7)}
- for(let i=0;i<4;i++){const u0=i/4,u1=(i+1)/4,A=P(-.28+.56*u0,-.22,24),B=P(-.28+.56*u1,-.22,24),C2=P(-.28+.56*u1,.22,20),D2=P(-.28+.56*u0,.22,20);pf(c,[A,B,C2,D2],cols[i%2])}
- if(L&&lit>.05){const q=P(0,0,18);L.push([q[0],q[1],30,lit*.6,'#ffcf6a'])}}
-
-// ---------- Dorfplatz-Eingänge: pro Seite (Richtung) nur ein Weg, der als Eingang an den Platz anschließt ----------
-// Gemerkt in pz.pe[k] (k = Richtung vom Platz zum Weg, Index in NB). Fällt der Weg weg, rückt der nächste Weg an dieser Seite nach.
-const PENT={v:-1,s:new Set()};
-function plazaEnts(){if(PENT.v===netVer)return PENT.s;PENT.v=netVer;const out=new Set(),pz=plazaB();if(!pz){PENT.s=out;return out}
- pz.pe=pz.pe||{};const T=bTiles(pz),P=new Set(T.map(([x,y])=>ix(x,y))),mx=T.reduce((s,t)=>s+t[0],0)/T.length,my=T.reduce((s,t)=>s+t[1],0)/T.length;
- for(let k=0;k<4;k++){const[a,b]=NB[k],cand=[];for(const[x,y]of T){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const r=ix(nx,ny);if(ROAD[r]&&!PLZ[r]&&!P.has(r))cand.push(r)}
-  let e=pz.pe[k];if(!cand.includes(e)){e=cand.sort((p,q)=>(ROOTM&&ROOTM[q]?1:0)-(ROOTM&&ROOTM[p]?1:0)||Math.hypot(tX(p)-mx,tY(p)-my)-Math.hypot(tX(q)-mx,tY(q)-my))[0];if(e!=null)pz.pe[k]=e;else delete pz.pe[k]}
-  if(e!=null)out.add(e*4+k)}
- PENT.s=out;return out}
-
-// ---------- Einmalig: Eingangsfeld vor die gezeichnete Tür legen, fehlende Wegstücke kostenlos bauen ----------
-function doorMig(){if(!S||S.doorV>=1)return;let n=0;for(const b of S.b){const d=DB(b);if(!b.ent||d.plaza||d.kind==='deco'||(b.face!=='L'&&b.face!=='R'))continue;const en=entOf(b.type,b.x,b.y,b.id,b.rot);if(!en)continue;if(en.e[0]!==b.ent[0]||en.e[1]!==b.ent[1]||en.face!==b.face){b.ent=en.e;b.face=en.face;n++}}
- S.doorV=1;if(n){rebuildNet();try{save()}catch(e){}}return n}
-{const o=initAdvance;initAdvance=function(...a){try{doorMig()}catch(e){console.error(e)}return o.apply(this,a)}}
-{const o=daily;daily=function(...a){const r=o.apply(this,a);try{doorMig()}catch(e){}return r}}

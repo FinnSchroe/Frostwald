@@ -78,9 +78,11 @@ function entOf(type,x,y,self,rot){rot=rot||0;const d=DT(type,rot);if(d.kind==='d
  const G={L:ord(d.w).map(i=>[x+i,y+d.h,'L']),R:ord(d.h).map(j=>[x+d.w,y+j,'R']),T:ord(d.w).map(i=>[x+i,y-1,'B']),K:ord(d.h).map(j=>[x-1,y+j,'B'])},pref=[['L','R','T','K'],['R','L','K','T'],['T','K','L','R'],['K','T','R','L']][rot&3];
  const okT=([a,b])=>{if(!inMap(a,b))return false;const k=ix(a,b);return ELEV[k]===0&&(!TT[k]||BRIDGE[k])&&(!OCC[k]||OCC[k]===self||PLZ[k])&&!yardAt(k)};
  // Erst nur das Feld direkt vor der gezeichneten Tür, damit der Weg wirklich an der Tür ankommt
- if(typeof doorU==='function'&&!d.plaza)for(const sd of pref){if(sd!=='L'&&sd!=='R')continue;const u=doorU(type,rot,sd);if(u==null)continue;const r=sd==='L'?[x+Math.max(0,Math.min(d.w-1,Math.floor(d.w/2+u))),y+d.h,'L']:[x+d.w,y+Math.max(0,Math.min(d.h-1,Math.floor(d.h/2+u))),'R'];if(okT(r))return{e:[r[0],r[1]],face:r[2],side:sd}}
+ // Die Drehung bestimmt die Seite: 0 vorne links, 1 vorne rechts, 2 hinten rechts, 3 hinten links. Vorne zuerst das Feld direkt vor der gezeichneten Tür, hinten die Mitte der Rückwand.
+ if(!d.plaza)for(const sd of pref){if((sd==='L'||sd==='R')&&typeof doorU==='function'){const u=doorU(type,rot,sd);if(u!=null){const r=sd==='L'?[x+Math.max(0,Math.min(d.w-1,Math.floor(d.w/2+u))),y+d.h,'L']:[x+d.w,y+Math.max(0,Math.min(d.h-1,Math.floor(d.h/2+u))),'R'];if(okT(r))return{e:[r[0],r[1]],face:r[2],side:sd}}}
+  const ok=G[sd].filter(okT);if(ok.length){const r=ok.find(([a,b])=>ROAD[ix(a,b)]>0)||ok[0];return{e:[r[0],r[1]],face:r[2],side:sd}}}
  for(const sd of pref){const ok=G[sd].filter(okT);if(ok.length){const r=ok.find(([a,b])=>ROAD[ix(a,b)]>0)||ok[0];return{e:[r[0],r[1]],face:r[2],side:sd}}}return null}
-function forestAt(cx,cy){let n=0;for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){const x=Math.floor(cx+i),y=Math.floor(cy+j);if(inMap(x,y)&&Math.hypot(i,j)<=5.5&&(TREE[ix(x,y)]===1||TREE[ix(x,y)]===2))n++}return n}
+function forestAt(cx,cy){let n=0;for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){const x=Math.floor(cx+i),y=Math.floor(cy+j);if(inMap(x,y)&&Math.hypot(i,j)<=5.5&&(TREE[ix(x,y)]===1||TREE[ix(x,y)]===2||TREE[ix(x,y)]===3))n++}return n}
 function needOK(type,x,y,rot){const d=DT(type,rot||0);if(!d.need)return'';
  if(d.need==='water'){for(let j=-1;j<=d.h;j++)for(let i=-1;i<=d.w;i++)if(inMap(x+i,y+j)&&WET(ix(x+i,y+j)))return'';return'Muss direkt am Wasser stehen. Ein Bach reicht nicht, erst ein Flussarm.'}
  if(d.need==='coast'){if(!nearSea(x,y,d.w,d.h))return'Muss direkt am Meer stehen.'}

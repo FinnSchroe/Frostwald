@@ -1,12 +1,4 @@
-const I18N_C=`Im Mutterschutz, noch etwa|On maternity leave, about
-Legt sich in etwa|Should blow over in about
-Familie sucht ein größeres Zuhause (Warteliste).|Family is looking for a bigger home (waiting list).
-Familie sucht ein kleineres Zuhause (Warteliste).|Family is looking for a smaller home (waiting list).
-Dafür ist es zu spät.|It is too late for that.
-Es ist schon ein Kind unterwegs.|A baby is already on the way.
-Das letzte Baby ist gerade erst da.|The last baby has only just arrived.
-Zu Hause ist kein Platz für ein Kind.|There is no room at home for a child.
-wünschen sich ein Kind. Es kann ein paar Wochen dauern.|wish for a child. It may take a few weeks.
+const I18N_C=`wünschen sich ein Kind. Es kann ein paar Wochen dauern.|wish for a child. It may take a few weeks.
 Kinderwunsch:|Wish for a baby:
 und ihr Partner wünschen sich ein Kind.|and her partner wish for a child.
 Gestern: erarbeitet|Yesterday: earned
@@ -487,7 +479,7 @@ unter der Woche zur Schule und darf nur am Wochenende aushelfen. Mit 18 ist|to s
 ist jetzt 16 und darf am Wochenende aushelfen.|is now 16 and may help out at weekends.
 Kinder unter 10 brauchen tagsüber Aufsicht. Ohne Kindergarten oder Schule bleibt an Arbeitstagen ein Elternteil zu Hause, wenn sonst alle arbeiten würden. Großeltern im Haushalt passen auch auf. Bis zu drei Familien können sich zu einer Kindergruppe zusammentun: Dann passt immer nur eine Familie auf, die anderen können arbeiten. Daraus entstehen Freundschaften, manchmal auch Streit.|Children under 10 need supervision during the day. Without a kindergarten or school, one parent stays at home on workdays if everyone else would be working. Grandparents in the household can also watch them. Up to three families can form a childcare group: then only one family watches the children while the others can work. This creates friendships, and sometimes quarrels.
 Kindergarten:|Kindergarten:
-Kindern (2½ bis 6) haben einen Platz|children (2½ to 6) have a place
+Kindern (0 bis 6) haben einen Platz|children (0 to 6) have a place
 Noch kein Kindergarten (Bauen → Gewerbe).|No kindergarten yet (Build → Businesses).
 Jede Betreuungskraft schafft 8 Plätze.|Each carer provides 8 places.
 Schule:|School:
@@ -513,7 +505,7 @@ die Kindergruppe|the childcare group
 Kindergarten|Kindergarten
 Kindergärtner|Kindergarten teacher
 Kindergärtnerin|Kindergarten teacher
-Betreut an Werktagen Kinder von 2½ bis 6 Jahren, damit die Eltern arbeiten können. Bringt kein Geld. 8 Plätze je Betreuungskraft.|Looks after children aged 2½ to 6 on workdays so their parents can work. Earns no money. 8 places per carer.
+Betreut an Werktagen Kinder von 0 bis 6 Jahren, damit die Eltern arbeiten können. Bringt kein Geld. 8 Plätze je Betreuungskraft.|Looks after children aged 0 to 6 on workdays so their parents can work. Earns no money. 8 places per carer.
 Vormittags lernen Kinder von 6 bis 18, nachmittags Erwachsene einen Beruf. Bringt kein Geld, aber die Eltern können arbeiten. 12 Plätze je Lehrkraft.|Children aged 6 to 18 learn here in the morning, adults learn a trade in the afternoon. Earns no money, but parents can work. 12 places per teacher.
 Bringt kein Geld, aber viel fürs Dorf|Earns no money, but does a lot for the village
 Kinder haben hier einen Platz|children have a place here
@@ -988,7 +980,19 @@ Blumenkübel|Flower tubs
 Wimpelketten über dem Platz|Bunting over the square
 Bank unter dem Sonnenschirm|Bench under a parasol
 Erntekrone am Mast|Harvest crown on a pole
-Strohballen mit Kürbissen|Straw bales with pumpkins`;
+Strohballen mit Kürbissen|Straw bales with pumpkins
+Heute: erarbeitet|Today: earned
+Die Kasse fasst fünf Tage bei voller Belegschaft und wächst mit dem Ausbau.|The till holds five days at full staff and grows with upgrades.
+Baumart wählen, dann freie Wiese antippen. Wald hilft Holzfällern.|Choose a tree type, then tap open meadow. Forest helps woodcutters.
+ist auf dem Plumpsklo|is in the privy
+geht zum Abort hinterm Haus|goes to the privy behind the house
+stolpert schlaftrunken zum Klo|stumbles sleepily to the privy
+Torfstreuklosett|Peat closet
+Gemauertes Häuschen mit Ziegeldach. Statt in die Grube streut man trockenen Torf, Eimer und Klappe macht der Schmied. Riecht kaum noch, deutlich seltener krank.|A brick hut with a tiled roof. Instead of a pit, dry peat is scattered; the smith makes the bucket and lid. Hardly smells any more, people fall ill much less often.
+ist auf dem Torfklosett|is in the peat closet
+geht zum Klohäuschen|goes to the privy hut
+Das Klohäuschen steht jetzt hier.|The privy hut is here now.
+Für ein Klohäuschen wurde ein Baum am Haus gefällt.|A tree next to a house was felled to make room for a privy hut.`;
 const I18N_RAW=I18N_A+"\n"+I18N_B+"\n"+I18N_C;
 const I18N={};for(const ln of I18N_RAW.split('\n')){const i=ln.indexOf('|');if(i>0)I18N[ln.slice(0,i)]=ln.slice(i+1)}
 const I18N_RE=(()=>{const ks=Object.keys(I18N).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return new RegExp('(?<![A-Za-zÄÖÜäöüß])('+ks.join('|')+')(?![A-Za-zÄÖÜäöüß])','g')})();

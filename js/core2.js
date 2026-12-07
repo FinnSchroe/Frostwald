@@ -23,7 +23,8 @@ const tol=p=>{const t=tolParts(p);return Math.min(6,3+t.com+t.fest)};
 const offMul=p=>S.mayor===p.id?.85:(S.council||[]).includes(p.id)?.92:1;
 const eff=p=>(p.sat>=50?1+(p.sat-50)/250:.35+.65*p.sat/50)*(p.train?.8:1)*offMul(p);
 const eduMul=(p,b)=>(DB(b).qual&&p.edu!==b.type?(DB(b).qual===2?0:.5):1)*(typeof jobFit==='function'?jobFit(p,b):1);
-const cap=b=>Math.round(5*9*DB(b).rate*DB(b).slots+5*animDay(b).pts);
+// Kasse: fasst fünf Tage bei voller Belegschaft, bester Laune und der aktuellen Ausstattung (wächst mit dem Ausbau)
+const cap=b=>{const d=DB(b);return Math.round(5*(9*d.rate*d.slots*1.2*(typeof upMul==='function'?upMul(b):1)*(d.syn?1.15:1)+animDay(b).pts))};
 const schoolOn=()=>operating('schule');
 const arztOn=()=>S.b.some(b=>b.type==='arzt'&&built(b)&&!b.dec&&workers(b).some(p=>p.edu==='arzt'&&!p.sick));
 function operating(t){return S.b.some(b=>b.type===t&&built(b)&&!b.dec&&workers(b).length>=BT[t].min)}
@@ -47,6 +48,9 @@ function prodInfo(b,dow,stIn){const d=DB(b),ws=workers(b),st=dow==null?null:(stI
  const sm=SEAMUL[b.type];if(sm&&sm[SEA]!==1){m*=sm[SEA];f.push(`${SEASONS[SEA]}: ${sm[SEA]>1?'+':''}${Math.round((sm[SEA]-1)*100)} %`)}
  if(d.qual&&pr.some(p=>p.edu!==b.type))f.push(d.qual===2?'ohne Ausbildung geht es nicht':'ohne Ausbildung nur halbe Kraft');
  return{m,f,n:pr.length}}
+// Lebenserwartung: im Mittel 80 Jahre, die meisten zwischen 72 und 88 (Normalverteilung, Streuung 5 Jahre), fest je Person.
+// Wer beim Umstieg schon älter ist als sein Los, bekommt noch ein paar Jahre dazu, damit niemand plötzlich stirbt.
+function lifeOf(p){if(p.life)return p.life;const u1=Math.max(1e-6,hsh(p.id*31+7,977)),u2=hsh(p.id*17+3,331),z=Math.sqrt(-2*Math.log(u1))*Math.cos(6.2832*u2);let L=clamp(80+5*z,60,99);const a=ageFr(p);if(a>=L-.2)L=a+.6+hsh(p.id,55)*4;return p.life=Math.round(L*100)/100}
 function news(s){const g=S.simGh!=null?S.simGh:gNow();S.news.unshift({g,s});if(S.news.length>200)S.news.length=200}
 function earn(dow,dt,st){for(const b of S.b){const d=DB(b);if(d.kind!=='work'||!built(b))continue;const pi=prodInfo(b,dow,st);if(!pi.m)continue;let r=0;
  const dg=S.dg||(S.dg={gross:0,food:0});for(const p of workers(b))if(worksOn(p,dow,st)){const v=d.rate*eff(p)*eduMul(p,b)*pi.m*dt,fd=v*(p.spend||.17)*FOODF();r+=v-fd;dg.gross+=v;dg.food+=fd;b.wh=(b.wh||0)+dt;b.dg=b.dg||{g:0,f:0};b.dg.g+=v;b.dg.f+=fd}b.wip=(b.wip||0)+r}}
@@ -59,6 +63,12 @@ function flush(){const bs=[];let N=0,an=0;for(const b of S.b){const d=DB(b);if(d
   const rk=resOf(b.type);if(rk&&b.keep){const want=v*b.keep/RES[rk].v*(1+.15*spz(b,'res')),room=Math.max(0,resCap(rk)-(S.res[rk]||0)),got=Math.min(want,room);S.res[rk]=(S.res[rk]||0)+got;const pc=got*RES[rk].v/(1+.15*spz(b,'res'));rest-=pc;b.kept=got;b.bk.res=pc}else b.kept=0;
   const rs=b.resv||0,mk=Math.min(rest*rs,Math.max(0,mktCap(b)-(b.mkt||0)));b.mkt=(b.mkt||0)+mk;b.bk.mkt=mk;const add=rest-mk,room=Math.max(0,cap(b)-(b.pend||0));b.bk.pend=Math.min(add,room);b.bk.lost=add-b.bk.pend;b.pend=(b.pend||0)+b.bk.pend}}
 const resOf=t=>RESK.find(k=>RES[k].src===t);
+// Was vom Tageslohn wohin geht, ohne etwas zu verändern (für die Vorschau in der Kasse). Ist das Dorflager voll, geht alles als Punkte in die Kasse.
+function tillSplit(b,v){const o={v,fund:0,res:0,mkt:0,pend:0,lost:0,full:0};if(v<=0)return o;let rest=v;
+ if(INPUT[b.type]&&(b.fund||0)<fundTarget(b)){o.fund=Math.min(rest*.25,fundTarget(b)-(b.fund||0));rest-=o.fund}
+ const rk=resOf(b.type);if(rk&&b.keep){const m=1+.15*spz(b,'res'),want=v*b.keep/RES[rk].v*m,room=Math.max(0,resCap(rk)-(S.res[rk]||0)),got=Math.min(want,room);o.res=got*RES[rk].v/m;rest-=o.res;if(got<want-.01)o.full=1}
+ o.mkt=Math.min(rest*(b.resv||0),Math.max(0,mktCap(b)-(b.mkt||0)));const add=rest-o.mkt,room=Math.max(0,cap(b)-(b.pend||0));o.pend=Math.min(add,room);o.lost=add-o.pend;return o}
+function tillEst(b){const B=S.book,k=B&&B.net+B.paid>0?B.net/(B.net+B.paid):1;return tillSplit(b,((b.wip||0)+animDay(b).pts)*k)}
 const resCap=k=>S.b.filter(b=>b.type===RES[k].src&&built(b)).reduce((s,b)=>s+40+40*upLvl(b,'lager'),0);
 const mktCap=b=>Math.round(cap(b)*.4*(1+.5*upLvl(b,'lager'))*(1+.3*spz(b,'mkt')));
 function resCost(t){const r=RCOST[t];if(!r)return null;const m=1+pop()/80,o={};for(const k in r)o[k]=Math.ceil(r[k]*m);return o}
@@ -120,13 +130,3 @@ function daily(day){unlockCheck();const dow=day%7,W=Math.floor(day/7),st=careSta
  zuzug(avg);
  govTrim();trainDay();affairs();fights();tempDay();rentDay();orderTick(curW());calDay(day+1);dinnerDay(day+1);if(typeof fireDay==='function')fireDay(day+1);
  if(dow===6)weekly(W+1)}
-function weekly(W){const ar=arztOn();{const th=taxFree();if(S.pts>th){const tx=Math.round((S.pts-th)*.12);S.pts-=tx;S.book=S.book||{};S.book.tax=tx;S.taxSum=(S.taxSum||0)+tx}else if(S.book)S.book.tax=0}
- for(const b of S.b){if(!b.animals||!b.animals.length)continue;for(const a of[...b.animals])if(W>=a.die){b.animals=b.animals.filter(x=>x!==a);const yr=Math.round((W-a.born)/52);
-  news(`${ANIM[a.t].n}${a.n?' '+a.n:''} vom ${DB(b).n} ist mit ${yr} Jahren gestorben.${a.e?` Sie hat ${Math.round(a.e)} Punkte eingebracht.`:''}`)}}
- for(const p of[...S.p]){const a=ageOf(p);
-  if(p.kid&&a>=16){p.kid=false;p.wd=[0,0,0,0,0,1,0];news(`${p.first} ist jetzt 16 und darf am Wochenende aushelfen.`)}
-  if(!p.kid&&a===18&&!p.adult18){p.adult18=1;comeOfAge(p)}
-  if(!p.kid&&a>=67&&!p.retired){p.retired=true;p.job=null;news(`${pName(p)} geht in den Ruhestand.`)}
-  if(a>=76&&rnd()<.0025*(a-75)){press('Nachruf',`${pName(p)} ist mit ${a} Jahren friedlich eingeschlafen. Das Dorf trauert.`);mournDeath(p);removePerson(p,`${pName(p)} ist im Alter von ${a} Jahren friedlich eingeschlafen.`);continue}
-  if(p.train&&W>=p.train.until){p.edu=p.train.k;p.train=null;news(`${p.first} hat die Ausbildung zum ${BT[p.edu].job[0]} abgeschlossen.`)}}
- shelterWeek(W);pregWeek(W);wlAuto();wgWeek();petWeek();fieldWeek(W);winterAnimals(W);eduWeek();groupWeek()}

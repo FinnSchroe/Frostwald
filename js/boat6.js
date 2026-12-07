@@ -1,3 +1,14 @@
+// Wo ist der Gast gerade? null = nicht zu sehen (im Gasthaus oder weg)
+function wandPos(w,g){const inn=byId(w.inn);if(!inn||!inn.ent||g<w.a0||g>=w.d1)return null;const ie=[inn.ent[0]+.5,inn.ent[1]+.5];
+ const travel=(t0,t1,back)=>{const f=(g-t0)/(t1-t0);if(w.via==='land'){const p=landRoute(inn);if(!p)return null;return{pos:alongPath(p,back?1-f:f),mv:1}}
+  const dp=dockPt(w),dk=byId(w.dock);if(!dp||!dk)return null;let wr;if(w.via==='hafen'){const hp=hbPath(dk);wr=hp?[...hp].reverse().concat([dp]):null}else wr=waterRoute(dk,dp);const half=.55;
+  if(!back){if(f<half)return wr?{pos:alongPath(wr,f/half),boat:1}:null;return{pos:alongPath(tilesPath(dp,ie),(f-half)/(1-half)),mv:1}}
+  if(f<1-half)return{pos:alongPath(tilesPath(dp,ie),1-f/(1-half)),mv:1};return wr?{pos:alongPath(wr,1-(f-(1-half))/half),boat:1}:null};
+ if(g<w.arr)return travel(w.a0,w.arr,false);if(g>=w.dep)return travel(w.dep,w.d1,true);
+ const day=Math.floor(g/24),h=g%24;if(badWx(g)||day===Math.floor(w.arr/24))return null;
+ const win=w.m?[[9,16.5]]:[[9.5,12],[14,17]];for(let k=0;k<win.length;k++){const[a,b]=win[k];if(h<a||h>=b)continue;if(hsh(w.id*3+k,day)<.15)return null;const p=wandDayPath(w,inn,day,k);if(!p)return null;const L=pathLen(p),tw=Math.min((b-a)*.3,L/1.6/3+.15),f=h<a+tw?(h-a)/tw:h>=b-tw?1-(h-(b-tw))/tw:1;
+  if(f>=1){const j=hsh(w.id,day*5+Math.floor(h*2));const e=p[p.length-1];return{pos:[e[0]+(j-.5)*.5,e[1]+(hsh(day,w.id)-.5)*.5],mv:0,stand:1}}return{pos:alongPath(p,f),mv:1}}
+ return null}
 // Gastboot am Anleger, solange der Gast da ist (beim Steg sichtbar, beim Flusshafen im Gästeschuppen)
 function wandObs(ob,t,vis){const g=gNow();for(const w of S.wand||[]){const r=wandPos(w,g);
   if(w.via==='steg'&&g>=w.arr-.7&&g<w.dep+.7&&(!r||!r.boat)){const st=byId(w.dock);if(st){const bp=berthPos(st,guestBerthK(st));if(!vis||vis(bp[0],bp[1],60)){const c=W2(...bp);ob.push([bp[0]+bp[1],()=>drawRentBoat(ctx,c[0],c[1],t,w.id,0)])}}}
@@ -70,31 +81,30 @@ function bdObs(ob,t,vis){for(const P of partyOf(gNow())){const b=byId(P.h);if(!b
   const a=W2(...p1),z=W2(...p2);ob.push([b.x+b.y+d.w+d.h+.5,()=>{const A0=[a[0],a[1]-34],Z0=[z[0],z[1]-34];ctx.strokeStyle='#6a4126';ctx.lineWidth=LW*.8;ctx.beginPath();ctx.moveTo(...A0);ctx.quadraticCurveTo((A0[0]+Z0[0])/2,(A0[1]+Z0[1])/2+7,...Z0);ctx.stroke();
    for(let k=1;k<8;k++){const u=k/8,x=(1-u)*(1-u)*A0[0]+2*u*(1-u)*(A0[0]+Z0[0])/2+u*u*Z0[0],y=(1-u)*(1-u)*A0[1]+2*u*(1-u)*((A0[1]+Z0[1])/2+7)+u*u*Z0[1];pf(ctx,[[x-2.6,y],[x+2.6,y],[x,y+5.5+Math.sin(t*3+k)*.6]],['#c4442e','#e8c25a','#2f6f8f','#3e7a52'][k%4])}}])}}
 {const o=plusObs;plusObs=function(ob,t,L,n,vis){o(ob,t,L,n,vis);try{holObs(ob,t,L,vis)}catch(e){}}}
-// Neujahr: Raketen am Himmel (im Bildschirm, über allem)
-let FWK=[];
-function newYearSky(t){const g=gNow(),HN=holNow(g);if(!HN||HN.hol.id!=='ny'||HN.h<-.05||HN.h>=.45||badWx(g))return;if(Math.random()<.09)FWK.push({x:W*(.1+.8*Math.random()),y:H*(.12+.3*Math.random()),t0:t,c:['#ff6a5a','#ffd24a','#7ac0ff','#9aff8a','#ff9ae0'][Math.random()*5|0]});
- FWK=FWK.filter(f=>t-f.t0<1.6);ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='lighter';for(const f of FWK){const a=(t-f.t0)/1.6,r=8+a*46;ctx.globalAlpha=Math.max(0,1-a);for(let k=0;k<14;k++){const an=k/14*6.283;ctx.fillStyle=f.c;ctx.beginPath();ctx.arc(f.x+Math.cos(an)*r,f.y+Math.sin(an)*r+a*a*14,2.2,0,6.283);ctx.fill()}}ctx.restore()}
+// Feuerwerk: Raketen steigen im Dorf auf (Neujahr vor den Häusern, beim Lichterfest und manchmal bei anderen Festen vom Dorfplatz), platzen am Himmel und erhellen kurz alles
+let FWK=[],FWT=0;
+function fwNow(g){const h=g%24;if(badWx(g))return null;const HN=holNow(g);
+ if(HN&&HN.hol.id==='ny'&&HN.h>=-.3&&HN.h<.75)return{rate:HN.h>-.02&&HN.h<.2?3.2:1.1,src:'houses'};
+ const F=S.fest;if(!F||g>=F.until)return null;const dark=h<SUNT[SEA][0]-.3||h>=SUNT[SEA][1]+.2;if(!dark)return null;
+ if(F.id==='lichterfest')return{rate:1.4,src:'plaza'};
+ // Bei Jahrmarkt, Tanzabend und Regionalfest gibt es manchmal zum Schluss ein kleines Feuerwerk
+ if(['markt','tanzabend','regional','cup'].includes(F.id)&&F.until-g<1.4&&hsh(Math.floor(F.until*10),17)<.4)return{rate:.8,src:'plaza'};return null}
+function fwSrc(kind){if(kind==='plaza'){const pz=plazaB();if(pz){const d=DB(pz);return[pz.x+d.w/2+(Math.random()-.5)*d.w*.6,pz.y+d.h/2+(Math.random()-.5)*d.h*.6]}}
+ const hs=S.b.filter(b=>DB(b).kind==='house'&&b.ent&&built(b));if(!hs.length)return null;const b=hs[Math.random()*hs.length|0];return[b.ent[0]+.5+(Math.random()-.5)*.8,b.ent[1]+.5+(Math.random()-.5)*.8]}
+function newYearSky(t){const g=gNow(),on=fwNow(g),dt=Math.min(.1,Math.max(0,t-(FWT||t)));FWT=t;
+ if(on&&FWK.length<14&&Math.random()<on.rate*dt){const s=fwSrc(on.src);if(s){const w=W2(s[0],s[1]),cols=[['#ff6a5a','#ffd0c8'],['#ffd24a','#fff2b0'],['#7ac0ff','#d8eeff'],['#9aff8a','#e2ffd8'],['#ff9ae0','#ffe0f6'],['#ffffff','#fff6d0']];
+  const sy=w2s(w[0],w[1])[1],hh=Math.max(70,Math.min(170+Math.random()*110,(sy-H*(.1+.22*Math.random()))/Math.max(.3,zoom)));FWK.push({wx:w[0],wy:w[1],h:hh,dx:(Math.random()-.5)*60,t0:t,up:1.1+Math.random()*.5,c:cols[Math.random()*cols.length|0],kind:Math.random()<.25?1:0,p:null})}}
+ if(!FWK.length)return;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='lighter';let flash=0;
+ FWK=FWK.filter(f=>{const a=t-f.t0;if(a<f.up){const u=a/f.up,e=1-(1-u)*(1-u),bx=f.wx+f.dx*e,by=f.wy-f.h*e,s=w2s(bx,by),s0=w2s(f.wx+f.dx*Math.max(0,e-.12),f.wy-f.h*Math.max(0,e-.12));
+   ctx.globalAlpha=.9;ctx.strokeStyle='#ffd9a0';ctx.lineWidth=1.6*Math.max(.6,zoom);ctx.beginPath();ctx.moveTo(s0[0],s0[1]);ctx.lineTo(s[0],s[1]);ctx.stroke();ctx.fillStyle='#fff3c8';ctx.beginPath();ctx.arc(s[0],s[1],1.8*Math.max(.6,zoom),0,6.283);ctx.fill();return true}
+  const b=a-f.up;if(b>2.2)return false;if(!f.p){const n=f.kind?40:30;f.p=[];for(let k=0;k<n;k++){const an=k/n*6.283+Math.random()*.2,v=(f.kind?62:85)*(.7+Math.random()*.4);f.p.push([Math.cos(an)*v,Math.sin(an)*v*.8])}f.bx=f.wx+f.dx;f.by=f.wy-f.h}
+  if(b<.25)flash=Math.max(flash,(1-b/.25)*.12);const al=Math.max(0,1-b/2.2),r=2.4*Math.max(.6,zoom);
+  for(const[vx,vy]of f.p){const x=f.bx+vx*b*(1-b*.18),y=f.by+vy*b*(1-b*.18)+26*b*b,s=w2s(x,y),tl=w2s(x-vx*.06,y-vy*.06-2*b);ctx.globalAlpha=al*.5;ctx.strokeStyle=f.c[0];ctx.lineWidth=r*.8;ctx.beginPath();ctx.moveTo(tl[0],tl[1]);ctx.lineTo(s[0],s[1]);ctx.stroke();
+   ctx.globalAlpha=al*(f.kind&&Math.sin(t*30+vx)>0?.4:1);ctx.fillStyle=b<.3?f.c[1]:f.c[0];ctx.beginPath();ctx.arc(s[0],s[1],r,0,6.283);ctx.fill()}return true});
+ if(flash>0){ctx.globalAlpha=flash;ctx.fillStyle='#fff0d8';ctx.fillRect(0,0,W,H)}ctx.restore()}
 {const o=doingOf;doingOf=function(p){const a=A.get(p.id),k=a&&typeof a.key==='string'?a.key:'';
  if(/^ny\d/.test(k))return'feiert Neujahr vor dem Haus';if(/^eg\d/.test(k))return'sucht Ostereier im Garten';if(/^eh\d/.test(k))return'schaut bei der Ostereiersuche zu';if(/^mb\d/.test(k))return'tanzt um den Maibaum';if(/^jf\d/.test(k))return'feiert am Johannisfeuer';if(/^mz\d/.test(k))return'geht mit der Laterne durchs Dorf';if(/^ef\d/.test(k))return'feiert Erntedank auf dem Dorfplatz';return o(p)}}
 
 // ---------- Besuch nur, wenn jemand zu Hause ist ----------
 // Besuch nur, wenn die besuchte Person gerade zu Hause ist (bei der Kindergruppe: die Aufsichtsperson)
 function atHouse(q,b){const a=A.get(q.id);if(!a||q.sick&&q.home!==b.id)return false;const k=typeof a.key==='string'?a.key:'';if(/^(v|kv|vk)\d/.test(k))return false;const t=a.goal&&a.goal.tile;if(t&&b.ent&&t[0]===b.ent[0]&&t[1]===b.ent[1])return true;const m=/^[a-z]+(\d+)/.exec(k);return!!m&&+m[1]===b.id}
-function hostHome(b,p,ids){if(ids&&ids.length){for(const id of ids){const q=S.p.find(x=>x.id===id);if(q&&q!==p&&q.home===b.id&&atHouse(q,b))return true}return false}
- for(const q of S.p){if(q.home!==b.id||q===p)continue;if(atHouse(q,b))return true}return false}
-{const o=targetOf;targetOf=function(p,g){const r=o(p,g);if(!r||typeof r.key!=='string')return r;const m=/^(?:v|kv|vk|play)(\d+)$/.exec(r.key);if(!m)return r;const b=byId(+m[1]);if(!b||DB(b).kind!=='house'||b.id===p.home)return r;if(hostHome(b,p,r.host))return r;const home=byId(p.home);return home&&home.ent&&built(home)?{key:'h'+home.id,tile:home.ent,hide:true}:{key:'x',tile:ROADS.length?[tX(ROADS[p.id%ROADS.length]),tY(ROADS[p.id%ROADS.length])]:START,anim:'chat'}}}
-
-// ---------- Geldgeschenk, wenn das Dorf festsitzt ----------
-// Festsitzen heißt: die Kasse reicht nicht für das billigste Gewerbe, und bei den Einnahmen der letzten Tage käme sie auch in vier Spielwochen nicht dahin.
-// Nach 10 solchen Spieltagen in Folge gibt es ein Geschenk für ein Gewerbe (ab 100 Einwohnern für zwei), höchstens alle 28 Spielwochen (etwa 14 echte Tage).
-function stuckCheap(){let best=null;for(const k in BT){const d=BT[k];if(d.kind!=='work'||reqMsg(k)||resMissing(k).length)continue;const c=costOf(k);if(best==null||c<best)best=c}return best}
-function stuckDay(day){if(window.TUT||window.VISIT)return;if(!S.p.some(p=>!p.kid&&!isTeen(p)&&!p.retired)){S.stk=0;return}const cheap=stuckCheap();if(cheap==null){S.stk=0;return}
- const L=(S.hist||[]).slice(-7),net=L.length?L.reduce((s,x)=>s+(x.m||0),0)/L.length:(S.book&&S.book.net||0),need=cheap-S.pts;
- S.stk=need>0&&net*28<need?(S.stk||0)+1:0;
- if(S.stk>=10&&day-(S.giftD==null?-9999:S.giftD)>=196){const amt=Math.ceil(((pop()>100?2:1)*cheap-S.pts)/10)*10;S.pts+=amt;S.giftD=day;S.giftN=(S.giftN||0)+1;S.giftMsg={amt,days:S.stk};S.stk=0;
-  news(LANG==='en'?`A benefactor from town gives the village ${amt} points because it was stuck. Best put them into businesses.`:`Ein Gönner aus der Stadt schenkt dem Dorf ${amt} Punkte, weil es festsaß. Am besten in Gewerbe stecken.`)}}
-{const o=daily;daily=function(day){o(day);try{stuckDay(day)}catch(e){}}}
-function giftModal(){const g=S.giftMsg;if(!g)return;S.giftMsg=null;const EN=LANG==='en',jl=S.p.filter(p=>!p.kid&&!isTeen(p)&&!p.retired&&!p.job).length;
- modal(EN?`<h1>A gift for your village</h1><p><b>Your village is stuck.</b> For ${g.days} days it has earned almost nothing: the costs eat up nearly all the wages, and the treasury does not even cover the cheapest business. On its own it would never get out of this.</p><p>A benefactor from town gives you <b>${g.amt} points</b>.</p><p><b>Please invest them in businesses</b> so that money comes in again. Only work brings wages. Empty houses and people without a job only cost money.${jl?` Right now ${jl} ${jl===1?'person has':'people have'} no job.`:''}</p><div class="row"><button class="btn" data-giftbau>Build a business</button><button class="btn light" data-close>Later</button></div>`
-  :`<h1>Ein Geldgeschenk für dein Dorf</h1><p><b>Dein Dorf steckt fest.</b> Seit ${g.days} Tagen verdient es fast nichts: Die Kosten fressen den Lohn fast ganz auf, und die Kasse reicht nicht einmal für das billigste Gewerbe. Von allein käme es da nicht mehr heraus.</p><p>Ein Gönner aus der Stadt schenkt dir <b>${g.amt} Punkte</b>.</p><p><b>Bitte investiere sie in Gewerbe</b>, damit wieder Geld hereinkommt. Nur Arbeit bringt Lohn. Leere Häuser und Leute ohne Arbeit kosten nur.${jl?` Gerade ${jl===1?'hat 1 Person':`haben ${jl} Leute`} keine Arbeit.`:''}</p><div class="row"><button class="btn" data-giftbau>Gewerbe bauen</button><button class="btn light" data-close>Später</button></div>`)}
-setInterval(()=>{try{if(S&&S.giftMsg&&!window.TUT&&!window.VISIT&&!document.hidden&&$('modal').hidden)giftModal()}catch(e){}},2500);
