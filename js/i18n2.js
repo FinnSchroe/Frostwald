@@ -1,5 +1,4 @@
-const I18N_B=`Arbeitstag|workday
-Arbeitsplatz ansehen|View workplace
+const I18N_B=`Arbeitsplatz ansehen|View workplace
 Arbeitsstelle|Workplace
 Arztpraxis|Doctor's practice
 Arzt|Doctor
@@ -997,4 +996,5 @@ Rücklage für Rohstoffe|reserve for materials
 ins Lager als Rohstoff|into storage as material
 für den Markt|for the market
 in die Kasse|into the till
-Gegründet von|Founded by`;
+Gegründet von|Founded by
+führt den Betrieb und genießt dafür Ansehen.|family runs the business and gains standing for it.`;

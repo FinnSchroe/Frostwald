@@ -1,3 +1,4 @@
+const nearSea=(x,y,w,h)=>{for(let j=-1;j<=h;j++)for(let i=-1;i<=w;i++)if(inMap(x+i,y+j)&&TT[ix(x+i,y+j)]===4)return true;return false};
 // Boote: fahren morgens hinaus, fischen draußen und kommen am Nachmittag zurück
 function boatsOf(b){const g=S.simGh!=null?gNow():gNow(),h=g%24,dow=Math.floor(g/24)%7,ws=workers(b).filter(p=>worksOn(p,dow,CARE)).length;
  const nb=Math.min(3,Math.ceil(ws/2),1+S.b.filter(x=>x.type==='bootsbauer'&&built(x)).length);const st=S.b.filter(x=>x.type==='steg'&&built(x)).sort((a,c)=>Math.hypot(a.x-b.x,a.y-b.y)-Math.hypot(c.x-b.x,c.y-b.y))[0];

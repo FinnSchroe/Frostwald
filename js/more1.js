@@ -69,13 +69,13 @@ let CKG=new Set(),CSC=new Set(),CAREB=new Map();
 // Kinder auf die Häuser verteilen, solange Plätze frei sind (Älteste zuerst)
 function careSets(dow){CKG=new Set();CSC=new Set();CAREB=new Map();
  // Platzwahl je Kind: p.cpk (Kindergarten) bzw. p.cps (Schule): undefined = automatisch, 0 = kein Platz (Familie/Kindergruppe), Zahl = dieses Haus
- for(const[ty,set,lo,hi,fk]of[['kindergarten',CKG,0,6,'cpk'],['schule',CSC,6,18,'cps']]){const bs=S.b.filter(b=>b.type===ty).map(b=>({b,c:careCap(b)})).filter(o=>o.c>0);if(!bs.length)continue;
+ for(const[ty,set,lo,hi,fk]of[['kindergarten',CKG,0,CAREMAX,'cpk'],['schule',CSC,CAREMAX,18,'cps']]){const bs=S.b.filter(b=>b.type===ty).map(b=>({b,c:careCap(b)})).filter(o=>o.c>0);if(!bs.length)continue;
   const ks=S.p.filter(p=>{const a=ageFr(p);return a>=lo&&a<hi&&p[fk]!==0}).sort((a,b)=>(a[fk]?0:1)-(b[fk]?0:1)||a.born-b.born);
   for(const p of ks){let o=p[fk]?bs.find(x=>x.b.id===p[fk]&&x.c>0):null;if(!o)o=bs.find(x=>x.c>0);if(!o)break;set.add(p.id);CAREB.set(p.id,o.b.id);o.c--}}}
 const holOffDow=dow=>{const g=S.simGh!=null?S.simGh:gNow();if(Math.floor(g/24)%7!==dow)return false;const h=holG(g);return!!(h&&h.off)};
 // Ist ein Kind an diesem Wochentag (von heute aus gesehen) noch krank?
 const sickOn=(q,dow)=>{if(!q.sick)return false;const t=Math.floor(gNow()/24),off=((dow-t%7)+7)%7;return(q.sick.until||0)>(t+off)*24+8};
-const needsCare=(p,dow)=>{const a=ageFr(p);return p.kid&&sickOn(p,dow)||a<10&&(dow>=5||holOffDow(dow)||!CKG.has(p.id)&&!CSC.has(p.id))};
+const needsCare=(p,dow)=>{const a=ageFr(p);return p.kid&&sickOn(p,dow)||a<CAREMAX&&(dow>=5||holOffDow(dow)||!CKG.has(p.id)&&!CSC.has(p.id))};
 const groupOf=fam=>(S.kgroups||[]).find(g=>g.fams.includes(fam));
 function hhAdults(h,ai){return aptMem(h,ai).filter(p=>!p.kid&&!isTeen(p)&&!p.sick)}
 // Eltern = Erwachsene im Haushalt der Kinder einer Familie; Großeltern = ältere Verwandte
@@ -83,9 +83,9 @@ function famHH(f){const s=new Map();for(const k of S.p)if(k.fam===f&&k.kid&&k.ho
 function parentsOf(f){const out=[];for(const[h,a]of famHH(f))for(const p of S.p)if(p.home===h&&(p.apt||0)===a&&!p.kid&&!isTeen(p)&&!out.includes(p))out.push(p);if(!out.length)for(const p of S.p)if(p.fam===f&&!p.kid&&!isTeen(p))out.push(p);return out}
 function grandOf(f){const pa=parentsOf(f);if(!pa.length)return[];const ya=Math.min(...pa.map(ageOf));return S.p.filter(q=>!q.kid&&!isTeen(q)&&!pa.includes(q)&&ageOf(q)>=Math.max(45,ya+17)&&pa.some(a=>kin(a,q)))}
 function helpersOf(gr){const m=new Map();for(const f of gr.fams){for(const p of parentsOf(f))if(!m.has(p.id))m.set(p.id,{p,r:p.sex==='f'?'Mutter':'Vater',f});for(const p of grandOf(f))if(!m.has(p.id))m.set(p.id,{p,r:p.sex==='f'?'Oma':'Opa',f})}return[...m.values()]}
-const youngKids=f=>S.p.filter(p=>p.fam===f&&p.kid&&ageFr(p)<10);
+const youngKids=f=>S.p.filter(p=>p.fam===f&&p.kid&&ageFr(p)<CAREMAX);
 function kgBump(){S.kgv=(S.kgv||0)+1}
-// Braucht eine Familie die Kindergruppe noch? Nur wenn ein Kind unter 10 keinen Platz in Kindergarten oder Schule hat.
+// Braucht eine Familie die Kindergruppe noch? Nur wenn ein Kind bis 6 keinen Platz in Kindergarten oder Schule hat.
 function famNeedsGroup(f){careSets(0);return youngKids(f).some(k=>!CKG.has(k.id)&&!CSC.has(k.id))}
 function kgPrune(){if(!S.kgroups||!S.kgroups.length)return;careSets(0);const need=f=>youngKids(f).some(k=>!CKG.has(k.id)&&!CSC.has(k.id));
  for(let gi=S.kgroups.length-1;gi>=0;gi--){const gr=S.kgroups[gi],gone=gr.fams.filter(f=>!need(f));if(!gone.length)continue;
@@ -115,7 +115,7 @@ function careCalc(dow){const jobDay=jobDayC;careSets(dow);ICCH=0;const st=new Se
  const gEff=new Map();(S.kgroups||[]).forEach((gr,gi)=>{const id=gr.duty&&gr.duty[dow],d=id&&S.p.find(q=>q.id===id);if(!d)return;const hk=q=>q.home+':'+(q.apt||0),bad=q=>q.sick||sickH.has(hk(q))||sickP.has(q.id);
   if(!bad(d)){gEff.set(gi,d);return}const cand=S.p.filter(q=>!q.kid&&!isTeen(q)&&gr.fams.includes(q.fam)&&!bad(q)&&!dutyMap()[dow].has(q.id));
   cand.sort((a,b)=>(jobDay(a,dow)?1:0)-(jobDay(b,dow)?1:0)||hsh(a.id,dow)-hsh(b.id,dow));const sub=cand[0]||null;gEff.set(gi,sub);if(sub){st.add(sub.id);if(jobDay(sub,dow)){const sh=byId(sub.home);if(sh)prob.push({h:sh,ai:sub.apt||0,kids:[],p:sub,dow,vert:d,gi})}}});
- for(const h of S.b){if(DB(h).kind!=='house')continue;for(let ai=0;ai<aptCaps(h).length;ai++){const m=aptMem(h,ai),ks=m.filter(q=>q.kid&&ageFr(q)<10&&!sickOn(q,dow));if(!ks.length)continue;
+ for(const h of S.b){if(DB(h).kind!=='house')continue;for(let ai=0;ai<aptCaps(h).length;ai++){const m=aptMem(h,ai),ks=m.filter(q=>q.kid&&ageFr(q)<CAREMAX&&!sickOn(q,dow));if(!ks.length)continue;
   const adOk=m.filter(p=>!p.kid&&!isTeen(p)&&!p.sick);let need=ks.filter(q=>needsCare(q,dow));
   for(const k of ks)if(!need.includes(k))by.set(k.id,{how:CKG.has(k.id)?'kg':'sc'});
   if(!need.length)continue;
@@ -147,4 +147,3 @@ function icPlan(f){S.ic=S.ic||{};let pl=S.ic[f];if(!pl||!pl.a||!pl.m)pl=S.ic[f]=
 // Einzelbetreuung der eigenen Kinder an Tagen, an denen die Person sonst arbeiten würde. Der erste solche Tag der Woche ist geschenkt (aus Liebe zu den Kindern).
 // Tage, an denen jemand die eigenen Kinder betreut: eingeteilt, per Los oder voreingestellt an freien Tagen (Finn: auch das ist Arbeit). Der erste Tag der Woche ist geschenkt (♥), die weiteren zählen als Arbeitstage.
 function icDays(p){if(!S||!S.p)return[];const o=[];for(let d=0;d<7;d++){const C=careCalcC(d);for(const c of C.by.values())if(c.p===p&&(c.how==='plan'||c.how==='eltern'&&c.auto)&&!dutyOn(p,d)){o.push(d);break}}return o}
-function icWork(p,dow){const ds=icDays(p);return ds.includes(dow)&&ds[0]!==dow}

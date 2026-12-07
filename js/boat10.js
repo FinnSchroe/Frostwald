@@ -1,3 +1,7 @@
+function decorMig(){if(S.decV>=1)return;S.decY=S.decY||{};for(const id of S.decor||[]){const d=DECOR.find(x=>x.id===id);if(d&&d.per)S.decY[id]=winterIdx()}S.decV=1}
+function decorSeason(){if(!S.decor)return;const gone=[];S.decor=S.decor.filter(id=>{const d=DECOR.find(x=>x.id===id);if(d&&d.per&&SEA!==decS(d)&&((S.decY||{})[id]??-1)<nextY(decS(d))){gone.push(d);return false}return true});
+ if(gone.length)news(LANG==='en'?`The season is over: decorations on the village square have been taken down (${gone.map(d=>tr(d.n)).join(', ')}). Next year you can put up new ones.`:`Die Saison ist vorbei: Schmuck auf dem Dorfplatz ist abgebaut (${gone.map(d=>d.n).join(', ')}). Im nächsten Jahr kannst du neuen aufstellen.`)}
+{const o=daily;daily=function(...a){const r=o.apply(this,a);try{decorMig();decorSeason()}catch(e){console.error(e)}return r}}
 // Belegung: Mitte = Brunnen. Jedes Ding bekommt ein eigenes Feld. Große Dinge (Karussell, Pavillon, Zirkuszelt) halten die Nachbarfelder frei.
 // Umriss des Platzes: ist er (mit Erweiterungen) ein volles Rechteck, hängen Lampions und Laternen an dessen Rand, sonst am Grundplatz
 function plazaBox(pz){const T=bTiles(pz);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of T){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1)}

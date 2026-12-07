@@ -296,7 +296,7 @@ bleibt zu Hause (vom Spiel eingeteilt):|stays at home (assigned by the game):
 , vom Spiel eingeteilt|, assigned by the game
 passt auf die eigenen Kinder auf. Ändern beim Kind unter Betreuungsplan.|looks after their own children. Change it on the child under Care plan.
 Den Betreuungsplan einer Familie stellst du beim Kind selbst ein: Kind antippen.|A family's care plan is set on the child: tap the child.
-Gilt für alle Kinder unter 10 der Familie. Ein Betreuungstag ersetzt den Arbeitstag. Grau: Kindergarten, Schule oder Kindergruppe. Gelb: fest eingestellt. „!“: vom Spiel eingeteilt.|Applies to all of the family's children under 10. A care day replaces the working day. Grey: kindergarten, school or childcare group. Yellow: set by you. “!”: assigned by the game.
+Gilt für alle Kinder bis 6 der Familie. Ein Betreuungstag ersetzt den Arbeitstag. Grau: Kindergarten oder Kindergruppe. Gelb: fest eingestellt. „!“: vom Spiel eingeteilt.|Applies to all of the family's children up to 6. A care day replaces the working day. Grey: kindergarten or childcare group. Yellow: set by you. “!”: assigned by the game.
 Betreuungsplan|Care plan
 Betreuung|Care
 Sonst passt ein Elternteil auf, das an dem Tag frei hat. Arbeiten alle Erwachsenen im Haus, legt der Betreuungsplan fest, wer zu Hause bleibt. Einstellen lässt er sich beim Kind. Wer aufpasst, fehlt bei der Arbeit, der Tag zählt als Arbeitstag. Ausnahme: Ein Tag pro Woche mit den eigenen Kindern zählt nicht. Dienste in der Kindergruppe zählen immer. Die Kinder gehen immer vor.|Otherwise a parent who has the day off looks after them. If all adults in the house work, the care plan sets who stays at home; it is set on the child. Whoever looks after the children misses work, and the day counts as a working day. Exception: one day a week with their own children does not count. Shifts in the childcare group always count. The children always come first.
@@ -507,7 +507,7 @@ Verschlag mit Boot aufstellen|Put up a shed with a boat
 Einen verkaufen|Sell one
 Bootsverschläge|Boat sheds
 Hafen|Harbour
-Vormittags lernen Kinder von 6 bis 18, nachmittags Erwachsene einen Beruf. Eine Klasse mit bis zu 14 Kindern je Lehrkraft, dazu Küche und eingezäunter Schulhof. Bringt kein Geld, aber die Eltern können arbeiten.|Children aged 6 to 18 learn here in the morning, adults learn a trade in the afternoon. One class of up to 14 children per teacher, plus a kitchen and a fenced school yard. Earns no money, but parents can work.
+Vormittags lernen Kinder von 7 bis 18, nachmittags Erwachsene einen Beruf. Eine Klasse mit bis zu 14 Kindern je Lehrkraft, dazu Küche und eingezäunter Schulhof. Bringt kein Geld, aber die Eltern können arbeiten.|Children aged 7 to 18 learn here in the morning, adults learn a trade in the afternoon. One class of up to 14 children per teacher, plus a kitchen and a fenced school yard. Earns no money, but parents can work.
 Betreut an Werktagen Kinder von 0 bis 6 Jahren, damit die Eltern arbeiten können. Eine Gruppe mit bis zu 10 Kindern je Betreuungskraft, dazu Küche und eingezäunter Spielhof. Bringt kein Geld.|Looks after children aged 0 to 6 on workdays so their parents can work. One group of up to 10 children per carer, plus a kitchen and a fenced play yard. Earns no money.
 Klettergerüst|Climbing frame
 Rutsche|Slide
@@ -998,4 +998,5 @@ Arbeitstage pro Woche. Antippen schaltet einen Tag um|workdays per week. Tap to 
 Arbeitstage, die|workdays that
 Arbeitstage verträgt jede und jeder. Dazu kommen bis zu +1 durch ein gutes Leben|workdays are fine for everyone. Plus up to +1 from a good life
 und bis zu +1 durch Feste|and up to +1 from festivals
-Arbeitstage|workdays`;
+Arbeitstage|workdays
+Arbeitstag|workday`;

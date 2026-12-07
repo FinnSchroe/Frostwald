@@ -19,15 +19,16 @@ function roadOrder(h){if(RDC.v!==netVer)RDC={v:netVer,m:new Map()};if(RDC.m.has(
 function canShovel(p,g){const h=g%24,dow=Math.floor(g/24)%7;if(p.kid||isTeen(p)||p.sick||p.retired||ageOf(p)>=70)return false;
  if(worksOn(p,dow,CARE)){const[a,b]=jobHrs(p);if(h>=a-.5&&h<b+.3)return false}
  if(CARE&&CARE.has(p.id))return false;if(typeof dutyOn==='function'&&dutyOn(p,dow))return false;try{const C=careCalcC(dow);if(C.car.has(p.id)||C.sic.has(p.id))return false}catch(e){}
- const home=byId(p.home);if(!home)return false;const hh=aptMem(home,p.apt||0),kids=hh.filter(q=>q.kid&&ageFr(q,g)<10&&(A.get(q.id)||{}).key==='h'+home.id);
+ const home=byId(p.home);if(!home)return false;const hh=aptMem(home,p.apt||0),kids=hh.filter(q=>q.kid&&ageFr(q,g)<CAREMAX&&(A.get(q.id)||{}).key==='h'+home.id);
  if(kids.length){const ad=hh.filter(q=>!q.kid&&!isTeen(q)&&!q.sick&&(A.get(q.id)||{}).key!==undefined).sort((a,b)=>a.id-b.id);if(!ad.length||rotPick(ad,gNow(),p.home)===p)return false}return true}
 let SHVC=null;function shovelers(g){const k=Math.floor(g*6);if(SHVC&&SHVC.k===k)return SHVC.v;const v=shovelers0(g);SHVC={k,v};return v}
-function shovelers0(g){const h=g%24;if(!(S.rs>.08)||h<8||h>=16||weather(g).snow>.5)return[];return S.p.filter(p=>canShovel(p,g))}
+// Finn: nicht den ganzen Tag schaufeln. Während es schneit, wartet man ab; danach räumt gut die Hälfte der Freien ein Stück Weg vor der eigenen Tür (höchstens 10 Felder, je etwa 3 Minuten).
+function shovelers0(g){const h=g%24,d=Math.floor(g/24);if(!(S.rs>.08)||h<8||h>=16||weather(g).snow>.3)return[];return S.p.filter(p=>hsh(p.id*3+1,d)<.6&&canShovel(p,g))}
 function shovelTile(p){const home=byId(p.home);if(!home)return null;const c=clrSet(),cur=SHASG.get(p.id);if(cur!=null&&!c.has(cur))return cur;
- const taken=new Set(SHASG.values());for(const i of roadOrder(home))if(!c.has(i)&&!taken.has(i)){SHASG.set(p.id,i);SHPR.set(p.id,0);return i}SHASG.delete(p.id);return null}
+ const taken=new Set(SHASG.values());for(const i of roadOrder(home).slice(0,10))if(!c.has(i)&&!taken.has(i)){SHASG.set(p.id,i);SHPR.set(p.id,0);return i}SHASG.delete(p.id);return null}
 function snowTick(g){if(RSG==null||g<RSG||g-RSG>48){RSG=g;return}const dh=g-RSG;if(dh<.02)return;RSG=g;S.rs=S.rs||0;const r0=S.rs;
  if(SNOWV>.5){const w=weather(g);if(w.snow>.3){S.rs=Math.min(1,S.rs+w.snow*.15*dh);if(S.rs>.15&&(S.clr||[]).length)clrReset()}else S.rs=Math.max(0,S.rs-.01*dh);
-  for(const p of shovelers(g)){const i=SHASG.get(p.id),a=A.get(p.id);if(i==null||!a||a.key!=='sn'+i||a.path.length||a.hide)continue;const v=(SHPR.get(p.id)||0)+dh;if(v>=.12){clrAdd(i);SHASG.delete(p.id);SHPR.delete(p.id)}else SHPR.set(p.id,v)}
+  for(const p of shovelers(g)){const i=SHASG.get(p.id),a=A.get(p.id);if(i==null||!a||a.key!=='sn'+i||a.path.length||a.hide)continue;const v=(SHPR.get(p.id)||0)+dh;if(v>=.05){clrAdd(i);SHASG.delete(p.id);SHPR.delete(p.id)}else SHPR.set(p.id,v)}
   if(S.rs>.08&&ROADS.length&&clrSet().size>=ROADS.length)S.rs=0;else{const sv=shovelers(g);if(sv.length&&clrSet().size&&sv.every(p=>shovelTile(p)==null))S.rs=0}}else S.rs=Math.max(0,S.rs-.2*dh);
  if(S.rs<=.08&&(S.clr||[]).length)clrReset();
  if(r0<.4&&S.rs>=.4&&!S.rsN){S.rsN=1;news(LANG==='en'?'Lots of snow on the paths: everyone moves more slowly. Whoever is free grabs a shovel.':'Viel Schnee auf den Wegen: Alle kommen langsamer voran. Wer gerade frei hat, greift zur Schaufel.')}
@@ -106,7 +107,3 @@ function iceObs(ob,t,vis){if(SEA!==0)return;const g=gNow(),h=g%24;for(const b of
 const decS=d=>d.s==='w'?0:d.s,nextY=s=>yearOf(curW())+(SEA<=s?0:1),winterIdx=()=>nextY(0);
 function decorOn(id){if(!(S.decV>=1))decorMig();const d=DECOR.find(x=>x.id===id);if(!d||!S.decor.includes(id))return false;if(d.s==null)return true;if(SEA!==decS(d))return false;return!d.per||(S.decY||{})[id]===yearOf(curW())}
 function decorOwned(id){if(!(S.decV>=1))decorMig();const d=DECOR.find(x=>x.id===id);if(!d||!S.decor.includes(id))return false;return!d.per||(S.decY||{})[id]>=nextY(decS(d))}
-function decorMig(){if(S.decV>=1)return;S.decY=S.decY||{};for(const id of S.decor||[]){const d=DECOR.find(x=>x.id===id);if(d&&d.per)S.decY[id]=winterIdx()}S.decV=1}
-function decorSeason(){if(!S.decor)return;const gone=[];S.decor=S.decor.filter(id=>{const d=DECOR.find(x=>x.id===id);if(d&&d.per&&SEA!==decS(d)&&((S.decY||{})[id]??-1)<nextY(decS(d))){gone.push(d);return false}return true});
- if(gone.length)news(LANG==='en'?`The season is over: decorations on the village square have been taken down (${gone.map(d=>tr(d.n)).join(', ')}). Next year you can put up new ones.`:`Die Saison ist vorbei: Schmuck auf dem Dorfplatz ist abgebaut (${gone.map(d=>d.n).join(', ')}). Im nächsten Jahr kannst du neuen aufstellen.`)}
-{const o=daily;daily=function(...a){const r=o.apply(this,a);try{decorMig();decorSeason()}catch(e){console.error(e)}return r}}

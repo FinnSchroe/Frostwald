@@ -1,5 +1,7 @@
-const FWVER='5.71 · 7. Dezember';
+const FWVER='5.74 · 7. Dezember';
 // ---------- Konstanten & Kataloge (um 1900) ----------
+// Betreuung: Kinder bis einschließlich 6 brauchen immer jemanden (Kindergarten 0–6, Kindergruppe), ab 7 Schule und allein unterwegs
+const CAREMAX=7;
 const N=56,HW=32,HH=16; // N = Startgröße der Karte
 const DAYMS=86400000,GHMS=DAYMS/336; // 1 echter Tag = 2 Spielwochen
 const OUT='#2b2238';
@@ -37,7 +39,7 @@ const BT={
  steinbruch:{req:['schmiede'],n:'Steinbruch',kind:'work',w:2,h:2,job:['Steinhauer','Steinhauerin'],slots:4,min:2,rate:2.44,cost:220,u:40,need:'mount',out:'chop',d:'Bricht Stein am Berg. Muss nah am Berg stehen.'},
  brauerei:{req:['muehle'],n:'Brauerei',qual:1,kind:'work',w:3,h:2,job:['Brauer','Brauerin'],slots:4,min:2,rate:3.08,cost:300,u:55,road:2,syn:'muehle',d:'Dunkles Winterbier. Braucht einen Reitweg, mit Mühle besser.'},
  weberei:{req:['schaefer'],n:'Weberei',kind:'work',w:3,h:2,job:['Weber','Weberin'],slots:4,min:2,rate:2.88,cost:300,u:50,syn:'schaefer',d:'Webstühle für Tuch. Mit einer Schäferei besser.'},
- schule:{n:'Dorfschule',kind:'work',w:3,h:2,job:['Lehrer','Lehrerin'],slots:1,min:1,rate:0,cost:320,u:20,d:'Vormittags lernen Kinder von 6 bis 18, nachmittags Erwachsene einen Beruf. Eine Klasse mit bis zu 14 Kindern je Lehrkraft, dazu Küche und eingezäunter Schulhof. Bringt kein Geld, aber die Eltern können arbeiten.'},
+ schule:{n:'Dorfschule',kind:'work',w:3,h:2,job:['Lehrer','Lehrerin'],slots:1,min:1,rate:0,cost:320,u:20,d:'Vormittags lernen Kinder von 7 bis 18, nachmittags Erwachsene einen Beruf. Eine Klasse mit bis zu 14 Kindern je Lehrkraft, dazu Küche und eingezäunter Schulhof. Bringt kein Geld, aber die Eltern können arbeiten.'},
  kindergarten:{n:'Kindergarten',kind:'work',w:2,h:2,job:['Kindergärtner','Kindergärtnerin'],slots:1,min:1,rate:0,cost:160,u:10,d:'Betreut an Werktagen Kinder von 0 bis 6 Jahren, damit die Eltern arbeiten können. Eine Gruppe mit bis zu 10 Kindern je Betreuungskraft, dazu Küche und eingezäunter Spielhof. Bringt kein Geld.'},
  pfarrhaus:{n:'Pfarrhaus',kind:'work',w:2,h:2,job:['Küster','Gemeindehelferin'],slots:2,min:1,rate:.6,cost:220,u:100,d:'Seelsorge, Gottesdienst und ein offenes Haus. Gläubige Leute sind zufriedener, sonntags kommen sie hierher.'},
  spielplatz:{req:['schreiner'],n:'Spielplatz',kind:'meet',job:['Spielplatzwart','Spielplatzwartin'],slots:1,staff:1,open:1,w:2,h:2,cost:70,u:30,f:.12,c:0,sea:[.4,1,1.3,1],d:'Schaukel, Wippe und Sandkasten für alle Kinder des Dorfes. Nachmittags spielen hier die Kinder.'},

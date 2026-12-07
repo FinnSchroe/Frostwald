@@ -25,7 +25,7 @@ function family3(h,i,o){o=o||{};const sur=o.sur||freeSur(),fam=S.nid++,out=[],r=
  for(const p of out){if(!p.kid&&rnd()<.2)p.edu=pick(QUALS);if(p.kid&&ageOf(p)>=16)p.kid=false}
  if(!out.some(p=>!p.kid&&ageOf(p)>=18)){const e=out[0];e.kid=false;e.born=curW()-30*52}ensureBeds();return out}
 // Neue Familie mit kleinen Kindern: Hinweis auf Kindergruppen
-function kidNote(f){const ks=f.filter(p=>p.kid&&ageFr(p)<10);if(!ks.length)return;const op=(S.kgroups||[]).filter(g=>g.fams.length<3).length;
+function kidNote(f){const ks=f.filter(p=>p.kid&&ageFr(p)<CAREMAX);if(!ks.length)return;const op=(S.kgroups||[]).filter(g=>g.fams.length<3).length;
  news(LANG==='en'?`The ${f[0].sur} family has ${ks.length===1?'a small child':'small children'} (${ks.map(k=>k.first).join(', ')}). ${op?`${op===1?'One childcare group still has':op+' childcare groups still have'} room.`:'A childcare group helps with looking after them.'} (People → Children)`:`Familie ${f[0].sur} hat ${ks.length===1?'ein kleines Kind':'kleine Kinder'} (${ks.map(k=>k.first).join(', ')}). ${op?`In ${op===1?'einer Kindergruppe ist':op+' Kindergruppen sind'} noch Platz.`:'Eine Kindergruppe hilft beim Aufpassen.'} (Leute → Kinder)`)}
 
 // Zuzug: Fremde kommen nur auf Auftrag (Single oder Familie suchen). Von selbst ziehen nur Leute von der Warteliste um.

@@ -111,8 +111,8 @@ const FIRE_RISK=new Set(['schmiede','baecker','brauerei','koehler','raeucherei',
 const fwB=()=>S.b.find(b=>b.type==='feuerwehr'&&built(b));
 const fwMem=b=>b?(b.mem||[]).map(id=>S.p.find(p=>p.id===id)).filter(p=>p&&!p.kid&&!p.sick):[];
 function fwEff(){const b=fwB();if(!b)return 0;return Math.min(1,fwMem(b).length/6)*FW_LV[b.fwl||0].m}
-// Wer darf mitmachen? Erwachsene bis 60, keine Alleinerziehenden mit Kindern unter 10
-function fwWhyNot(p){if(p.kid||isTeen(p))return'zu jung';if(ageOf(p)>=60||p.retired)return'zu alt';const h=byId(p.home);if(h){const hh=aptMem(h,p.apt||0),kids=hh.filter(k=>k.kid&&ageFr(k)<10&&(k.fth===p.id||k.mth===p.id||kin(p,k))),partner=p.partner&&hh.some(q=>q.id===p.partner);if(kids.length&&!partner)return'allein mit kleinen Kindern';}return''}
+// Wer darf mitmachen? Erwachsene bis 60, keine Alleinerziehenden mit Kindern bis 6
+function fwWhyNot(p){if(p.kid||isTeen(p))return'zu jung';if(ageOf(p)>=60||p.retired)return'zu alt';const h=byId(p.home);if(h){const hh=aptMem(h,p.apt||0),kids=hh.filter(k=>k.kid&&ageFr(k)<CAREMAX&&(k.fth===p.id||k.mth===p.id||kin(p,k))),partner=p.partner&&hh.some(q=>q.id===p.partner);if(kids.length&&!partner)return'allein mit kleinen Kindern';}return''}
 const canBurn=b=>{const d=DB(b);return built(b)&&!b.dec&&(d.kind==='house'||d.kind==='work'&&b.type!=='feuerwehr'||d.kind==='meet'&&!d.plaza&&!d.open&&!d.ground)&&!['koppel','feld','friedhof','rennbahn','unterstand','steg'].includes(b.type)};
 const rebuildCost=b=>Math.round(costOf(b.type)*(.2+.6*(b.burn||0)));
 // Täglich: sehr selten bricht irgendwo Feuer aus (höchstens ein Brand alle 30 Tage)

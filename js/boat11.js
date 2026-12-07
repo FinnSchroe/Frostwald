@@ -5,5 +5,48 @@
 // Wer im Dorf unterwegs ist, spaziert über ein paar nahe Wege und bleibt nur ab und zu kurz stehen
 const STROLLC=new Map();
 function strollPts(p,r,day,blk){const k=p.id+':'+day+':'+blk+':'+netVer;const c=STROLLC.get(k);if(c)return c;if(STROLLC.size>400)STROLLC.clear();const x0=tX(r),y0=tY(r),near=[];
- for(const i of ROADS){const d=Math.abs(tX(i)-x0)+Math.abs(tY(i)-y0);if(d>=2&&d<=7&&!PLZ[i])near.push(i)}const out=[[x0+.5,y0+.5]];for(let j=0;j<5&&near.length;j++){const i=near.splice((hsh(p.id*7+j,day*31+blk)*near.length)|0,1)[0];out.push([tX(i)+.5,tY(i)+.5])}STROLLC.set(k,out);return out}
+ for(const i of ROADS){const d=Math.abs(tX(i)-x0)+Math.abs(tY(i)-y0);if(d>=2&&d<=7&&!PLZ[i])near.push(i)}const out=[[x0+.5,y0+.5]];for(let j=0;j<5&&near.length;j++){const i=near.splice((hsh(p.id*7+j,day*31+blk)*near.length)|0,1)[0];out.push([tX(i)+.5,tY(i)+.5])}
+ // Ab und zu ein Stück übers Gras neben dem Weg
+ for(let j=0;j<2;j++){if(hsh(p.id*11+j,day*7+blk)>=.55)continue;const q=out[1+((hsh(p.id+j,blk+day)*(out.length-1))|0)]||out[0],X=Math.floor(q[0]),Y=Math.floor(q[1]);for(const[a,b]of[[1,0],[0,1],[-1,0],[0,-1],[2,0],[0,2]]){const x=X+a,y=Y+b;if(!inMap(x,y))continue;const i=ix(x,y);if(!ROAD[i]&&!TREE[i]&&!OCC[i]&&!TT[i]&&!ELEV[i]&&!(typeof yardAt==='function'&&yardAt(i))){out.push([x+.3+hsh(i,3)*.4,y+.3+hsh(i,4)*.4]);break}}}
+ STROLLC.set(k,out);return out}
 {const o=targetOf;targetOf=function(p,g){const t=o.apply(this,arguments);try{if(t&&typeof t.key==='string'&&/^st\d+$/.test(t.key)&&!t.roam&&t.tile&&!PLZ[ix(t.tile[0],t.tile[1])]){const day=Math.floor(g/24),r=ix(t.tile[0],t.tile[1]);return Object.assign({},t,{roam:strollPts(p,r,day,+t.key.slice(2)),anim:null,stroll:1})}}catch(e){}return t}}
+
+// ---------- Gemeinsame Unternehmungen (Finn: nicht nur Besuche zu Hause) ----------
+// Zwei Freunde verabreden sich: gemeinsam spazieren (auch mal übers Gras), zusammen in eine Freizeitstätte, zusammen über den Markt oder zum Laden.
+// Selten geht es in den Wald, allein oder zu zweit. Beide müssen dann frei haben; sonst fällt es aus.
+let OUTP={k:''};
+function forestPts(c,seed){const pts=[];for(let r=3;r<16&&pts.length<6;r++)for(let k=0;k<24&&pts.length<6;k++){const an=k/24*6.283+seed*6.283,x=Math.round(c[0]+Math.cos(an)*r),y=Math.round(c[1]+Math.sin(an)*r);if(!inMap(x,y))continue;const i=ix(x,y);if(TREE[i]||OCC[i]||TT[i]||ELEV[i]||ROAD[i])continue;let n=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]])if(inMap(x+a,y+b)&&TREE[ix(x+a,y+b)]&&TREE[ix(x+a,y+b)]!==4)n++;if(n>=4&&hsh(i,seed*97|0)<.5)pts.push([x+.5,y+.5])}return pts}
+function outPlan(day){const k=day+':'+S.p.length+':'+netVer+':'+SEA;if(OUTP.k===k)return OUTP;const dow=day%7,we=dow>=5,m=new Map(),used=new Set();
+ const meets=S.b.filter(b=>DB(b).kind==='meet'&&built(b)&&b.ent&&meetW(b)>0&&!DB(b).plaza),shops=S.b.filter(b=>['kraemer','baecker','metzger'].includes(b.type)&&built(b)&&b.ent&&staffed(b));
+ for(const p of [...S.p].sort((a,b)=>hsh(a.id,day*3+1)-hsh(b.id,day*3+1))){if(used.has(p.id)||p.kid||isTeen(p)||p.sick||ageOf(p)<16)continue;
+  const fr=(p.friends||[]).concat(p.partner&&hsh(p.id,day+5)<.4?[p.partner]:[]).map(id=>S.p.find(q=>q.id===id)).filter(q=>q&&!used.has(q.id)&&!q.kid&&!isTeen(q)&&!q.sick);
+  const hm=byId(p.home);if(!hm||!hm.ent)continue;const r=hsh(p.id*5+day,61);
+  // seltener Waldspaziergang (auch allein)
+  if(r<(we?.035:.015)){const pts=forestPts(hm.ent,hsh(p.id,day+62));if(pts.length>=3){pts.unshift([hm.ent[0]+.5,hm.ent[1]+.5]);const f=fr.length&&hsh(p.id,day+63)<.5?fr[0]:null,t0=we?10+hsh(p.id,day+64)*5:(SEA===0?15.2:17.6),o={t:'wald',t0,t1:t0+(we?1.6:1.1),pts,ids:f?[p.id,f.id]:[p.id]};m.set(p.id,o);used.add(p.id);if(f){m.set(f.id,o);used.add(f.id)}continue}}
+  if(!fr.length||r>=(we?.2:.11))continue;const f=fr[(hsh(p.id,day+65)*fr.length)|0],t0=we?10.2+hsh(p.id,day+66)*5.5:(SEA===0?15.6:17.6)+hsh(p.id,day+67)*.6,t1=t0+(we?1.75:1.2);let o=null;
+  const pz0=plazaB(),opts=['walk',...(meets.length?['meet','meet']:[]),...(pz0&&S.fest&&S.fest.id==='markttag'?['markt','markt']:[]),...(shops.length?['laden']:[])],ch=opts[(hsh(p.id,day+68)*opts.length)|0];
+  if(ch==='walk'){const R=ROADS.filter(i=>Math.hypot(tX(i)-hm.x,tY(i)-hm.y)<9&&!PLZ[i]);if(R.length>=4){const pts=[];for(let j=0;j<5;j++){const i=R[(hsh(p.id*13+j,day)*R.length)|0];pts.push([tX(i)+.5,tY(i)+.5])}
+    for(let j=0;j<2;j++){const q=pts[j*2],X=Math.floor(q[0]),Y=Math.floor(q[1]);for(const[a,b]of NB){const x=X+a,y=Y+b;if(!inMap(x,y))continue;const i=ix(x,y);if(!ROAD[i]&&!TREE[i]&&!OCC[i]&&!TT[i]&&!ELEV[i]&&!(typeof yardAt==='function'&&yardAt(i))){pts.splice(j*2+1,0,[x+.5,y+.5]);break}}}pts.unshift([hm.ent[0]+.5,hm.ent[1]+.5]);o={t:'walk',t0,t1,pts}}}
+  if(ch==='meet'){const b=meets[(hsh(p.id,day+69)*meets.length)|0];o={t:'meet',t0,t1,b:b.id}}
+  else if(ch==='markt')o={t:'markt',t0,t1,b:pz0.id};else if(ch==='laden'){const b=shops[(hsh(p.id,day+70)*shops.length)|0];o={t:'laden',t0,t1:t0+.6,b:b.id}}
+  if(!o)continue;o.ids=[p.id,f.id];m.set(p.id,o);m.set(f.id,o);used.add(p.id);used.add(f.id)}
+ OUTP={k,m};return OUTP}
+const LEIS=/^(h\d|m\d|y\d|st\d|play|v\d|wk)/;
+const NRC=new Map();function nearRoadT(t){const k=Math.floor(t[0])+','+Math.floor(t[1])+':'+netVer;let r=NRC.get(k);if(r)return r;if(NRC.size>500)NRC.clear();let bd=1e9;r=[Math.floor(t[0]),Math.floor(t[1])];for(const i of ROADS){if(PLZ[i])continue;const d=Math.abs(tX(i)-t[0])+Math.abs(tY(i)-t[1]);if(d<bd){bd=d;r=[tX(i),tY(i)]}}NRC.set(k,r);return r}
+function outTarget(p,g,o,base){const h=g%24,i=Math.floor((h-o.t0)*3),who=o.ids.filter(id=>id!==p.id),side=o.ids.indexOf(p.id)?.35:0;
+ if(o.t==='wald'||o.t==='walk'){const t=o.pts[i%o.pts.length];return{key:'ou'+o.t+o.ids[0]+'_'+i,tile:nearRoadT(t),roam:[[t[0]+side,t[1]+side*.4]],exact:1,anim:'chat',out:o}}
+ const b=byId(o.b);if(!b||!b.ent)return base;
+ if(o.t==='meet'){const d=DB(b);if(d.open)return{key:'m'+b.id,tile:b.ent,skate:b,anim:'chat',out:o};if(b.type==='eislauf')return{key:'m'+b.id,tile:b.ent,skate:SEA===0||SEA===2?b:null,anim:SEA===0||SEA===2?null:'chat',out:o};return{key:'m'+b.id,tile:b.ent,hide:true,out:o}}
+ if(o.t==='markt'){const sp=plazaSpot(b,o.ids[0],Math.floor(h/.5));return{key:'ou'+o.t+o.ids[0]+'_'+Math.floor(h/.5),tile:sp,anim:'chat',out:o}}
+ return{key:'oul'+b.id,tile:b.ent,hide:true,out:o}}
+{const o=targetOf;targetOf=function(p,g){const r=o(p,g);try{if(!r||typeof r.key!=='string'||p.kid||p.sick||!LEIS.test(r.key))return r;const h=g%24,day=Math.floor(g/24);const P=outPlan(day),u=P.m.get(p.id);
+  if(u&&h>=u.t0&&h<u.t1&&!(badWx(g)&&(u.t==='wald'||u.t==='walk'||u.t==='markt'))){
+   // Alle müssen gerade frei haben, sonst fällt es aus
+   for(const id of u.ids){if(id===p.id)continue;const q=S.p.find(x=>x.id===id);if(!q||q.sick)return r;const t=o(q,g);if(!t||typeof t.key!=='string'||!LEIS.test(t.key))return r}
+   return outTarget(p,g,u,r)}}catch(e){}return r}}
+// Wer Besuch hat, bleibt zu Hause, solange der Besuch da ist (und geht nicht selbst spazieren)
+let HOSTS={t:0,s:new Set()};
+function hostsNow(){const n=performance.now();if(n-HOSTS.t<700)return HOSTS.s;const s=new Set();for(const[id,a]of A){if(!a||typeof a.key!=='string'||!/^(v|kv)\d/.test(a.key))continue;for(const h of(a.goal&&a.goal.host)||[])s.add(h)}HOSTS={t:n,s};return s}
+{const o=targetOf;targetOf=function(p,g){const r=o(p,g);try{if(r&&typeof r.key==='string'&&LEIS.test(r.key)&&!/^h\d/.test(r.key)&&hostsNow().has(p.id)){const hm=byId(p.home);if(hm&&hm.ent&&built(hm))return{key:'h'+hm.id,tile:hm.ent,hide:true}}}catch(e){}return r}}
+{const o=doingOf;doingOf=function(p){const a=A.get(p.id);try{const u=a&&a.goal&&a.goal.out;if(u){const ot=u.ids.filter(id=>id!==p.id).map(id=>(S.p.find(q=>q.id===id)||{}).first).filter(Boolean),EN=LANG==='en',w=ot.length?(EN?' with '+ot.join(', '):' mit '+ot.join(', ')):'',b=u.b?byId(u.b):null,bn=b?tr(DB(b).n):'';
+  if(u.t==='wald')return EN?`is walking in the forest${w}`:`geht${w} im Wald spazieren`;if(u.t==='walk')return EN?`is out for a walk${w}`:`geht${w} spazieren`;if(u.t==='markt')return EN?`is strolling across the market${w}`:`schlendert${w} über den Markt`;if(u.t==='laden')return EN?`is shopping${w}: ${bn}`:`kauft${w} ein: ${bn}`;if(u.t==='meet')return EN?`is${w} at the ${bn}`:`ist${w} hier: ${bn}`}}catch(e){}return o(p)}}

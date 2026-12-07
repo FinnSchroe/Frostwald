@@ -1,5 +1,4 @@
-const I18N_C=`führt den Betrieb und genießt dafür Ansehen.|family runs the business and gains standing for it.
-Geld im Dorf|Money in the village
+const I18N_C=`Geld im Dorf|Money in the village
 sind gerade frei. Dazu liegen|are available right now. Plus
 Punkte abholbereit in den Kassen der Betriebe.|points waiting to be collected in the businesses' tills.
 Nach dem ersten Feierabend (17 Uhr) steht hier, was der Tag gebracht und gekostet hat.|After the first end of work (5 pm) you will see here what the day earned and cost.
@@ -466,13 +465,13 @@ hilft hier samstags aus.|helps out here on Saturdays.
 geht|goes
 unter der Woche zur Schule und darf nur am Wochenende aushelfen. Mit 18 ist|to school during the week and may only help out at weekends. At 18
 ist jetzt 16 und darf am Wochenende aushelfen.|is now 16 and may help out at weekends.
-Kinder unter 10 brauchen tagsüber Aufsicht. Ohne Kindergarten oder Schule bleibt an Arbeitstagen ein Elternteil zu Hause, wenn sonst alle arbeiten würden. Großeltern im Haushalt passen auch auf. Bis zu drei Familien können sich zu einer Kindergruppe zusammentun: Dann passt immer nur eine Familie auf, die anderen können arbeiten. Daraus entstehen Freundschaften, manchmal auch Streit.|Children under 10 need supervision during the day. Without a kindergarten or school, one parent stays at home on workdays if everyone else would be working. Grandparents in the household can also watch them. Up to three families can form a childcare group: then only one family watches the children while the others can work. This creates friendships, and sometimes quarrels.
+Kinder bis 6 brauchen tagsüber Aufsicht. Ohne Kindergarten oder Schule bleibt an Arbeitstagen ein Elternteil zu Hause, wenn sonst alle arbeiten würden. Großeltern im Haushalt passen auch auf. Bis zu drei Familien können sich zu einer Kindergruppe zusammentun: Dann passt immer nur eine Familie auf, die anderen können arbeiten. Daraus entstehen Freundschaften, manchmal auch Streit.|Children up to 6 need supervision during the day. Without a kindergarten or school, one parent stays at home on workdays if everyone else would be working. Grandparents in the household can also watch them. Up to three families can form a childcare group: then only one family watches the children while the others can work. This creates friendships, and sometimes quarrels.
 Kindergarten:|Kindergarten:
 Kindern (0 bis 6) haben einen Platz|children (0 to 6) have a place
 Noch kein Kindergarten (Bauen → Gewerbe).|No kindergarten yet (Build → Businesses).
 Jede Betreuungskraft schafft 8 Plätze.|Each carer provides 8 places.
 Schule:|School:
-Kindern (6 bis 18) haben einen Platz|children (6 to 18) have a place
+Kindern (7 bis 18) haben einen Platz|children (7 to 18) have a place
 Noch keine Schule.|No school yet.
 Jede Lehrkraft schafft 12 Plätze. Wer lange zur Schule geht, arbeitet später besser.|Each teacher provides 12 places. Those who go to school longer work better later.
 Kindergruppe|Childcare group
@@ -480,7 +479,7 @@ Tippe auf einen Tag, um zu wechseln, wer aufpasst.|Tap a day to change who watch
 Gruppe auflösen|Dissolve group
 Die Kindergruppe ist aufgelöst.|The childcare group has been dissolved.
 Familien mit kleinen Kindern|Families with young children
-Gerade gibt es keine Kinder unter 10.|There are no children under 10 right now.
+Gerade gibt es keine Kinder bis 6.|There are no children up to 6 right now.
 ohne Betreuung|without care
 alle betreut|all cared for
 in einer Kindergruppe|in a childcare group
@@ -495,7 +494,7 @@ Kindergarten|Kindergarten
 Kindergärtner|Kindergarten teacher
 Kindergärtnerin|Kindergarten teacher
 Betreut an Werktagen Kinder von 0 bis 6 Jahren, damit die Eltern arbeiten können. Bringt kein Geld. 8 Plätze je Betreuungskraft.|Looks after children aged 0 to 6 on workdays so their parents can work. Earns no money. 8 places per carer.
-Vormittags lernen Kinder von 6 bis 18, nachmittags Erwachsene einen Beruf. Bringt kein Geld, aber die Eltern können arbeiten. 12 Plätze je Lehrkraft.|Children aged 6 to 18 learn here in the morning, adults learn a trade in the afternoon. Earns no money, but parents can work. 12 places per teacher.
+Vormittags lernen Kinder von 7 bis 18, nachmittags Erwachsene einen Beruf. Bringt kein Geld, aber die Eltern können arbeiten. 12 Plätze je Lehrkraft.|Children aged 7 to 18 learn here in the morning, adults learn a trade in the afternoon. Earns no money, but parents can work. 12 places per teacher.
 Bringt kein Geld, aber viel fürs Dorf|Earns no money, but does a lot for the village
 Kinder haben hier einen Platz|children have a place here
 Kinder gehen hier zur Schule|children go to school here
@@ -660,7 +659,7 @@ Gruppe gründen|Start a group
 Gruppe auflösen|Dissolve group
 austreten|leave
 passt auf:|looks after:
-Familien mit Kindern unter 10|Families with children under 10
+Familien mit Kindern bis 6|Families with children up to 6
 So funktioniert es|How it works
 Zum Haus|To the house
 Zu den Kindergruppen|To the childcare groups
@@ -838,8 +837,8 @@ mehr|more
 weniger|less
 Deko für die Jahreszeiten. Einmal gekauft, hängt sie jedes Jahr wieder auf, sobald ihre Jahreszeit beginnt.|Seasonal decorations. Once bought, they go up again every year as soon as their season starts.
 , freut sich darüber (etwas mehr Laune, solange sie hängt). Abhängen geht jederzeit, dann kommt sie nicht wieder.|is pleased (a bit more cheer while it is up). You can take it down at any time; then it won't come back.
-Kinder unter 10 brauchen immer jemanden, der auf sie aufpasst. Hier siehst du, wer das an welchem Tag ist, und wo es hakt.|Children under 10 always need someone looking after them. Here you see who that is on each day, and where there are gaps.
-Kinder unter 10 brauchen immer jemanden, der auf sie aufpasst. An Werktagen übernehmen das Kindergarten und Schule, so lange die Eltern arbeiten: Morgens bringt ein Elternteil die Kinder hin, nach der Arbeit holt eins sie ab. Sonst passt ein Elternteil auf, das an dem Tag frei hat. Arbeiten alle Erwachsenen im Haus, entscheidet das Los: Einer bleibt bei den Kindern und fehlt bei der Arbeit. Die Kinder gehen immer vor.|Children under 10 always need someone looking after them. On weekdays the kindergarten and school do this for as long as the parents work: in the morning a parent drops the children off, after work one picks them up. Otherwise a parent who has the day off looks after them. If all adults in the house work, the lot decides: one stays with the children and misses work. The children always come first.
+Kinder bis 6 brauchen immer jemanden, der auf sie aufpasst. Hier siehst du, wer das an welchem Tag ist, und wo es hakt.|Children up to 6 always need someone looking after them. Here you see who that is on each day, and where there are gaps.
+Kinder bis 6 brauchen immer jemanden, der auf sie aufpasst. An Werktagen übernimmt das der Kindergarten, so lange die Eltern arbeiten: Morgens bringt ein Elternteil die Kinder hin, nach der Arbeit holt eins sie ab. Sonst passt ein Elternteil auf, das an dem Tag frei hat. Arbeiten alle Erwachsenen im Haus, entscheidet das Los: Einer bleibt bei den Kindern und fehlt bei der Arbeit. Die Kinder gehen immer vor.|Children up to 6 always need someone looking after them. On weekdays the kindergarten does this for as long as the parents work: in the morning a parent drops the children off, after work one picks them up. Otherwise a parent who has the day off looks after them. If all adults in the house work, the lot decides: one stays with the children and misses work. The children always come first.
 helfen sich bis zu drei Familien. Du legst fest, wer an welchem Tag aufpasst: Eltern oder Großeltern. An diesen Tagen arbeitet die Person nicht, der Tag zählt aber als Arbeitstag. Die Kinder der Gruppe spielen dann gemeinsam bei ihr. Daraus entstehen Freundschaften, manchmal auch Streit. Eine Gruppe muss nicht jeden Tag abdecken.|up to three families help each other. You decide who looks after the children on which day: parents or grandparents. On those days the person doesn't work, but the day counts as a working day. The group's children then play together at their home. This leads to friendships, and sometimes to quarrels. A group doesn't have to cover every day.
 Jede Betreuungskraft schafft 8 Plätze, mehr Plätze baust du im Kindergarten aus.|Each carer handles 8 places; you add more places in the kindergarten.
 Keine. Alle Kinder sind die ganze Woche versorgt, ohne dass jemand bei der Arbeit fehlt.|None. All children are looked after all week without anyone missing work.
@@ -997,7 +996,8 @@ Schöpft Papier aus Holzbrei, das Wasserrad treibt die Stampfen. Muss am Fluss o
 Ein Flussarm muss an den Fluss, ans Meer oder an einen Flussarm grenzen, der mit ihnen verbunden ist. Ein See oder Weiher reicht nicht.|A river arm must border the river, the sea or a river arm connected to them. A lake or pond is not enough.
 Dann hinge ein Flussarm nicht mehr am Fluss oder Meer. Erst das Ende zuschütten.|Then a river arm would no longer be connected to the river or sea. Fill in the end first.
 Dann hinge ein Bach an keinem Wasser mehr. Erst das Ende zuschütten.|Then a stream would no longer be connected to any water. Fill in the end first.
-Bach antippen. Ein Flussarm muss über Flussarme am Fluss oder Meer hängen. Dann gehen Mühle und Flusshafen.|Tap a stream. A river arm must connect to the river or sea through river arms. Then the mill and river harbour work there.`;
+Bach antippen. Ein Flussarm muss über Flussarme am Fluss oder Meer hängen. Dann gehen Mühle und Flusshafen.|Tap a stream. A river arm must connect to the river or sea through river arms. Then the mill and river harbour work there.
+ist gerade drinnen|is inside right now`;
 const I18N_RAW=I18N_A+"\n"+I18N_B+"\n"+I18N_C;
 const I18N={};for(const ln of I18N_RAW.split('\n')){const i=ln.indexOf('|');if(i>0)I18N[ln.slice(0,i)]=ln.slice(i+1)}
 const I18N_RE=(()=>{const ks=Object.keys(I18N).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return new RegExp('(?<![A-Za-zÄÖÜäöüß])('+ks.join('|')+')(?![A-Za-zÄÖÜäöüß])','g')})();
