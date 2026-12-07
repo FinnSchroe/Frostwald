@@ -82,7 +82,7 @@ function stuckDay(day){if(window.TUT||window.VISIT)return;if(!S.p.some(p=>!p.kid
  const L=(S.hist||[]).slice(-7),net=L.length?L.reduce((s,x)=>s+(x.m||0),0)/L.length:(S.book&&S.book.net||0),need=cheap-S.pts;
  S.stk=need>0&&net*28<need?(S.stk||0)+1:0;
  if(S.stk>=10&&day-(S.giftD==null?-9999:S.giftD)>=196){const amt=Math.ceil(((pop()>100?2:1)*cheap-S.pts)/10)*10;S.pts+=amt;S.giftD=day;S.giftN=(S.giftN||0)+1;S.giftMsg={amt,days:S.stk};S.stk=0;
-  news(`Ein Gönner aus der Stadt schenkt dem Dorf ${amt} Punkte, weil es festsaß. Am besten in Gewerbe stecken.`)}}
+  news(LANG==='en'?`A benefactor from town gives the village ${amt} points because it was stuck. Best put them into businesses.`:`Ein Gönner aus der Stadt schenkt dem Dorf ${amt} Punkte, weil es festsaß. Am besten in Gewerbe stecken.`)}}
 {const o=daily;daily=function(day){o(day);try{stuckDay(day)}catch(e){}}}
 function giftModal(){const g=S.giftMsg;if(!g)return;S.giftMsg=null;const EN=LANG==='en',jl=S.p.filter(p=>!p.kid&&!isTeen(p)&&!p.retired&&!p.job).length;
  modal(EN?`<h1>A gift for your village</h1><p><b>Your village is stuck.</b> For ${g.days} days it has earned almost nothing: the costs eat up nearly all the wages, and the treasury does not even cover the cheapest business. On its own it would never get out of this.</p><p>A benefactor from town gives you <b>${g.amt} points</b>.</p><p><b>Please invest them in businesses</b> so that money comes in again. Only work brings wages. Empty houses and people without a job only cost money.${jl?` Right now ${jl} ${jl===1?'person has':'people have'} no job.`:''}</p><div class="row"><button class="btn" data-giftbau>Build a business</button><button class="btn light" data-close>Later</button></div>`

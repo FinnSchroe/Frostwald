@@ -55,19 +55,33 @@ function famGuard(p,g,home,homeT){if(!home||DB(home).kind!=='house'||isTeen(p))r
  if(ad.length===1){if(!p.kid)return null;const t=targetOf(ad[0],g);if(!t||t.key===homeT.key||(t.key||'').startsWith('y'))return null;return t.hide?{key:t.key,tile:t.tile,hide:true,host:t.host}:{key:t.key,tile:t.tile,anim:'play',roam:t.roam||null,host:t.host}}
  if(p.kid)return null;const kp=ad[(hsh(day*13+Math.floor(h/2),home.id*7+ai)*ad.length)|0];if(p===kp)return adultYard(p,g,home)||homeT;return null}
 
+// ---------- Schlafenszeit: jede Person hat ihre eigene; erst ins Bett gehen, dann schlafen ----------
+function bedTime(p,ed){const a=ageFr(p,ed*24+20),j=hsh(p.id*7+1,ed);let b=a<4?19.2+j*.4:a<8?19.6+j*.5:a<12?20.2+j*.6:a<16?21+j*.6:21.4+j*.9;
+ const hol=holG(ed*24+12),nx=holG((ed+1)*24+12);if(hol&&hol.id==='xe')b=Math.max(b,a<8?21:22);if(nx&&nx.id==='ny')b=24.5;
+ if(!p.kid&&!isTeen(p)&&worksOn(p,ed%7,CARE)){const e=jobHrs(p)[1];if(e>b-.6)b=e+.6}return b}
+function upOf(p,md){const dow=md%7;let u=6.2+hsh(p.id*7+2,md)*.6+(dow>=5?.6:0);if(!p.kid&&!isTeen(p)&&worksOn(p,dow,CARE))u=Math.min(u,jobHrs(p)[0]-.5);return u}
+function sleepSt(p,g){const h=g%24,d=Math.floor(g/24);if(h<12){const b=bedTime(p,d-1);if(b>24){if(h<b-24.25)return null;if(h<b-24)return'tobed'}return h<upOf(p,d)?'sleep':null}
+ const b=bedTime(p,d);if(b>24)return null;return h>=b?'sleep':h>=b-.25?'tobed':null}
+// ---------- Aufs Klo: tagsüber ab und zu, nachts manchmal schlaftrunken ----------
+function kloAt(p,g){if(ageFr(p,g)<3)return null;const h=g%24,d=Math.floor(g/24);
+ if(h<5){if(hsh(p.id*5+3,d)<.3){const s=.6+hsh(p.id*5+4,d)*3.8;if(h>=s&&h<s+.22)return{a:'klo',t:'stolpert schlaftrunken aufs Klo'}}return null}
+ const bk=Math.floor((h-6)/3);if(bk<0||h>=23)return null;if(hsh(p.id*11+bk,d)<.4){const s=6+bk*3+.2+hsh(p.id*13+bk,d)*2.5;if(h>=s&&h<s+.18){const lv=(byId(p.home)||{}).klo||0;return{a:'klo',t:['geht zum Plumpsklo hinterm Haus','ist auf dem Abort','ist auf dem Wasserklosett'][lv]||'ist auf dem Klo'}}}return null}
+
 // ---------- Was machen die Leute zu Hause? Text und Platz im Zimmer passen zusammen ----------
 function homeAct(p,g){const h=g%24,a=A.get(p.id),k=a&&a.key||'';const home=byId(p.home);
  if(k.startsWith('v')){const b=byId(+k.slice(1)),dn=dinnerOf(p,g);if(dn&&dn.guest&&h>=18&&h<20.2)return{a:'eat',t:dinnerTxt(p,g)};const hs=(a&&a.goal&&a.goal.host||[]).map(id=>S.p.find(q=>q.id===id)).filter(q=>q&&b&&q.home===b.id),host=hs[0]||b&&S.p.find(q=>q.home===b.id&&!q.kid);if(p.kid&&hs.length===1&&!hs[0].kid&&typeof kidGrpWin==='function'&&kidGrpWin(p,Math.floor(g/24)%7))return{a:'play',t:`ist in der Kindergruppe bei ${hs[0].first}`};return{a:p.kid?'play':'sit',t:p.kid?`spielt bei ${host?(host.kid?host.first:'Familie '+host.sur):'Freunden'}`:`ist zu Besuch bei ${hs.length?hs.map(q=>q.first).join(' und '):host?host.first+' '+host.sur:'Freunden'}`}}
- if(h>=21.5||h<6.5)return{a:'sleep',t:'schläft'};
+ {const kl=kloAt(p,g);if(kl)return kl}
+ if(p.sick)return{a:'sick',t:'liegt krank im Bett'};
+ {const ss=sleepSt(p,g);if(ss==='sleep')return{a:'sleep',t:'schläft'};if(ss==='tobed')return{a:'tobed',t:p.kid&&ageFr(p,g)<8?'wird ins Bett gebracht':'geht ins Bett'}}
  {const hol=holG(g),first=()=>{const hm=hhOf(p).filter(q=>!q.kid&&A.get(q.id)&&A.get(q.id).key===k).sort((x,y)=>x.id-y.id);return hm[0]===p};
   if(hol&&hol.id==='xe'){if(h>=13&&h<17.2)return p.kid?{a:'play',t:'wartet aufs Christkind'}:first()?{a:'cook',t:'kocht das Weihnachtsessen'}:{a:'help',t:'hilft beim Weihnachtsessen'};
    if(h>=18.5&&h<19.6)return{a:p.kid?'play':'sit',t:'Bescherung unter dem Weihnachtsbaum'};if(h>=19.6&&h<21.5)return{a:'eat',t:'sitzt beim Festessen'}}
   if(hol&&hol.id==='x1'){if(h>=10&&h<12.5)return p.kid?{a:'play',t:'spielt mit den Geschenken'}:first()?{a:'cook',t:'brät die Weihnachtsgans'}:{a:'help',t:'deckt den Festtisch'};if(h>=12.5&&h<14.5)return{a:'eat',t:'isst Gänsebraten'}}}
  const dt=dinnerTxt(p,g);if(dt){const dn=dinnerOf(p,g);return{a:h>=18?'eat':dn&&dn.d.host===p.id?'cook':p.kid?'play':'help',t:dt}}
- if(CARE&&CARE.has(p.id))return{a:'care',t:'passt auf die Kinder auf'};
+ if(CARE&&CARE.has(p.id)){const sk=hhOf(p).filter(q=>q.kid&&q.sick);if(sk.length)return{a:'help',t:`pflegt ${sk.map(q=>q.first).join(' und ')}`};return{a:'care',t:'passt auf die Kinder auf'}}
  if(h>=17.5&&h<19)return{a:'eat',t:'isst zu Abend'};
  if(h>=16.5&&h<17.5){if(p.kid)return{a:'play',t:'spielt zu Hause'};const hm=hhOf(p).filter(q=>!q.kid&&A.get(q.id)&&A.get(q.id).key===k).sort((x,y)=>x.id-y.id);return hm[0]===p?{a:'cook',t:'kocht das Abendessen'}:{a:'help',t:'hilft in der Küche'}}
- if(h>=19&&h<21.5)return p.kid?{a:'play',t:'spielt auf dem Teppich'}:{a:'sit',t:'sitzt in der Stube'};
+ if(h>=19||h<5)return p.kid?{a:'play',t:'spielt auf dem Teppich'}:{a:'sit',t:'sitzt in der Stube'};
  if(p.kid)return{a:'play',t:'spielt zu Hause'};return{a:'stand',t:'ist zu Hause'}}
 function roomPlaces(b,hr,it,shown,g){const pos=b[IK()[1]]||{},P=sl=>pos[sl]||DEFPOS[sl],TZ=tszOf(b),SX=[1,1.45,1.9][TZ],tp=P('tisch'),cx=tp[0]+.05,cy=tp[1]+.1,hx=.75*SX,hy=.62;
  const seats=[];if(it.tisch){const n=1+TZ;for(let i=0;i<n;i++){const x=cx-hx+2*hx*(i+.5)/n;seats.push([x,cy-hy-.42,'sit'],[x,cy+hy+.42,'sit'])}seats.push([cx-hx-.45,cy,'sit'],[cx+hx+.45,cy,'sit'])}
@@ -75,7 +89,7 @@ function roomPlaces(b,hr,it,shown,g){const pos=b[IK()[1]]||{},P=sl=>pos[sl]||DEF
  const hp=herdHere(b)?P('herd'):null,cook=hp?[[hp[0]+.1,hp[1]+.95,'chat'],[hp[0]+.75,hp[1]+1.1,'chat']]:it.ofen?[[P('ofen')[0]+.9,P('ofen')[1]+.6,'chat']]:[];
  const spl=it.spiel?P('spiel'):null,rug=[...(spl?[[spl[0]+.2,spl[1]-.55,'play'],[spl[0]+.95,spl[1]-.35,'play']]:[]),[tp[0]+.5,tp[1]+1.7,'play'],[tp[0]+1.5,tp[1]+1.55,'play'],[tp[0]+1,tp[1]+2.2,'play'],[tp[0]-.3,tp[1]+2,'play']];
  const stand=[[3.3,1.5,null],[4.5,2.4,null],[1.7,4.6,null],[3.6,4.9,null],[5,4,null],[2.4,1.6,null]];
- const L={eat:[...seats],sit:[...sofa,...seats],cook:[...cook],help:[...cook.slice(1),...seats],play:[...rug],care:[...rug.map(r=>[r[0]+.5,r[1]-.2,'chat'])],stand:[...stand]};
+ const bx=typeof BEDX!=='undefined'&&BEDX<90?Math.max(2.4,BEDX-.55):4.4,L={eat:[...seats],sit:[...sofa,...seats],cook:[...cook],help:[...cook.slice(1),...seats],play:[...rug],care:[...rug.map(r=>[r[0]+.5,r[1]-.2,'chat'])],stand:[...stand],klo:[[1.05,4.75,null],[1.5,5.05,null],[1.9,5.2,null]],tobed:[[bx,1.7,null],[bx,2.6,null],[bx,3.5,null],[bx,4.4,null],[bx-.5,2.1,null],[bx-.5,3,null]]};
  const out=new Map(),used=new Set();const take=(list,fb)=>{for(const s of list){const kk=s[0].toFixed(2)+','+s[1].toFixed(2);if(!used.has(kk)){used.add(kk);return s}}return fb?take(fb):null};
  for(const p of[...shown].sort((x,y)=>x.id-y.id)){const ac=homeAct(p,g).a;const s=take(L[ac]||L.stand,L.stand)||[2.5+out.size*.4,3.5,null];out.set(p.id,s)}
  // Abends Karten am Tisch: mit Besuch öfter, sonst manchmal mit Partner oder Familie
@@ -93,20 +107,3 @@ const rectDist=(b,x,y)=>{const d=DB(b),dx=Math.max(b.x-x,0,x-(b.x+d.w-1)),dy=Mat
 function fenceTiles(h){const pv=typeof YPL!=='undefined'&&YPL&&YPL.fence&&YPL.h===h.id,ft=pv&&YPL.ft||h.ft,fg=pv?YPL.fg:h.fg;
  const set=ft?null:autoFenceSet(h),k=(ft?'c'+ft.join(','):'a'+[...set].join(','))+'|'+(fg||[]).join(';')+':'+netVer+':'+S.b.length+(h.ent||'');const c=FCACHE.get('c'+h.id);if(c&&c.k===k)return c.v;
  const v=fenceEdges(h,fenceMain(h,set||new Set(ft.filter(i=>!OCC[i]&&!ROAD[i]&&!PLZ[i]&&!TT[i]&&!ELEV[i]))),fg);FCACHE.set('c'+h.id,{k,v});return v}
-// Ein Garten pro Haus: nur das größte zusammenhängende, begehbare Stück bekommt einen Zaun
-function fenceMain(h,set){if(set.size<2)return set;const seen=new Set(),comps=[];
- for(const i of set){if(seen.has(i))continue;const c=[i],q=[i];seen.add(i);while(q.length){const j=q.pop(),x=tX(j),y=tY(j);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(set.has(n)&&!seen.has(n)){seen.add(n);c.push(n);q.push(n)}}}comps.push(c)}
- if(comps.length<2)return set;const t=h.ent||[h.x,h.y],dist=c=>Math.min(...c.map(i=>Math.abs(tX(i)-t[0])+Math.abs(tY(i)-t[1])));
- comps.sort((a,b)=>b.length-a.length||dist(a)-dist(b));return new Set(comps[0])}
-const ekey=e=>e.join(',');
-function fenceEdges(h,set,fg){const d=DB(h),inFoot=(x,y)=>x>=h.x&&x<h.x+d.w&&y>=h.y&&y<h.y+d.h;
- const inR=(x,y)=>inFoot(x,y)||inMap(x,y)&&set.has(ix(x,y)),edges=[];
- for(const i of set){const x=tX(i),y=tY(i);if(!inR(x,y-1))edges.push([x,y,x+1,y]);if(!inR(x,y+1))edges.push([x,y+1,x+1,y+1]);if(!inR(x-1,y))edges.push([x,y,x,y+1]);if(!inR(x+1,y))edges.push([x+1,y,x+1,y+1])}
- const ks=new Set(edges.map(ekey));let gk=new Set((fg||[]).filter(k=>ks.has(k)));
- if(!gk.size&&edges.length){let g=0,bd=1e9;const t=h.ent||[h.x+d.w/2,h.y+d.h];edges.forEach((e,j)=>{const mx=(e[0]+e[2])/2,my=(e[1]+e[3])/2,dd=Math.hypot(mx-(t[0]+.5),my-(t[1]+.5));if(dd<bd){bd=dd;g=j}});gk=new Set([ekey(edges[g])])}
- const gates=edges.filter(e=>gk.has(ekey(e)));
- // Zaunenden am Haus bis an die Hauswand führen (das Haus steht etwas eingerückt auf seinen Feldern)
- const deg=new Map(),dk=(x,y)=>x+','+y;for(const e of edges){deg.set(dk(e[0],e[1]),(deg.get(dk(e[0],e[1]))||0)+1);deg.set(dk(e[2],e[3]),(deg.get(dk(e[2],e[3]))||0)+1)}
- const stubs=[],I=.3;for(const[k,n]of deg){if(n%2===0)continue;const[x,y]=k.split(',').map(Number);if(x<h.x||x>h.x+d.w||y<h.y||y>h.y+d.h)continue;if(x>h.x&&x<h.x+d.w&&y>h.y&&y<h.y+d.h)continue;
-  stubs.push([x,y,clamp(x,h.x+I,h.x+d.w-I),clamp(y,h.y+I,h.y+d.h-I)])}
- return{tiles:set,edges:edges.filter(e=>!gk.has(ekey(e))),gates,gate:gates[0]||null,stubs}}

@@ -1,3 +1,6 @@
+const upName=(t,k)=>{const u=UPN[t];if(!u)return(WUP.find(w=>w[0]===k)||[k,k])[1];return u[{werkzeug:0,lager:1,licht:2,spez:3}[k]]};
+const upEff=t=>UPN[t]?UPN[t][4]:null;
+
 const ANIM={kuh:{n:'Kuh',p:40,at:['hof'],good:'Milch',unit:'Kannen',per:2,price:.25,life:[10,14],names:['Liese','Berta','Rosi','Erna','Mira','Flecki','Paula','Hanne']},
  huhn:{n:'Hühnerschar',p:12,at:['hof'],good:'Eier',unit:'',per:6,price:.03,life:[3,5]},
  ziege:{n:'Ziege',p:20,at:['hof','schaefer'],good:'Ziegenmilch',unit:'Kannen',per:1,price:.3,life:[8,12],names:['Zilli','Meckie','Heidi','Lotti']},
@@ -69,7 +72,7 @@ const RES={holz:{n:'Holz',src:'holzf',v:1,c:'#a8784e'},bretter:{n:'Bretter',src:
  kohle:{n:'Kohle',src:'koehler',v:1.2,c:'#3a3640'},mehl:{n:'Mehl',src:'muehle',v:1,c:'#c9b28a'},wolle:{n:'Wolle',src:'schaefer',v:1.2,c:'#9a8a9a'},honig:{n:'Honig',src:'imker',v:1.5,c:'#d9a32b'},papier:{n:'Papier',src:'papiermuehle',v:1.5,c:'#8fa0b0'}};
 const RESK=Object.keys(RES);
 const RCOST={kindergarten:{holz:15},pfarrhaus:{stein:20},fischerei:{holz:20,bretter:10},bootsbauer:{bretter:15},leuchtturm:{stein:40},hafenschenke:{holz:15},unterstand:{holz:10},ackerhof:{holz:15},fachwerk:{holz:10,bretter:15},gutshaus:{stein:40,bretter:25,ziegel:20},muehle:{holz:15},baecker:{holz:10},koehler:{holz:10},schaefer:{holz:15},abriss:{bretter:10},
- schmiede:{holz:20},saege:{holz:20},schreiner:{holz:15,bretter:10},toepfer:{holz:15},kraemer:{bretter:20},steinbruch:{holz:20,bretter:10},brauerei:{bretter:25,stein:20},
+ schmiede:{holz:20},saege:{holz:20},schreiner:{holz:15,bretter:10},toepfer:{holz:15},kraemer:{bretter:20},kontor:{bretter:15},steinbruch:{holz:20,bretter:10},brauerei:{bretter:25,stein:20},
  weberei:{bretter:30},schule:{holz:10,bretter:20},arzt:{bretter:15,stein:10},apotheke:{stein:20,ziegel:10},post:{stein:40,bretter:30,eisen:10},zeitung:{bretter:20,eisen:10},papiermuehle:{holz:15,bretter:10},
  eislauf:{holz:15},biergarten:{holz:15,bretter:10},tanzsaal:{bretter:30},kirche:{stein:80,bretter:30,ziegel:20},hackplatz:{holz:20},rodelhang:{holz:10},stockbahn:{bretter:20},liederhalle:{bretter:25,ziegel:10}};
 

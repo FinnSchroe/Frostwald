@@ -133,15 +133,18 @@ const demoCost=b=>{const c=Math.max(8,Math.round(DB(b).cost*.25));return abrissO
 const upCost=L=>[0,0,4,10][L+1]||0;
 const downCost=L=>{const c=[0,0,2,3][L]||0;return abrissOn()?Math.max(1,Math.ceil(c/2)):c};
 function typeCount(t){return S.b.filter(b=>b.type===t).length}
-const priceT=()=>1+pop()/12, priceI=()=>1+pop()/60;
-function costOf(t){const d=BT[t];if(d.kind==='house'){const n=S.b.filter(b=>DB(b).kind==='house').length;return Math.round((d.cost+(t==='kate'?20:30)*Math.max(0,n-1))*(1+pop()/24))}
+// Aufbauhilfe gilt für alles, was Geld kostet: bis 4 Einwohner 60 %, ab 30 Einwohnern voller Preis
+const priceT=()=>(1+pop()/12)*earlyF(pop()), priceI=()=>(1+pop()/60)*earlyF(pop());
+// Aufbauhilfe: Bis 4 Einwohner kostet alles 60 %, ab 30 Einwohnern wieder den vollen Preis (dazwischen gleitend)
+function earlyF(n){return EF0(n)}const EF0=n=>n>=30?1:.6+.4*Math.max(0,n-4)/26;
+function costOf(t){const d=BT[t],ef=earlyF(pop());if(d.kind==='house'){const n=S.b.filter(b=>DB(b).kind==='house').length;return Math.round((d.cost+(t==='kate'?20:30)*Math.max(0,n-1))*(1+pop()/24)*ef)}
  if(t==='laterne')return Math.round(d.cost*priceI());if(d.kind==='work')return Math.round(d.cost*(1+.25*typeCount(t))*priceT());return Math.round(d.cost*priceT())}
 const itemPrice=x=>Math.round(x.p*priceI());const decorPrice=d=>Math.round(d.p*priceT());const animPrice=a=>Math.round(ANIM[a].p*priceI());
 const DECAY=[28,28,84],DECN=['','verfällt','verfällt stark','Ruine'],DECM=[0,.15,.4,.75];
 function decayStep(b,d){b.closed=(b.closed||0)+1;const o=b.dec;if(b.closed>=DECAY[2])b.dec=3;else if(b.closed>=DECAY[1])b.dec=2;if(b.dec>o)news(`${d.n} ${b.dec===3?'ist nur noch eine Ruine':'verfällt weiter'}.`)}
-const festPrice=f=>Math.round(f.p+(f.h||0)*pop());const reopenCost=b=>Math.round(DB(b).cost*(DB(b).kind==='house'?1+pop()/24:priceT())*DECM[b.dec||0]);
+const festPrice=f=>Math.round(f.p+(f.h||0)*pop());const reopenCost=b=>Math.round(DB(b).cost*(DB(b).kind==='house'?(1+pop()/24)*earlyF(pop()):priceT())*DECM[b.dec||0]);
 const mktFee=()=>Math.round(20+2*pop());
-const unique=t=>BT[t].kind==='meet';
+const unique=t=>BT[t].kind==='meet'||!!BT[t].one;
 const plazaB=()=>S.b.find(b=>b.type==='dorfplatz'&&built(b));
 const plazaCap=()=>{const b=plazaB();return b?(9+(b.ext||[]).length)*3:0};
 const plazaExtCost=b=>Math.round((12+2*(b.ext||[]).length)*priceI());
@@ -159,4 +162,3 @@ function freeSur(){const u=new Set(S.p.map(p=>p.sur));const f=SURN.filter(s=>!u.
 function family(h,size){const sur=freeSur(),fam=S.nid++,a=mkP({sur,fam,home:h.id});if(rnd()<.25)a.edu=pick(QUALS);S.p.push(a);const out=[a];
  if(size>=2){const b=mkP({sur,fam,home:h.id,sex:a.sex==='m'?'f':'m',age:clamp(ageOf(a)+(rnd()*10-5|0),19,60)});a.partner=b.id;b.partner=a.id;S.p.push(b);out.push(b)}
  for(let k=2;k<size;k++){const c=mkP({sur,fam,home:h.id,kid:true});S.p.push(c);out.push(c)}return out}
-function moveInFamily(h){if(pop()+1>vMax()){news(`${DB(h).n} ist fertig, aber das Dorf ist voll.`);return}news(`${DB(h).n} ist fertig und steht leer. Im Haus legst du fest, ob ein Single oder eine Familie gesucht wird.`);toast(`${DB(h).n} ist fertig: Wer soll einziehen? (im Haus)`)}

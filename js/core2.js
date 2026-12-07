@@ -1,3 +1,4 @@
+function moveInFamily(h){if(pop()+1>vMax()){news(`${DB(h).n} ist fertig, aber das Dorf ist voll.`);return}news(`${DB(h).n} ist fertig und steht leer. Im Haus legst du fest, ob ein Single oder eine Familie gesucht wird.`);toast(`${DB(h).n} ist fertig: Wer soll einziehen? (im Haus)`)}
 const jobName=p=>{if(p.kid){if(typeof CSC!=='undefined'){if(CSC.has(p.id))return'Schulkind';if(CKG.has(p.id))return'Kindergartenkind'}return ageOf(p)<3?'Kleinkind':'Kind'}if(p.retired)return'im Ruhestand';const b=p.job&&byId(p.job);if(typeof isTeen==='function'&&isTeen(p))return b?DB(b).job[p.sex==='f'?1:0]+' (Aushilfe)':p.sex==='f'?'Jugendliche':'Jugendlicher';return b?DB(b).job[p.sex==='f'?1:0]:'ohne Arbeit'};
 const favName=p=>BT[p.fav].job[p.sex==='f'?1:0];
 const eduName=k=>BT[k].job[0]+'/in';
@@ -125,6 +126,3 @@ function weekly(W){const ar=arztOn();{const th=taxFree();if(S.pts>th){const tx=M
   if(a>=76&&rnd()<.0025*(a-75)){press('Nachruf',`${pName(p)} ist mit ${a} Jahren friedlich eingeschlafen. Das Dorf trauert.`);mournDeath(p);removePerson(p,`${pName(p)} ist im Alter von ${a} Jahren friedlich eingeschlafen.`);continue}
   if(p.train&&W>=p.train.until){p.edu=p.train.k;p.train=null;news(`${p.first} hat die Ausbildung zum ${BT[p.edu].job[0]} abgeschlossen.`)}}
  shelterWeek(W);pregWeek(W);wlAuto();wgWeek();petWeek();fieldWeek(W);winterAnimals(W);eduWeek();groupWeek()}
-function advance(to){if(S.simGh==null)S.simGh=to;if(to-S.simGh>24*7*60)S.simGh=to-24*7*60;let g=S.simGh,day=-1,st=null;
- while(g<to-1e-9){const nx=Math.min(to,Math.floor(g)+1),dt=nx-g,hr=Math.floor(g)%24,dy=Math.floor(g/24),dow=dy%7;S.simGh=g;if(dy!==day){day=dy;st=careStay(dow)}
-  if(hr>=8&&hr<17)earn(dow,dt,st);if(hr===17&&g===Math.floor(g))flush();if(Math.floor(nx/24)>dy){updSeasonAt(dy+1);daily(dy)}g=nx}S.simGh=to}

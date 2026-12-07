@@ -1,4 +1,22 @@
-const I18N_B=`Arbeitstage|workdays
+const I18N_B=`Abberufen|Dismiss
+Abbrechen|Cancel
+Abends kommen Leute vorbei. Jeden Tag können hier Freundschaften entstehen|People drop by in the evening. Friendships can form here every day
+Abends trifft man sich hier. Es entstehen Freundschaften|People meet here in the evening. Friendships form
+Abreißen|Demolish
+Achtung: kein Weg ins Dorf|Warning: no path to the village
+Alle Stellen sind besetzt|All positions are filled
+Alle sind auf dem Platz|Everyone is on the square
+Alles beginnt von vorn: eigene Kasse, eigene Häuser|Everything starts afresh: own treasury, own houses
+Am Kartenrand führt ein Wegweiser zurück|A signpost at the map edge leads back
+Am Kartenrand stehen Wegweiser zu den Nachbardörfern. Antippen bringt dich hinüber|Signposts at the map edge lead to the neighbouring villages. Tap one to travel there
+Apotheke|Pharmacy
+Apothekerin|Pharmacist
+Apotheker|Pharmacist
+Arbeitstage pro Woche. Antippen schaltet einen Tag um|workdays per week. Tap to toggle a day
+Arbeitstage, die|workdays that
+Arbeitstage verträgt jede und jeder. Dazu kommen bis zu +1 durch ein gutes Leben|workdays are fine for everyone. Plus up to +1 from a good life
+und bis zu +1 durch Feste|and up to +1 from festivals
+Arbeitstage|workdays
 Arbeitstag|workday
 Arbeitsplatz ansehen|View workplace
 Arbeitsstelle|Workplace
@@ -947,4 +965,17 @@ kleineres Zuhause gesucht|looking for a smaller home
 Platz|Place
 seit|for
 Die Reihenfolge ergibt sich aus Ansehen der Familie|The order depends on the family's standing
-und Wartezeit. Wird etwas Passendes frei, zieht die Familie um und ihre alte Wohnung wird frei.|and waiting time. When something suitable frees up, the family moves and their old home becomes free.`;
+und Wartezeit. Wird etwas Passendes frei, zieht die Familie um und ihre alte Wohnung wird frei.|and waiting time. When something suitable frees up, the family moves and their old home becomes free.
+Nach vorne|Move up
+Von der Liste nehmen|Remove from list
+Größeres Zuhause suchen|Look for a bigger home
+Kleineres suchen|Look for a smaller one
+Leer.|Empty.
+Das Dorf ist voll, es zieht niemand mehr zu.|The village is full, nobody else is moving in.
+Zuerst ziehen Familien von der Warteliste um. Sonst kommt eine neue Familie mit drei Personen, wenn die Laune im Dorf gut ist.|Families on the waiting list move first. Otherwise a new family of three arrives when the village mood is good.
+Leer. Familien von der Warteliste ziehen zuerst ein. Sonst kann die Familie unten Verwandte oder Freunde aus anderen Dörfern anschreiben.|Empty. Families on the waiting list move in first. Otherwise the family downstairs can write to relatives or friends in other villages.
+Eine Familie würde kommen|A family would come
+Drei Leute aus einem anderen Dorf ziehen ein, wenn das Dorf beim Umzug hilft. Das Angebot gilt noch|Three people from another village will move in if the village helps with the move. The offer is valid for another
+Umzug bezahlen|Pay for the move
+Ablehnen|Decline
+Abgelehnt.|Declined.`;

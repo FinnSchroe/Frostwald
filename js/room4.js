@@ -1,3 +1,10 @@
+function workExtras(c,R,u,b,t,add,L){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R,x0,y0,x1,y1,z0,z1,tp,l,r);const w=upLvl(b,'werkzeug'),lg=upLvl(b,'lager'),li=upLvl(b,'licht');
+ if(w)add(0,()=>{pf(c,[R(0,.4,1.2),R(0,.4+w*.7,1.2),R(0,.4+w*.7,2.4),R(0,.4,2.4)],'#8a5a36');for(let k=0;k<w*3;k++){const a=R(0,.55+k*.22,2.3);ln(c,a,[a[0],a[1]+u*.6],'#7a4b2e',LW*1.6);el(c,a[0],a[1]+u*.65,u*.08,u*.05,'#9aa0ad',false)}});
+ for(let k=0;k<lg;k++)add(RX-.9+.6+k*.1,()=>{const x0=RX-1.05+k*.04;B(x0,.15,x0+.75,.75,k*.55,k*.55+.55,'#c9a46a','#b08050','#8a6038');ln(c,R(x0,.75,k*.55),R(x0+.75,.75,k*.55+.55),'rgba(0,0,0,.25)',LW*.6)});
+ for(let k=0;k<li;k++){const x=1.2+k*1.6,p=R(x,1.2,RZ-.7);add(9,()=>{ln(c,R(x,1.2,RZ),p,OUT,LW);pf(c,[[p[0]-u*.12,p[1]],[p[0]+u*.12,p[1]],[p[0]+u*.08,p[1]+u*.25],[p[0]-u*.08,p[1]+u*.25]],'#ffe7a0')});L.push([p[0],p[1]+u*.12,70,.8])}
+ const an=b.animals||[],out=onPasture(b);if(out&&an.length){add(20,()=>{c.font=`500 ${Math.max(12,u*.3)}px Fredoka,sans-serif`;c.textAlign='center';c.fillStyle='rgba(43,34,56,.75)';const p=R(3.4,3.9,0);c.fillText(tr('Die Tiere grasen draußen auf der Koppel'),p[0],p[1]);c.textAlign='left'})}
+ else{const zz=animAsleep();an.filter((a,k)=>animPlace(b,k)==='stall'&&!(typeof inHerd==='function'&&inHerd(b,k))).slice(0,10).forEach((a,k)=>{const x0=1.3+(k%5)*1.25,y0=2.6+Math.floor(k/5)*1.5,w=zz?[x0,y0,1,false]:wanderPos(b.id*17+k*5,t*.8,x0-.3,x0+.3,y0-.3,y0+.3),x=w[0],y=w[1];add(x+y,()=>{const p=R(x,y,0);if(a.t==='kuh'){cow(c,R,u,x,y,zz?0:t+k)}else animal(c,a.t,p[0],p[1],u/26,zz?0:t,k,(RMIR?-w[2]:w[2]),w[3]);if(a.n){c.font=`500 ${Math.max(10,u*.22)}px Fredoka,sans-serif`;c.textAlign='center';c.fillStyle='rgba(43,34,56,.8)';c.fillText(a.n,p[0],p[1]+u*.35);c.textAlign='left'}})})}}
+
 // Zusätzliche Details
 function houseDecor(c,R,u,b,t,add,L){const v=b.v||0;
  add(.3,()=>{const p=R(2.25,.12,1.22);cyl(c,p[0],p[1],u*.13,u*.18,'#c4583a','#8a3a2a');for(let k=0;k<5;k++){const a=k/5*6.28;el(c,p[0]+Math.cos(a)*u*.12,p[1]-u*.28+Math.sin(a)*u*.06,u*.07,u*.05,SEA===0?'#e85a6a':'#5aa05a',false)}});

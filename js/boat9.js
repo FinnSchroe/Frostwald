@@ -1,0 +1,34 @@
+// Gebäude-Artikel bekommen ein Bild des Gebäudes (in Sepia), andere eine kleine Strichzeichnung.
+const PIC={
+ pram:'<path d="M12 22h30a12 12 0 0 1-12 12H22a10 10 0 0 1-10-12z" fill="#e8dcc0"/><path d="M12 22a15 15 0 0 1 15-15v15" fill="#cdbb94"/><path d="M42 22l6-8h5"/><circle cx="20" cy="40" r="4"/><circle cx="36" cy="40" r="4"/><path d="M16 27h24M18 30h20" opacity=".5"/>',
+ rings:'<circle cx="25" cy="27" r="10" fill="none" stroke-width="3"/><circle cx="38" cy="27" r="10" fill="none" stroke-width="3"/><path d="M22 6l-4 6h8zM42 6l-4 6h8z" fill="#cdbb94"/><path d="M31 3v6"/>',
+ fire:'<path d="M32 42c-10 0-15-7-13-15 2-6 7-8 6-16 6 4 9 9 8 15 2-2 3-5 3-8 5 5 8 11 6 16-2 5-5 8-10 8z" fill="#e8c08a"/><path d="M32 42c-4 0-6-3-5-6 1-3 3-4 3-8 3 3 5 6 5 9 0 3-1 5-3 5z" fill="#c96a3a"/><path d="M10 44h44"/>',
+ cross:'<path d="M32 6v34M24 15h16" stroke-width="3"/><path d="M14 40c4-10 10-14 18-14s14 4 18 14" fill="none"/><path d="M16 36l-4-2M20 31l-4-3M44 31l4-3M48 36l4-2"/>',
+ stall:'<path d="M10 18h44l-4-10H14z" fill="#e8dcc0"/><path d="M14 18v24M50 18v24M10 30h44" /><path d="M18 8l-2 10M26 8l-2 10M34 8v10M42 8l2 10" /><circle cx="22" cy="26" r="3" fill="#cdbb94"/><circle cx="30" cy="26" r="3" fill="#cdbb94"/><rect x="38" y="23" width="8" height="5" fill="#cdbb94"/>',
+ walker:'<circle cx="28" cy="11" r="4" fill="#e8dcc0"/><path d="M21 8h14l-3-4h-8z" fill="#3b2f2a"/><path d="M28 15v14l-6 13M28 29l6 13M28 19l-7 6M28 19l9 4"/><path d="M40 4l-3 40" stroke-width="2"/><rect x="14" y="18" width="7" height="9" rx="2" fill="#cdbb94"/>',
+ tree:'<path d="M32 4l-12 14h6L16 30h8L12 42h40L40 30h8L38 18h6z" fill="#cdbb94"/><path d="M32 42v4"/><path d="M32 1l1.5 3h3l-2.5 2 1 3-3-2-3 2 1-3-2.5-2h3z" fill="#e8c25a"/><circle cx="26" cy="24" r="1.5"/><circle cx="38" cy="33" r="1.5"/><circle cx="30" cy="36" r="1.5"/>',
+ flags:'<path d="M8 10q24 14 48 0"/><path d="M14 13l3 8 4-6zM24 16l3 8 3-7zM34 16l3 7 3-8zM44 13l4 6 3-8z" fill="#cdbb94"/><path d="M32 22v22M26 44h12"/><path d="M28 28h8M28 34h8" opacity=".5"/>',
+ cup:'<path d="M22 8h20v8a10 10 0 0 1-20 0z" fill="#e8c25a"/><path d="M22 11h-5a5 5 0 0 0 5 9M42 11h5a5 5 0 0 1-5 9"/><path d="M32 26v8M24 40h16v-6H24z" fill="#cdbb94"/><path d="M12 30c2 6 6 10 12 12M52 30c-2 6-6 10-12 12" opacity=".6"/>',
+ cart:'<rect x="12" y="18" width="30" height="14" fill="#e8dcc0"/><rect x="16" y="10" width="10" height="8" fill="#cdbb94"/><rect x="28" y="12" width="9" height="6" fill="#cdbb94"/><circle cx="20" cy="38" r="5"/><circle cx="36" cy="38" r="5"/><path d="M42 22l12-6"/>',
+ cake:'<rect x="16" y="24" width="32" height="14" rx="2" fill="#e8dcc0"/><path d="M16 29q4 3 8 0t8 0 8 0 8 0"/><path d="M24 24v-7M32 24v-8M40 24v-7"/><path d="M24 15q1-2 0-4M32 14q1-2 0-4M40 15q1-2 0-4" stroke="#c96a3a"/><path d="M12 40h40"/>',
+ clash:'<path d="M8 10h22v12H18l-5 5v-5H8z" fill="#e8dcc0"/><path d="M34 20h22v12h-5v5l-5-5H34z" fill="#cdbb94"/><path d="M19 13v4M19 19v1M45 23v4M45 29v1" stroke-width="2.4"/>',
+ cal:'<rect x="14" y="10" width="36" height="32" rx="2" fill="#e8dcc0"/><path d="M14 18h36M22 6v8M42 6v8"/><path d="M20 24h4M28 24h4M36 24h4M20 30h4M28 30h4M36 30h4M20 36h4M28 36h4" opacity=".6"/><circle cx="38" cy="36" r="4" fill="none" stroke="#c96a3a"/>',
+ quill:'<path d="M46 4C30 10 22 22 18 38l4-1c3-12 10-22 24-33z" fill="#e8dcc0"/><path d="M18 38l-4 6"/><rect x="34" y="34" width="14" height="10" rx="2" fill="#cdbb94"/><path d="M38 34v-3h6v3"/>'};
+const PICRX=[[/Nachwuchs|Freudige Nachricht|Geburt/,'pram'],[/Hochzeit/,'rings'],[/Feuer|Brand/,'fire'],[/Nachruf|Traurige/,'cross'],[/Markttag/,'stall'],[/Besuch im Gasthaus|Kaufmann|Wanderer/,'walker'],[/Weihnacht/,'tree'],[/begeistert|Regionalfest|Fest/,'flags'],[/siegt|gewinnt/,'cup'],[/Umzug|neues Zuhause/,'cart'],[/Geburtstag/,'cake'],[/Skandal|erschüttert|Streit/,'clash'],[/Jahresrückblick|Year in review/,'cal']];
+const picSvg=(k,w)=>`<svg class="ppic" viewBox="0 0 64 48" width="${w||64}" height="${Math.round((w||64)*.75)}" fill="none" stroke="#3b2f2a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${PIC[k]||PIC.quill}</svg>`;
+function artPic(a,lead){const bt=/^(Neu im Dorf|Neu gegründet): (.+)$/.exec(a.h);if(bt){const k=Object.keys(BT).find(t=>BT[t].n===bt[2]);if(k)return`<canvas class="ppic pbld" width="152" height="128" data-pk="${k}" style="width:${lead?120:76}px;height:${lead?101:64}px"></canvas>`}
+ if(a.pl&&a.pl.length&&a._i!=null&&!/Jahresrückblick|Year in review|Markttag/.test(a.h))return`<div class="pavs">${a.pl.slice(0,2).map((q,k)=>pavHtml('p:'+a._i,k,lead)).join('')}</div>`;
+ let k='quill';for(const[r,v]of PICRX)if(r.test(a.h)){k=v;break}return picSvg(k,lead?96:60)}
+function paperPaint(root){try{pavPaint(root)}catch(e){}for(const cv of (root||document).querySelectorAll('canvas[data-pk]')){const k=cv.dataset.pk,c=cv.getContext('2d'),d=BT[k];if(!d)continue;const o=LW;LW=1.8;try{const s2=d.w===3||d.h===3?.75:1;c.setTransform(s2,0,0,s2,0,0);drawBldg(c,k,1,76/s2,(d.kind==='deco'?96:104)/s2,0,null,0,true,null,'L',0)}catch(e){}LW=o}}
+
+// ===================== Bilder der Leute in Neuigkeiten und Dorfbote =====================
+// Wer in einer Meldung namentlich vorkommt, wird mit seinem Aussehen gespeichert (auch nach dem Tod noch zeichenbar).
+function namesIn(s){const out=[];if(!S||!S.p)return out;for(const p of S.p){if(out.length>=2)break;if(s.includes(p.first+' '+p.sur))out.push(p)}
+ if(out.length<2){const cnt={};for(const p of S.p)cnt[p.first]=(cnt[p.first]||0)+1;for(const p of S.p){if(out.length>=2)break;if(out.includes(p)||cnt[p.first]>1||p.first.length<3)continue;const i=s.indexOf(p.first);if(i<0)continue;const a=s[i-1],b=s[i+p.first.length];if((!a||!/[A-Za-zÄÖÜäöüß]/.test(a))&&(!b||!/[A-Za-zÄÖÜäöüß]/.test(b)))out.push(p)}}
+ return out.map(p=>({id:p.id,first:p.first,sur:p.sur,sex:p.sex,kid:!!p.kid,born:p.born,look:p.look}))}
+{const o=news;news=function(s){o(s);try{if(!window.TUT&&S.news[0]&&S.news[0].s===s){const pl=namesIn(s);if(pl.length)S.news[0].pl=pl}}catch(e){}}}
+{const o=press;press=function(h,t){const n0=(S.paper||[]).length,top=S.paper&&S.paper[0];o(h,t);try{if(!window.TUT&&S.paper&&S.paper[0]&&S.paper[0]!==top){const pl=namesIn(h+' '+(t||''));if(pl.length)S.paper[0].pl=pl}}catch(e){}}}
+const pavHtml=(src,k,big)=>`<canvas class="pav${big?' big':''}" width="${big?96:72}" height="${big?96:72}" data-pav="${src}:${k}"></canvas>`;
+function pavPaint(root){for(const cv of(root||document).querySelectorAll('canvas[data-pav]')){const[w,i,k]=cv.dataset.pav.split(':'),L=w==='n'?S.news:S.paper,e=L&&L[+i],pp=e&&e.pl&&e.pl[+k];if(!pp)continue;
+ const c=cv.getContext('2d'),W=cv.width;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,W);c.fillStyle=w==='n'?'#e9eef6':'#efe5cc';c.beginPath();c.arc(W/2,W/2,W/2,0,6.283);c.fill();c.save();c.beginPath();c.arc(W/2,W/2,W/2-1,0,6.283);c.clip();
+ const s=W/(pp.kid?16:20),o=LW;try{LW=1.4;person(c,pp,W/2,W*(pp.kid?1.62:1.72),s,null,0,false,0,true)}catch(e){}LW=o;c.restore()}}

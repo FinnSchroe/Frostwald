@@ -1,6 +1,55 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`Er gehörte zum Haus, dafür gibt es nichts zurück.|It came with the house, so you get nothing back.
+const I18N_A=`Das Dorf hätte gern ein neues Gewerbe:|The village would like a new business:
+Das Dorf hätte gern ein neues Gewerbe.|The village would like a new business.
+Es wird Zeit für ein Fest auf dem Dorfplatz.|It is time for a festival on the village square.
+Junge Leute suchen Wohnraum. Ein weiteres Wohnhaus wäre gut.|Young people are looking for homes. Another house would be good.
+Die Wege sind abends dunkel. Stellt zwei neue Laternen auf.|The paths are dark in the evening. Put up two new lanterns.
+schaufelt den Schnee vor der Haustür|is shovelling the snow in front of the door
+Alle Kassen sind leer.|All tills are empty.
+geht zur Gemeinderatssitzung|is going to the council meeting
+leitet die Gemeinderatssitzung|is chairing the council meeting
+sitzt in der Gemeinderatssitzung|is sitting in the council meeting
+ist während der Ratssitzung bei|is staying during the council meeting with
+Der Vorschlag aus der letzten Sitzung wurde nicht umgesetzt.|The proposal from the last meeting was not carried out.
+Gemeinderatssitzung im Gasthaus|Council meeting at the inn
+Gemeinderatssitzung bei|Council meeting at
+Es gab keine dringenden Anliegen.|There were no urgent matters.
+Zeit bis zur nächsten Sitzung.|Time until the next meeting.
+Vorschlag:|Proposal:
+Meilensteine und Gemeinderat:|Milestones and council:
+Unter Leute → Gemeinde stehen die Meilensteine mit ein paar Punkten Belohnung. Einmal im Monat tagt der Gemeinderat (erster Mittwoch, 19:45 Uhr, im Gasthaus oder beim Bürgermeister) und schlägt jedes Mal ein Projekt vor. Wer es bis zur nächsten Sitzung umsetzt, bekommt Punkte und zufriedenere Leute. Am Jahresende erscheint ein Jahresrückblick.|Under People → Council you find the milestones, each with a few points as a reward. Once a month the council meets (first Wednesday, 7:45 pm, at the inn or at the mayor's home) and may propose a project; carry it out before the next meeting for points and happier people. At the end of the year a year in review appears.
+Eingesammelt wird in den Betrieben: Tippe auf die Münze über einem Betrieb. Ab 25 Einwohnern gibt es das Kontor. Arbeitet dort ein Buchhalter, sammelt ein Tipp auf die Münze über dem Kontor alle Kassen auf einmal ein.|You collect in the businesses: tap the coin above a business. From 25 inhabitants there is the counting house. With a bookkeeper there, one tap on the coin above it collects all tills at once.
+Nach starkem Schneefall kommen alle auf den Wegen langsamer voran. Wer gerade frei hat und keine Kinder betreuen muss, schaufelt, von der eigenen Haustür aus, bis alle Wege frei sind.|After heavy snowfall everyone moves more slowly on the paths. Anyone who is free and has no children to look after shovels, starting at their own front door, until every path is clear.
+Rat und Kasse|Council and treasury
+Sonderausgabe|Special edition
+schaufelt Schnee|is shovelling snow
+geht Schnee schaufeln|is going to shovel snow
+Viel Schnee auf den Wegen: Alle kommen langsamer voran. Wer gerade frei hat, greift zur Schaufel.|Lots of snow on the paths: everyone moves more slowly. Whoever is free grabs a shovel.
+Die Wege sind wieder frei geschaufelt.|The paths have been shovelled clear again.
+Meilenstein erreicht:|Milestone reached:
+Leerstand|Vacancies
+Vorschlag des Gemeinderats:|Proposal of the council:
+Der Gemeinderat dankt: Der Vorschlag ist umgesetzt.|The council thanks you: the proposal has been carried out.
+alle sind etwas zufriedener.|everyone is a little happier.
+Der Jahresrückblick steht unter Leute → Gemeinde.|The year in review is under People → Council.
+Meilensteine|Milestones
+Jahresrückblick|Year in review
+Kontor|Counting house
+Buchhalterin|Bookkeeper
+Buchhalter|Bookkeeper
+Mit Buchhalter sammelst du hier alle Kassen auf einmal ein. Bringt selbst etwas Geld.|With a bookkeeper you collect all tills here at once. Earns a little money itself.
+Erstattung für den günstigeren Start:|Refund for the cheaper start:
+Entschädigung für den leichteren Start neuer Dörfer:|Compensation for the easier start of new villages:
+pflegt|is nursing
+liegt krank im Bett|is lying sick in bed
+geht ins Bett|is going to bed
+wird ins Bett gebracht|is being put to bed
+stolpert schlaftrunken aufs Klo|stumbles sleepily to the loo
+geht zum Plumpsklo hinterm Haus|is going to the outhouse behind the house
+ist auf dem Abort|is in the privy
+ist auf dem Wasserklosett|is in the water closet
+Er gehörte zum Haus, dafür gibt es nichts zurück.|It came with the house, so you get nothing back.
 Dorfkosten bezahlt|Village costs paid
 (mehr Geld war nicht da)|(there was no more money)
 fällig waren:|due were:
@@ -930,22 +979,4 @@ Menü|Menu
 1 echter Tag sind 2 Spielwochen, ein Jahr hat 52 Wochen und vier Jahreszeiten. Kinder werden mit 15 erwachsen, Paare bekommen Kinder, Leute werden krank und alt|1 real day is 2 game weeks, a year has 52 weeks and four seasons. Children grow up at 15, couples have children, people fall ill and grow old
 1 echter Tag sind 2 Spielwochen|1 real day is 2 game weeks
 17:00 Uhr|5 pm
-Ab 50 Einwohnern gibt es einen Gemeinderat|From 50 inhabitants there is a village council
-Abberufen|Dismiss
-Abbrechen|Cancel
-Abends kommen Leute vorbei. Jeden Tag können hier Freundschaften entstehen|People drop by in the evening. Friendships can form here every day
-Abends trifft man sich hier. Es entstehen Freundschaften|People meet here in the evening. Friendships form
-Abreißen|Demolish
-Achtung: kein Weg ins Dorf|Warning: no path to the village
-Alle Stellen sind besetzt|All positions are filled
-Alle sind auf dem Platz|Everyone is on the square
-Alles beginnt von vorn: eigene Kasse, eigene Häuser|Everything starts afresh: own treasury, own houses
-Am Kartenrand führt ein Wegweiser zurück|A signpost at the map edge leads back
-Am Kartenrand stehen Wegweiser zu den Nachbardörfern. Antippen bringt dich hinüber|Signposts at the map edge lead to the neighbouring villages. Tap one to travel there
-Apotheke|Pharmacy
-Apothekerin|Pharmacist
-Apotheker|Pharmacist
-Arbeitstage pro Woche. Antippen schaltet einen Tag um|workdays per week. Tap to toggle a day
-Arbeitstage, die|workdays that
-Arbeitstage verträgt jede und jeder. Dazu kommen bis zu +1 durch ein gutes Leben|workdays are fine for everyone. Plus up to +1 from a good life
-und bis zu +1 durch Feste|and up to +1 from festivals`;
+Ab 50 Einwohnern gibt es einen Gemeinderat|From 50 inhabitants there is a village council`;

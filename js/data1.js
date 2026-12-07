@@ -1,4 +1,4 @@
-const FWVER='5.54 · 6. Dezember';
+const FWVER='5.60 · 7. Dezember';
 // ---------- Konstanten & Kataloge (um 1900) ----------
 const N=56,HW=32,HH=16; // N = Startgröße der Karte
 const DAYMS=86400000,GHMS=DAYMS/336; // 1 echter Tag = 2 Spielwochen
@@ -32,6 +32,7 @@ const BT={
  saege:{req:['holzf'],n:'Sägemühle',kind:'work',w:3,h:2,job:['Säger','Sägerin'],slots:4,min:2,rate:2.56,cost:220,u:18,need:'forest',syn:'holzf',d:'Sägt Bretter. Braucht Wald, mit Holzfällern besser.'},
  schreiner:{req:['saege'],n:'Schreinerei',kind:'work',w:2,h:2,job:['Schreiner','Schreinerin'],slots:2,min:1,rate:2.56,cost:160,u:28,syn:'saege',d:'Möbel und Fässer. Mit einer Sägemühle läuft es besser.'},
  toepfer:{n:'Töpferei',kind:'work',w:2,h:2,job:['Töpfer','Töpferin'],slots:2,min:1,rate:2.56,cost:150,u:22,d:'Krüge und Kacheln aus dem Brennofen.'},
+ kontor:{n:'Kontor',kind:'work',w:2,h:2,job:['Buchhalter','Buchhalterin'],slots:1,min:1,rate:1.3,cost:240,u:25,one:1,d:'Mit Buchhalter sammelst du hier alle Kassen auf einmal ein. Bringt selbst etwas Geld.'},
  kraemer:{n:'Kramladen',kind:'work',w:2,h:2,job:['Krämer','Krämerin'],slots:2,min:1,rate:2.56,cost:200,u:30,d:'Kaffee, Salz und Petroleum. Je mehr Gewerbe im Dorf, desto besser.'},
  steinbruch:{req:['schmiede'],n:'Steinbruch',kind:'work',w:2,h:2,job:['Steinhauer','Steinhauerin'],slots:4,min:2,rate:2.44,cost:220,u:40,need:'mount',out:'chop',d:'Bricht Stein am Berg. Muss nah am Berg stehen.'},
  brauerei:{req:['muehle'],n:'Brauerei',qual:1,kind:'work',w:3,h:2,job:['Brauer','Brauerin'],slots:4,min:2,rate:3.08,cost:300,u:55,road:2,syn:'muehle',d:'Dunkles Winterbier. Braucht einen Reitweg, mit Mühle besser.'},
@@ -93,5 +94,3 @@ const UPN={jaeger:['Neue Büchsen','Wildkammer','Laternen','Hochsitz','hs'],kind
  schule:['Neue Schiefertafeln','Bücherschrank','Fenster','Lehrerzimmer','edu'],arzt:['Bessere Instrumente','Arzneischrank','Fenster','Krankenzimmer','heal'],
  apotheke:['Waagen und Mörser','Kräuterschrank','Schaufenster','Labor','heal'],post:['Postsäcke und Stempel','Paketlager','Fenster','Zweite Kutsche','dorf'],
  papiermuehle:['Neue Schöpfsiebe','Papierlager','Fenster','Holländer-Mahlwerk','inp'],zeitung:['Neue Lettern','Papierlager','Fenster','Schnellpresse','dorf']};
-const upName=(t,k)=>{const u=UPN[t];if(!u)return(WUP.find(w=>w[0]===k)||[k,k])[1];return u[{werkzeug:0,lager:1,licht:2,spez:3}[k]]};
-const upEff=t=>UPN[t]?UPN[t][4]:null;

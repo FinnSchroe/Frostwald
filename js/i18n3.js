@@ -1,17 +1,4 @@
-const I18N_C=`Nach vorne|Move up
-Von der Liste nehmen|Remove from list
-Größeres Zuhause suchen|Look for a bigger home
-Kleineres suchen|Look for a smaller one
-Leer.|Empty.
-Das Dorf ist voll, es zieht niemand mehr zu.|The village is full, nobody else is moving in.
-Zuerst ziehen Familien von der Warteliste um. Sonst kommt eine neue Familie mit drei Personen, wenn die Laune im Dorf gut ist.|Families on the waiting list move first. Otherwise a new family of three arrives when the village mood is good.
-Leer. Familien von der Warteliste ziehen zuerst ein. Sonst kann die Familie unten Verwandte oder Freunde aus anderen Dörfern anschreiben.|Empty. Families on the waiting list move in first. Otherwise the family downstairs can write to relatives or friends in other villages.
-Eine Familie würde kommen|A family would come
-Drei Leute aus einem anderen Dorf ziehen ein, wenn das Dorf beim Umzug hilft. Das Angebot gilt noch|Three people from another village will move in if the village helps with the move. The offer is valid for another
-Umzug bezahlen|Pay for the move
-Ablehnen|Decline
-Abgelehnt.|Declined.
-Briefe sind unterwegs.|Letters are on their way.
+const I18N_C=`Briefe sind unterwegs.|Letters are on their way.
 Antwort in etwa|Reply in about
 Dafür muss unten erst jemand wohnen.|Someone has to live downstairs first.
 Das Dorf ist voll.|The village is full.
@@ -847,7 +834,7 @@ Tiere liefern jeden Tag Waren, das Geld kommt abends in die Kasse. Auf der Koppe
 Punkte aus|points from
 im Spiel (Jahr|in the game (year
 1 echter Tag sind 2 Spielwochen, ein Jahr hat 52 Wochen und vier Jahreszeiten. Mit 16 dürfen Jugendliche einen Tag pro Woche arbeiten, mit 18 sind sie volljährig. Paare bekommen Kinder (mit Mutterschutz), Leute werden krank und alt.|1 real day is 2 game weeks; a year has 52 weeks and four seasons. At 16 teenagers may work at weekends, at 18 they are adults. Couples have children (with maternity leave), people fall ill and grow old.
-Ein neues Haus steht erst leer. Im Haus legst du fest, ob ein Single oder eine Familie (3 bis 4 Leute) gesucht wird. In die ersten beiden selbst gebauten Häuser zieht sofort jemand ein, ins dritte und vierte nach wenigen Tagen. Danach dauert es Tage bis Wochen, in einem zufriedenen Dorf kürzer. Freie Plätze in bewohnten Wohnungen bleiben frei. Unter Leute → Gemeinde → Leerstand siehst du alle leeren Wohnungen und Gewerbe mit freien Stellen. Fachwerkhaus und geteiltes Gutshaus haben zwei Wohnungen. Familien können sich auf die Warteliste für ein größeres oder kleineres Zuhause setzen lassen. Tippe oben auf die Punkte für eine Übersicht über Einnahmen und Kosten.|A new house starts empty. In the house you decide whether to look for a single person or a family (3 to 4 people). Someone moves into your first two self-built houses right away, into the third and fourth within a few days. After that it takes days to weeks, less in a contented village. Free places in occupied flats stay free. Under People → Community → Vacancies you see all empty flats and businesses with open jobs. The timber-frame house and the divided manor have two flats. Families can join the waiting list for a bigger or smaller home. Tap the points at the top for an overview of income and costs.
+Ein neues Haus steht erst leer. Im Haus legst du fest, ob ein Single oder eine Familie (3 bis 4 Leute) gesucht wird. In die ersten beiden selbst gebauten Häuser zieht sofort jemand ein, ins dritte und vierte nach wenigen Tagen. Danach dauert es Tage bis Wochen, in einem zufriedenen Dorf kürzer. Freie Plätze in bewohnten Wohnungen bleiben frei. Unter Leute → Gemeinde → Leerstand siehst du alle leeren Wohnungen und Gewerbe mit freien Stellen. Fachwerkhaus und geteiltes Gutshaus haben zwei Wohnungen. Familien können sich auf die Warteliste für ein größeres oder kleineres Zuhause setzen lassen. Tippe oben auf die Punkte für eine Übersicht über Einnahmen und Kosten.|A new house starts empty. In the house you decide whether to look for a single person or a family (3 to 4 people). Someone moves into your first two self-built houses right away, into the third and fourth within a few days. After that it takes days to weeks, less in a contented village. Free places in occupied flats stay free. Under People → Council → Vacancies you see all empty flats and businesses with open jobs. The timber-frame house and the divided manor have two flats. Families can join the waiting list for a bigger or smaller home. Tap the points at the top for an overview of income and costs.
 Falls das Speichern als Datei nicht klappt: Text kopieren und zum Beispiel in einer Notiz oder E-Mail an dich selbst ablegen.|If saving as a file doesn't work: copy the text and keep it, for example in a note or an email to yourself.
 Dein Dorf ist übernommen. Neu sind Jahreszeiten, Betten, Kinder, die erwachsen werden, Geburten, Krankheit und Ärzte, Ausbildung, Koppeln mit Tieren, Ausstattung für Gewerbe, Möbel zum Verschieben, ein größerer Dorfplatz und mehr Land zum Erschließen.|Your village has been carried over. New: seasons, beds, children who grow up, births, illness and doctors, training, pastures with animals, business equipment, movable furniture, a bigger village square and more land to open up.
 . Arbeitstage stellst du jetzt pro Wochentag ein.|. You now set working days per weekday.
@@ -922,7 +909,7 @@ neues Zuhause im|new home in the
 kommt vorübergehend bei|is staying for now with
 unter. Ohne freie Wohnung|. Without a free flat
 ziehen sie|they will move away
-in einer Woche weg (Leute → Gemeinde → Leerstand).|in a week (People → Community → Vacancies).
+in einer Woche weg (Leute → Gemeinde → Leerstand).|in a week (People → Council → Vacancies).
 Abriss: Die Bewohner kommen eine Woche bei anderen unter.|Demolition: the residents stay with others for a week.
 wieder ein eigenes Zuhause:|a home of their own again:
 keine Wohnung gefunden und das Dorf verlassen.|found no flat and left the village.
@@ -939,7 +926,7 @@ Umfasst den Garten bis zwei Felder ums Haus, mit Tor zum Weg. Er weicht Nachbarh
 Abbauen|Take down
 Der Gartenzaun ist abgebaut.|The garden fence has been taken down.
 Der Gartenzaun steht.|The garden fence is up.
-in vier Wochen weg (Leute → Gemeinde → Leerstand).|in four weeks (People → Community → Vacancies).
+in vier Wochen weg (Leute → Gemeinde → Leerstand).|in four weeks (People → Council → Vacancies).
 Abriss: Die Bewohner kommen bis zu vier Wochen bei anderen unter.|Demolition: the residents can stay with others for up to four weeks.
 wird in den Kindergarten gebracht|is being taken to kindergarten
 wird zur Schule gebracht|is being taken to school
@@ -947,7 +934,51 @@ wartet darauf, abgeholt zu werden|is waiting to be picked up
 bringt die Kinder in den Kindergarten|is taking the children to kindergarten
 bringt die Kinder zur Schule|is taking the children to school
 holt die Kinder vom Kindergarten ab|is picking the children up from kindergarten
-holt die Kinder von der Schule ab|is picking the children up from school`;
+holt die Kinder von der Schule ab|is picking the children up from school
+Baue eine Holzfällerhütte|Build a woodcutter's hut
+Baue eine zweite Wohnung, zum Beispiel eine Kate|Build a second home, for example a cottage
+Lege den Dorfplatz an|Lay out the village square
+8 Einwohner|8 inhabitants
+3 verschiedene Gewerbe|3 different businesses
+Baue ein Gasthaus|Build an inn
+Das erste Kind kommt im Dorf zur Welt|The first child is born in the village
+Baue eine Brücke|Build a bridge
+15 Einwohner|15 inhabitants
+Feiert ein Fest auf dem Dorfplatz|Hold a festival on the square
+5 verschiedene Gewerbe|5 different businesses
+Kindergarten oder Schule|A kindergarten or a school
+Halte einen Markttag ab|Hold a market day
+Baue ein Kontor|Build a counting house
+Lege eine Eisbahn an|Build an ice rink
+30 Einwohner|30 inhabitants
+8 verschiedene Gewerbe|8 different businesses
+Veranstalte einen Wettkampf|Hold a competition
+Gründe eine Feuerwehr|Set up a fire brigade
+50 Einwohner|50 inhabitants
+Ein ganzes Jahr im Dorf|A whole year in the village
+Ein Arzt für das Dorf|A doctor for the village
+Baue einen Tanzsaal|Build a dance hall
+Baue ein Gutshaus|Build a manor house
+12 verschiedene Gewerbe|12 different businesses
+100 Einwohner|100 inhabitants
+Ein Pfarrer kommt ins Dorf (Pfarrhaus)|A priest comes to the village (rectory)
+Baue eine Rennbahn|Build a racecourse
+Gründe ein zweites Dorf|Found a second village
+Das Dorf bekommt eine Zeitung|The village gets a newspaper
+Das Dorf bekommt eine Post|The village gets a post office
+Drei Jahre im Dorf|Three years in the village
+16 verschiedene Gewerbe|16 different businesses
+150 Einwohner|150 inhabitants
+Baue die Kirche|Build the church
+Gründe ein drittes Dorf|Found a third village
+200 Einwohner|200 inhabitants
+20 verschiedene Gewerbe|20 different businesses
+250 Einwohner|250 inhabitants
+25 verschiedene Gewerbe|25 different businesses
+Fünf Jahre im Dorf|Five years in the village
+300 Einwohner|300 inhabitants
+Die Belohnung (|The reward (
+Punkte) liegt unter Leute → Gemeinde → Meilensteine bereit.|points) is waiting under People → Council → Milestones.`;
 const I18N_RAW=I18N_A+"\n"+I18N_B+"\n"+I18N_C;
 const I18N={};for(const ln of I18N_RAW.split('\n')){const i=ln.indexOf('|');if(i>0)I18N[ln.slice(0,i)]=ln.slice(i+1)}
 const I18N_RE=(()=>{const ks=Object.keys(I18N).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return new RegExp('(?<![A-Za-zÄÖÜäöüß])('+ks.join('|')+')(?![A-Za-zÄÖÜäöüß])','g')})();

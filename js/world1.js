@@ -153,6 +153,8 @@ function specOf(c,type,v,face,t,lit,L){const hv=HV[v%HV.length],dl=face!=='R';co
   post:(QL,QR,c,P)=>{const k=P(.65,-.2,0);c.beginPath();c.ellipse(k[0],k[1],13,6,0,0,Math.PI);c.quadraticCurveTo(k[0]+13,k[1]-24,k[0],k[1]-26);c.quadraticCurveTo(k[0]-13,k[1]-24,k[0]-13,k[1]);c.fillStyle='#b45a42';c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke();
    c.beginPath();c.moveTo(k[0]-9,k[1]-17);c.quadraticCurveTo(k[0],k[1]-30,k[0]+9,k[1]-17);c.quadraticCurveTo(k[0],k[1]-22,k[0]-9,k[1]-17);c.fillStyle='#f6f9fe';c.fill();el(c,k[0]+3,k[1]-3,3,3,lit>.05?'#ffb04a':'#3a2a22',false);if(c._smk)c._smk([k[0],k[1]-27]);
    for(let i=0;i<3;i++){const p=P(.45+i*.15,.75,0);cyl(c,p[0],p[1],2.6,6,['#b45a42','#d9a848','#8a5a38'][i],'#3a2a22')}}};
+ case'kontor':return{f:[-.7,-.6,.7,.6],h:32,wl:'#e4d6c0',wr:'#c4b49c',pat:'stone',pl:4,rh:22,rc:'#4a4e66',wl2:[[-.58,-.32,8,22],[.3,.55,8,22]],dl:[-.12,.12,20],wr2:[[-.35,-.1,10,24,1],[.15,.4,10,24,1]],
+  post:(QL,QR,c,P)=>{sign(c,P,[-.7,-.6,.7,.6],'L',[-.62,.05],20,'Kontor','#2f3a5a','#f2d27a');box(c,P,.78,-.2,1,.05,0,8,'#5a5662','#4a4652','#3a3642');const k=P(.89,-.07,8);el(c,k[0],k[1],1.6,1.6,'#e8c25a',false)}};
  case'kraemer':return{f:[-.72,-.55,.72,.6],h:34,wl:'#d8e2c8',wr:'#b6c2a6',pat:'plank',pl:4,rh:26,rc:'#7a4a3a',cur:'#c98f2b',wl2:[[-.6,-.08,5,18],[.25,.5,24,31]],dl:[.12,.34,19],wr2:[[-.3,-.05,24,31,1],[.15,.4,24,31,1]],
   post:(QL,QR,c,P)=>{sign(c,P,[-.72,-.55,.72,.6],'L',[-.62,.05],20,'Kramladen','#3e5a3a','#fbfdff');box(c,P,-.5,.66,-.3,.82,0,5,'#b8433a','#a0734a','#7a5232');barrel(c,...P(-.05,.82,0))}};
  case'steinbruch':return{f:[-.7,-.65,-.1,-.05],h:20,wl:'#9a8a78',wr:'#7a6a5a',pat:'plank',pl:3,rh:16,rc:'#5a5060',wl2:[[-.55,-.35,7,14]],dl:[-.3,-.15,14],

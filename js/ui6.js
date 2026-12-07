@@ -1,3 +1,106 @@
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();const w=s2w(e.clientX,e.clientY);zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),.42,4.5);cam.x=w[0]-(e.clientX-W/2)/zoom;cam.y=w[1]-(e.clientY-H/2)/zoom;clampCam()},{passive:false});
+function tap(sx,sy){if(typeof tutTap==='function'&&tutTap(sx,sy))return;
+ if(panel==='weg'&&segPart&&selSeg){const[tx,ty]=w2t(...s2w(sx,sy)),i=ix(tx,ty);if(inMap(tx,ty)&&ROAD[i]){if(ROAD[i]!==ROAD[selSeg[0]]){toast('Nur Felder mit gleichem Ausbau.');return}if(selSeg.includes(i)){if(selSeg.length>1)selSeg=selSeg.filter(x=>x!==i)}else selSeg=[...selSeg,i];wegPanel();return}}
+ if(mode==='place'){const[tx,ty]=w2t(...s2w(sx,sy)),d=DB(ghost);ghost.x=clamp(tx-Math.floor(d.w/2),GX0,GX0+GW-d.w);ghost.y=clamp(ty-Math.floor(d.h/2),GY0,GY0+GH-d.h);evalGhost();return}
+ if(mode==='bridge'){bridgeTap(sx,sy);return}if(mode==='roden'){landAt(sx,sy);return}if(mode==='yard'){if(YPL&&YPL.fence){fenceTap(sx,sy);return}if(YPL&&YPL.t){yardTap(sx,sy);return}quitMode()}if(mode==='hsitz'){hsTap(sx,sy);return}if(mode==='hdprev')return;
+ if(!mode){for(const h of SIGNHIT)if(Math.hypot(sx-h.x,sy-h.y)<h.r){signModal(h.vid);return}}
+ if(mode==='plaza'){const[x,y]=w2t(...s2w(sx,sy)),b=byId(roomB);if(b&&plazaCanAdd(b,x,y)){if(!pay(plazaExtCost(b)))return;occupy(b,false);b.ext.push([x,y]);occupy(b,true);rebuildNet();const c=W2(x+.5,y+.5);puff(c[0],c[1],8);showBar(`<b>Dorfplatz vergrößern:</b> Tippe gelbe Felder an. ${plazaExtCost(b)} Punkte pro Feld. Platz für ${plazaCap()} Leute.`,false,null);$('mOK').hidden=true;save()}else toast('Nur freie Felder direkt am Platz.');return}
+ for(const B of BUBBLES)if(B.k==='coin'&&Math.abs(sx-B.x)<B.w/2+8&&sy>B.y-22&&sy<B.y+18){if(B.all)collectAll(B.x,B.y);else collect(B.b,B.x,B.y);return}
+ let bp=null,bd=1e9;for(const h of PHIT){if(Math.abs(sx-h.x)<12*zoom+6&&sy<h.y+6&&sy>h.y-36*zoom){const d=Math.abs(sx-h.x)+Math.abs(sy-(h.y-18*zoom));if(d<bd){bd=d;bp=h.p}}}
+ if(bp){openCard(bp);return}
+ let best=null,bk=-1;for(const b of S.b){const d=DB(b),sp=w2s(...bCenter(b)),hw=(d.w+d.h)/2*HW*zoom*.85,top=(d.kind==='deco'?40:50+22*Math.max(d.w,d.h))*zoom;
+  if(Math.abs(sx-sp[0])<hw&&sy>sp[1]-top&&sy<sp[1]+(d.w+d.h)/2*HH*zoom&&bKey(b)>bk){bk=bKey(b);best=b}}
+ if(best){if(best.burn){closeCard();roomB=best.id;openPanel('bld')}else if(!built(best))toast(`${DB(best).n} wird noch gebaut.`);else{closeCard();openRoom(best)}return}
+ const[tx,ty]=w2t(...s2w(sx,sy));if(inMap(tx,ty)&&ROAD[ix(tx,ty)]){segTap=ix(tx,ty);selSeg=segment(segTap);segPart=false;panel='weg';railOn(null);$('panel').hidden=false;wegPanel();return}
+ if(cardP)closeCard();else if(panel)closePanel()}
+
+// Querformat-Hinweis
+let rotOK=false;try{rotOK=!!sessionStorage.getItem('fwrot')}catch(e){}
+function rotCheck(){$('rot').hidden=rotOK||innerWidth>=innerHeight}
+addEventListener('resize',rotCheck);$('rotX').onclick=()=>{rotOK=true;try{sessionStorage.setItem('fwrot','1')}catch(e){}rotCheck()};rotCheck();
+function centerCam(){const b=S.b.find(x=>x.type==='bauernhaus')||S.b[0];const c=b?bCenter(b):W2(START[0],START[1]);cam.x=c[0]-40;cam.y=c[1]-30}
+
+// Start
+const ld=load();let first=!ld;if(first)newGame();updSeason();if(ld==='mig')setTimeout(()=>modal(`<h1>Neue Version</h1><p>Dein Dorf ist übernommen. Neu sind Jahreszeiten, Betten, Kinder, die erwachsen werden, Geburten, Krankheit und Ärzte, Ausbildung, Koppeln mit Tieren, Ausstattung für Gewerbe, Möbel zum Verschieben, ein größerer Dorfplatz und mehr Land zum Erschließen.</p><p>Die Zeit läuft jetzt doppelt so schnell: <b>1 echter Tag sind 2 Spielwochen</b>. Arbeitstage stellst du jetzt pro Wochentag ein.</p><div class="row"><button class="btn" data-close>Ins Dorf</button></div>`),400);
+// Nachholen der verpassten Zeit erst, wenn alle Skripte geladen sind (sonst fehlen Kontor, Meilensteine usw. beim Nachrechnen): Aufruf am Ende von tut.js
+function initAdvance(){const g0=gNow(),old=S.simGh,A0=awaySnap();advance(g0);
+ const elp=g0-old;if(S.noWelcome){delete S.noWelcome}else if(!first&&elp>1&&$('modal').hidden)modal(awayHtml(A0,elp))}
+let seen=false,hasLang=true;try{seen=!!localStorage.getItem(KEY+'i');hasLang=!!localStorage.getItem('frostwald_lang')}catch(e){}
+if(!hasLang)modal(`<h1>Frostwald</h1><p>Sprache wählen · Choose your language</p><div class="row"><button class="btn" data-lang1="de">Deutsch</button><button class="btn" data-lang1="en">English</button></div><p style="font-size:13px;opacity:.7">Später änderbar im Menü · You can change this later in the menu.</p>`);else if(!seen)intro();
+centerCam();updHud();save();
+let last=performance.now(),hudT=0,saveT=5,sideT=1,skip=0;
+function frame(ms){const dt=Math.min(.1,(ms-last)/1000);last=ms;FDT=dt;const t=ms/1000,g=gNow();
+ advance(g);updSeason();
+ for(const b of S.b)if(!b.ann&&built(b)){b.ann=1;if(DB(b).kind==='house'&&!b.moved){b.moved=true;moveInFamily(b);save()}else if(b.dur&&DB(b).kind!=='deco'){toast(`${DB(b).n} ist fertig!`);if(b.dur>10000)press(`Neu im Dorf: ${DB(b).n}`,DB(b).d)}}
+ updAgents(dt,g);updTraffic(dt);updDeer(dt);updParts(dt);
+ if(roomB&&!$('room').hidden){const r=$('rc').getBoundingClientRect(),c=$('rc');if(c.width!==Math.round(r.width*DPR)){c.width=Math.round(r.width*DPR);c.height=Math.round(r.height*DPR)}const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);const b=byId(roomB);if(b)drawRooms(x,r.width,r.height,b,t,roomTab==='b'&&DB(b).kind==='house'?'kammer':'');
+  sideT-=dt;if(sideT<0){sideT=1;const pe=$('rPend');if(b&&pe){pe.textContent=fmtP(b.pend||0);const wi=$('rWip');if(wi)wi.textContent=fmtP(b.wip||0);$('rBar').style.width=(b.pend||0)/cap(b)*100+'%'}}}
+ else if(zoom>=.7||(skip=1-skip))render(t);
+ hudT-=dt;if(hudT<0){hudT=.5;updHud()}saveT-=dt;if(saveT<0){saveT=5;save()}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
+
+let moveSel=null;
+const bedCost=bd=>Math.round(BEDL[Math.min(3,bd.lvl+1)][1]*(bd.o.length>1?1.5:1)*priceI());
+function bedUp(i){const b=byId(roomB),bd=b.beds[i];if(!bd||bd.lvl>=3)return;if(S.pts<bedCost(bd)){toast(`Dafür fehlen noch ${Math.ceil(bedCost(bd)-S.pts)} Punkte.`);return}cancelPreview();const n=BEDL[bd.lvl+1][0];UPREV={b:b.id,k:'bed',bd,v:bd.lvl+1,p:bedCost(bd),n};$('rbuyT').innerHTML=`<b>${esc(n)}</b><br><span>Vorschau im Bild · ${UPREV.p} Punkte</span>`;$('rbuyOK').textContent='Kaufen';$('rbuy').hidden=false;rerender()}
+function bedMarry(i){const b=byId(roomB),bd=b.beds[i];const p=S.p.find(q=>q.id===bd.o[0]),o=p&&b.beds.find(x=>x!==bd&&x.o.includes(p.partner));if(!o){toast('Der Partner wohnt nicht hier.');return}if(!pay(20))return;bd.o=[...bd.o,...o.o];bd.lvl=Math.max(bd.lvl,o.lvl);b.beds=b.beds.filter(x=>x!==o);toast('Ehebett gebaut. Beide schlafen jetzt zufriedener.');rerender();save()}
+function bedCard(i){const b=byId(roomB),bd=b.beds[i];if(!bd)return;roomTab='b';const own=bd.o.map(id=>S.p.find(p=>p.id===id)).filter(Boolean);
+ cardP=null;$('pc').hidden=false;$('pcA').textContent='';$('pcA').style.background='#8a5a36';$('pcT').textContent=BEDL[bd.lvl][0]+(bd.o.length>1?' (Ehebett)':'');
+ let h=`<p>Hier schläft ${own.map(p=>esc(p.first)).join(' und ')}. Ein besseres Bett schenkt jede Nacht etwas Zufriedenheit${bd.o.length>1?', das Ehebett noch ein wenig mehr':''}.</p><div class="row">`;
+ if(bd.lvl<3)h+=`<button class="btn" data-bedup="${i}">${BEDL[bd.lvl+1][0]} · ${bedCost(bd)}</button>`;
+ const p=own[0];if(bd.o.length===1&&p&&p.partner&&b.beds.some(x=>x!==bd&&x.o.includes(p.partner)))h+=`<button class="btn light" data-bedmar="${i}">Zum Ehebett zusammenstellen · 20</button>`;
+ $('pcB').innerHTML=h+'</div>'}
+
+// Gemeinde, Markt, Möbel ziehen
+const offName=p=>S.mayor===p.id?(p.sex==='f'?'Bürgermeisterin':'Bürgermeister'):(S.council||[]).includes(p.id)?'Gemeinderat':'';
+function govHtml(){const n=pop(),cm=councilMax(),ad=adults().filter(p=>!p.kid);let h=`<p>Ab 20 Einwohnern wählt das Dorf eine Bürgermeisterin oder einen Bürgermeister, ab 50 kommen 4 Leute in den Gemeinderat, ab 100 sind es 9. Du bestimmst, wer. Der Berufszweig eines Amtsträgers arbeitet im ganzen Dorf etwas besser (Bürgermeister +8 %, jedes Ratsmitglied +3 %, zusammen höchstens +20 %). Die Ämter kosten aber Zeit: Wer eines hat, arbeitet selbst etwas weniger (Bürgermeister −15 %, Rat −8 %).</p>`;
+ if(n<20)return h+`<div class="kasse"><b>Noch ${20-n} Einwohner bis zur ersten Wahl.</b></div>`;
+ const m=S.p.find(p=>p.id===S.mayor),opt=(sel,ex)=>`<option value="">${sel}</option>`+ad.filter(p=>!ex.includes(p.id)).map(p=>`<option value="${p.id}">${esc(pName(p))} · ${esc(jobName(p))}</option>`).join('');
+ h+=`<h3>${m&&m.sex==='f'?'Bürgermeisterin':'Bürgermeister'}</h3>`;
+ if(m)h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(pName(m))}</b><span>${esc(jobName(m))}${m.job?` · stärkt ${esc(DB(byId(m.job)).n)} um 8 %`:' · ohne Beruf kein Bonus'}</span></div><button class="btn light" data-mrem>Abberufen</button></div>`;
+ h+=`<div class="row"><select data-gov="m" aria-label="Bürgermeister wählen">${opt(m?'Jemand anderes wählen …':'Jemanden wählen …',[S.mayor])}</select></div>`;
+ h+=`<h3>Gemeinderat (${S.council.length} von ${cm})</h3>`;if(!cm)return h+`<p>Ab 50 Einwohnern gibt es einen Gemeinderat.</p>`;
+ for(const id of S.council){const p=S.p.find(q=>q.id===id);if(!p)continue;h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(pName(p))}</b><span>${esc(jobName(p))}</span></div><button class="btn light" data-crem="${p.id}">Entlassen</button></div>`}
+ if(S.council.length<cm)h+=`<div class="row"><select data-gov="c" aria-label="Ratsmitglied wählen">${opt('Jemanden in den Rat holen …',[S.mayor,...S.council])}</select></div>`;
+ return h}
+function marketHtml(){const st=mktStock(),cool=mktCool(),fee=mktFee(),n=mktStalls(),si=supplyInfo();
+ let h=`<h3>Markttag</h3><p>Am Markttag füllen die Gewerbe ihre Rohstofflager auf, etwa Mehl für die Bäckerei. Was das Dorf selbst herstellt, gibt es hier billig, den Rest teurer bei fremden Händlern. Ohne Markttag werden die Lager leer, dann arbeiten die Betriebe nur mit halber Kraft. Zurückgelegte Ware bringt hier 40 % mehr. Ein Markttag pro Tag.</p>`;
+ const nk=Object.keys(si.need).filter(k=>si.need[k]>=1);
+ h+=`<div class="kasse"><b>${si.low?`${si.low} ${si.low===1?'Betrieb hat':'Betriebe haben'} fast leere Lager`:'Die Lager der Betriebe sind gut gefüllt'}</b><p>${nk.length?'Gebraucht wird: '+nk.map(k=>`${Math.ceil(si.need[k])} ${RES[k].n} (im Dorf ${Math.floor(S.res[k]||0)})`).join(', ')+`. Rücklagen der Betriebe: ${si.fund} Punkte.`:'Gerade braucht niemand etwas.'}</p>
+  <p>${n} ${n===1?'Stand':'Stände'} mit Ware für ${Math.floor(st)} Punkte, Verkauf bringt ${Math.round(st*mktMul())}.${mktMul()>1.5?' <b>Ein Kaufmann ist zu Gast: Die Ware bringt gerade 70 % mehr statt 40 %.</b>':''} Standgeld: ${fee}.${cool>0?` Nächster Markttag in ${dur(realMin(cool))}.`:''}</p><button class="btn" data-mkt${cool>0||S.pts<fee||festActive()?' disabled':''}>Markttag abhalten</button></div>`;
+ return h}
+const MOVABLE=['herd','ofen','sitz','sitz2','tisch','musik','schrank','spiel'];const MULTI=['sitz','tisch','schrank','musik','spiel'];let GTAB='rat',KGPICK=null,FAMPICK=null;const KGMAX=3;
+const loadTxt=(f,now)=>LANG==='en'?(f>=.05?`${now?'':'then '}${fmt(f)} ${Math.abs(f-1)<.05?'day':'days'} to spare`:f<=-.05?`${now?'':'then '}${fmt(-f)} ${Math.abs(f+1)<.05?'day':'days'} too many`:`${now?'':'then '}fully booked`):f>=.05?`${now?'':'danach '}noch ${fmt(f)} ${Math.abs(f-1)<.05?'Tag':'Tage'} Luft`:f<=-.05?`${now?'':'danach '}${fmt(-f)} ${Math.abs(f+1)<.05?'Tag':'Tage'} zu viel`:`${now?'':'danach '}genau ausgelastet`;
+const IKU=b=>{const k=RVIEW==='oben'&&b&&roomsOf(b)&&roomsOf(b).some(r=>r[0]==='oben')?['items2','pos2']:['items','pos'];if(b){b[k[0]]=b[k[0]]||{};b[k[1]]=b[k[1]]||{}}return k};
+const bIt=b=>b[IKU(b)[0]],bPos=b=>b[IKU(b)[1]];
+function previewItem(b,x,key){cancelPreview();key=key||x.slot;const P=bPos(b);RPREV={b:b.id,sl:key,id:x.id,pk:IKU(b)[1],ik:IKU(b)[0],old:P[key]?[...P[key]]:null};if(key.includes('#')&&!P[key])P[key]=autoPos(b,key);const mv=MOVABLE.includes(x.slot)||x.id==='licht_M';
+ $('rbuyT').innerHTML=`<b>${esc(x.n)}</b><br><span>${mv?'Im Bild verschieben, dann':'Vorschau,'} ${itemPrice(x)} Punkte</span>`;$('rbuyOK').textContent='Kaufen';$('rbuy').hidden=false}
+function cancelPreview(){if(UPREV||RREM){UPREV=null;RREM=null;$('rbuy').hidden=true;$('rbuyOK').textContent='Kaufen'}if(!RPREV)return;const b=byId(RPREV.b),P=b&&b[RPREV.pk];if(P){if(RPREV.old)P[RPREV.sl]=RPREV.old;else delete P[RPREV.sl]}RPREV=null;$('rbuy').hidden=true}
+$('rbuyX').onclick=()=>{if(RREM){RREM=null;$('rbuy').hidden=true;return}if(UPREV){UPREV=null;$('rbuy').hidden=true;rerender();return}cancelPreview();rerender()};
+$('rbuyOK').onclick=()=>{if(RREM){doRemove();return}if(UPREV){buyUp();return}if(!RPREV)return;const b=byId(RPREV.b),x=ITEM[RPREV.id];if(!b){cancelPreview();return}if(!pay(itemPrice(x)))return;(b[RPREV.ik]=b[RPREV.ik]||{})[RPREV.sl]=x.id;if(RPREV.sl==='tisch'&&b.tdef)delete b.tdef[RPREV.ik];RPREV=null;$('rbuy').hidden=true;toast(`${x.n} steht jetzt im Haus.`);rerender();save()};
+let RDRAG=null,RD0=null,rcDragged=false;
+const upPrice=v=>Math.round(v*priceI());
+function extraKey(b,sl){const I=bIt(b);let n=2;while(I[sl+'#'+n])n++;return sl+'#'+n}
+function autoPos(b,key){const P=bPos(b),I=bIt(b),occ=[];for(const k of Object.keys(I)){const bs=k.split('#')[0];if(!DEFPOS[bs])continue;occ.push(P[k]||DEFPOS[bs])}occ.push(DEFPOS.herd);for(const bd of b.beds||[])if(bd.p)occ.push([bd.p[0]+.5,bd.p[1]+.9]);
+ const mx=(b.type==='kate'||b.type==='bauernhaus'||RVIEW==='oben')?5.2:6.3;let best=[1.5,2.5],bv=-1;for(let x=.7;x<=mx;x+=.35)for(let y=.6;y<=5.6;y+=.35){const d=Math.min(...occ.map(o=>Math.hypot(o[0]-x,o[1]-y)));if(d>bv){bv=d;best=[x,y]}}return best}
+function askRemove(k){const b=byId(roomB);if(!b)return;if(k==='herd'){toast('Die Kochnische gehört zum Haus. Ausbauen kannst du sie oben in der Liste unter Küche.');return}const id=bIt(b)[k];if(!id)return;const v=tischRefund(b,IKU(b)[0],k,id,Math.round(itemPrice(ITEM[id])*.25));RREM={b:b.id,k};$('rbuyT').innerHTML=`<b>${esc(ITEM[id].n)} entfernen?</b><br><span>${v?`Du bekommst ${v} Punkte zurück.`:'Er gehörte zum Haus, dafür gibt es nichts zurück.'}</span>`;$('rbuyOK').textContent='Entfernen';$('rbuy').hidden=false}
+function doRemove(){const b=byId(RREM.b),k=RREM.k;RREM=null;$('rbuy').hidden=true;$('rbuyOK').textContent='Kaufen';if(!b)return;const ik=IKU(b)[0],id=bIt(b)[k];if(!id)return;const v=tischRefund(b,ik,k,id,Math.round(itemPrice(ITEM[id])*.25));if(k==='tisch'&&b.tdef)delete b.tdef[ik];delete bIt(b)[k];delete bPos(b)[k];S.pts+=v;toast(`${ITEM[id].n} weggegeben: +${v}`);updHud();rerender();save()}
+function buyUp(){const U=UPREV,b=byId(U.b);if(!b||!pay(U.p))return;if(U.k==='bed')U.bd.lvl=U.v;else b[U.k]=U.v;UPREV=null;$('rbuy').hidden=true;toast(`${U.n}: fertig.`);updHud();rerender();save()}
+function kitchenHtml(b){const ai=IKU(b)[0]==='items2'?1:0,kh=true,kv=kueOf(b,ai),tv=tszOf(b,ai);let h='';
+ if(kh){h+=`<div class="slot"><b>Küche: ${esc(KUE[kv][0])}</b><p class="lt">${esc(KUE[kv][2])} Ab 16 Uhr wird hier gekocht.</p>${kv<3?`<div class="ch3">${KUE.slice(kv+1).map((k,i)=>{const v=kv+1+i,lk=k[3]&&!hasBuilt(k[3]);return`<button data-kue="${v}"${lk?' style="opacity:.5"':''}><b>${esc(k[0])}</b><span>${esc(k[2])}</span><span>${lk?'braucht '+esc(BT[k[3]].n):upPrice(k[1])+' Punkte'}</span></button>`}).join('')}</div>`:''}</div>`}
+ h+=`<div class="slot"><b>Tischgröße: ${esc(TSZ[tv][0])} (${TSZ[tv][2]} Plätze)</b><p class="lt">An einem größeren Tisch haben große Familien Platz, und öfter kommt Besuch zum Abendessen.</p>${tv<2?`<div class="ch3">${TSZ.slice(tv+1).map((k,i)=>{const v=tv+1+i,lk=k[3]&&!hasBuilt(k[3]);return`<button data-tsz="${v}"${lk?' style="opacity:.5"':''}><b>${esc(k[0])}</b><span>${k[2]} Plätze</span><span>${lk?'braucht '+esc(BT[k[3]].n):upPrice(k[1])+' Punkte'}</span></button>`}).join('')}</div>`:''}</div>`;return h}
+const rcv=$('rc');
+const flo=(x,y)=>{const{u,ox,oy,mir}=FLOORM,a=(x-ox)/u,c2=(y-oy)*2/u,p=(a+c2)/2,q=(c2-a)/2;return mir?[q,p]:[p,q]};
+rcv.addEventListener('pointerdown',e=>{const b=byId(roomB);if(!b||DB(b).kind!=='house'||!FLOORM)return;const r=rcv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;{const pa=panelAt(x,y);if(pa&&pa.k!==RVIEW)return}
+ if(roomTab==='b'&&!RPREV){let bb=null,d3=1e9;for(const h of BHIT){const d=Math.hypot(h.x-x,h.y-y);if(d<d3){d3=d;bb=h}}if(bb&&d3<Math.max(40,FLOORM.u*1.2)){const f=flo(x,y);RD0={bed:bb.bd,x,y,dx:f[0]-bb.x0,dy:f[1]-bb.y0};try{rcv.setPointerCapture(e.pointerId)}catch(_){}}return}
+ if(roomTab!=='e'&&!RPREV)return;
+ let bs=null,bd=1e9;for(const h of IHIT){if(RPREV&&h.sl!==RPREV.sl&&roomTab!=='e')continue;const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;bs=h}}
+ if(bs&&bd<Math.max(36,FLOORM.u*1.1)){RD0={sl:bs.sl,x,y,ox:bs.x-x,oy:bs.y-y};try{rcv.setPointerCapture(e.pointerId)}catch(_){}}});
+rcv.addEventListener('pointermove',e=>{if(!RD0)return;const b=byId(roomB),r=rcv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(!RDRAG&&Math.hypot(x-RD0.x,y-RD0.y)<8)return;RDRAG={sl:RD0.sl};
+ if(RD0.bed){const f=flo(x,y);RD0.bed.p=[f[0]-RD0.dx,f[1]-RD0.dy];return}
+ const{u}=FLOORM,zc=WALLZ[RD0.sl]||.5,sx=x+RD0.ox,sy=y+RD0.oy+u*zc,ff=flo(sx,sy);if(WALLZ[RD0.sl]){const wx=clamp(ff[0],0,RX),wy=clamp(ff[1],0,RY);bPos(b)[RD0.sl]=wx<wy?[0,clamp(wy,.5,RY-.6)]:[clamp(wx,.5,RX-.6),0];return}const fx=clamp(ff[0],.4,FURNMAX),fy=clamp(ff[1],.4,RY-.4);bPos(b)[RD0.sl]=[fx,fy]});
 function rcUp(){if(!RDRAG&&RD0&&RD0.sl&&!RPREV&&!UPREV&&roomTab==='e')askRemove(RD0.sl);if(RDRAG){rcDragged=true;if(!RPREV)save()}if(RDRAG&&RD0&&RD0.bed){const bd=RD0.bed;bd.p=[clamp(bd.p[0],.1,RX-1),clamp(bd.p[1],.1,RY-1.95)]}RDRAG=null;RD0=null}
 rcv.addEventListener('pointerup',rcUp);rcv.addEventListener('pointercancel',rcUp);
 
@@ -6,88 +109,3 @@ function bookHtml(){const B=S.book;let h='<h3>Haushaltsbuch</h3>';if(!B)return h
  h+=`<div class="kasse"><b>Gestern: ${Math.round(B.net)} Punkte übrig von ${Math.round(B.gross)} erarbeiteten</b><p>Essen und Alltag der Arbeitenden: −${Math.round(B.food)} · Essen für Kinder, Alte und Leute ohne Arbeit: −${fmt(B.dep)} · Instandhaltung der Gebäude: −${fmt(B.maint)}${B.owe>=1?` · noch offen: ${Math.round(B.owe)}`:''}</p>
   <p>Die Kosten gehen abends vom Tageslohn ab, bevor er in die Kassen kommt. Schöne Häuser, gute Möbel und Ausstattung kosten mehr Instandhaltung.</p>
   <p><b>Kreisabgabe:</b> Erspartes über ${taxFree()} Punkten verliert jede Woche 12 % an den Landkreis.${B.tax?` Letzte Woche: −${B.tax}.`:''} Geld will also ausgegeben werden.</p></div>`;return h}
-function villageHtml(){const vs=villages(),cost=expedCost(),fd=freeDirs(),ok=canExped();
- let h=`<h3>Neue Dörfer</h3>`;
- if(!isMain())h+=`<p>Expeditionen brechen immer vom Ursprungsdorf auf. Dafür braucht es dort mindestens ${EXP_MAIN} Einwohner, und jedes Nachbardorf, auch dieses hier, braucht mindestens ${EXP_NB}.</p>`;
- else{const sm=nbSmall();h+=`<p>Hat das Dorf mindestens ${EXP_MAIN} Einwohner (jetzt ${pop()}) und jedes Nachbardorf mindestens ${EXP_NB}, kannst du eine Expedition ausrüsten: Bis zu 5 Leute ziehen in eine Himmelsrichtung los und gründen ein neues Dorf mit höchstens ${MAXPOPN} Einwohnern. Jedes Dorf hat seine eigene Kasse, Geld wandert nicht mit. Expedition: ${cost} Punkte.</p>`;
-  if(fd.length)h+=`<div class="row">${fd.map(d=>`<button class="btn light" data-exped="${d}"${!ok||S.pts<cost?' disabled':''}>${DIRN[d]}</button>`).join('')}</div>`;else h+='<p>In alle Richtungen gibt es schon Nachbardörfer.</p>';
-  if(pop()<EXP_MAIN)h+=`<p>Noch ${EXP_MAIN-pop()} Einwohner bis zur nächsten Expedition.</p>`;
-  if(sm.length)h+=`<p>Noch zu klein: ${sm.map(v=>`${esc(v.name)} (${v.pop||0} von ${EXP_NB})`).join(', ')}.</p>`}
- if(vs.length>1){h+='<h3>Dörfer der Region</h3>';for(const v of vs){const me=v.id===(S.vid||0);h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(v.name)}${v.id===0?' (Ursprungsdorf)':''}</b><span>${me?pop():v.pop||0} von ${v.max||MAXPOPN} Einwohnern</span></div>${me?'<span class="pr">hier bist du</span>':`<button class="btn light" data-vgo="${v.id}">Hinwandern</button>`}</div>`}
-  h+='<p>Am Kartenrand stehen Wegweiser zu den Nachbardörfern. Antippen bringt dich hinüber.</p>'}
- return h}
-function groundHtml(b){const D=DISC.find(x=>x.id===DB(b).ground),tr=(b.tr||[]).map(id=>S.p.find(p=>p.id===id)).filter(Boolean);
- let h=`<div class="kasse"><b>Trainingsgruppe ${D.n} (${tr.length} von 6)</b><p>Wer hier übt, kommt an Werktagen abends von 17:30 bis 19:30 Uhr und wird langsam besser, aber nur bis an sein Talent heran. Das Alter zählt mit: Am besten ist man zwischen ${D.peak[0]} und ${D.peak[1]} Jahren. Üben macht auch ein wenig zufriedener.</p></div>`;
- for(const p of tr)h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(pName(p))}, ${ageOf(p)}</b><span>Jetzt ${abil(p,D.id)} · Talent ${talCap(p,D.id)} (${talWord(p.tal[D.id])}) · Training ${Math.round((p.sk[D.id]||0)*100)} %</span></div><button class="btn light" data-trrem="${p.id}">Raus</button></div>`;
- if(tr.length<6){const cand=S.p.filter(p=>ageOf(p)>=8&&!tr.includes(p)).sort((a,c2)=>c2.tal[D.id]-a.tal[D.id]);h+=`<div class="row"><select data-tradd="${b.id}" aria-label="In die Trainingsgruppe"><option value="">Jemanden zum Training holen …</option>${cand.map(p=>`<option value="${p.id}">${esc(pName(p))}, ${ageOf(p)} · jetzt ${abil(p,D.id)}, Talent ${talCap(p,D.id)}${groundOf(p)?' · übt woanders':''}</option>`).join('')}</select></div>`}
- return h}
-function compHtml(){const cool=compCool(),fee=compFee();let h=`<h3>Wettkämpfe</h3><p>Vier Disziplinen. Die acht Besten des Dorfs treten an, aber auch die Tagesform zählt: Nicht immer gewinnt die oder der Stärkste. Jeder Mensch hat eigene Talente, das Alter spielt mit, und auf den Trainingsplätzen (Bauen → Treffpunkte) werden die Leute besser. Startgeld ${fee} Punkte.${cool>0?` Nächster Wettkampf in ${dur(realMin(cool))}.`:''}</p>`;
- for(const D of discs()){const best=S.p.filter(p=>ageOf(p)>=8).sort((a,b)=>abil(b,D.id)-abil(a,D.id)).slice(0,3);h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${D.n}</b><span>Favoriten: ${best.map(p=>`${esc(p.first)} ${abil(p,D.id)}`).join(', ')||'niemand'}</span></div><button class="btn" data-comp="${D.id}"${cool>0||S.pts<fee||festActive()?' disabled':''}>Austragen</button></div>`}
- if(!multi())return h+'<p>Gibt es später mehrere Dörfer, treten sie hier auch gegeneinander an.</p>';
- const t=teamOf(S);h+=`<h3>Region: ${villages().length} Dörfer</h3><p>Beim Dorfwettkampf schickt jedes Dorf eine Person pro Disziplin. Das stärkere Team hat bessere Chancen, aber Glück gehört dazu. Das Siegerdorf bekommt ${cupPrize()} Punkte in seine eigene Kasse. Die Teams der anderen Dörfer stellst du dort auf.</p>`;
- for(const D of discs()){const opts=S.p.filter(p=>ageOf(p)>=8).sort((a,b)=>abil(b,D.id)-abil(a,D.id)).slice(0,25);h+=`<div class="row" style="align-items:center"><b style="min-width:9em">${D.n}</b><select data-team="${D.id}" aria-label="Team ${D.n}"><option value="">Automatisch: ${t[D.id]?esc(t[D.id].first)+' '+abil(t[D.id],D.id):'niemand'}</option>${opts.map(p=>`<option value="${p.id}"${S.team[D.id]===p.id?' selected':''}>${esc(pName(p))} · ${abil(p,D.id)}</option>`).join('')}</select></div>`}
- const cc=cupCool();h+=`<div class="kasse"><b>Dorfwettkampf</b><p>Höchstens einmal pro echtem Tag.${cc>0?` Wieder möglich in ${dur(realMin(cc))}.`:''}</p><button class="btn" data-cup${cc>0||festActive()?' disabled':''}>Dorfwettkampf austragen</button></div>`;
- const rc=regCool(),rf=regFee();if((S.vid||0)===0)h+=`<div class="kasse"><b>Regionalfest</b><p>Einmal im Monat lädt das Ursprungsdorf alle Dörfer ein. Alle werden zufriedener und bekommen vollen Festschwung. Kosten: ${rf} Punkte.${rc>0?` Wieder möglich in ${dur(realMin(rc))}.`:''}</p><button class="btn" data-reg${rc>0||S.pts<rf||festActive()?' disabled':''}>Regionalfest feiern</button></div>`;
- else h+=`<p>Das Regionalfest richtet ${esc(villages().find(v=>v.id===0).name)} aus, einmal im Monat.</p>`;return h}
-function lateClick(G){
- const cp=G('[data-comp]');if(cp){const r=holdComp(cp.dataset.comp);if(!r){toast('Gerade nicht möglich.');return true}modal(`<h1>${r.D.n}</h1>${r.top.slice(0,6).map((o,i)=>`<p>${i<3?['1.','2.','3.'][i]:(i+1)+'.'} <b>${esc(pName(o.p))}</b>, ${ageOf(o.p)} Jahre · ${o.s} Punkte</p>`).join('')}<p>Das ganze Dorf hat zugeschaut: alle +3 Zufriedenheit.</p><div class="row"><button class="btn" data-close>Weiter</button></div>`);rerender();updHud();save();return true}
- if(G('[data-reg]')){if(!holdRegional())toast('Gerade nicht möglich.');rerender();updHud();save();return true}
- if(G('[data-cup]')){const r=holdCup();if(!r){toast('Gerade nicht möglich.');return true}
-  modal(`<h1>Dorfwettkampf</h1>${r.disc.map(x=>`<p><b>${x.D.n}:</b> ${x.rows.map(o=>`${esc(o.name)} (${o.p?esc(o.p.first):'—'}, ${o.s})`).join(' · ')}</p>`).join('')}<h3>Wertung</h3>${r.rank.map((o,i)=>`<p>${i+1}. <b>${esc(o.name)}</b> · ${o.pts} Punkte</p>`).join('')}<p><b>${esc(r.win.name)}</b> gewinnt ${r.prize} Punkte Preisgeld für die eigene Kasse.</p><div class="row"><button class="btn" data-close>Weiter</button></div>`);rerender();updHud();save();return true}
- const tr=G('[data-trrem]');if(tr){const b=byId(roomB);b.tr=(b.tr||[]).filter(id=>id!==+tr.dataset.trrem);rerender();save();return true}
- const ex=G('[data-exped]');if(ex){expedModal(ex.dataset.exped);return true}
- const vg=G('[data-vgo]');if(vg){goVillage(+vg.dataset.vgo);return true}
- return false}
-function lateChange(e){const ta=e.target.closest('[data-tradd]');if(ta){const v=+ta.value;if(!v)return true;const b=byId(+ta.dataset.tradd);for(const o of S.b)if(o.tr)o.tr=o.tr.filter(id=>id!==v);b.tr=b.tr||[];if(b.tr.length<6)b.tr.push(v);rerender();save();return true}
- const tm=e.target.closest('[data-team]');if(tm){S.team[tm.dataset.team]=tm.value?+tm.value:null;rerender();save();return true}return false}
-function expedModal(dir){const ad=adults().filter(p=>!p.retired).sort((a,b)=>ageOf(a)-ageOf(b));
- modal(`<h1>Expedition nach ${DIRN[dir]}</h1><p>Wähle bis zu 5 Erwachsene. Sie verlassen ${esc(S.vname)} und gründen ein neues Dorf mit eigenem Hof, eigenem Haus und eigener Kasse. Kinder bleiben bei ihren Familien. Kosten: ${expedCost()} Punkte aus der Kasse von ${esc(S.vname)}.</p>
-  <div id="expL">${ad.map(p=>`<label class="row" style="margin:4px 0;align-items:center;gap:8px"><input type="checkbox" value="${p.id}"> ${esc(pName(p))}, ${ageOf(p)} · ${esc(jobName(p))}${p.partner?' · verheiratet':''}</label>`).join('')}</div>
-  <div class="row"><button class="btn" data-expgo="${dir}">Aufbrechen</button><button class="btn light" data-close>Abbrechen</button></div>`)}
-$('mC').addEventListener('change',e=>{const L=$('expL');if(!L)return;const ch=[...L.querySelectorAll('input:checked')];if(ch.length>5){e.target.checked=false;toast('Höchstens 5 Leute.')}});
-$('mC').addEventListener('click',e=>{const g=e.target.closest('[data-expgo]');if(g){const ids=[...$('expL').querySelectorAll('input:checked')].map(i=>+i.value);if(!ids.length){toast('Wähle mindestens eine Person.');return}
-  const nm=foundVillage(g.dataset.expgo,ids);if(!nm){toast('Die Expedition geht gerade nicht.');return}afterSwitch();modal(`<h1>${esc(nm)}</h1><p>Die Siedler sind angekommen. Ein kleiner Hof, ein Bauernhaus und eine Kate stehen schon. Ab jetzt hat ${esc(nm)} eine eigene Kasse und wächst bis zu ${MAXPOPN} Einwohner.</p><p>Am Kartenrand führt ein Wegweiser zurück.</p><div class="row"><button class="btn" data-close>Los geht's</button></div>`);return}
- const v=e.target.closest('[data-vgo2]');if(v){$('modal').hidden=true;goVillage(+v.dataset.vgo2)}});
-function signModal(vid){const v=villages().find(x=>x.id===vid);if(!v)return;modal(`<h1>Nach ${esc(v.name)}</h1><p>${v.pop||0} Einwohner. ${esc(S.vname)} läuft weiter, während du weg bist.</p><div class="row"><button class="btn" data-vgo2="${vid}">Hinwandern</button><button class="btn light" data-close>Hierbleiben</button></div>`)}
-function afterSwitch(){$('modal').hidden=true;cancelPreview();roomB=null;$('room').hidden=true;closePanel();closeCard();endMode();centerCam();updHud();save()}
-function goVillage(id){if(!switchVillage(id)){toast('Dieses Dorf lässt sich gerade nicht laden.');return}afterSwitch();toast(`Willkommen in ${S.vname}!`)}
-
-i18nStart();
-try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-
-function resHtml(){return`<div class="resl"><b>Lager im Dorf:</b> ${RESK.map(k=>{const c=resCap(k),v=Math.floor(S.res[k]||0);return`<span class="tag" style="background:${RES[k].c};${!c&&!v?'opacity:.55':''}">${RES[k].n} ${v}${c?'/'+c:''}</span>`}).join(' ')}<br><small>Blasse Rohstoffe stellt noch niemand im Dorf her. Fehlt etwas, kaufen die Betriebe am Markttag bei fremden Händlern.</small></div>`}
-function paperHtml(){const P=S.paper||[];let h=`<div class="paper"><div class="mast">${esc(S.vname)}er Dorfbote</div>`;if(!P.length)return h+'<p>Die Redaktion wartet noch auf Neuigkeiten.</p></div>';
- const now=gNow(),P2=[...P.filter(a=>a.top&&a.top>now),...P.filter(a=>!(a.top&&a.top>now))];return h+P2.map(a=>`<article${a.top&&a.top>now?' class="lead"':''}><h4>${esc(a.h)}</h4><p>${esc(a.t)}</p><small>${gLabel(a.g)} · Woche ${weekOf(a.g)}</small></article>`).join('')+'</div>'}
-// Räume in größeren Häusern
-const ROOMS={fachwerk:[['stube','Stube'],['kammer','Kammer']],gutshaus:[['stube','Salon'],['kammer','Schlafzimmer'],['kueche','Küche']]};
-let RVIEW='stube';
-const roomsOf=b=>{if(isCare(b)){const G=b.type==='schule'?'Klasse':'Gruppe';return careRooms(b)>1?[['g1',G+' 1'],['g2',G+' 2'],['kueche','Küche']]:[['g1',G+' 1'],['kueche','Küche']]}const rs=ROOMS[b.type];if(!rs)return null;return b.type==='fachwerk'||b.type==='gutshaus'&&b.split?[...rs,['oben',b.type==='fachwerk'?'Oben':'2. Wohnung']]:rs};
-function roomViews(){const b=byId(roomB),el=$('rvw');const rs=b&&roomsOf(b);if(!rs||$('room').hidden){el.hidden=true;return}if(!rs.some(r=>r[0]===RVIEW))RVIEW=rs[0][0];
- // Stockwerke: Erdgeschoss mit allen Räumen nebeneinander, oben die zweite Wohnung
- const up=b.type==='fachwerk'&&rs.find(r=>r[0]==='oben');if(rs.length>1&&!up){el.hidden=true;return}
- if(up){const g=rs.find(r=>r[0]!=='oben'),on=RVIEW==='oben';el.innerHTML=`<button class="btn ${on?'light':''}" data-rv="${g[0]}">Erdgeschoss</button><button class="btn ${on?'':'light'}" data-rv="oben">${up[1]==='Oben'?'Obergeschoss':up[1]}</button>`;el.hidden=false;return}
- el.innerHTML=rs.map(([k,l])=>`<button class="btn ${RVIEW===k?'':'light'}" data-rv="${k}">${l}</button>`).join('');el.hidden=false}
-$('rvw').addEventListener('click',e=>{const bt=e.target.closest('[data-rv]');if(bt){cancelPreview();RVIEW=bt.dataset.rv;roomViews();renderRoomSide()}});
-
-// Leben: Wohnungen, Warteliste, Anwerben, Kinderwunsch, Streit, Geldübersicht
-function aptHtml(b){const cs=aptCaps(b),W=curW();let h=b.cut?'<p style="color:var(--acc)">Achtung: kein Weg ins Dorf.</p>':'';
- if(b.type==='fachwerk')h+='<p>Das Fachwerkhaus hat zwei Wohnungen: unten und oben. Das Stockwerk wechselst du rechts im Bild, ein Zimmer antippen wählt es zum Einrichten aus.</p>';
- cs.forEach((cap,i)=>{const m=aptMem(b,i),ad=m.filter(p=>!p.kid),fam=ad[0]&&ad[0].fam,sp=m.length?cap/m.length:0;
-  h+=`<h3>${cs.length>1?(i===0?'Wohnung unten':'Wohnung oben')+' · ':''}${m.length} von ${cap} Plätzen${m.some(q=>q.preg||q.wish)?` (+1 Baby ${m.some(q=>q.preg)?'unterwegs':'geplant'}, Platz ist reserviert)`:''}</h3>`;
-  if(m.length){h+=`<p>${sp>=2?'Viel Platz: alle fühlen sich wohl (+0,4 Tage).':sp>=1.5?'Angenehm geräumig (+0,25 Tage).':sp>=1.2?'Etwas Platz übrig (+0,1 Tage).':'Eng, aber es geht. Mehr Platz pro Person macht zufriedener.'}</p>`+m.map(personRow).join('')+petsHtml(b,i);
-   const e=(S.wl||[]).find(x=>x.fam===fam&&!x.pid),eo=(S.wl||[]).filter(x=>x.pid&&m.some(q=>q.id===x.pid));
-   for(const x of eo){const q=S.p.find(r=>r.id===x.pid);h+=`<div class="kasse"><b>${esc(q.first)} möchte ein eigenes Zuhause</b><p>Steht auf der Warteliste für eine Kate oder eine Wohnung für Alleinstehende (seit ${Math.max(0,W-x.since)} Wochen). Zieht aus, sobald so etwas frei ist, oder wenn ${q.sex==='f'?'sie':'er'} einen Partner findet.</p><div class="row" style="margin:0"><button class="btn light" data-wlpid="${q.id}">Doch hierbleiben</button></div></div>`}
-   if(e){const ls=[...S.wl].sort((a,c)=>wlScore(c)-wlScore(a)),pos=ls.indexOf(e)+1;h+=`<div class="kasse"><b>Auf der Warteliste: ${e.dir==='up'?'größeres':'kleineres'} Zuhause gesucht</b><p>Platz ${pos} von ${ls.length}, seit ${Math.max(0,W-e.since)} Wochen. Die Reihenfolge ergibt sich aus Ansehen der Familie (${famStatus(fam)}) und Wartezeit. Wird etwas Passendes frei, zieht die Familie um und ihre alte Wohnung wird frei.</p><div class="row" style="margin:0"><button class="btn" data-wlbump="${fam}"${S.pts<wlBumpCost()?' disabled':''}>Nach vorne · ${wlBumpCost()}</button><button class="btn light" data-wlleave="${fam}">Von der Liste nehmen</button></div></div>`}
-   else if(fam)h+=`<div class="row"><button class="btn light" data-wl="${fam},up">Größeres Zuhause suchen</button>${m.length>1||cap>=4?`<button class="btn light" data-wl="${fam},down">Kleineres suchen</button>`:''}</div>`}
-  else h+=orderHtml(b,i)});
- if(b.type==='gutshaus'){const m1=aptMem(b,1).length,m0=aptMem(b,0).length;h+=`<h3>Aufteilung</h3><p>${b.split?'Das Gutshaus ist in zwei Wohnungen geteilt (5 und 4 Plätze). Beide gehen vom Flur am Eingang ab.':'Das Gutshaus ist eine große Wohnung für 9 Leute, mit Bibliothek und Gästezimmer: Wer hier wohnt, ist etwas zufriedener. Geteilt passen zwei Familien hinein (5 und 4 Plätze), Bibliothek und Gästezimmer werden dann zur zweiten Wohnung.'}</p>`;
-  if(b.split)h+=`<div class="row"><button class="btn light" data-split="0"${m1?' disabled':''}>Wieder zusammenlegen</button></div>${m1?'<p>Geht erst, wenn oben niemand mehr wohnt.</p>':''}`;
-  else h+=`<div class="row"><button class="btn light" data-split="1"${m0>5?' disabled':''}>In zwei Wohnungen teilen · ${Math.round(40*priceI())}</button></div>${m0>5?'<p>Dafür wohnen gerade zu viele Leute hier.</p>':''}`}
- return h}
-function socExtra(p){let h='';const st=statusOf(p);if(!p.kid)h+=`<li><em>${st}</em><span>${LANG==='en'?'Standing in the village (out of 100): friends, skill and wins in competitions, a trained job, a family business, a council seat and a nice house raise it.':'Ansehen im Dorf (von 100): Freunde, Können und Siege im Wettkampf, ein gelernter Beruf, ein eigener Betrieb, ein Amt im Rat und ein schönes Haus heben es.'}</span></li>`;{const bd=bdOf(p),today=doyOf(gNow());h+=`<li><em>🎂</em><span>Geburtstag: ${dateTxt(bd)}${bd===today?' · heute!':''}</span></li>`;const r=relOf(p);if(!p.kid||ageOf(p)>=12)h+=`<li><em>${r>=.55?'✝':'·'}</em><span>Glaube: ${relWord(r)}${r>=.3?(churchOf()?' · geht sonntags in die Kirche':' · vermisst eine Kirche oder ein Pfarrhaus'):''}</span></li>`;
- if(p.kid||isTeen(p)){const a=ageFr(p);h+=`<li><em>✎</em><span>${CKG.has(p.id)?'Geht in den Kindergarten.':CSC.has(p.id)?'Geht zur Schule.':a<2.5?'Noch zu klein für den Kindergarten.':a<6?(S.b.some(b=>b.type==='kindergarten'&&built(b))?'Kein Platz im Kindergarten.':'Es gibt noch keinen Kindergarten.'):(S.b.some(b=>b.type==='schule'&&built(b))?'Kein Platz in der Schule.':'Es gibt noch keine Schule.')} Bildung bisher: ${Math.round((p.edw||0)/52*10)/10} Jahre.</span></li>`;if(p.kid){const dw=Math.floor(gNow()/24)%7,pr=kidProbDays(p);h+=`<li><em>☂</em><span><b>Betreut von:</b> heute ${esc(careTxt(p,dw))}<br><small>${WD.map((d,k)=>`${d} ${esc(careTxt(p,k,true))}`).join(' · ')}</small></span></li>`;if(pr.length)h+=`<li><em style="color:var(--acc)">!</em><span style="color:var(--acc)"><b>Aufsichtsproblem</b> am ${pr.map(([d,q])=>WD[d]+' ('+esc(q.first)+')').join(', ')}: Alle Erwachsenen im Haus arbeiten, per Los bleibt jemand zu Hause und fehlt bei der Arbeit. <button class="btn light mini" data-kidsgo>Zu den Kindergruppen</button></span></li>`}}}if(!p.kid)h+=`<li><em>${st}</em><span><b>Ansehen</b> im Dorf: aus Freundschaften, Können, Wettkampfsiegen, Beruf, Gemeinderat, eigenem Betrieb der Familie und dem Zuhause.</span></li>`;
- const fb=S.b.filter(b=>b.ffam===p.fam&&built(b));if(fb.length)h+=`<li><em>★</em><span>Die Familie führt: ${fb.map(b=>esc(DB(b).n)).join(', ')}</span></li>`;
- if(p.preg)h+=`<li><em>♥</em><span>Erwartet ein Kind, in etwa ${Math.max(1,p.preg.due-curW())} Wochen. Ab 6 Wochen vor der Geburt bis 8 Wochen danach ist Mutterschutz.</span></li>`;
- else if(mschutz(p))h+=`<li><em>♥</em><span>Im Mutterschutz, noch etwa ${Math.max(1,p.ms-curW())} Wochen.</span></li>`;
- for(const f of(S.fights||[]).filter(f=>f.a===p.id||f.b===p.id)){const o=S.p.find(q=>q.id===(f.a===p.id?f.b:f.a));if(!o)continue;h+=`<li><em>⚡</em><span>${['','Kleiner Streit','Heftiger Streit','Großer Krach'][f.str]} mit ${esc(o.first)} über ${esc(f.why)}. Legt sich in etwa ${Math.max(1,f.until-curW())} ${f.until-curW()>1?'Wochen':'Woche'}.</span></li>`}
- const e=(S.wl||[]).find(x=>x.fam===p.fam&&!x.pid),eo=(S.wl||[]).find(x=>x.pid===p.id);if(e&&!p.kid)h+=`<li><em>·</em><span>Familie sucht ein ${e.dir==='up'?'größeres':'kleineres'} Zuhause (Warteliste).</span></li>`;if(eo)h+=`<li><em>·</em><span>Möchte ein eigenes Zuhause (Warteliste).</span></li>`;return h}

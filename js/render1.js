@@ -1,7 +1,7 @@
 // ---------- Welt-Renderer ----------
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,zoom=1.2;const cam={x:0,y:0};
-let SIGNHIT=[],parts=[],FDT=.016,BUBBLES=[],PHIT=[],ghost=null,selSeg=null,mode=null;
+let KOB=null,KOT=0,SIGNHIT=[],parts=[],FDT=.016,BUBBLES=[],PHIT=[],ghost=null,selSeg=null,mode=null;
 const STARS=Array.from({length:120},()=>[Math.random(),Math.random()*.6,Math.random()*1.4+.3,Math.random()*6]);
 const FLAKES=Array.from({length:150},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2+.6,s:Math.random()*.5+.45,p:Math.random()*6}));
 const DECO_OFF={tanne:[-.85,-.85],schneemann:[1,-.9],bude:[1.05,.25],pavillon:[-.9,.45],eisfigur:[1.05,1.05],karussell:[.15,1.05]};
@@ -60,7 +60,7 @@ const bCenter=b=>W2(b.x+DB(b).w/2,b.y+DB(b).h/2);
 const RW=[0,8,15,24],RC=[[0,0],['#cfc6b6','#e2dbd0'],['#b8a88e','#d2c4ac'],['#8f8478','#b8ae9e']];
 function render(t){
  const g=gNow(),h=g%24,day=daylight(h),n=1-day,wx=weather(g),det=zoom>1.25,lo=zoom<.75;
- LW=Math.min(2,2.1/zoom);BUBBLES=[];PHIT=[];SIGNHIT=[];
+ LW=Math.min(2,2.1/zoom);BUBBLES=[];PHIT=[];SIGNHIT=[];KOB=typeof kontorOK==='function'?kontorOK():null;KOT=KOB?pendAll():0;
  ctx.setTransform(DPR,0,0,DPR,0,0);{const inM=(sx,sy)=>{const wx2=cam.x+(sx-W/2)/zoom,wy2=cam.y+(sy-H/2)/zoom,a=wx2*MIRV/HW,b=wy2/HH,tx=(a+b)/2,ty=(b-a)/2;return tx>GX0+.5&&tx<GX0+GW-.5&&ty>GY0+.5&&ty<GY0+GH-.5};if(!(inM(0,0)&&inM(W,0)&&inM(0,H)&&inM(W,H)))drawSky(n,h,t,wx)}
  const WT=()=>ctx.setTransform(zoom*DPR,0,0,zoom*DPR,(W/2-cam.x*zoom)*DPR,(H/2-cam.y*zoom)*DPR);WT();
  const vx0=cam.x-W/2/zoom-90,vx1=cam.x+W/2/zoom+90,vy0=cam.y-H/2/zoom-60,vy1=cam.y+H/2/zoom+160;
@@ -100,6 +100,7 @@ function render(t){
    for(const[a,b]of[[1,0],[0,1],[-1,0],[0,-1]]){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const j=ix(nx,ny);let to=0;
     if(ROAD[j]===L)to=(a>0||b>0)?1:0;else if(ROAD[j])to=.5;else if(PLZ[j])to=.6;else if(OCC[j]){const bb=byId(OCC[j]);if(bb&&bb.ent&&bb.ent[0]===x&&bb.ent[1]===y)to=.55}
     if(to){const d=W2(x+.5+a*to,y+.5+b*to);ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1])}}}ctx.stroke()}
+ if(S.rs>.08&&typeof clrSet==='function'){const C=clrSet();ctx.lineCap='round';ctx.strokeStyle=`rgba(244,248,253,${Math.min(.88,.25+S.rs*.7).toFixed(2)})`;for(let L=1;L<=3;L++){ctx.lineWidth=RW[L];ctx.beginPath();for(const i of ROADS){if(ROAD[i]!==L||C.has(i))continue;const x=tX(i),y=tY(i);if(!vis(x+.5,y+.5,60))continue;const c=W2(x+.5,y+.5);ctx.moveTo(c[0],c[1]);ctx.lineTo(c[0]+.01,c[1]);for(const[a,b]of[[1,0],[0,1],[-1,0],[0,-1]]){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const j=ix(nx,ny);if(ROAD[j]&&!C.has(j)){const d=W2(x+.5+a*.5,y+.5+b*.5);ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1])}}}ctx.stroke()}}
  ctx.lineCap='butt';
  if(det){ctx.fillStyle='rgba(90,80,70,.35)';for(const i of ROADS){if(ROAD[i]<3)continue;const x=tX(i),y=tY(i);if(!vis(x+.5,y+.5))continue;for(let k=0;k<5;k++){const p=W2(x+hsh(i,k),y+hsh(k,i));ctx.beginPath();ctx.ellipse(p[0],p[1],3,1.4,0,0,6.283);ctx.fill()}}}
  // Brücken: je zusammenhängendem Lauf gezeichnet
@@ -128,7 +129,7 @@ function render(t){
   const lit=litOf(b,h,n),occ=occupied(b)||d.kind==='work'&&workers(b).length&&h>=7&&h<17;
   if(b.yard&&b.yard.length)for(const y of b.yard){const yc=W2(y.x+.5,y.y+.5);ob.push([y.x+y.y,()=>drawYard(ctx,y.t,yc[0],yc[1],t,lit,L,{b,y})])}
   ob.push([bKey(b),b.type==='friedhof'?()=>drawFriedhof(ctx,b,c[0],c[1],t):b.type==='rennbahn'?()=>drawTrack(ctx,b,c[0],c[1],t):b.type==='koppel'?()=>drawKoppel(ctx,b,c[0],c[1],t):b.type==='feld'?()=>drawField(ctx,b,c[0],c[1],t):b.type==='unterstand'?()=>drawShelter(ctx,b,c[0],c[1],t):()=>{if(d.kind==='house')drawKlo(ctx,b,c[0],c[1]);drawBldg(ctx,b.type,b.v,c[0],c[1],lit,L,t,det,occ?emitSmoke:null,b.face,b.dec,b.rot);if(S.fire&&S.fire.on&&S.fire.b.includes(b.id))fireDraw(ctx,b,c[0],c[1],t);if(b.hd&&b.hd.length||HDPV&&HDPV.b===b.id)hdecoDraw(ctx,b,c[0],c[1],t,lit,L)}]);
-  if(d.kind==='work'||d.staff){const top=w2s(c[0],c[1]-(d.w===3?96:84));if((b.pend||0)>=1)BUBBLES.push({k:'coin',x:top[0],y:top[1],b,full:b.pend>=cap(b)});
+  if(d.kind==='work'||d.staff){const top=w2s(c[0],c[1]-(d.w===3?96:84));if(KOB&&b===KOB?KOT>=1:(b.pend||0)>=1)BUBBLES.push(KOB&&b===KOB?{k:'coin',x:top[0],y:top[1],b,all:1,tot:KOT,full:S.b.some(q=>(q.pend||0)>=cap(q))}:{k:'coin',x:top[0],y:top[1],b,full:b.pend>=cap(b)});
    else if(b.dec||b.cut||workers(b).length<(d.min||0)||d.staff&&!staffed(b))BUBBLES.push({k:'warn',x:top[0],y:top[1],b,txt:b.dec?DECN[b.dec]:b.cut?'kein Weg':d.staff&&!staffed(b)?'kein Personal':`${workers(b).length}/${d.min} Leute`})}else if(d.kind==='house'&&b.dec){const top=w2s(c[0],c[1]-(d.w===3?96:84));BUBBLES.push({k:'warn',x:top[0],y:top[1],b,txt:DECN[b.dec]})}}
  if(pz)for(const id of S.decor){const o=DECO_OFF[id],cx=pz.x+1.5,cy=pz.y+1.5;
   if(id==='lichter'){ob.push([pz.x+pz.y+3.2,()=>{const cn=[[-1.4,-1.4],[1.4,-1.4],[1.4,1.4],[-1.4,1.4]].map(([a,b])=>W2(cx+a,cy+b));const cols=['#ff7a5e','#ffd24a','#ffb86a','#ff9a4a'];
@@ -165,7 +166,7 @@ function render(t){
   for(let k=0;k<70;k++){const gx=GX0+hsh(k,11)*GW,gy=GY0+hsh(11,k)*GH,tw=Math.pow(Math.max(0,Math.sin(t*1.6+k)),10)*n;if(tw<.15||!vis(gx,gy))continue;const p=W2(gx,gy);spark(p[0],p[1],2.5+hsh(k,2)*2,tw)}}
  ctx.setTransform(DPR,0,0,DPR,0,0);
  weatherFX(wx,t);
- for(const B of BUBBLES){if(B.k==='coin'){const txt=String(Math.floor(B.b.pend)),w=26+txt.length*8;B.w=w+4;
+ for(const B of BUBBLES){if(B.k==='coin'){const txt=String(Math.floor(B.all?B.tot:B.b.pend)),w=26+txt.length*8;B.w=w+4;
    ctx.fillStyle=OUT;rr(B.x-w/2+2,B.y-12,w,24,12);ctx.fill();ctx.fillStyle=B.full?'#ffe1dc':'#fff8ec';rr(B.x-w/2,B.y-14,w,24,12);ctx.fill();ctx.strokeStyle=B.full?'#e0483e':OUT;ctx.lineWidth=2;ctx.stroke();
    coin(B.x-w/2+13,B.y-2,7);ctx.font='600 14px Fredoka,sans-serif';ctx.textAlign='left';ctx.fillStyle=OUT;ctx.fillText(txt,B.x-w/2+23,B.y+3);pf(ctx,[[B.x-5,B.y+10],[B.x+5,B.y+10],[B.x,B.y+16]],B.full?'#ffe1dc':'#fff8ec',false)}
   else if(B.k==='warn'){ctx.font='600 13px Fredoka,sans-serif';const w=ctx.measureText(B.txt).width+30;B.w=w;ctx.fillStyle=OUT;rr(B.x-w/2+2,B.y-12,w,24,12);ctx.fill();ctx.fillStyle='#ffe1dc';rr(B.x-w/2,B.y-14,w,24,12);ctx.fill();ctx.strokeStyle='#e0483e';ctx.lineWidth=2;ctx.stroke();

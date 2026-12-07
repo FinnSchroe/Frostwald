@@ -6,3 +6,6 @@ function stNote(){try{if(localStorage.getItem('fw_stnote'))return}catch(e){retur
  o.innerHTML=`<div class="pan" style="max-width:480px;width:100%;padding:16px 18px"><h1 style="margin:0 0 6px">${T('Dein Spielstand','Your save')}</h1><p>${stTxt(T,ios)}</p><div class="row" style="margin:8px 0 0"><button class="btn" id="stnX">${T('Verstanden','Got it')}</button></div></div>`;
  document.body.appendChild(o);$('stnX').onclick=()=>{try{localStorage.setItem('fw_stnote','1')}catch(e){}o.remove()}}
 instGuide();
+
+// Verpasste Zeit nachrechnen, jetzt wo alle Teile geladen sind
+try{initAdvance()}catch(e){console.error(e)}

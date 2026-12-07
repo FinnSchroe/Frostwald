@@ -67,13 +67,13 @@ function drawRoom(c,w,h,b,t,mode){
  if(k==='house'&&it.vorhang)curtains(c,R,u,ITEM[it.vorhang].s,W0,W1,Z0,Z1);}
  if((PLANO?PLANO.door:!PT)&&RV!=='treppe2'){const D=RY-1.3;pf(c,[R(0,D,0),R(0,D+.9,0),R(0,D+.9,2.1),R(0,D,2.1)],'#8a5236');pf(c,[R(0,D+.15,.2),R(0,D+.75,.2),R(0,D+.75,.95),R(0,D+.15,.95)],'#7a4630');pf(c,[R(0,D+.15,1.15),R(0,D+.75,1.15),R(0,D+.75,1.9),R(0,D+.15,1.9)],'#7a4630');el(c,...R(0,D+.8,1.05),u*.06,u*.06,'#e8b84a',false)}
  const ob=[],L=[];const add=(k2,f)=>ob.push([k2,f]);
- const here=S.p.filter(p=>{const a=A.get(p.id);if(!a||a.path.length)return false;if(k==='house'){const multi=typeof aptCaps==='function'&&aptCaps(b).length>1;if(multi&&a.key==='h'+b.id&&p.home===b.id&&((p.apt||0)===1)!==(RV==='oben'))return false;return a.hide&&(a.key==='h'+b.id&&p.home===b.id||a.key==='v'+b.id)}return a.hide&&(a.key===(k==='work'?'w':'m')+b.id||k==='meet'&&a.key==='w'+b.id||k==='work'&&a.key==='kj'+b.id||(b.type==='schule'&&a.key==='s')||(b.type==='kirche'&&a.key==='k'+b.id)||a.key==='sh'+b.id)||(b.type==='eislauf'&&a.key==='m'+b.id)});
- const asleep=hr<SUNT[SEA][0]-.5||hr>=22;let shown=here;
+ const here=S.p.filter(p=>{const a=A.get(p.id);if(!a||a.path.length)return false;if(k==='house'){const multi=typeof aptCaps==='function'&&aptCaps(b).length>1;if(multi&&a.key==='h'+b.id&&p.home===b.id&&((p.apt||0)===1)!==(RV==='oben'))return false;return a.hide&&(a.key==='h'+b.id&&p.home===b.id||a.key==='v'+b.id)}return a.hide&&(a.key===(k==='work'?'w':'m')+b.id||a.key==='rat'+b.id||k==='meet'&&a.key==='w'+b.id||k==='work'&&a.key==='kj'+b.id||(b.type==='schule'&&a.key==='s')||(b.type==='kirche'&&a.key==='k'+b.id)||a.key==='sh'+b.id)||(b.type==='eislauf'&&a.key==='m'+b.id)});
+ const asleep=hr<SUNT[SEA][0]-.5||hr>=22,inBed=k==='house'&&typeof homeAct==='function'?here.filter(p=>{if(p.home!==b.id)return false;const x=homeAct(p,g).a;return x==='sleep'||x==='sick'}):(asleep?here:[]),awake=here.filter(p=>!inBed.includes(p));let shown=here;
  if(PSEUDO.has(RV)){pseudoRoom(c,R,u,b,t,n,add,L);shown=[]}
- else if(k==='house'){if(RV==='kueche'){kitchen(c,R,u,b,t,n,add,L);shown=asleep?[]:here.slice(0,3)}
-  else if(RV==='kammer'){const sl=drawBeds(c,R,u,b,t,add,asleep?here:[]);bedroomDecor(c,R,u,b,t,add,L);shown=[]}
-  else if(RV==='stube'){houseItems(c,R,u,b,t,n,add,L,it);houseDecor(c,R,u,b,t,add,L);shown=asleep?[]:here}
-  else{const sl=drawBeds(c,R,u,b,t,add,asleep?here:[]);shown=here.filter(p=>!sl.includes(p.id));houseItems(c,R,u,b,t,n,add,L,it);houseDecor(c,R,u,b,t,add,L)}
+ else if(k==='house'){if(RV==='kueche'){kitchen(c,R,u,b,t,n,add,L);shown=awake.slice(0,3)}
+  else if(RV==='kammer'){const sl=drawBeds(c,R,u,b,t,add,inBed);bedroomDecor(c,R,u,b,t,add,L);shown=[]}
+  else if(RV==='stube'){houseItems(c,R,u,b,t,n,add,L,it);houseDecor(c,R,u,b,t,add,L);shown=awake}
+  else{const sl=drawBeds(c,R,u,b,t,add,inBed);shown=awake;houseItems(c,R,u,b,t,n,add,L,it);houseDecor(c,R,u,b,t,add,L)}
   if(k==='house'&&RV!=='kammer'&&RV!=='kueche'&&!PSEUDO.has(RV))FURNSP=roomPlaces(b,hr,it,shown.slice(0,10),g)}
 else if(isCare(b)){CARESH=careRoom(c,R,u,b,t,n,add,L,hr);shown=[]}
 else if(b.type==='feuerwehr')fwRoom(c,R,u,b,t,n,add,L);
