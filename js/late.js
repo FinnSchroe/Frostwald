@@ -13,7 +13,7 @@ const groundOf=p=>S.b.find(b=>b.tr&&b.tr.includes(p.id));
 // Wettkampf im Dorf
 const compFee=()=>Math.round(20+3*pop());const COMP_COOL=168;
 const compCool=()=>Math.max(0,(S.lastComp??-999)+COMP_COOL-gNow());
-function holdComp(k){if(!plazaB()||compCool()>0||festActive()||S.pts<compFee())return null;const ps=S.p.filter(p=>!p.sick&&ageOf(p)>=8);if(ps.length<3)return null;
+function holdComp(k){if(!plazaB()||compCool()>0||plazaBusy()||S.pts<compFee())return null;const ps=S.p.filter(p=>!p.sick&&ageOf(p)>=8);if(ps.length<3)return null;
  S.pts-=compFee();const top=ps.map(p=>({p,a:abil(p,k)})).sort((a,b)=>b.a-a.a).slice(0,8).map(o=>({p:o.p,a:o.a,s:Math.round(o.a*(.78+.44*rnd()))})).sort((a,b)=>b.s-a.s);
  const g=gNow();S.lastComp=g;S.fest={id:'wettkampf',until:g+3};
  top.forEach((o,i)=>{o.p.sat=clamp(o.p.sat+(i===0?12:i===1?8:i===2?5:2),0,100);if(i===0)o.p.wins=(o.p.wins||0)+1});for(const p of S.p){p.sat=clamp(p.sat+3,0,100);p.fb=Math.max(p.fb||0,.2)}
@@ -61,14 +61,14 @@ const cupCool=()=>Math.max(0,(metaGet().lastCup??-9999)+CUP_COOL-gNow());
 const regFee=()=>Math.round(100+8*totalPop());
 const cupPrize=()=>Math.round(25*totalPop());
 function vNews(o,s){(o.news=o.news||[]).unshift({g:gNow(),s});if(o.news.length>60)o.news.length=60}
-function holdRegional(){if(!multi()||(S.vid||0)!==0||!plazaB()||regCool()>0||festActive()||S.pts<regFee())return false;S.pts-=regFee();const g=gNow(),m=metaGet();m.lastReg=g;metaSet(m);
+function holdRegional(){if(!multi()||(S.vid||0)!==0||!plazaB()||regCool()>0||plazaBusy()||S.pts<regFee())return false;S.pts-=regFee();const g=gNow(),m=metaGet();m.lastReg=g;metaSet(m);
  for(const v of villages()){const o=vData(v.id);if(!o)continue;for(const p of o.p){p.sat=clamp(p.sat+16,0,100);p.fb=1}vNews(o,`Regionalfest in ${S.vname}: Alle aus ${villages().length} Dörfern feiern zusammen. +16 Zufriedenheit und voller Festschwung.`);if(o!==S)vStore(o)}
  const gs=[];for(const v of villages()){if(v.id===(S.vid||0))continue;const o=vData(v.id);if(!o)continue;for(const p of o.p.filter(q=>!q.sick).sort(()=>rnd()-.5).slice(0,Math.ceil(16/(villages().length-1))))gs.push({id:-1-gs.length,first:p.first,sur:p.sur,sex:p.sex,kid:p.kid,look:p.look,from:o.vname})}
  S.guests=gs.slice(0,16);S.fest={id:'regional',until:g+5};for(let k=0;k<6;k++)tryFriend(.6,'auf dem Regionalfest');toast('Das Regionalfest beginnt! Gäste aus allen Dörfern sind da.');press('Regionalfest',`Gäste aus ${villages().length-1} Nachbardörfern feierten in ${S.vname} mit.`);return true}
 function teamOf(o){const t={},used=new Set(),ok=q=>q&&!q.sick&&ageOf(q)>=8;
  for(const k of discs().map(D=>D.id)){const p=o.team&&o.team[k]?o.p.find(q=>q.id===o.team[k]):null;if(ok(p)&&!used.has(p.id)){t[k]=p;used.add(p.id)}}
  for(const k of discs().map(D=>D.id)){if(t[k])continue;const p=o.p.filter(q=>ok(q)&&!used.has(q.id)).sort((a,b)=>abil(b,k)-abil(a,k))[0];t[k]=p||null;if(p)used.add(p.id)}return t}
-function holdCup(){if(!multi()||!plazaB()||cupCool()>0||festActive())return null;const vs=villages().map(v=>({v,o:vData(v.id)})).filter(x=>x.o&&x.o.p);const score={};for(const x of vs)score[x.v.id]=0;
+function holdCup(){if(!multi()||!plazaB()||cupCool()>0||plazaBusy())return null;const vs=villages().map(v=>({v,o:vData(v.id)})).filter(x=>x.o&&x.o.p);const score={};for(const x of vs)score[x.v.id]=0;
  const disc=discs().map(D=>{const rows=vs.map(x=>{const p=teamOf(x.o)[D.id];return{vid:x.v.id,name:x.o.vname,p,s:p?Math.round(abil(p,D.id)*(.75+.5*rnd())):0}}).sort((a,b)=>b.s-a.s);
   rows.forEach((r,i)=>score[r.vid]+=rows.length-i+(i===0?1:0));return{D,rows}});
  const rank=vs.map(x=>({vid:x.v.id,name:x.o.vname,pts:score[x.v.id]})).sort((a,b)=>b.pts-a.pts),win=rank[0],prize=cupPrize();

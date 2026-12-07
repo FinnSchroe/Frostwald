@@ -1,3 +1,13 @@
+const animAsleep=()=>{const h=gNow()%24;return h<5.5||h>=21.5};
+
+// ---------- Zeichnen in der Dorfansicht: Hochsitze, Mietpferde, Haustiere, Vorschauen ----------
+function plusObs(ob,t,L,n,vis){petsUpd(t);fenceObs(ob,vis);
+ for(const b of S.b){const cart=rentCart(b);if(cart&&vis(cart.x,cart.y,30)){const c=W2(cart.x+.4,cart.y+.3);ob.push([cart.x+cart.y,()=>horse(ctx,c[0],c[1],1,0,'#8a5a36',true)])}
+}
+ for(const x of S.pets||[]){const s=PA.get(x.id);if(!s||s.in||!vis(s.x,s.y,20))continue;const c=W2(s.x,s.y);ob.push([s.x+s.y-1,()=>x.t==='hund'?drawDog(ctx,c[0],c[1],s.f,s.mv,t,x.col):drawCat(ctx,c[0],c[1],s.f,s.mv,t,x.col)])}
+ if(mode==='yard'&&YPL&&YPL.t&&YPL.at){const[x,y]=YPL.at,c=W2(x+.5,y+.5);ob.push([x+y,()=>{ctx.save();ctx.globalAlpha=.55+.25*Math.sin(t*4);drawYard(ctx,YPL.t,c[0],c[1],t,0,null);ctx.restore()}])}
+ if(mode==='hsitz'&&HSP){const b=byId(HSP.b);if(b){ob.push([-1e9,()=>{for(let y=b.y-9;y<b.y+11;y++)for(let x=b.x-9;x<b.x+11;x++){if(!inMap(x,y)||hsOK(b,x,y))continue;const s=W2(x,y);ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(s[0]+HW*MIRV,s[1]+HH);ctx.lineTo(s[0],s[1]+2*HH);ctx.lineTo(s[0]-HW*MIRV,s[1]+HH);ctx.closePath();ctx.fillStyle='rgba(120,220,120,.35)';ctx.fill()}}]);
+  if(HSP.at){const[x,y]=HSP.at,c=W2(x+.5,y+.5);ob.push([x+y,()=>{ctx.save();ctx.globalAlpha=.6+.25*Math.sin(t*4);drawHochsitz(ctx,c[0],c[1],t);ctx.restore()}])}}}}
 let HSP=null,HDPV=null,YPL=null,ADDSL=null,RREM=null,GBACK='a';
 
 // ---------- Tod, Trauer, Friedhof ----------
@@ -73,14 +83,14 @@ function homeAct(p,g){const h=g%24,a=A.get(p.id),k=a&&a.key||'';const home=byId(
  {const kl=kloAt(p,g);if(kl)return kl}
  if(p.sick)return{a:'sick',t:'liegt krank im Bett'};
  {const ss=sleepSt(p,g);if(ss==='sleep')return{a:'sleep',t:'schläft'};if(ss==='tobed')return{a:'tobed',t:p.kid&&ageFr(p,g)<8?'wird ins Bett gebracht':'geht ins Bett'}}
- {const hol=holG(g),first=()=>{const hm=hhOf(p).filter(q=>!q.kid&&A.get(q.id)&&A.get(q.id).key===k).sort((x,y)=>x.id-y.id);return hm[0]===p};
+ {const hol=holG(g),first=()=>{const hm=hhOf(p).filter(q=>!q.kid&&A.get(q.id)&&A.get(q.id).key===k).sort((x,y)=>x.id-y.id);return rotPick(hm,g,p.home)===p};
   if(hol&&hol.id==='xe'){if(h>=13&&h<17.2)return p.kid?{a:'play',t:'wartet aufs Christkind'}:first()?{a:'cook',t:'kocht das Weihnachtsessen'}:{a:'help',t:'hilft beim Weihnachtsessen'};
    if(h>=18.5&&h<19.6)return{a:p.kid?'play':'sit',t:'Bescherung unter dem Weihnachtsbaum'};if(h>=19.6&&h<21.5)return{a:'eat',t:'sitzt beim Festessen'}}
   if(hol&&hol.id==='x1'){if(h>=10&&h<12.5)return p.kid?{a:'play',t:'spielt mit den Geschenken'}:first()?{a:'cook',t:'brät die Weihnachtsgans'}:{a:'help',t:'deckt den Festtisch'};if(h>=12.5&&h<14.5)return{a:'eat',t:'isst Gänsebraten'}}}
  const dt=dinnerTxt(p,g);if(dt){const dn=dinnerOf(p,g);return{a:h>=18?'eat':dn&&dn.d.host===p.id?'cook':p.kid?'play':'help',t:dt}}
  if(CARE&&CARE.has(p.id)){const sk=hhOf(p).filter(q=>q.kid&&q.sick);if(sk.length)return{a:'help',t:`pflegt ${sk.map(q=>q.first).join(' und ')}`};return{a:'care',t:'passt auf die Kinder auf'}}
  if(h>=17.5&&h<19)return{a:'eat',t:'isst zu Abend'};
- if(h>=16.5&&h<17.5){if(p.kid)return{a:'play',t:'spielt zu Hause'};const hm=hhOf(p).filter(q=>!q.kid&&A.get(q.id)&&A.get(q.id).key===k).sort((x,y)=>x.id-y.id);return hm[0]===p?{a:'cook',t:'kocht das Abendessen'}:{a:'help',t:'hilft in der Küche'}}
+ if(h>=16.5&&h<17.5){if(p.kid)return{a:'play',t:'spielt zu Hause'};const hm=hhOf(p).filter(q=>!q.kid&&A.get(q.id)&&A.get(q.id).key===k).sort((x,y)=>x.id-y.id);return rotPick(hm,g,p.home)===p?{a:'cook',t:'kocht das Abendessen'}:{a:'help',t:'hilft in der Küche'}}
  if(h>=19||h<5)return p.kid?{a:'play',t:'spielt auf dem Teppich'}:{a:'sit',t:'sitzt in der Stube'};
  if(p.kid)return{a:'play',t:'spielt zu Hause'};return{a:'stand',t:'ist zu Hause'}}
 function roomPlaces(b,hr,it,shown,g){const pos=b[IK()[1]]||{},P=sl=>pos[sl]||DEFPOS[sl],TZ=tszOf(b),SX=[1,1.45,1.9][TZ],tp=P('tisch'),cx=tp[0]+.05,cy=tp[1]+.1,hx=.75*SX,hy=.62;
@@ -96,14 +106,3 @@ function roomPlaces(b,hr,it,shown,g){const pos=b[IK()[1]]||{},P=sl=>pos[sl]||DEF
  if(hr>=19&&hr<21.7&&it.tisch){const sk=new Set(seats.map(q=>q[0].toFixed(2)+','+q[1].toFixed(2))),at=shown.filter(p=>!p.kid&&!isTeen(p)&&(()=>{const q=out.get(p.id);return q&&sk.has(q[0].toFixed(2)+','+q[1].toFixed(2))})());
   const guest=shown.some(p=>p.home!==b.id),d=Math.floor((g==null?gNow():g)/24);if(at.length>=2&&hsh(b.id*7+3,d)<(guest?.6:.3))for(const p of at){const q=out.get(p.id);out.set(p.id,[q[0],q[1],'cards'])}}
  return out}
-
-// ---------- Wetter: Regen und Schneesturm treiben die Leute nach drinnen ----------
-let BWB=-1,BWV=false;
-function badWx(g){const blk=Math.floor(g/3);if(blk===BWB)return BWV;BWB=blk;const w=weather(g);BWV=w.rain>.3||w.storm>.3;return BWV}
-
-// ---------- Gartenzaun: umfasst nur den eigenen Garten, weicht anderen Häusern und ihren Gärten aus ----------
-const FENCEP=30;const FCACHE=new Map();
-const rectDist=(b,x,y)=>{const d=DB(b),dx=Math.max(b.x-x,0,x-(b.x+d.w-1)),dy=Math.max(b.y-y,0,y-(b.y+d.h-1));return Math.hypot(dx,dy)};
-function fenceTiles(h){const pv=typeof YPL!=='undefined'&&YPL&&YPL.fence&&YPL.h===h.id,ft=pv&&YPL.ft||h.ft,fg=pv?YPL.fg:h.fg;
- const set=ft?null:autoFenceSet(h),k=(ft?'c'+ft.join(','):'a'+[...set].join(','))+'|'+(fg||[]).join(';')+':'+netVer+':'+S.b.length+(h.ent||'');const c=FCACHE.get('c'+h.id);if(c&&c.k===k)return c.v;
- const v=fenceEdges(h,fenceMain(h,set||new Set(ft.filter(i=>!OCC[i]&&!ROAD[i]&&!PLZ[i]&&!TT[i]&&!ELEV[i]))),fg);FCACHE.set('c'+h.id,{k,v});return v}

@@ -1,3 +1,16 @@
+function careProbs(){const out=[];for(let d=0;d<7;d++)for(const pr of careCalcC(d).prob)out.push(pr);return out}
+function careAutos(){const out=[];for(let d=0;d<7;d++)for(const pr of careCalcC(d).auto||[])out.push(pr);return out}
+// Arbeitstage zurückgeben, die nur wegen Betreuung ausgefallen sind, sobald niemand sie mehr braucht (Gruppe aufgelöst, Tag abgewählt, Kind im Kindergarten)
+let CSYNC=0;function careSync(){if(CSYNC||!S||!S.p)return;CSYNC=1;let ch=[];try{for(const p of S.p){if(!p.wdc)continue;for(let d=0;d<7;d++){if(!(p.wdc>>d&1))continue;let used=dutyOn(p,d);if(!used){const C=careCalcC(d);for(const c of C.by.values())if(c.how==='plan'&&c.p===p){used=true;break}}
+  if(used)continue;p.wdc&=~(1<<d);if(p.job&&!p.retired){p.wd[d]=1;ch.push([p,d])}}}}finally{CSYNC=0}
+ if(ch.length){kgBump();const by=new Map();for(const[p,d]of ch){if(!by.has(p))by.set(p,[]);by.get(p).push(d)}return[...by].map(([p,ds])=>LANG==='en'?`${p.first} works again on ${ds.map(d=>tr(WD[d])).join(', ')}.`:`${p.first} arbeitet am ${ds.map(d=>WD[d]).join(', ')} wieder.`)}return[]}
+function kidProbDays(k){const o=[];for(let d=0;d<7;d++){const c=careCalcC(d).by.get(k.id);if(c&&(c.how==='los'||c.how==='plan'&&c.man!==1))o.push([d,c.p])}return o}
+// Was eine Person an jedem Wochentag für die Kinder tut: 'g' Kindergruppe, 'm' von Hand, 'c' vom Spiel (kostet Arbeit), 'h' vom Spiel (♥, kostet nichts), 'f' voreingestellt (hat frei), 0 nichts
+function careDayKinds(p){const o=[];for(let d=0;d<7;d++){if(dutyOn(p,d)){o.push('g');continue}let r=0;for(const c of careCalcC(d).by.values()){if(c.p!==p)continue;if(c.how==='plan')r=c.man===1?'m':'c';else if(c.how==='los')r='c';else if(c.how==='eltern'&&c.auto&&!r)r='f';if(r&&r!=='f')break}o.push(r)}return o}
+// Brauchen die Kinder im Haushalt von p am Tag d jemanden aus der Familie (also keine Gruppe, kein Kindergarten, keine Schule)?
+function famCareNeed(p,d){for(const k of S.p){if(!k.kid||k.home!==p.home||(k.apt||0)!==(p.apt||0))continue;const c=careCalcC(d).by.get(k.id);if(c&&(c.how==='plan'||c.how==='eltern'||c.how==='los'))return k.fam}return 0}
+function dutyHome(p,dow){if(dow==null)dow=Math.floor(gNow()/24)%7;const c=careCalcC(dow).by.get(p.id);return c&&c.how==='gruppe'&&c.p&&!c.p.sick?byId(c.p.home):null}
+function grpHosts(dow){const C=careCalcC(dow),o=new Set();for(const c of C.by.values())if(c.how==='gruppe'&&c.p)o.add(c.p.home);return o}
 // Kindergarten und Schule (unter 10) gehen werktags bis 16:30, ältere Schulkinder bis 14 Uhr
 const instEnd=p=>ageFr(p)<10?16.5:14;
 // Die Kindergruppe läuft, solange die Eltern der betreuten Kinder arbeiten: ab kurz vor dem ersten Arbeitsbeginn bis kurz nach dem letzten Feierabend
@@ -109,25 +122,3 @@ function drawSteg(c,b,cx,cy,t){const P=isoP(cx,cy),n=SEAN[S.seaDir]||[0,1],lo=[-
 function drawLighthouse(c,cx,cy,t,lit,L){const P=isoP(cx,cy),b=P(0,0,0);el(c,b[0],b[1],14,7,'#9aa0ad');for(let k=0;k<5;k++){const r0=11-k*1.2,r1=11-(k+1)*1.2;pf(c,[[b[0]-r0,b[1]-k*14],[b[0]+r0,b[1]-k*14],[b[0]+r1,b[1]-(k+1)*14],[b[0]-r1,b[1]-(k+1)*14]],k%2?'#f6f2ea':'#c4442e')}
  const tp=[b[0],b[1]-70];pf(c,[[tp[0]-7,tp[1]],[tp[0]+7,tp[1]],[tp[0]+7,tp[1]-10],[tp[0]-7,tp[1]-10]],'#ffe9a0');pf(c,[[tp[0]-9,tp[1]-10],[tp[0]+9,tp[1]-10],[tp[0],tp[1]-20]],'#2b2238');
  if(lit>.05){const a=t*1.4,dx=Math.cos(a)*140,dy=Math.sin(a)*40;c.save();c.globalAlpha=.25*lit;c.fillStyle='#fff3c0';c.beginPath();c.moveTo(tp[0],tp[1]-5);c.lineTo(tp[0]+dx-dy*.3,tp[1]-5+dy-18);c.lineTo(tp[0]+dx+dy*.3,tp[1]-5+dy+18);c.closePath();c.fill();c.restore();if(L)L.push([tp[0],tp[1]-5,60,lit,'#fff0b0'])}}
-
-// ---------- Zeichnen: Gartendinge und Abort ----------
-function drawYard(c,t0,x,y,t,lit,L){const SN=SNO(),P=isoP(x,y);if(t0==='hochsitz'){drawHochsitz(c,x,y,t);return}
- if(t0==='feuerstelle'){el(c,x,y,9,4,'#8a8494');for(let k=0;k<6;k++){const a=k/6*6.283;el(c,x+Math.cos(a)*8,y+Math.sin(a)*3.5,2.4,1.6,'#9aa0ad')}const ev=(gNow()%24)>=17.5;if(ev&&!SN){const f=Math.sin(t*9)*1.5;c.fillStyle='#ff8a2e';c.beginPath();c.moveTo(x-5,y);c.quadraticCurveTo(x,y-14-f,x+5,y);c.fill();c.fillStyle='#ffd56a';c.beginPath();c.moveTo(x-2.5,y);c.quadraticCurveTo(x,y-8-f,x+2.5,y);c.fill();if(L)L.push([x,y-5,70,.9,'#ffa050'])}else{ln(c,[x-4,y],[x+4,y-1],'#5a3424',LW*1.6)}}
- else if(t0==='teich'){c.beginPath();c.ellipse(x,y,15,6,0,0,6.283);c.fillStyle=SN?'#d6ecf8':'#5a8cbd';c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke();if(!SN){el(c,x-5,y-1,3,1.3,'#5f9a46',false);el(c,x+4,y+1,2.4,1.1,'#5f9a46',false);el(c,x+4,y,1,1,'#f6f2f2',false)}}
- else if(t0==='gemuesebeet'){pf(c,[P(-.4,-.4,0),P(.4,-.4,0),P(.4,.4,0),P(-.4,.4,0)],SN?'#eef3fa':'#8a5a36');if(!SN&&SEA!==0)for(let i=0;i<3;i++)for(let j=0;j<3;j++){const q=P(-.25+i*.25,-.25+j*.25,0);el(c,q[0],q[1]-2,3,2.4,SEA===3?'#8cc0a8':'#6aa84a',false)}}
- else if(t0==='sauna'){box(c,P,-.4,-.35,.4,.35,0,16,null,'#8a5a38','#7a4b2e');pf(c,[P(-.45,-.4,16),P(.45,-.4,16),P(.45,.4,13),P(-.45,.4,13)],SN?'#f4f8fd':'#5a3a24');const ch=P(.2,-.2,18);ln(c,ch,[ch[0],ch[1]-8],OUT,LW*2.4);if((gNow()%24)>=17&&(SEA===0||SEA===3))for(let k=0;k<3;k++){const ph=(t*.4+k/3)%1;c.fillStyle=`rgba(255,255,255,${.5*(1-ph)})`;c.beginPath();c.arc(ch[0]+Math.sin(t+k)*3,ch[1]-10-ph*20,3+ph*4,0,6.283);c.fill()}}
- else if(t0==='schaukel'){const a=P(-.35,0,0),b=P(.35,0,0);for(const q of[a,b]){ln(c,q,[q[0],q[1]-22],OUT,LW*2.2);ln(c,q,[q[0],q[1]-22],'#7a4b2e',LW)}ln(c,[a[0],a[1]-22],[b[0],b[1]-22],'#7a4b2e',LW*1.6);const m=lerp(a,b,.5),sw=Math.sin(t*2.2)*4;ln(c,[m[0],m[1]-22],[m[0]+sw,m[1]-7],OUT,LW*.6);pf(c,[[m[0]+sw-4,m[1]-7],[m[0]+sw+4,m[1]-7],[m[0]+sw+4,m[1]-5],[m[0]+sw-4,m[1]-5]],'#c4442e')}
- else if(t0==='sandkasten'){pf(c,[P(-.4,-.4,0),P(.4,-.4,0),P(.4,.4,0),P(-.4,.4,0)],SN?'#f4f8fd':'#ecd9a0');box(c,P,-.42,.33,.42,.42,0,3,'#a8784e','#8a5a38','#7a4b2e');box(c,P,.33,-.42,.42,.42,0,3,'#a8784e','#8a5a38','#7a4b2e');if(!SN)el(c,x+3,y-1,2,2,'#d9473e')}
- else if(t0==='wippe'){const tl=Math.sin(t*1.6)*4,a=P(-.4,0,0),b=P(.4,0,0);pf(c,[[x-3,y],[x+3,y],[x,y-6]],'#7a4b2e');ln(c,[a[0],a[1]-6-tl],[b[0],b[1]-6+tl],OUT,LW*2.4);ln(c,[a[0],a[1]-6-tl],[b[0],b[1]-6+tl],'#2f6f8f',LW*1.3)}
- else if(t0==='baumhaus'){ln(c,[x,y],[x,y-30],OUT,LW*4);ln(c,[x,y],[x,y-30],'#6a4126',LW*2.4);const cols=SN?['#eef3fa','#dfe8f3']:SEA===3?['#d9792a','#c4442e']:['#4f8f3a','#5f9f46'];el(c,x,y-44,17,12,cols[0]);el(c,x-9,y-38,10,8,cols[1]);el(c,x+10,y-38,10,8,cols[1]);
-  box(c,isoP(x,y-24),-.28,-.22,.28,.22,0,9,'#a8784e','#8a5a38','#7a4b2e');pf(c,[...[[-.32,-.26],[.32,-.26],[.32,.26],[-.32,.26]].map(([a,b])=>isoP(x,y-24)(a,b,9))],null);ln(c,[x+8,y-24],[x+8,y-2],'#c9a46a',LW*.7);ln(c,[x+11,y-24],[x+11,y-2],'#c9a46a',LW*.7)}}
- // Spielgeräte für Kindergarten und Schule
-{const o=drawYard;drawYard=function(c,t0,x,y,t,lit,L,ex){if(!['rutsche','kletter','reck','bank'].includes(t0))return o(c,t0,x,y,t,lit,L,ex);const SN=SNO(),P=isoP(x,y),W='#a8784e',Wd='#7a4b2e',post=(q,h,col)=>{ln(c,q,[q[0],q[1]-h],OUT,LW*2.4);ln(c,q,[q[0],q[1]-h],col||W,LW*1.2)};
- if(t0==='rutsche'){const top=P(-.25,-.2,0),bot=P(.42,.3,0);post(P(-.38,-.32,0),20);post(P(-.12,-.32,0),20);post(P(-.38,-.08,0),20);post(P(-.12,-.08,0),20);
-  box(c,P,-.4,-.34,-.1,-.06,18,20,SN?'#f4f8fd':'#c9a46a','#8a5a38','#7a4b2e');for(let k=0;k<4;k++){const q=P(-.42,-.2,4+k*4);ln(c,[q[0]-3,q[1]],[q[0]+3,q[1]],Wd,LW*.9)}
-  pf(c,[P(-.1,-.3,19),P(-.1,-.1,19),P(.45,.4,1),P(.45,.2,1)],SN?'#e8eef6':'#c4442e');ln(c,P(-.1,-.3,21),P(.45,.2,3),OUT,LW*1.3);ln(c,P(-.1,-.1,21),P(.45,.4,3),OUT,LW*1.3)}
- else if(t0==='kletter'){const pts=[[-.35,-.35],[.35,-.35],[.35,.35],[-.35,.35]];for(const[a,b]of pts)post(P(a,b,0),22);for(const z of[7,14,21]){for(let k=0;k<4;k++){const[a,b]=pts[k],[a2,b2]=pts[(k+1)%4];ln(c,P(a,b,z),P(a2,b2,z),OUT,LW*1.8);ln(c,P(a,b,z),P(a2,b2,z),SN&&z===21?'#f4f8fd':'#c9a46a',LW*.9)}}
-  for(let k=1;k<4;k++){ln(c,P(-.35+k*.175,-.35,21),P(-.35+k*.175,.35,21),'#c9a46a',LW*.9)}}
- else if(t0==='reck'){const a=P(-.38,0,0),b=P(.38,0,0);post(a,16,'#5a5662');post(b,16,'#5a5662');ln(c,[a[0],a[1]-15],[b[0],b[1]-15],OUT,LW*1.8);ln(c,[a[0],a[1]-15],[b[0],b[1]-15],'#c9ccd6',LW*.9);
-  for(const q of[a,b])for(const s of[-1,1])ln(c,[q[0],q[1]-6],[q[0]+s*5,q[1]+2],'#5a5662',LW*.8)}
- else{box(c,P,-.38,-.1,.38,.1,4,5.5,SN?'#f4f8fd':'#a8784e','#8a5a38','#7a4b2e');box(c,P,-.38,.06,.38,.12,5.5,11,null,'#a8784e','#8a5a38');for(const a of[-.32,.32]){ln(c,P(a,0,0),P(a,0,4),OUT,LW*1.6)}}}}

@@ -1,3 +1,4 @@
+const andList=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 // ---------- Oberfläche, Eingabe, Spielschleife ----------
 const $=id=>document.getElementById(id);
 let panel=null,roomB=null,roomTab='a',openP=null,leuteTab='b',toastT=0,cardP=null,delArm=null,bauTab='house';
@@ -83,7 +84,7 @@ function evalGhost(){const g=ghost,d=DB(g),self=g.mv?g.mv.id:0;const msg=canPlac
   if(!p)g.warn='Kein Weg ins Dorf möglich, auch nicht mit einer neuen Brücke (höchstens 6 Felder Wasser).'}
  if(isCare(g)){hofGhost(g);if(!g.ok)return}
  const nm=(g.mv?`${d.n} versetzen`:d.n)+(g.type==='koppel'||g.type==='feld'?' · '+attachTxt(g):''),pc0=pathCost(g.path);g.rr=g.ok&&d.kind!=='deco'?reroutePlan(g):g.ok&&d.kind==='deco'?reroutePlan(g):null;const pc=Object.assign({},pc0,{c:pc0.c+(g.rr?g.rr.c:0)});g.pc=pc;
- if(g.ok)showBar(`<b>${nm}</b> · ${!g.path&&d.kind==='deco'?'':g.path?(pc.n?`Neuer Pfad: ${pc.n} ${pc.n===1?'Feld':'Felder'}${pc.t?`, ${pc.t} ${pc.t===1?'Baum':'Bäume'} fällen`:''}${pc.r?`, ${pc.r} ${pc.r===1?'Fels':'Felsen'} weg`:''}${pc.b?`, neue Brücke über ${pc.b} ${pc.b===1?'Feld':'Felder'}`:''} (${pc.c} Punkte).`:'Liegt schon am Weg.'):'Ohne Weg ins Dorf!'} ${g.side?`Eingang: ${{L:'vorne links',R:'vorne rechts',T:'hinten rechts',K:'hinten links'}[g.side]}.`:''} ${g.rr&&(g.rr.add.length||g.rr.rm.length)?`<b>Pfad wird umgelegt</b> (${g.rr.rm.length} weg, ${g.rr.add.length} neu gestrichelt): ${g.rr.c} Punkte. `:''}Zum Verschieben ziehen.`,true,`Hier bauen · ${cost+pc.c}`);
+ if(g.ok)showBar(`<b>${nm}</b> · ${!g.path&&d.kind==='deco'?'':g.path?(pc.n?`Neuer Pfad: ${pc.n} ${pc.n===1?'Feld':'Felder'}${pc.t?(LANG==='en'?`, fell ${pc.t} ${pc.t===1?'tree':'trees'}`:`, ${pc.t} ${pc.t===1?'Baum':'Bäume'} fällen`):''}${pc.r?(LANG==='en'?`, remove ${pc.r} ${pc.r===1?'rock':'rocks'}`:`, ${pc.r} ${pc.r===1?'Fels':'Felsen'} weg`):''}${pc.b?(LANG==='en'?`, new bridge over ${pc.b} ${pc.b===1?'tile':'tiles'}`:`, neue Brücke über ${pc.b} ${pc.b===1?'Feld':'Felder'}`):''} (${pc.c} Punkte).`:'Liegt schon am Weg.'):'Ohne Weg ins Dorf!'} ${g.side?`Eingang: ${{L:'vorne links',R:'vorne rechts',T:'hinten rechts',K:'hinten links'}[g.side]}.`:''} ${g.rr&&(g.rr.add.length||g.rr.rm.length)?(LANG==='en'?`<b>Path will be rerouted</b> (${g.rr.rm.length} removed, ${g.rr.add.length} new, dashed): ${g.rr.c} points. `:`<b>Pfad wird umgelegt</b> (${g.rr.rm.length} weg, ${g.rr.add.length} neu gestrichelt): ${g.rr.c} Punkte. `):''}Zum Verschieben ziehen.`,true,`Hier bauen · ${cost+pc.c}`);
  else showBar(`<b>${nm}:</b> ${esc(msg)} Zum Verschieben ziehen.`,null,null)}
 $('mR').onclick=()=>{if(mode==='place')rotGhost()};
 $('mOK').onclick=()=>{if(mode!=='place'||!ghost||!ghost.ok)return;const g=ghost;

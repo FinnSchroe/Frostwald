@@ -1,3 +1,7 @@
+// Personal für Freizeitgebäude
+function staffHtml(b){const d=DB(b);if(!d.staff)return'';const ws=workers(b),ok=staffed(b),grace=b.sg&&curW()<b.sg&&!ws.some(p=>!p.sick);let h=`<div class="kasse"${ok?'':' style="background:#ffe1dc"'}><b>${ws.length?(LANG==='en'?`${andList(ws.map(p=>esc(p.first)))} ${ws.length===1?'looks':'look'} after this place`:`${ws.map(p=>esc(p.first)).join(' und ')} ${ws.length===1?'kümmert':'kümmern'} sich hier`):grace?(LANG==='en'?`Open without ${tr(d.job[0]).toLowerCase()} for ${b.sg-curW()} more ${b.sg-curW()===1?'week':'weeks'}`:`Noch ${b.sg-curW()} ${b.sg-curW()===1?'Woche':'Wochen'} ohne ${esc(d.job[0])} geöffnet`):`Geschlossen: Es fehlt ${d.job[0].endsWith('in')?'eine':'ein'} ${esc(d.job[0])}`}</b><p>${ok?'':'Ohne Personal kommt niemand her, und das Gebäude bringt keine Zufriedenheit. '}${LANG==='en'?`${d.rate?'Earns money: the takings go into the till at 5 pm. ':''}${b.type==='kirche'?'Without a pastor there is no service. Sexton and parish helper work at the parsonage. ':''}Up to ${d.slots} ${d.slots===1?'job':'jobs'}.`:`${d.rate?`Bringt Geld: Die Einnahmen landen um 17 Uhr in der Kasse. `:''}${b.type==='kirche'?'Ohne Pfarrer gibt es keinen Gottesdienst. Küster und Gemeindehelferin arbeiten im Pfarrhaus. ':''}Bis zu ${d.slots} ${d.slots===1?'Stelle':'Stellen'}.`}</p>`;
+ if(d.rate){h+=`<p><span class="big">${fmtP(b.pend||0)}</span> von ${cap(b)} Punkten in der Kasse${(b.pend||0)>=.1?` <button class="btn mini" data-mcol="${b.id}">Abholen</button>`:''}</p>`}
+ h+='</div>'+(ws.map(personRow).join(''));if(ws.length<d.slots){const cand=adults().filter(p=>!p.job&&!p.retired&&!isTeen(p)&&!p.sick);h+=`<h3>Jemanden einstellen</h3>`+(cand.map(p=>`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(pName(p))}</b><span>${loadTxt(freeOf(p),true)}</span></div><button class="btn light mini" data-hire="${p.id}">Einstellen</button></div>`).join('')||'<p class="lt">Gerade hat niemand im Dorf Zeit. Unter Leute siehst du, wer wo arbeitet.</p>')}return h}
 function collect(b,sx,sy){const amt=Math.round((b.pend||0)*10)/10;if(amt<.1){toast(b.wip>=.1?`Noch nichts in der Kasse. ${fmtP(b.wip)} Punkte kommen um 17 Uhr dazu.`:'Die Kasse ist noch leer.');return}S.pts+=amt;b.pend=0;
  const r=$('hPts').getBoundingClientRect();for(let i=0;i<Math.min(9,3+amt/8|0);i++)parts.push({k:1,x:sx+(rnd()-.5)*30,y:sy+(rnd()-.5)*20,tx:r.left+6,ty:r.top+r.height/2,l:-i*.06,ml:.9});
  toast(`+${amt} Punkte abgeholt`);updHud();save()}
@@ -77,18 +81,3 @@ $('mC').addEventListener('click',e=>{const G=s=>e.target.closest(s);const l1=G('
  if(G('[data-newg]')){modal(`<h1>Neues Spiel?</h1><p><b>Alle Dörfer und Fortschritte werden gelöscht.</b> Das lässt sich nicht rückgängig machen.</p><p>Tipp: Vorher exportieren, dann kannst du dein Dorf später wieder laden.</p><div class="row"><button class="btn light" data-expf>Erst exportieren</button><button class="btn" data-newgo>Ja, neu anfangen</button><button class="btn light" data-close>Abbrechen</button></div>`);return}
  if(G('[data-newgo]')){window.NOSAVE=true;try{for(const v of villages())localStorage.removeItem(vKey(v.id));localStorage.removeItem(KEY);localStorage.removeItem(MKEY)}catch(_){}location.reload();return}
  if(G('[data-impfile]')){$('impF').click();return}if(G('[data-imptext]')){askImport($('impT').value);return}if(G('[data-impgo]')){doImport();return}});
-
-// Eingabe Karte
-const pts=new Map();let drag=null,pinch=null,moved=false,gdrag=null;
-function ghostHit(sx,sy){if(!ghost)return false;const d=DB(ghost),c=w2s(...W2(ghost.x+d.w/2,ghost.y+d.h/2));return Math.abs(sx-c[0])<(d.w+d.h)*HW*zoom*.55&&sy>c[1]-80*zoom&&sy<c[1]+(d.w+d.h)*HH*zoom*.6}
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
- if(pts.size===1){moved=false;drag={p:[e.clientX,e.clientY],c:[cam.x,cam.y]};gdrag=null;
-  if(mode==='place'&&ghostHit(e.clientX,e.clientY)){const[tx,ty]=w2t(...s2w(e.clientX,e.clientY));gdrag={ox:ghost.x-tx,oy:ghost.y-ty};drag=null}
-}
- else if(pts.size===2){const[a,b]=[...pts.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:zoom,w:s2w(...m)};moved=true;drag=null;gdrag=null}});
-cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
- if(pinch&&pts.size>=2){const[a,b]=[...pts.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];zoom=clamp(pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d,.42,4.5);cam.x=pinch.w[0]-(m[0]-W/2)/zoom;cam.y=pinch.w[1]-(m[1]-H/2)/zoom;clampCam();return}
- if(gdrag){moved=true;const[tx,ty]=w2t(...s2w(e.clientX,e.clientY)),d=DB(ghost),nx=clamp(tx+gdrag.ox,0,N-d.w),ny=clamp(ty+gdrag.oy,0,N-d.h);if(nx!==ghost.x||ny!==ghost.y){ghost.x=nx;ghost.y=ny;evalGhost()}return}
- if(drag){const dx=e.clientX-drag.p[0],dy=e.clientY-drag.p[1];if(Math.hypot(dx,dy)>8)moved=true;if(moved){cam.x=drag.c[0]-dx/zoom;cam.y=drag.c[1]-dy/zoom;clampCam()}}});
-function up(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(!pts.size){if(!moved&&e.type==='pointerup')tap(e.clientX,e.clientY);if(mode==='roden'&&moved)save();drag=null;pinch=null;gdrag=null}
- else if(pts.size===1){pinch=null;drag={p:[...pts.values()][0],c:[cam.x,cam.y]};moved=true}}

@@ -19,14 +19,20 @@ const IPRICE={tapete:15,boden:12,vorhang:10,sitz:24,tisch:18,licht:12,ofen:28,mu
 const ITEMS={};for(const[sl]of SLOTS)ITEMS[sl]=STYK.map((s,k)=>({id:sl+'_'+s,n:INAMES[sl][k],s,p:Math.round(IPRICE[sl]*(1+k*.22))}));
 const ITEM={};for(const k in ITEMS)for(const it of ITEMS[k]){it.slot=k;ITEM[it.id]=it}
 const DECOR=[
- {id:'tanne',n:'Christbaum mit Kerzen',p:50,b:3,u:0},
- {id:'schneemann',n:'Schneemann-Familie',p:20,b:1,u:0},
+ {id:'tanne',n:'Christbaum mit Kerzen',p:50,b:3,u:0,s:'w',per:1},
+ {id:'schneemann',n:'Schneemann-Familie',p:20,b:1,u:0,s:'w',per:1},
  {id:'lichter',n:'Lampions über dem Platz',p:35,b:2,u:4},
  {id:'laternen',n:'Laternen rundherum',p:40,b:2,u:5},
- {id:'bude',n:'Glühweinstand',p:60,b:3,u:6},
- {id:'pavillon',n:'Musikpavillon mit Blaskapelle',p:120,b:4,u:10},
- {id:'eisfigur',n:'Eisskulptur',p:90,b:3,u:12},
- {id:'karussell',n:'Drehorgel-Karussell',p:200,b:5,u:15}
+ {id:'bude',n:'Glühweinstand',p:60,b:3,u:6,s:'w',big:1},
+ {id:'pavillon',n:'Musikpavillon mit Blaskapelle',p:120,b:4,u:10,big:1},
+ {id:'eisfigur',n:'Eisskulptur',p:90,b:3,u:12,s:'w',per:1},
+ {id:'karussell',n:'Drehorgel-Karussell',p:200,b:5,u:15,big:1},
+ {id:'osterbrunnen',n:'Osterbrunnen',p:30,b:2,u:0,s:1,per:1},
+ {id:'blumen',n:'Blumenkübel',p:25,b:1,u:0,s:1},
+ {id:'wimpel',n:'Wimpelketten über dem Platz',p:35,b:2,u:4,s:2},
+ {id:'schirm',n:'Bank unter dem Sonnenschirm',p:40,b:2,u:6,s:2},
+ {id:'erntekrone',n:'Erntekrone am Mast',p:45,b:3,u:5,s:3,per:1},
+ {id:'kuerbis',n:'Strohballen mit Kürbissen',p:30,b:2,u:0,s:3,per:1}
 ];
 const FESTS_S=[
  {id:'weihnacht',h:14,n:'Weihnachtsfest',s:0,w:[1,4],p:120,b:22,d:'Christbaum, Krippenspiel und Lebkuchen.'},

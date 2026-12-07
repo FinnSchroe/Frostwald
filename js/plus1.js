@@ -1,3 +1,5 @@
+// Aufgaben im Haushalt wechseln täglich reihum, unabhängig vom Geschlecht
+const rotPick=(arr,g,salt)=>arr.length?arr[(Math.floor(g/24)+((salt||0)*7))%arr.length]:null;
 // ===================== Ergänzungen: Pferde, Haustiere, Jagd, Abendbesuch, Tiere in Bewegung =====================
 
 // ---------- Aufräumen beim Laden ----------
@@ -15,7 +17,7 @@ function homeBonus(p,h){if(!h||DB(h).kind!=='house')return 0;const ai=p.apt||0,k
 // ---------- Besuch zum Abendessen ----------
 function dinnerDay(day){S.dinner=(S.dinner||[]).filter(d=>d.day>=day);if(S.dinner.some(d=>d.day===day))return;
  for(const h of S.b){if(DB(h).kind!=='house'||!built(h)||!h.ent)continue;for(let ai=0;ai<aptCaps(h).length;ai++){const m=aptMem(h,ai);if(!m.length)continue;const it=(ai?h.items2:h.items)||{};if(!it.tisch)continue;
-  const tz=(ai?h.tsz2:h.tsz)||0;if(rnd()>.06+.05*tz)continue;const seats=TSZ[tz][2],host=m.find(p=>!p.kid&&!p.sick);if(!host)continue;
+  const tz=(ai?h.tsz2:h.tsz)||0;if(rnd()>.06+.05*tz)continue;const seats=TSZ[tz][2],ads=m.filter(p=>!p.kid&&!isTeen(p)&&!p.sick),host=ads.length?ads[(rnd()*ads.length)|0]:null;if(!host)continue;
   const fr=(host.friends||[]).map(id=>S.p.find(q=>q.id===id)).filter(q=>q&&q.home&&!(q.home===h.id&&(q.apt||0)===ai)&&!q.sick&&!S.dinner.some(d=>d.day===day&&(d.g.includes(q.id)||d.host===q.id)));
   const fam=S.p.filter(q=>!q.kid&&q.home&&!(q.home===h.id&&(q.apt||0)===ai)&&kin(q,host)&&!q.sick);const pool=fr.length?fr:fam;if(!pool.length)continue;const f=pick(pool);
   let g=hhOf(f).filter(q=>!q.sick);const room=seats-m.length;if(room<1)continue;if(g.length>room)g=[f,...g.filter(q=>q!==f&&!q.kid)].slice(0,room);
@@ -24,9 +26,9 @@ function dinnerOf(p,g){const D=S.dinner;if(!D||!D.length)return null;const day=M
 function dinnerGuest(p,g){const h=g%24;if(h<16.3||h>=20.2)return null;const x=dinnerOf(p,g);if(!x)return null;const b=byId(x.d.h);if(!b||!b.ent)return null;
  if(x.guest)return h>=18?{key:'v'+b.id,tile:b.ent,hide:true,host:[x.d.host]}:null;if(p.job&&h<17)return null;return{key:'h'+b.id,tile:b.ent,hide:true}}
 function dinnerTxt(p,g){const x=dinnerOf(p,g),h=g%24;if(!x||h<16.3||h>=20.2)return null;const d=x.d,host=S.p.find(q=>q.id===d.host),gs=d.g.map(id=>S.p.find(q=>q.id===id)).filter(Boolean);
- if(x.guest)return h>=18?`ist zum Abendessen bei ${host?host.first+' '+host.sur:'Freunden'}`:null;
+ if(x.guest)return h>=18?(LANG==='en'?`is having dinner at ${host?host.first+' '+host.sur+'\'s':'friends\''}`:`ist zum Abendessen bei ${host?host.first+' '+host.sur:'Freunden'}`):null;
  const gn=gs.length?(gs[0].sur!==p.sur?'Familie '+gs[0].sur:gs.map(q=>q.first).join(' und ')):'Gäste';
- if(h<18)return p.id===d.host?`kocht für Besuch (${gn} kommt um 18 Uhr)`:p.kid?'wartet auf den Besuch':'deckt den Tisch für den Besuch';return`isst mit ${gn} zu Abend`}
+ if(h<18)return p.id===d.host?`kocht für Besuch (${gn} kommt um 18 Uhr)`:p.kid?'wartet auf den Besuch':'deckt den Tisch für den Besuch';return LANG==='en'?`is having dinner with ${gn}`:`isst mit ${gn} zu Abend`}
 
 // ---------- Pferde: Rennbahn, Pferderennen, Verleih an Gewerbe ----------
 const RENTOK=['holzf','koehler','saege','steinbruch','brauerei','muehle','kraemer','abriss','schreiner','ackerhof'];
@@ -47,10 +49,10 @@ function rentDay(){let over=rentTotal()-horseFarms().reduce((s,f)=>s+farmHorses(
  for(const b of S.b){if(!b.rent||!built(b))continue;const f=b.rent*RENTFEE;b.pend=Math.max(0,(b.pend||0)-f);fee+=f}
  for(const[fid,n]of al){const f=byId(fid);if(f)f.pend=(f.pend||0)+fee*n/tot}}
 // zusätzlicher Leistungsfaktor: geliehene Pferde, Hochsitze
-function extraMul(b){const o={m:1,t:[]};if(b.rent){o.m*=1+RENTBOOST*b.rent;o.t.push(`Pferde vom Hof: +${Math.round(RENTBOOST*b.rent*100)} %`)}
+function extraMul(b){const o={m:1,t:[]};if(b.rent){o.m*=1+RENTBOOST*b.rent;o.t.push(LANG==='en'?`Horses from the farm: +${Math.round(RENTBOOST*b.rent*100)} %`:`Pferde vom Hof: +${Math.round(RENTBOOST*b.rent*100)} %`)}
  if(b.type==='jaeger'){const n=Math.min((b.yard||[]).filter(y=>y.t==='hochsitz').length,spz(b,'hs'));if(n){o.m*=1+.06*n;o.t.push(`Hochsitze: +${n*6} %`)}}return o}
 function rentHtml(b){if(!RENTOK.includes(b.type))return'';const tot=horseCount(),fr=horsesFree(),n=b.rent||0;
- return`<div class="kasse"><b>Pferde vom Bauernhof: ${n} geliehen</b><p>Ein Zugpferd zieht Fuhrwerk und Lasten: +${Math.round(RENTBOOST*100)} % Leistung je Pferd, höchstens 2. Miete: ${fmtP(RENTFEE)} Punkte pro Pferd und Tag, sie geht in die Kasse des Hofs. Es gibt nur so viele Pferde, wie auf den Höfen stehen: ${tot} im Dorf, ${fr} gerade frei.</p><div class="row" style="margin:0"><button class="btn light" data-rent="-1"${n?'':' disabled'}>Eins zurückgeben</button><button class="btn" data-rent="1"${n>=2||fr<1?' disabled':''}>Pferd leihen</button></div>${!tot?'<p>Noch hat kein Hof ein Pferd. Pferde kaufst du am Bauernhof unter Tiere.</p>':''}</div>`}
+ return`<div class="kasse">${LANG==='en'?`<b>Horses from the farm: ${n} borrowed</b><p>A draught horse pulls carts and loads: +${Math.round(RENTBOOST*100)} % output per horse, at most 2. Rent: ${fmtP(RENTFEE)} points per horse and day, paid into the farm's till. There are only as many horses as stand on the farms: ${tot} in the village, ${fr} free right now.</p>`:`<b>Pferde vom Bauernhof: ${n} geliehen</b><p>Ein Zugpferd zieht Fuhrwerk und Lasten: +${Math.round(RENTBOOST*100)} % Leistung je Pferd, höchstens 2. Miete: ${fmtP(RENTFEE)} Punkte pro Pferd und Tag, sie geht in die Kasse des Hofs. Es gibt nur so viele Pferde, wie auf den Höfen stehen: ${tot} im Dorf, ${fr} gerade frei.</p>`}<div class="row" style="margin:0"><button class="btn light" data-rent="-1"${n?'':' disabled'}>Eins zurückgeben</button><button class="btn" data-rent="1"${n>=2||fr<1?' disabled':''}>Pferd leihen</button></div>${!tot?'<p>Noch hat kein Hof ein Pferd. Pferde kaufst du am Bauernhof unter Tiere.</p>':''}</div>`}
 function rentCart(b){if(!b.rent||!b.ent||!built(b))return null;const h=gNow()%24,dow=Math.floor(gNow()/24)%7;if(h<7||h>=17.5||!workers(b).some(p=>worksOn(p,dow,CARE)))return null;return{x:b.ent[0]+.5,y:b.ent[1]+.5}}
 
 // Rennbahn: ovale Bahn, Reiterinnen und Reiter drehen beim Training Runden
@@ -93,7 +95,7 @@ function petWeek(){const W=curW();for(const x of[...(S.pets||[])]){const o=petOw
   if(W-x.born>=x.life){S.pets=S.pets.filter(y=>y!==x);PA.delete(x.id);for(const q of hhOf(o))q.sat=clamp(q.sat-4,0,100);news(`${x.n}, ${x.t==='hund'?'der Hund':'die Katze'} von ${pName(o)}, ist mit ${petAge(x)} Jahren gestorben.`)}}}
 function petRows(h,ai){const ps=petsOf(h,ai),m=aptMem(h,ai);if(!m.some(p=>!p.kid))return'';let s='';
  for(const x of ps){const o=petOwner(x);s+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${x.t==='hund'?'🐕':'🐈'} ${esc(x.n)}, ${petAge(x)} ${petAge(x)===1?'Jahr':'Jahre'}</b><span>${PETS[x.t].n} · gehört ${o?esc(o.first):'?'} · wird etwa ${Math.round(x.life/52)} Jahre alt</span></div><button class="btn light mini" data-petrem="${x.id}">Verkaufen · +${Math.round(petPrice(x.t)*.5)}</button></div>`}
- if(ps.length<2)s+=`<div class="row sortr"><b>Haustier kaufen:</b>${Object.keys(PETS).map(k=>`<button class="btn light mini" data-pet="${ai},${k}"${S.pets&&S.pts<petPrice(k)?' disabled':''}>${PETS[k].n} · ${petPrice(k)}</button>`).join('')}</div><p class="lt">Haustiere machen alle im Haushalt zufriedener, Kinder besonders. Hunde begleiten ihren Menschen zur Arbeit auf Hof, Schäferei, Jagd, Wald und Post.</p>`;return s}
+ if(ps.length<2)s+=`<div class="row sortr"><b>${LANG==='en'?'Buy a pet:':'Haustier kaufen:'}</b>${Object.keys(PETS).map(k=>`<button class="btn light mini" data-pet="${ai},${k}"${S.pets&&S.pts<petPrice(k)?' disabled':''}>${PETS[k].n} · ${petPrice(k)}</button>`).join('')}</div><p class="lt">Haustiere machen alle im Haushalt zufriedener, Kinder besonders. Hunde begleiten ihren Menschen zur Arbeit auf Hof, Schäferei, Jagd, Wald und Post.</p>`;return s}
 const petsHtml=petRows;
 // Bewegung draußen: folgen dem Besitzer (Hund zur Arbeit) oder streunen ums Haus
 const PA=new Map();let PAT=0;
@@ -126,13 +128,3 @@ function petsRoom(c,R,u,b,t,add){const want=RV==='oben'?1:0;for(const x of petsO
 // Weg von Ziel zu Ziel: 45 % der Zeit laufen, sonst stehen und grasen. Liefert [x, y, Blickrichtung, läuft]
 function wanderPos(seed,t,x0,x1,y0,y1){const T=7,o=hsh(seed,1)*T,i=Math.floor((t+o)/T),f=((t+o)/T)-i;const pt=k=>[x0+hsh(seed,k*3+2)*(x1-x0),y0+hsh(seed+5,k*3+1)*(y1-y0)];const a=pt(i),b=pt(i+1);
  let x,y,mv=false;if(f<.45){const e=f/.45,s=e*e*(3-2*e);x=a[0]+(b[0]-a[0])*s;y=a[1]+(b[1]-a[1])*s;mv=true}else{x=b[0];y=b[1]}const sx=(b[0]-a[0])-(b[1]-a[1]);return[x,y,sx>=0?1:-1,mv]}
-const animAsleep=()=>{const h=gNow()%24;return h<5.5||h>=21.5};
-
-// ---------- Zeichnen in der Dorfansicht: Hochsitze, Mietpferde, Haustiere, Vorschauen ----------
-function plusObs(ob,t,L,n,vis){petsUpd(t);fenceObs(ob,vis);
- for(const b of S.b){const cart=rentCart(b);if(cart&&vis(cart.x,cart.y,30)){const c=W2(cart.x+.4,cart.y+.3);ob.push([cart.x+cart.y,()=>horse(ctx,c[0],c[1],1,0,'#8a5a36',true)])}
-}
- for(const x of S.pets||[]){const s=PA.get(x.id);if(!s||s.in||!vis(s.x,s.y,20))continue;const c=W2(s.x,s.y);ob.push([s.x+s.y-1,()=>x.t==='hund'?drawDog(ctx,c[0],c[1],s.f,s.mv,t,x.col):drawCat(ctx,c[0],c[1],s.f,s.mv,t,x.col)])}
- if(mode==='yard'&&YPL&&YPL.t&&YPL.at){const[x,y]=YPL.at,c=W2(x+.5,y+.5);ob.push([x+y,()=>{ctx.save();ctx.globalAlpha=.55+.25*Math.sin(t*4);drawYard(ctx,YPL.t,c[0],c[1],t,0,null);ctx.restore()}])}
- if(mode==='hsitz'&&HSP){const b=byId(HSP.b);if(b){ob.push([-1e9,()=>{for(let y=b.y-9;y<b.y+11;y++)for(let x=b.x-9;x<b.x+11;x++){if(!inMap(x,y)||hsOK(b,x,y))continue;const s=W2(x,y);ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(s[0]+HW*MIRV,s[1]+HH);ctx.lineTo(s[0],s[1]+2*HH);ctx.lineTo(s[0]-HW*MIRV,s[1]+HH);ctx.closePath();ctx.fillStyle='rgba(120,220,120,.35)';ctx.fill()}}]);
-  if(HSP.at){const[x,y]=HSP.at,c=W2(x+.5,y+.5);ob.push([x+y,()=>{ctx.save();ctx.globalAlpha=.6+.25*Math.sin(t*4);drawHochsitz(ctx,c[0],c[1],t);ctx.restore()}])}}}}

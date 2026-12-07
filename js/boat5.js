@@ -1,3 +1,8 @@
+$('mC').addEventListener('click',e=>{const x=e.target.closest('[data-chr]');if(x){CHR=+x.dataset.chr;vilModal();return}if(e.target.closest('#mC [data-vren]')&&!window.VISIT)vnRename()});
+
+// ===================== Besorgungen: Bäcker, Krämer, Apotheke, Post, Räucherei =====================
+// Pro Haushalt geht einer, verteilt über den Tag. Höchstens drei Kunden gleichzeitig im Laden, zwei, drei warten sonst vor der Tür.
+// Nur sichtbar: Einnahmen und Laune ändern sich dadurch nicht.
 const ERRS=[['baecker','b'],['kraemer','k'],['apotheke','m'],['post','p'],['raeucherei','f']];
 let ERP={k:''};
 function errPlan(day){const k=day+':'+S.p.length+':'+S.b.length+':'+netVer;if(ERP.k===k)return ERP;const dow=day%7,sat=dow===5,sun=dow===6,map=new Map();
@@ -66,7 +71,7 @@ let WXG=null;
  toast(`${harshKind(g)}! Alle gehen ins Haus. Arbeit im Freien läuft langsamer.`)}catch(e){}},2500)}
 
 // Kindergruppen: Familien ohne Bedarf treten von selbst aus
-{const o=daily;daily=function(...a){const r=o.apply(this,a);try{kgPrune()}catch(e){}return r}}
+{const o=daily;daily=function(...a){const r=o.apply(this,a);try{kgPrune()}catch(e){}try{careSync()}catch(e){console.error(e)}return r}}
 
 // Bestehende Freizeitgebäude: vier Wochen Schonfrist, um Personal zu finden
 function staffMig(){if(!S||S.stfV)return;S.stfV=1;const W=curW();for(const b of S.b)if(DB(b).staff&&built(b))b.sg=W+4}
@@ -136,13 +141,3 @@ function wandPos(w,g){const inn=byId(w.inn);if(!inn||!inn.ent||g<w.a0||g>=w.d1)r
  const win=w.m?[[9,16.5]]:[[9.5,12],[14,17]];for(let k=0;k<win.length;k++){const[a,b]=win[k];if(h<a||h>=b)continue;if(hsh(w.id*3+k,day)<.15)return null;const p=wandDayPath(w,inn,day,k);if(!p)return null;const L=pathLen(p),tw=Math.min((b-a)*.3,L/1.6/3+.15),f=h<a+tw?(h-a)/tw:h>=b-tw?1-(h-(b-tw))/tw:1;
   if(f>=1){const j=hsh(w.id,day*5+Math.floor(h*2));const e=p[p.length-1];return{pos:[e[0]+(j-.5)*.5,e[1]+(hsh(day,w.id)-.5)*.5],mv:0,stand:1}}return{pos:alongPath(p,f),mv:1}}
  return null}
-// Gastboot am Anleger, solange der Gast da ist (beim Steg sichtbar, beim Flusshafen im Gästeschuppen)
-function wandObs(ob,t,vis){const g=gNow();for(const w of S.wand||[]){const r=wandPos(w,g);
-  if(w.via==='steg'&&g>=w.arr-.7&&g<w.dep+.7&&(!r||!r.boat)){const st=byId(w.dock);if(st){const bp=berthPos(st,guestBerthK(st));if(!vis||vis(bp[0],bp[1],60)){const c=W2(...bp);ob.push([bp[0]+bp[1],()=>drawRentBoat(ctx,c[0],c[1],t,w.id,0)])}}}
-  if(!r)continue;const[x,y]=r.pos;if(vis&&!vis(x,y,40))continue;const c=W2(x,y),P=w.p;P.wtxt=w.m?`${P.first} ${P.sur} · ${tr('Kaufmann aus')} ${w.from}`:`${P.first} ${P.sur} · ${tr('auf Wanderschaft, aus')} ${w.from}`;
-  if(r.boat){ob.push([x+y,()=>w.via==='hafen'?drawRiverBoat(ctx,c[0],c[1],t,w.id,1):drawRentBoat(ctx,c[0],c[1],t,w.id,1)]);continue}
-  ob.push([x+y-1,()=>{if(w.m&&r.stand){pf(ctx,[[c[0]+8,c[1]-2],[c[0]+20,c[1]+4],[c[0]+14,c[1]+7],[c[0]+2,c[1]+1]],'#a8784e');ctx.fillStyle='#e8c25a';ctx.fillRect(c[0]+7,c[1]-4,4,3);ctx.fillStyle='#c4442e';ctx.fillRect(c[0]+12,c[1]-2,4,3)}
-   person(ctx,P,c[0],c[1],1,r.stand?'chat':null,t,!!r.mv,w.id,true);if(!w.m)ln(ctx,[c[0]-6,c[1]-20],[c[0]-8,c[1]+1],'#7a4b2e',LW*1.3);else{ctx.fillStyle='#8a6440';ctx.fillRect(c[0]-9,c[1]-19,5,8)}const s=w2s(c[0],c[1]);PHIT.push({p:P,x:s[0],y:s[1]})}])}
- // Gästeanleger am Steg markieren
- for(const st of stegsAll()){const bp=berthPos(st,guestBerthK(st)),n=stegN(),q=[bp[0]-n[0]*.35,bp[1]-n[1]*.35];if(vis&&!vis(q[0],q[1],60))continue;const c=W2(...q);ob.push([q[0]+q[1]+.1,()=>{ln(ctx,c,[c[0],c[1]-20],OUT,LW*2.2);ln(ctx,c,[c[0],c[1]-20],'#8a5236',LW);pf(ctx,[[c[0],c[1]-20],[c[0]+9,c[1]-17],[c[0],c[1]-14]],'#2f6f8f')}])}}
-{const o=plusObs;plusObs=function(ob,t,L,n,vis){o(ob,t,L,n,vis);try{wandObs(ob,t,vis)}catch(e){}}}

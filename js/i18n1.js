@@ -18,7 +18,7 @@ Es gab keine dringenden Anliegen.|There were no urgent matters.
 Zeit bis zur nächsten Sitzung.|Time until the next meeting.
 Vorschlag:|Proposal:
 Meilensteine und Gemeinderat:|Milestones and council:
-Unter Leute → Gemeinde stehen die Meilensteine mit ein paar Punkten Belohnung. Einmal im Monat tagt der Gemeinderat (erster Mittwoch, 19:45 Uhr, im Gasthaus oder beim Bürgermeister) und schlägt jedes Mal ein Projekt vor. Wer es bis zur nächsten Sitzung umsetzt, bekommt Punkte und zufriedenere Leute. Am Jahresende erscheint ein Jahresrückblick.|Under People → Council you find the milestones, each with a few points as a reward. Once a month the council meets (first Wednesday, 7:45 pm, at the inn or at the mayor's home) and may propose a project; carry it out before the next meeting for points and happier people. At the end of the year a year in review appears.
+Unter Leute → Gemeinde stehen die Meilensteine mit ein paar Punkten Belohnung. Einmal im Monat tagt der Gemeinderat (erster Mittwoch, 19:45 Uhr, im Gasthaus oder beim Bürgermeister) und schlägt jedes Mal ein Projekt vor. Wer es bis zur nächsten Sitzung umsetzt, bekommt Punkte und zufriedenere Leute. Am Jahresende erscheint ein Jahresrückblick.|Under People → Community you find the milestones, each with a few points as a reward. Once a month the council meets (first Wednesday, 7:45 pm, at the inn or at the mayor's home) and may propose a project; carry it out before the next meeting for points and happier people. At the end of the year a year in review appears.
 Eingesammelt wird in den Betrieben: Tippe auf die Münze über einem Betrieb. Ab 25 Einwohnern gibt es das Kontor. Arbeitet dort ein Buchhalter, sammelt ein Tipp auf die Münze über dem Kontor alle Kassen auf einmal ein.|You collect in the businesses: tap the coin above a business. From 25 inhabitants there is the counting house. With a bookkeeper there, one tap on the coin above it collects all tills at once.
 Nach starkem Schneefall kommen alle auf den Wegen langsamer voran. Wer gerade frei hat und keine Kinder betreuen muss, schaufelt, von der eigenen Haustür aus, bis alle Wege frei sind.|After heavy snowfall everyone moves more slowly on the paths. Anyone who is free and has no children to look after shovels, starting at their own front door, until every path is clear.
 Rat und Kasse|Council and treasury
@@ -32,7 +32,7 @@ Leerstand|Vacancies
 Vorschlag des Gemeinderats:|Proposal of the council:
 Der Gemeinderat dankt: Der Vorschlag ist umgesetzt.|The council thanks you: the proposal has been carried out.
 alle sind etwas zufriedener.|everyone is a little happier.
-Der Jahresrückblick steht unter Leute → Gemeinde.|The year in review is under People → Council.
+Der Jahresrückblick steht unter Leute → Gemeinde.|The year in review is under People → Community.
 Meilensteine|Milestones
 Jahresrückblick|Year in review
 Kontor|Counting house
@@ -45,7 +45,7 @@ pflegt|is nursing
 liegt krank im Bett|is lying sick in bed
 geht ins Bett|is going to bed
 wird ins Bett gebracht|is being put to bed
-stolpert schlaftrunken aufs Klo|stumbles sleepily to the loo
+stolpert schlaftrunken aufs Klo|is stumbling sleepily to the loo
 geht zum Plumpsklo hinterm Haus|is going to the outhouse behind the house
 ist auf dem Abort|is in the privy
 ist auf dem Wasserklosett|is in the water closet
@@ -103,24 +103,24 @@ Johannisnacht: Am Abend brennt auf dem Dorfplatz ein großes Feuer, die Jungen s
 Erntedank: Körbe voller Früchte schmücken die Kirche, nachmittags feiert das Dorf auf dem Platz.|Harvest festival: baskets of fruit decorate the church, and in the afternoon the village celebrates on the square.
 Martinstag: Am Abend ziehen die Kinder mit Laternen durchs Dorf.|St Martin's Day: in the evening the children walk through the village with lanterns.
 Ohne Dorfplatz feiert jede Familie für sich.|Without a village square every family celebrates on its own.
-feiert Geburtstag zusammen mit|celebrates a birthday together with
-wartet aufs Christkind|waits for the Christ Child
-kocht das Weihnachtsessen|cooks the Christmas dinner
-hilft beim Weihnachtsessen|helps with the Christmas dinner
-Bescherung unter dem Weihnachtsbaum|opening presents under the tree
-sitzt beim Festessen|sits at the festive dinner
-spielt mit den Geschenken|plays with the presents
-brät die Weihnachtsgans|roasts the Christmas goose
-deckt den Festtisch|sets the festive table
-isst Gänsebraten|eats roast goose
-feiert Neujahr vor dem Haus|celebrates New Year outside the house
+feiert Geburtstag zusammen mit|is celebrating a birthday together with
+wartet aufs Christkind|is waiting for the Christ Child
+kocht das Weihnachtsessen|is cooking Christmas dinner
+hilft beim Weihnachtsessen|is helping with Christmas dinner
+Bescherung unter dem Weihnachtsbaum|is opening presents under the tree
+sitzt beim Festessen|is sitting at the festive dinner
+spielt mit den Geschenken|is playing with the presents
+brät die Weihnachtsgans|is roasting the Christmas goose
+deckt den Festtisch|is setting the festive table
+isst Gänsebraten|is eating roast goose
+feiert Neujahr vor dem Haus|is celebrating New Year outside the house
 sucht Ostereier im Garten|hunts for Easter eggs in the garden
 schaut bei der Ostereiersuche zu|watches the Easter egg hunt
 tanzt um den Maibaum|dances around the maypole
-feiert am Johannisfeuer|celebrates at the midsummer fire
+feiert am Johannisfeuer|is celebrating at the midsummer fire
 geht mit der Laterne durchs Dorf|walks through the village with a lantern
-feiert Erntedank auf dem Dorfplatz|celebrates the harvest on the village square
-feiert Geburtstag|celebrates a birthday
+feiert Erntedank auf dem Dorfplatz|is celebrating the harvest festival on the village square
+feiert Geburtstag|is celebrating a birthday
 Tage mit den Kindern der Kindergruppe.|days with the children of the child group.
 Tag mit den Kindern der Kindergruppe.|day with the children of the child group.
 Tage laut Betreuungsplan bei den eigenen Kindern (♥ ein Tag davon zählt nicht).|days with their own children per the care plan (♥ one of them doesn't count).
@@ -241,12 +241,12 @@ Rote Felder hängen nicht am Garten und bleiben draußen. Ein Haus hat nur einen
 kauft ein:|shopping:
 wartet vor dem Laden:|waiting outside the shop:
 bringt die Einkäufe nach Hause|carrying the shopping home
-geht mit Freunden spazieren|out for a walk with friends
-spielt bei Freunden|playing at a friend's
+geht mit Freunden spazieren|is out for a walk with friends
+spielt bei Freunden|is playing at a friend's
 feiert bei Freunden|at a party with friends
 feiert beim Dorffest mit|celebrating at the village festival
 wartet auf Einlass:|waiting to get in:
-wartet auf den Gottesdienst|waiting for the church service
+wartet auf den Gottesdienst|is waiting for the church service
 hütet die Herde im Wald|herding the flock in the woods
 bringt die Herde zurück|bringing the flock back
 Anderes Gerät|Another device
@@ -313,7 +313,7 @@ Zufällig|Random
 Eins deiner Dörfer heißt schon so.|One of your villages already has that name.
 Das Dorf heißt jetzt|The village is now called
 Dein Dorf hat einen eigenen Namen bekommen:|Your village now has a name of its own:
-Ändern kannst du ihn unter Leute → Gemeinde.|You can change it under People → Council.
+Ändern kannst du ihn unter Leute → Gemeinde.|You can change it under People → Community.
 Unter jeder Familie steht der Betreuungsplan: Wer bleibt an welchem Tag bei den Kindern, wenn kein Kindergarten, keine Schule und keine Gruppe da ist. Antippen zum Ändern. „!“ heißt: Die Person fehlt an dem Tag bei der Arbeit. Gelb: von dir festgelegt. Grau: Kindergarten, Schule oder Gruppe.|Below each family is its care plan: who stays with the children on which day when there is no kindergarten, school or group. Tap to change. “!” means the person misses work that day. Yellow: set by you. Grey: kindergarten, school or group.
 Sonst passt ein Elternteil auf, das an dem Tag frei hat. Arbeiten alle Erwachsenen im Haus, steht im Betreuungsplan fest, wer zu Hause bleibt. Du kannst das bei jeder Familie unten pro Tag selbst wählen. Wer aufpasst, fehlt bei der Arbeit, der Tag zählt aber als Arbeitstag. Ein Tag pro Woche mit den eigenen Kindern ist geschenkt und zählt nicht. Das gilt nicht für die Kindergruppe, die ist mehr Arbeit. Die Kinder gehen immer vor.|Otherwise a parent who has the day off looks after them. If all adults in the house work, the care plan sets who stays at home. You can choose this yourself for each family below, day by day. Whoever looks after the children misses work, but the day counts as a working day. One day a week with their own children is a gift and does not count. This does not apply to the childcare group, which is more work. The children always come first.
 Wer bleibt am|Who stays with the children on
@@ -454,11 +454,11 @@ Feuer im|Fire in the
 Die Feuerwehr rückt aus.|The fire brigade turns out.
 Die Feuerwehr hat den Brand im|The fire brigade put out the fire in the
 gelöscht, bevor Schaden entstand.|before any damage was done.
-ist bis auf die Mauern ausgebrannt|has burnt down to the walls
+ist bis auf die Mauern ausgebrannt|has been gutted by fire
 ist teilweise ausgebrannt|is partly burnt out
 das Feuer griff auf|the fire spread to
 Die Feuerwehr hat den Schaden begrenzt.|The fire brigade limited the damage.
-Wiederaufbau über das Gebäude.|Rebuild via the building.
+Wiederaufbau über das Gebäude.|Tap the building to rebuild it.
 kommt nach dem Brand bei|is staying after the fire with
 Großfeuer im Dorf|Big fire in the village
 Brand rechtzeitig gelöscht|Fire put out in time
@@ -469,7 +469,7 @@ Treppenhaus|Stairwell
 Bibliothek|Library
 Gästezimmer|Guest room
 Flur|Hallway
-Das Fachwerkhaus hat zwei Wohnungen: unten und oben. Das Stockwerk wechselst du rechts im Bild, ein Zimmer antippen wählt es zum Einrichten aus.|The timber house has two flats: downstairs and upstairs. Switch floors on the right of the picture; tap a room to select it for furnishing.
+Das Fachwerkhaus hat zwei Wohnungen: unten und oben. Das Stockwerk wechselst du rechts im Bild, ein Zimmer antippen wählt es zum Einrichten aus.|The timber-frame house has two flats: downstairs and upstairs. Switch floors on the right of the picture; tap a room to select it for furnishing.
 Erdgeschoss|Ground floor
 Obergeschoss|Upper floor
 2. Wohnung|2nd flat
@@ -762,7 +762,7 @@ Tag und beginnt zu verfallen.|day and starts to decay.
 Nach vier Wochen ohne genug Leute schließt es und beginnt zu verfallen.|After four weeks without enough people it closes and starts to decay.
 auf dem Friedhof|at the cemetery
 an der Rennbahn|at the racetrack
-Das Dorf wächst: Ab jetzt kannst du bauen:|The village is growing: you can now build:
+Das Dorf wächst: Ab jetzt kannst du bauen:|The village is growing. You can now build:
 Neu baubar:|Now buildable:
 Was vier Wochen leer steht, beginnt zu verfallen: Dann kannst du es abreißen oder renovieren.|Whatever stands empty for four weeks starts to decay: then you can tear it down or renovate it.
 verfällt in|decays in
@@ -953,7 +953,7 @@ Arbeitstage verträgt jede und jeder. Dazu kommen bis zu +1 durch ein gutes Lebe
 passende Stücke zu Hause (|matching pieces at home (
 Tage pro Woche|days per week
 Tage pro Woche verträgt|days a week
-bewirtschaftet einen kleinen Hof im verschneiten Wald|run a small farm in the snowy forest
+bewirtschaftet einen kleinen Hof im verschneiten Wald|runs a small farm in the snowy forest
 Familie Brandt|The Brandt family
 Familie|Family
 Leicht|Mildly
@@ -979,4 +979,14 @@ Menü|Menu
 1 echter Tag sind 2 Spielwochen, ein Jahr hat 52 Wochen und vier Jahreszeiten. Kinder werden mit 15 erwachsen, Paare bekommen Kinder, Leute werden krank und alt|1 real day is 2 game weeks, a year has 52 weeks and four seasons. Children grow up at 15, couples have children, people fall ill and grow old
 1 echter Tag sind 2 Spielwochen|1 real day is 2 game weeks
 17:00 Uhr|5 pm
-Ab 50 Einwohnern gibt es einen Gemeinderat|From 50 inhabitants there is a village council`;
+Ab 50 Einwohnern gibt es einen Gemeinderat|From 50 inhabitants there is a village council
+Abberufen|Dismiss
+Abbrechen|Cancel
+Abends kommen Leute vorbei. Jeden Tag können hier Freundschaften entstehen|People drop by in the evening. Friendships can form here every day
+Abends trifft man sich hier. Es entstehen Freundschaften|People meet here in the evening. Friendships form
+Abreißen|Demolish
+Achtung: kein Weg ins Dorf|Warning: no path to the village
+Alle Stellen sind besetzt|All positions are filled
+Alle sind auf dem Platz|Everyone is on the square
+Alles beginnt von vorn: eigene Kasse, eigene Häuser|Everything starts afresh: own treasury, own houses
+Am Kartenrand führt ein Wegweiser zurück|A signpost at the map edge leads back`;

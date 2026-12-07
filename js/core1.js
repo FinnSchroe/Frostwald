@@ -72,11 +72,13 @@ const walkable=i=>ROAD[i]>0||PLZ[i]===1;
 const WET=i=>TT[i]===1||TT[i]===3||TT[i]===4;
 const passable=(x,y)=>{if(!inMap(x,y))return false;const i=ix(x,y);return ELEV[i]===0&&(!TT[i]||BRIDGE[i])&&(!OCC[i]||PLZ[i])&&!yardAt(i)};
 function bTiles(b){const d=DB(b),t=[];for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++)t.push([b.x+i,b.y+j]);for(const e of b.ext||[])t.push(e);return t}
-function occupy(b,on){const d=DB(b);for(const[x,y]of bTiles(b)){if(!inMap(x,y))continue;const k=ix(x,y);OCC[k]=on?b.id:0;PLZ[k]=on&&d.plaza?1:0;if(on){TREE[k]=0;if(ROAD[k]<3&&!d.plaza)ROAD[k]=0}}}
+function occupy(b,on){const d=DB(b);for(const[x,y]of bTiles(b)){if(!inMap(x,y))continue;const k=ix(x,y);OCC[k]=on?b.id:0;PLZ[k]=on&&d.plaza?1:0;if(on){TREE[k]=0;if(d.plaza||ROAD[k]<3)ROAD[k]=0}}}
 function entOf(type,x,y,self,rot){rot=rot||0;const d=DT(type,rot);if(d.kind==='deco')return null;const c=[];
  const ord=n=>{const o=[];const m=Math.floor((n-1)/2);for(let k=0;k<n;k++){const a=m+(k%2?-(k+1)/2:k/2);if(a>=0&&a<n&&!o.includes(a))o.push(a)}for(let a=0;a<n;a++)if(!o.includes(a))o.push(a);return o};
  const G={L:ord(d.w).map(i=>[x+i,y+d.h,'L']),R:ord(d.h).map(j=>[x+d.w,y+j,'R']),T:ord(d.w).map(i=>[x+i,y-1,'B']),K:ord(d.h).map(j=>[x-1,y+j,'B'])},pref=[['L','R','T','K'],['R','L','K','T'],['T','K','L','R'],['K','T','R','L']][rot&3];
  const okT=([a,b])=>{if(!inMap(a,b))return false;const k=ix(a,b);return ELEV[k]===0&&(!TT[k]||BRIDGE[k])&&(!OCC[k]||OCC[k]===self||PLZ[k])&&!yardAt(k)};
+ // Erst nur das Feld direkt vor der gezeichneten Tür, damit der Weg wirklich an der Tür ankommt
+ if(typeof doorU==='function'&&!d.plaza)for(const sd of pref){if(sd!=='L'&&sd!=='R')continue;const u=doorU(type,rot,sd);if(u==null)continue;const r=sd==='L'?[x+Math.max(0,Math.min(d.w-1,Math.floor(d.w/2+u))),y+d.h,'L']:[x+d.w,y+Math.max(0,Math.min(d.h-1,Math.floor(d.h/2+u))),'R'];if(okT(r))return{e:[r[0],r[1]],face:r[2],side:sd}}
  for(const sd of pref){const ok=G[sd].filter(okT);if(ok.length){const r=ok.find(([a,b])=>ROAD[ix(a,b)]>0)||ok[0];return{e:[r[0],r[1]],face:r[2],side:sd}}}return null}
 function forestAt(cx,cy){let n=0;for(let j=-6;j<=6;j++)for(let i=-6;i<=6;i++){const x=Math.floor(cx+i),y=Math.floor(cy+j);if(inMap(x,y)&&Math.hypot(i,j)<=5.5&&(TREE[ix(x,y)]===1||TREE[ix(x,y)]===2))n++}return n}
 function needOK(type,x,y,rot){const d=DT(type,rot||0);if(!d.need)return'';
@@ -148,7 +150,7 @@ const unique=t=>BT[t].kind==='meet'||!!BT[t].one;
 const plazaB=()=>S.b.find(b=>b.type==='dorfplatz'&&built(b));
 const plazaCap=()=>{const b=plazaB();return b?(9+(b.ext||[]).length)*3:0};
 const plazaExtCost=b=>Math.round((12+2*(b.ext||[]).length)*priceI());
-function plazaCanAdd(b,x,y){if(!inMap(x,y))return false;const k=ix(x,y);if(OCC[k]||TREE[k]||TT[k]||ELEV[k]||ROAD[k]>=3)return false;return NB.some(([a,c])=>inMap(x+a,y+c)&&OCC[ix(x+a,y+c)]===b.id)}
+function plazaCanAdd(b,x,y){if(!inMap(x,y))return false;const k=ix(x,y);if(OCC[k]||TREE[k]||TT[k]||ELEV[k])return false;return NB.some(([a,c])=>inMap(x+a,y+c)&&OCC[ix(x+a,y+c)]===b.id)}
 
 // Leute
 function usedNames(){return new Set(S.p.map(p=>p.first))}
@@ -158,7 +160,3 @@ function mkP(o){const sex=o.sex||(rnd()<.5?'m':'f'),kid=!!o.kid,used=usedNames()
  const age=o.age!=null?o.age:kid?2+(rnd()*11|0):19+(rnd()*40|0);delete o.age;
  const P0=Object.assign({id:S.nid++,first:pick(pool.length?pool:(sex==='m'?M_NAMES:F_NAMES)),sur:'Neu',sex,kid,born:curW()-age*52-(rnd()*51|0),fam:0,home:null,job:null,wd:[1,1,1,0,0,0,0],sat:72,
   style:pick(STYK),social:rnd()<.5?'Familie':'Freunde',fav:pick(WORKS),edu:null,train:null,sick:null,partner:null,friends:[],native:false,tal:mkTal(),sk:{holz:0,lauf:0,eis:0,sang:0,reit:0},spend:Math.round((.1+rnd()*.15)*100)/100,wins:0,look:{c:pick(COATS),h:pick(HATS),r:pick(HAIR),hs:rnd()*3|0}},o,{sex,kid});if(!P0.clans)P0.clans=[P0.fam];return P0}
-function freeSur(){const u=new Set(S.p.map(p=>p.sur));const f=SURN.filter(s=>!u.has(s));return pick(f.length?f:SURN)}
-function family(h,size){const sur=freeSur(),fam=S.nid++,a=mkP({sur,fam,home:h.id});if(rnd()<.25)a.edu=pick(QUALS);S.p.push(a);const out=[a];
- if(size>=2){const b=mkP({sur,fam,home:h.id,sex:a.sex==='m'?'f':'m',age:clamp(ageOf(a)+(rnd()*10-5|0),19,60)});a.partner=b.id;b.partner=a.id;S.p.push(b);out.push(b)}
- for(let k=2;k<size;k++){const c=mkP({sur,fam,home:h.id,kid:true});S.p.push(c);out.push(c)}return out}

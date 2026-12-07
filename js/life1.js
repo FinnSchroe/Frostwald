@@ -26,7 +26,7 @@ function family3(h,i,o){o=o||{};const sur=o.sur||freeSur(),fam=S.nid++,out=[],r=
  if(!out.some(p=>!p.kid&&ageOf(p)>=18)){const e=out[0];e.kid=false;e.born=curW()-30*52}ensureBeds();return out}
 // Neue Familie mit kleinen Kindern: Hinweis auf Kindergruppen
 function kidNote(f){const ks=f.filter(p=>p.kid&&ageFr(p)<10);if(!ks.length)return;const op=(S.kgroups||[]).filter(g=>g.fams.length<3).length;
- news(`Familie ${f[0].sur} hat ${ks.length===1?'ein kleines Kind':'kleine Kinder'} (${ks.map(k=>k.first).join(', ')}). ${op?`In ${op===1?'einer Kindergruppe ist':op+' Kindergruppen sind'} noch Platz.`:'Eine Kindergruppe hilft beim Aufpassen.'} (Leute → Kinder)`)}
+ news(LANG==='en'?`The ${f[0].sur} family has ${ks.length===1?'a small child':'small children'} (${ks.map(k=>k.first).join(', ')}). ${op?`${op===1?'One childcare group still has':op+' childcare groups still have'} room.`:'A childcare group helps with looking after them.'} (People → Children)`:`Familie ${f[0].sur} hat ${ks.length===1?'ein kleines Kind':'kleine Kinder'} (${ks.map(k=>k.first).join(', ')}). ${op?`In ${op===1?'einer Kindergruppe ist':op+' Kindergruppen sind'} noch Platz.`:'Eine Kindergruppe hilft beim Aufpassen.'} (Leute → Kinder)`)}
 
 // Zuzug: Fremde kommen nur auf Auftrag (Single oder Familie suchen). Von selbst ziehen nur Leute von der Warteliste um.
 function zuzug(avg){for(const h of S.b){if(DB(h).kind!=='house'||!built(h)||!h.moved||h.dec)continue;const cs=aptCaps(h);
@@ -39,12 +39,12 @@ const singleOK=(h,i)=>h.type==='kate'||i>0&&(h.want||[])[i]==='single'||!!(h.ord
 function wlMove(h,i){if(!S.wl||!S.wl.length)return false;const cap=aptCaps(h)[i];
  for(const e of[...S.wl].filter(e=>e.pid).sort((a,b)=>wlScore(b)-wlScore(a))){const p=S.p.find(q=>q.id===e.pid);if(!p||p.kid){S.wl=S.wl.filter(x=>x!==e);continue}if(!singleOK(h,i))break;
   const pt=p.partner&&S.p.find(q=>q.id===p.partner&&q.home===p.home&&(q.apt||0)===(p.apt||0)),mv=pt?[p,pt]:[p];if(mv.length>cap)continue;for(const q of mv){q.home=h.id;q.apt=i;q.wantOwn=0}S.wl=S.wl.filter(x=>x!==e);ensureBeds();
-  news(`${mv.map(q=>q.first).join(' und ')} ${mv.length>1?'ziehen':'zieht'} in ${h.type==='kate'?'eine eigene Kate':'die freie Wohnung im '+DB(h).n}.`);return true}
+  news(LANG==='en'?`${mv.map(q=>q.first).join(' and ')} ${mv.length>1?'move':'moves'} into ${h.type==='kate'?'a cottage of '+(mv.length>1?'their':mv[0].sex==='f'?'her':'his')+' own':'the free flat in the '+tr(DB(h).n)}.`:`${mv.map(q=>q.first).join(' und ')} ${mv.length>1?'ziehen':'zieht'} in ${h.type==='kate'?'eine eigene Kate':'die freie Wohnung im '+DB(h).n}.`);return true}
  for(const e of[...S.wl].filter(e=>!e.pid).sort((a,b)=>wlScore(b)-wlScore(a))){if(i>0&&(h.want||[])[i]==='single')break;const m0=S.p.find(p=>p.fam===e.fam&&!p.kid);if(!m0){S.wl=S.wl.filter(x=>x!==e);continue}
   const oh=byId(m0.home),oi=m0.apt||0;if(!oh||oh===h&&oi===i)continue;const oc=aptCaps(oh)[oi]||0,mv=hhOf(m0);
   if(mv.length+mv.filter(q=>q.preg).length>cap||e.dir==='up'&&cap<=oc||e.dir==='down'&&cap>=oc)continue;
   for(const p of mv){p.home=h.id;p.apt=i}S.wl=S.wl.filter(x=>x!==e);ensureBeds();
-  news(`Familie ${m0.sur} zieht in ${e.dir==='up'?'ein größeres':'ein kleineres'} Zuhause (${DB(h).n}).`);press(`Umzug: Familie ${m0.sur}`,`Familie ${m0.sur} hat ${e.dir==='up'?'endlich mehr Platz':'sich verkleinert'}. Die alte Wohnung wird frei.`);return true}
+  news(LANG==='en'?`The ${m0.sur} family moves into a ${e.dir==='up'?'bigger':'smaller'} home (${tr(DB(h).n)}).`:`Familie ${m0.sur} zieht in ${e.dir==='up'?'ein größeres':'ein kleineres'} Zuhause (${DB(h).n}).`);press(LANG==='en'?`Moving house: the ${m0.sur} family`:`Umzug: Familie ${m0.sur}`,LANG==='en'?`The ${m0.sur} family ${e.dir==='up'?'finally has more room':'has moved somewhere smaller'}. Their old home is now free.`:`Familie ${m0.sur} hat ${e.dir==='up'?'endlich mehr Platz':'sich verkleinert'}. Die alte Wohnung wird frei.`);return true}
  return false}
 function wlAuto(){S.wl=S.wl||[];const W=curW();
  for(const p of S.p){if(p.kid||isTeen(p)||p.partner||ageOf(p)<19||ageOf(p)>50||S.wl.some(e=>e.pid===p.id))continue;const hh=hhOf(p),cpl=hh.some(q=>q!==p&&q.partner&&hh.some(r=>r.id===q.partner));if(!cpl)continue;
@@ -64,15 +64,15 @@ function orderStart(h,i,k){h.ord=h.ord||{};const q=S.quick||0;if(q<QUICKN&&pop()
   const g=gNow(),d=QUICKD[q]*24*(.3+.7*rnd())*Math.min(1,ordMul());h.ord[i]={k,at:g+d,until:Math.floor((g+d)/168),q:1};news(`Für ${DB(h).n} wird ${k==='single'?'eine alleinstehende Person':'eine Familie'} gesucht. Die Anzeige hängt im Kreisblatt.`);return}
  const g=gNow(),d=(i>0?(14+rnd()*42):(1+rnd()*13))*24*ordMul();h.ord[i]={k,at:g+d,until:Math.floor((g+d)/168)};news(`Für ${DB(h).n}${aptCaps(h).length>1?(i?' (oben)':' (unten)'):''} wird ${k==='single'?'eine alleinstehende Person':'eine Familie'} gesucht. Die Anzeige hängt im Kreisblatt.`)}
 function orderTick(W){const GG=S.simGh!=null?S.simGh:gNow();for(const h of S.b){if(!h.ord)continue;for(const k of Object.keys(h.ord)){const i=+k,o=h.ord[k];if(aptMem(h,i).length||!built(h)||h.dec){delete h.ord[k];continue}
-  if(o.offer){if(W>=o.offer.until){delete h.ord[k];news(`Das Umzugsangebot für ${DB(h).n} ist verfallen.`)}continue}
+  if(o.offer){if(W>=o.offer.until){delete h.ord[k];news(LANG==='en'?`The moving offer for the ${tr(DB(h).n)} has expired.`:`Das Umzugsangebot für ${DB(h).n} ist verfallen.`)}continue}
   if(o.at!=null?GG<o.at:W<o.until)continue;if(pop()+pregCount()+ordSize(h,i,o.k)>vMax()){o.at=GG+7*24;o.until=W+1;continue}const r=o.q?0:rnd();
   if(r<.6){delete h.ord[k];orderArrive(h,i,o.k)}
-  else if(r<.9){o.offer={price:Math.round((o.k==='single'?25+rnd()*35:50+rnd()*90)*priceI()),until:W+4};news(`${o.k==='single'?'Jemand':'Eine Familie'} würde in ${DB(h).n} ziehen, wenn das Dorf beim Umzug hilft (${o.offer.price} Punkte).`);toast('Ein Umzugsangebot wartet (Leute → Gemeinde → Leerstand).')}
+  else if(r<.9){o.offer={price:Math.round((o.k==='single'?25+rnd()*35:50+rnd()*90)*priceI()),until:W+4};news(LANG==='en'?`${o.k==='single'?'Someone':'A family'} would move into the ${tr(DB(h).n)} if the village helps with the move (${o.offer.price} points).`:`${o.k==='single'?'Jemand':'Eine Familie'} würde in ${DB(h).n} ziehen, wenn das Dorf beim Umzug hilft (${o.offer.price} Punkte).`);toast(LANG==='en'?'A moving offer is waiting (People → Community → Vacancies).':'Ein Umzugsangebot wartet (Leute → Gemeinde → Leerstand).')}
   else{o.at=GG+(7+rnd()*14)*24;o.until=Math.floor(o.at/168);news(`Für ${DB(h).n} hat sich noch niemand gemeldet. Die Anzeige läuft weiter.`)}}}}
 function orderArrive(h,i,k){const src=aptCaps(h).length>1?aptMem(h,1-i).filter(p=>!p.kid)[0]:null,sg=k==='single',relv=src&&rnd()<.5;const f=family3(h,i,{clans:relv?src.clans:null,single:sg,famOnly:!sg,cap:aptCaps(h)[i]});
  if(relv){const kk=pick(['cousin','cousin','neffe','onkel']);f.filter(p=>!p.kid)[0].rel={id:src.id,k:kk};news(`${f[0].first} ${f[0].sur} ist mit ${pName(src)} verwandt.`)}
  else if(src){const ad=aptMem(h,1-i).filter(p=>!p.kid);for(const a of f.filter(p=>!p.kid))for(const b of ad)befriend(a,b);news(`${f[0].first} ${f[0].sur} ist mit Familie ${src.sur} befreundet.`)}
- if(sg){news(`${pName(f[0])} zieht ins ${DB(h).n}.`);toast(`Neu im Dorf: ${pName(f[0])}`)}else{news(`Neue Nachbarn: Familie ${f[0].sur} zieht ins ${DB(h).n} (${f.length} Personen).`);toast(`Neue Nachbarn: Familie ${f[0].sur}`);kidNote(f)}}
+ if(sg){news(LANG==='en'?`${pName(f[0])} moves into the ${tr(DB(h).n)}.`:`${pName(f[0])} zieht ins ${DB(h).n}.`);toast(LANG==='en'?`New in the village: ${pName(f[0])}`:`Neu im Dorf: ${pName(f[0])}`)}else{news(LANG==='en'?`New neighbours: the ${f[0].sur} family moves into the ${tr(DB(h).n)} (${f.length} people).`:`Neue Nachbarn: Familie ${f[0].sur} zieht ins ${DB(h).n} (${f.length} Personen).`);toast(LANG==='en'?`New neighbours: the ${f[0].sur} family`:`Neue Nachbarn: Familie ${f[0].sur}`);kidNote(f)}}
 // alte Spielstände: Briefe/Angebote der 2. Wohnung übernehmen
 function ordFix(){if(S.quick==null)S.quick=Math.min(QUICKN,Math.max(0,S.b.filter(b=>DB(b).kind==='house'&&dwellers(b).length).length-1));for(const h of S.b){if(h.rec){h.ord=h.ord||{};h.ord[h.rec.i]={k:(h.want||[])[h.rec.i]==='single'?'single':'fam',until:h.rec.until};h.rec=null}
  if(h.offer){h.ord=h.ord||{};h.ord[h.offer.i]={k:(h.want||[])[h.offer.i]==='single'?'single':'fam',until:0,offer:{price:h.offer.price,until:h.offer.until}};h.offer=null}}}
@@ -81,7 +81,7 @@ function ordFix(){if(S.quick==null)S.quick=Math.min(QUICKN,Math.max(0,S.b.filter
 function wgWeek(){const W=curW();
  for(const p of S.p){if(!p.wg)continue;const m=S.p.find(q=>q.id===p.wg);if(!m||m.home!==p.home||(m.apt||0)!==(p.apt||0)){p.wg=null;continue}
   if(p.partner===m.id){p.wg=null;m.wg=null;news(`Aus der WG ist mehr geworden: ${p.first} und ${m.first} sind jetzt ein Paar.`);continue}
-  const pt=p.partner&&S.p.find(q=>q.id===p.partner);if(pt&&pt.home===p.home&&(pt.apt||0)===(p.apt||0)&&!m.partner){m.wg=null;p.wg=null;m.wantOwn=1;S.wl=S.wl||[];if(!S.wl.some(e=>e.pid===m.id))S.wl.push({pid:m.id,fam:m.fam,dir:'own',since:W});news(`Die WG löst sich auf: ${p.first} lebt jetzt mit ${pt.first} zusammen, ${m.first} sucht ein eigenes Zuhause.`)}}
+  const pt=p.partner&&S.p.find(q=>q.id===p.partner);if(pt&&pt.home===p.home&&(pt.apt||0)===(p.apt||0)&&!m.partner){m.wg=null;p.wg=null;m.wantOwn=1;S.wl=S.wl||[];if(!S.wl.some(e=>e.pid===m.id))S.wl.push({pid:m.id,fam:m.fam,dir:'own',since:W});news(LANG==='en'?`The flatshare breaks up: ${p.first} now lives with ${pt.first}, ${m.first} is looking for a home of their own.`:`Die WG löst sich auf: ${p.first} lebt jetzt mit ${pt.first} zusammen, ${m.first} sucht ein eigenes Zuhause.`)}}
  const free=q=>q&&!q.kid&&!isTeen(q)&&!q.partner&&!q.wg&&ageOf(q)>=19&&ageOf(q)<=45&&!S.p.some(r=>r.kid&&r.home===q.home&&(r.apt||0)===(q.apt||0)&&hhOf(q).filter(x=>!x.kid).length===1);
  for(const a of S.p){if(!free(a)||rnd()>.012)continue;const ha=byId(a.home);if(!ha||hhOf(a).length!==1||(aptCaps(ha)[a.apt||0]||0)<2||ha.ord&&ha.ord[a.apt||0])continue;
   if(rnd()<.3&&pop()+pregCount()+1<=vMax()){const f=family3(ha,a.apt||0,{single:true}),b=f[0];b.friends.push(a.id);a.friends.push(b.id);a.wg=b.id;b.wg=a.id;news(`${b.first} ${b.sur}, ${b.sex==='f'?'eine alte Freundin':'ein alter Freund'} von ${a.first} aus einem anderen Dorf, zieht als WG mit ins ${DB(ha).n}.`);return}
@@ -121,20 +121,3 @@ const FIGHT={kollegen:{h:'Streit in der Werkstatt',w:['wer die schwere Arbeit ma
  nachbarn:{h:'Nachbarschaftsstreit',w:['Hühner im Gemüsebeet','Schnee, der vor die falsche Tür geschaufelt wurde','einen Zaun, der angeblich zu weit steht','Lärm bis spät in die Nacht','einen Hund, der jede Nacht bellt','Rauch aus dem Ofenrohr','eine nie zurückgegebene Leiter','Äpfel vom Baum des anderen','Wäsche, die im Weg hing','den gemeinsamen Brunnen']},
  familie:{h:'Familienkrach',w:['das Erbe der Großeltern','die Erziehung der Kinder','den Abwasch','eine vergessene Geburtstagsfeier','die Ersparnisse','den Platz am Ofen','den Sonntagsbraten','alte Geschichten, die wieder aufgewärmt wurden','die Verwandtschaft','einen verlegten Familienring']},
  freunde:{h:'Zoff unter Freunden',w:['Spielschulden beim Kartenspiel','Gerede hinter dem Rücken','ein geplatztes Versprechen','verliehenes Geld','einen Wettkampf, bei dem geschummelt worden sein soll','einen Tanz beim Tanzabend','ein verpatztes Ständchen','eine Wette um ein Fass Bier','Ansichten, die im Gasthaus aufeinanderprallten','einen nicht erwiderten Gruß']}};
-const fighting=p=>(S.fights||[]).some(f=>f.a===p.id||f.b===p.id);
-function fights(){S.fights=S.fights||[];const W=curW();
- for(const f of[...S.fights]){const a=S.p.find(p=>p.id===f.a),b=S.p.find(p=>p.id===f.b);if(!a||!b||W>=f.until){S.fights=S.fights.filter(x=>x!==f);if(a&&b){a.sat=clamp(a.sat+3,0,100);b.sat=clamp(b.sat+3,0,100);news(`${a.first} und ${b.first} haben sich wieder vertragen.`)}continue}
-  a.sat=clamp(a.sat-.3*f.str,0,100);b.sat=clamp(b.sat-.3*f.str,0,100)}
- if(rnd()>pop()*.00045)return;const ad=S.p.filter(p=>!p.kid&&ageOf(p)>=16&&!fighting(p));if(ad.length<2)return;
- const r=rnd();let ctx,a,b,job=null;
- if(r<.35){const bs=S.b.filter(x=>workers(x).filter(p=>!fighting(p)).length>=2);if(bs.length){const x=pick(bs),ws=workers(x).filter(p=>!fighting(p));a=pick(ws);b=pick(ws.filter(p=>p!==a));ctx='kollegen';job=x.id}}
- else if(r<.6){a=pick(ad);const ha=byId(a.home);if(ha){const nb=ad.filter(q=>q!==a&&!(q.home===a.home&&(q.apt||0)===(a.apt||0))&&byId(q.home)&&Math.abs(byId(q.home).x-ha.x)+Math.abs(byId(q.home).y-ha.y)<=6);if(nb.length){b=pick(nb);ctx='nachbarn'}}}
- else if(r<.8){a=pick(ad);const fm=hhOf(a).filter(q=>q!==a&&!q.kid&&!fighting(q));if(fm.length){b=pick(fm);ctx='familie'}}
- else{a=pick(ad);const fr=a.friends.map(id=>S.p.find(q=>q.id===id)).filter(q=>q&&!fighting(q));if(fr.length){b=pick(fr);ctx='freunde'}}
- if(!ctx||!a||!b)return;const r2=rnd(),str=r2<.7?1:r2<.95?2:3,why=pick(FIGHT[ctx].w);
- S.fights.push({a:a.id,b:b.id,str,ctx,why,job,until:W+[0,1+(rnd()*2|0),2+(rnd()*3|0),4+(rnd()*3|0)][str]});
- const hit=[0,5,10,18][str];a.sat=clamp(a.sat-hit,0,100);b.sat=clamp(b.sat-hit,0,100);let net='';
- if(str===3){const side=p=>[...hhOf(p),...p.friends.map(id=>S.p.find(q=>q.id===id))].filter(q=>q&&q!==a&&q!==b);const inv=[...new Set([...side(a),...side(b)])];for(const q of inv)q.sat=clamp(q.sat-4,0,100);
-  if(a.friends.includes(b.id)){a.friends=a.friends.filter(id=>id!==b.id);b.friends=b.friends.filter(id=>id!==a.id)}net=` Familie und Freunde haben Partei ergriffen, das halbe Dorf redet mit.`}
- const lvl=['','Kleiner Streit','Heftiger Streit','Großer Krach'][str];news(`${lvl}: ${a.first} und ${b.first} streiten über ${why}.${net}`);
- press(`${FIGHT[ctx].h}${str===3?' erschüttert das Dorf':''}`,`${pName(a)} und ${pName(b)} liegen sich in den Haaren. Der Grund: ${why}.${net} Man hofft auf baldige Versöhnung.`)}

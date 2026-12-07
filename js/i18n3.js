@@ -1,23 +1,4 @@
-const I18N_C=`Briefe sind unterwegs.|Letters are on their way.
-Antwort in etwa|Reply in about
-Dafür muss unten erst jemand wohnen.|Someone has to live downstairs first.
-Das Dorf ist voll.|The village is full.
-Verwandte und Freunde anschreiben|Write to relatives and friends
-Dauert ein paar Wochen. Oft wollen die Leute Hilfe beim Umzug, das kostet dann Punkte.|Takes a few weeks. People often want help with the move, which costs points.
-Aufteilung|Layout
-Das Gutshaus ist in zwei Wohnungen geteilt (5 und 4 Plätze).|The manor is split into two flats (5 and 4 places).
-Das Gutshaus ist eine große Wohnung für 9 Leute. Geteilt passen zwei Familien hinein (5 und 4 Plätze).|The manor is one large home for 9 people. Split, it fits two families (5 and 4 places).
-Wieder zusammenlegen|Merge again
-Geht erst, wenn oben niemand mehr wohnt.|Only possible when nobody lives upstairs.
-In zwei Wohnungen teilen|Split into two flats
-Dafür wohnen gerade zu viele Leute hier.|Too many people live here right now.
-Das Gutshaus hat jetzt zwei Wohnungen.|The manor now has two flats.
-Ansehen|Standing
-im Dorf: aus Freundschaften, Können, Wettkampfsiegen, Beruf, Gemeinderat, eigenem Betrieb der Familie und dem Zuhause.|in the village: from friendships, skills, contest wins, job, council, the family's own business and their home.
-Die Familie führt:|The family runs:
-Erwartet ein Kind, in etwa|Expecting a baby in about
-Ab 6 Wochen vor der Geburt bis 8 Wochen danach ist Mutterschutz.|Maternity leave runs from 6 weeks before to 8 weeks after the birth.
-Im Mutterschutz, noch etwa|On maternity leave, about
+const I18N_C=`Im Mutterschutz, noch etwa|On maternity leave, about
 Legt sich in etwa|Should blow over in about
 Familie sucht ein größeres Zuhause (Warteliste).|Family is looking for a bigger home (waiting list).
 Familie sucht ein kleineres Zuhause (Warteliste).|Family is looking for a smaller home (waiting list).
@@ -683,14 +664,13 @@ Wähle, was dazukommt:|Choose what to add:
 Weiteres:|Also:
 entfernen?|remove?
 Entfernen|Remove
-Ansehen|Preview
 Vorschau|Preview
 Aufstellen|Put up
 Gewählt|Selected
 Wählen|Choose
 Zurück ins Haus|Back into the house
-Aufsichtsprobleme|Supervision problems
-Aufsichtsproblem|Supervision problem
+Aufsichtsprobleme|Care problems
+Aufsichtsproblem|Care problem
 Betreut von:|Looked after by:
 betreut von|looked after by
 Kindergruppe|Childcare group
@@ -834,7 +814,7 @@ Tiere liefern jeden Tag Waren, das Geld kommt abends in die Kasse. Auf der Koppe
 Punkte aus|points from
 im Spiel (Jahr|in the game (year
 1 echter Tag sind 2 Spielwochen, ein Jahr hat 52 Wochen und vier Jahreszeiten. Mit 16 dürfen Jugendliche einen Tag pro Woche arbeiten, mit 18 sind sie volljährig. Paare bekommen Kinder (mit Mutterschutz), Leute werden krank und alt.|1 real day is 2 game weeks; a year has 52 weeks and four seasons. At 16 teenagers may work at weekends, at 18 they are adults. Couples have children (with maternity leave), people fall ill and grow old.
-Ein neues Haus steht erst leer. Im Haus legst du fest, ob ein Single oder eine Familie (3 bis 4 Leute) gesucht wird. In die ersten beiden selbst gebauten Häuser zieht sofort jemand ein, ins dritte und vierte nach wenigen Tagen. Danach dauert es Tage bis Wochen, in einem zufriedenen Dorf kürzer. Freie Plätze in bewohnten Wohnungen bleiben frei. Unter Leute → Gemeinde → Leerstand siehst du alle leeren Wohnungen und Gewerbe mit freien Stellen. Fachwerkhaus und geteiltes Gutshaus haben zwei Wohnungen. Familien können sich auf die Warteliste für ein größeres oder kleineres Zuhause setzen lassen. Tippe oben auf die Punkte für eine Übersicht über Einnahmen und Kosten.|A new house starts empty. In the house you decide whether to look for a single person or a family (3 to 4 people). Someone moves into your first two self-built houses right away, into the third and fourth within a few days. After that it takes days to weeks, less in a contented village. Free places in occupied flats stay free. Under People → Council → Vacancies you see all empty flats and businesses with open jobs. The timber-frame house and the divided manor have two flats. Families can join the waiting list for a bigger or smaller home. Tap the points at the top for an overview of income and costs.
+Ein neues Haus steht erst leer. Im Haus legst du fest, ob ein Single oder eine Familie (3 bis 4 Leute) gesucht wird. In die ersten beiden selbst gebauten Häuser zieht sofort jemand ein, ins dritte und vierte nach wenigen Tagen. Danach dauert es Tage bis Wochen, in einem zufriedenen Dorf kürzer. Freie Plätze in bewohnten Wohnungen bleiben frei. Unter Leute → Gemeinde → Leerstand siehst du alle leeren Wohnungen und Gewerbe mit freien Stellen. Fachwerkhaus und geteiltes Gutshaus haben zwei Wohnungen. Familien können sich auf die Warteliste für ein größeres oder kleineres Zuhause setzen lassen. Tippe oben auf die Punkte für eine Übersicht über Einnahmen und Kosten.|A new house starts empty. In the house you decide whether to look for a single person or a family (3 to 4 people). Someone moves into your first two self-built houses right away, into the third and fourth within a few days. After that it takes days to weeks, less in a contented village. Free places in occupied flats stay free. Under People → Community → Vacancies you see all empty flats and businesses with open jobs. The timber-frame house and the divided manor have two flats. Families can join the waiting list for a bigger or smaller home. Tap the points at the top for an overview of income and costs.
 Falls das Speichern als Datei nicht klappt: Text kopieren und zum Beispiel in einer Notiz oder E-Mail an dich selbst ablegen.|If saving as a file doesn't work: copy the text and keep it, for example in a note or an email to yourself.
 Dein Dorf ist übernommen. Neu sind Jahreszeiten, Betten, Kinder, die erwachsen werden, Geburten, Krankheit und Ärzte, Ausbildung, Koppeln mit Tieren, Ausstattung für Gewerbe, Möbel zum Verschieben, ein größerer Dorfplatz und mehr Land zum Erschließen.|Your village has been carried over. New: seasons, beds, children who grow up, births, illness and doctors, training, pastures with animals, business equipment, movable furniture, a bigger village square and more land to open up.
 . Arbeitstage stellst du jetzt pro Wochentag ein.|. You now set working days per weekday.
@@ -909,7 +889,7 @@ neues Zuhause im|new home in the
 kommt vorübergehend bei|is staying for now with
 unter. Ohne freie Wohnung|. Without a free flat
 ziehen sie|they will move away
-in einer Woche weg (Leute → Gemeinde → Leerstand).|in a week (People → Council → Vacancies).
+in einer Woche weg (Leute → Gemeinde → Leerstand).|in a week (People → Community → Vacancies).
 Abriss: Die Bewohner kommen eine Woche bei anderen unter.|Demolition: the residents stay with others for a week.
 wieder ein eigenes Zuhause:|a home of their own again:
 keine Wohnung gefunden und das Dorf verlassen.|found no flat and left the village.
@@ -926,7 +906,7 @@ Umfasst den Garten bis zwei Felder ums Haus, mit Tor zum Weg. Er weicht Nachbarh
 Abbauen|Take down
 Der Gartenzaun ist abgebaut.|The garden fence has been taken down.
 Der Gartenzaun steht.|The garden fence is up.
-in vier Wochen weg (Leute → Gemeinde → Leerstand).|in four weeks (People → Council → Vacancies).
+in vier Wochen weg (Leute → Gemeinde → Leerstand).|in four weeks (People → Community → Vacancies).
 Abriss: Die Bewohner kommen bis zu vier Wochen bei anderen unter.|Demolition: the residents can stay with others for up to four weeks.
 wird in den Kindergarten gebracht|is being taken to kindergarten
 wird zur Schule gebracht|is being taken to school
@@ -978,12 +958,42 @@ Gründe ein drittes Dorf|Found a third village
 Fünf Jahre im Dorf|Five years in the village
 300 Einwohner|300 inhabitants
 Die Belohnung (|The reward (
-Punkte) liegt unter Leute → Gemeinde → Meilensteine bereit.|points) is waiting under People → Council → Milestones.`;
+Punkte) liegt unter Leute → Gemeinde → Meilensteine bereit.|points) is waiting under People → Community → Milestones.
+Fischt am Fluss oder Weiher. Im Winter hacken die Fischer morgens erst ein Loch ins Eis, über Nacht friert es wieder zu. Muss am Wasser stehen.|Fishes in the river or pond. In winter the fishers first hack a hole in the ice each morning; it freezes over again at night. Must stand by the water.
+Muss nah am Berg stehen.|Must stand close to the mountain.
+Nicht aufs Wasser.|Not on the water.
+Streit unter Kollegen:|Quarrel among colleagues:
+Suche beenden|Stop the search
+Single suchen|Look for a single person
+Familie suchen|Look for a family
+Keine. Alle Wohnungen sind bewohnt.|None. All flats are occupied.
+Gewerbe mit freien Stellen|Businesses with open jobs
+Stellen besetzt|jobs filled
+steht still, braucht mindestens|stands still, needs at least
+Diktat: Der Winter ist kalt.|Dictation: Winter is cold.
+Gründerzeit|Wilhelmine
+Platz frei|place free
+Plätze frei|places free
+Gruppe gründen|Start a group
+Leerstand|Vacancies
+Vom Spiel eingeteilt|Assigned by the game
+Eine alleinstehende Person zieht ein, wenn das Dorf beim Umzug hilft. Das Angebot gilt noch|A single person will move in if the village helps with the move. The offer is valid for
+Eine Familie zieht ein, wenn das Dorf beim Umzug hilft. Das Angebot gilt noch|A family will move in if the village helps with the move. The offer is valid for
+Die Nachbarn fragen Freunde und Verwandte.|The neighbours are asking friends and relatives.
+Leere Wohnungen|Empty flats
+Je länger es leer steht, desto teurer wird es.|The longer it stands empty, the more expensive it gets.
+Abholen|Collect
+Osterbrunnen|Easter fountain
+Blumenkübel|Flower tubs
+Wimpelketten über dem Platz|Bunting over the square
+Bank unter dem Sonnenschirm|Bench under a parasol
+Erntekrone am Mast|Harvest crown on a pole
+Strohballen mit Kürbissen|Straw bales with pumpkins`;
 const I18N_RAW=I18N_A+"\n"+I18N_B+"\n"+I18N_C;
 const I18N={};for(const ln of I18N_RAW.split('\n')){const i=ln.indexOf('|');if(i>0)I18N[ln.slice(0,i)]=ln.slice(i+1)}
 const I18N_RE=(()=>{const ks=Object.keys(I18N).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return new RegExp('(?<![A-Za-zÄÖÜäöüß])('+ks.join('|')+')(?![A-Za-zÄÖÜäöüß])','g')})();
 const DEU={'ä':'ae','ö':'oe','ü':'ue','Ä':'Ae','Ö':'Oe','Ü':'Ue','ß':'ss'};const deU=s=>s.replace(/[äöüÄÖÜß]/g,c=>DEU[c]);
-function tr(s){if(LANG!=='en'||!s)return s;return deU(String(s).replace(I18N_RE,m=>I18N[m]).replace(/(\d),(\d)/g,'$1.$2').replace(/  +/g,' ').replace(/ +([.,!?])/g,'$1'))}
+let NPROT=null;function tr(s){if(LANG!=='en'||!s)return s;if(!NPROT)try{NPROT=new RegExp('((?:Familie|Family|'+M_NAMES.concat(F_NAMES).join('|')+') )Köhler','g')}catch(e){NPROT=/(Familie |Family )Köhler/g};return deU(String(s).replace(NPROT,'$1K\u2060öhler').replace(I18N_RE,m=>I18N[m]).replace(/(\d) (People|Children|Places|Days|Weeks|Points|Horses|Inhabitants|Adults)\b/g,(m,a,b)=>a+' '+b.toLowerCase()).replace(/(^|[^\w])(?:the )?Family ([A-ZÄÖÜ][a-zäöüß\u2060]+)(?=$|\)| [a-z(])/g,(m,a,n)=>a+(a===''||/[.!?:]\s*$/.test(a)?'The ':'the ')+n+' family').replace(/(\d),(\d)/g,'$1.$2').replace(/  +/g,' ').replace(/ +([.,!?])/g,'$1')).replace(/\u2060/g,'')}
 {const P=CanvasRenderingContext2D.prototype,ft=P.fillText,st=P.strokeText,mt=P.measureText,CM=new Map(),cT=t=>{t=String(t);let r=CM.get(t);if(r===undefined){r=/[A-Za-zÄÖÜäöüß]{2}/.test(t)?tr(t):t;if(CM.size>4000)CM.clear();CM.set(t,r)}return r};P.fillText=function(t,...a){return ft.call(this,LANG==='en'?cT(t):t,...a)};P.strokeText=function(t,...a){return st.call(this,LANG==='en'?cT(t):t,...a)};P.measureText=function(t){return mt.call(this,LANG==='en'?cT(t):t)}}
 const TRDONE=new WeakMap();
 function trNode(n){if(n.nodeType===3){if(!n.data.trim()||TRDONE.get(n)===n.data||n.parentElement&&n.parentElement.closest('[data-notr]'))return;const o=tr(n.data);if(o!==n.data)n.data=o;TRDONE.set(n,n.data);return}

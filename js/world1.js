@@ -96,6 +96,13 @@ function millwheel(c,P,a,b,z,r,t){const cpt=P(a,b,z);c.save();c.translate(cpt[0]
  el(c,0,0,2.2,2.2,'#5a3424');c.restore()}
 
 const HV=[['#e8d9b8','#c8b690','#3e6a4a'],['#e9c4b8','#c9a094','#8a3a34'],['#e6d79a','#c6b674','#7a5a2a'],['#c9d6e6','#a6b4c8','#2f4a78'],['#ddd0e6','#b9abc4','#5a4a7a']];
+// Lage der gezeichneten Haustür: Versatz entlang der Vorderseite (Welt-x für Seite L, Welt-y für Seite R) relativ zur Gebäudemitte
+const DOORC=new Map();
+// u: Versatz der Tür entlang der Wand, fr: Abstand der Wand von der Gebäudemitte (das Haus ist oft kleiner als sein Grundstück)
+function doorInfo(type,rot,face){if(face!=='L'&&face!=='R')return null;const k=type+':'+(rot&1)+':'+face;if(DOORC.has(k))return DOORC.get(k);let r=null;
+ try{const fc=rot&1?(face==='R'?'L':'R'):face,s=specOf(typeof ctx!=='undefined'?ctx:null,type,0,fc,0,0,null),d=s&&(fc==='L'?s.dl:s.dr);if(d){const f=s.f||[-.85,-.85,.85,.85];r={u:(d[0]+d[1])/2,fr:fc==='L'?f[3]:f[2]}}}catch(e){}DOORC.set(k,r);return r}
+const doorU=(type,rot,face)=>{const r=doorInfo(type,rot,face);return r?r.u:null};
+function doorPt(b){const d=DT(b.type,b.rot||0),r=doorInfo(b.type,b.rot||0,b.face);if(!r)return null;const cx=b.x+d.w/2,cy=b.y+d.h/2;return b.face==='L'?[cx+r.u,cy+r.fr]:[cx+r.fr,cy+r.u]}
 function specOf(c,type,v,face,t,lit,L){const hv=HV[v%HV.length],dl=face!=='R';const d=BT[type],hw=d.w/2-.15,hd=d.h/2-.15;
  const F=[-hw,-hd,hw,hd];
  switch(type){

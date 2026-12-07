@@ -1,3 +1,18 @@
+$('mC').addEventListener('click',e=>{if(e.target.closest('[data-giftbau]')){$('modal').hidden=true;setTimeout(()=>{bauTab='work';openPanel('bauen')},0)}});
+
+// ---------- Jedes Haus hat von Anfang an einen einfachen Tisch (Bauerntisch, verschiebbar) ----------
+// Steht dort schon etwas, sucht der Tisch eine freie Stelle; der Teppich darf darunter liegen. Wegnehmen bringt kein Geld, er war ja geschenkt.
+const TDEF='tisch_'+STYK[0];
+function tischSpot(b,ik){const P=b[ik==='items2'?'pos2':'pos']||{},I=b[ik]||{},obs=[];
+ for(const k of Object.keys(I)){const bs=k.split('#')[0];if(!FURNR[bs]||bs==='tisch')continue;const p=P[k]||DEFPOS[bs],o=ORG[bs];if(p)obs.push([p[0]+(o?.35:0),p[1]+(o?.3:0),FURNR[bs]])}
+ obs.push([DEFPOS.herd[0]+.35,DEFPOS.herd[1]+.3,FURNR.herd]);
+ const clr=q=>Math.min(...obs.map(([x,y,r])=>Math.hypot(q[0]+.35-x,q[1]+.3-y)-r-FURNR.tisch*.8));
+ if(clr(DEFPOS.tisch)>=0)return null;const mx=b.type==='kate'||b.type==='bauernhaus'||ik==='items2'?4.2:5.2;let best=null,bv=-1e9;
+ for(let x=.6;x<=mx;x+=.25)for(let y=1.2;y<=4.6;y+=.25){if(x<1.5&&y>3.4)continue;const v=Math.min(clr([x,y]),1)-Math.hypot(x-DEFPOS.tisch[0],y-DEFPOS.tisch[1])*.05;if(v>bv){bv=v;best=[Math.round(x*100)/100,Math.round(y*100)/100]}}return best}
+function giveTisch(b){if(!b||DB(b).kind!=='house')return;const n=aptCaps(b).length;for(let ai=0;ai<n;ai++){const ik=ai?'items2':'items',pk=ai?'pos2':'pos';b[ik]=b[ik]||{};if(b[ik].tisch)continue;const p=tischSpot(b,ik);b[ik].tisch=TDEF;if(p){b[pk]=b[pk]||{};b[pk].tisch=p}b.tdef=b.tdef||{};b.tdef[ik]=1}}
+function tischMig(){if(!S||S.tischV)return;S.tischV=1;for(const b of S.b)giveTisch(b)}
+{const o=placeB;placeB=function(){const b=o.apply(this,arguments);try{giveTisch(b)}catch(e){}return b}}
+{const o=restore;restore=function(){const r=o.apply(this,arguments);try{tischMig()}catch(e){}return r}}
 try{tischMig()}catch(e){}
 const tischRefund=(b,ik,k,id,v)=>k==='tisch'&&id===TDEF&&b.tdef&&b.tdef[ik]?0:v;
 
@@ -109,7 +124,7 @@ function msCheck(quiet){if(!S||window.TUT||window.VISIT)return;const sat=m=>{try
  if(!S.msV){S.msV=2;S.ms=MS.filter(sat).map(m=>m.id);return}
  if(S.msV<2){S.msV=2;S.ms=S.ms||[];for(const m of MS)if(MS2.includes(m.id)&&!S.ms.includes(m.id)&&sat(m))S.ms.push(m.id)}
  const d=new Set(S.ms=S.ms||[]);for(const m of MS){if(d.has(m.id))continue;let ok=false;try{ok=m.ok()}catch(e){}if(!ok)continue;const r=msRew(m);S.ms.push(m.id);d.add(m.id);(S.msP=S.msP||{})[m.id]=r;try{ystat().ms=(ystat().ms||0)+1}catch(e){}
-  news(LANG==='en'?`Milestone reached: ${m.en}. The reward (${r} points) is waiting under People → Council → Milestones.`:`Meilenstein erreicht: ${m.de}. Die Belohnung (${r} Punkte) liegt unter Leute → Gemeinde → Meilensteine bereit.`);if(!quiet){const EN=LANG==='en';toast(EN?`Milestone: ${m.en}! Collect ${r} points under People → Council → Milestones.`:`Meilenstein: ${m.de}! Hol dir ${r} Punkte ab unter Leute → Gemeinde → Meilensteine.`)}}}
+  news(LANG==='en'?`Milestone reached: ${m.en}. The reward (${r} points) is waiting under People → Community → Milestones.`:`Meilenstein erreicht: ${m.de}. Die Belohnung (${r} Punkte) liegt unter Leute → Gemeinde → Meilensteine bereit.`);if(!quiet){const EN=LANG==='en';toast(EN?`Milestone: ${m.en}! Collect ${r} points under People → Community → Milestones.`:`Meilenstein: ${m.de}! Hol dir ${r} Punkte ab unter Leute → Gemeinde → Meilensteine.`)}}}
 function msOpen(){return Object.keys(S.msP||{}).length}
 function msClaim(id,sx,sy){const r=(S.msP||{})[id];if(r==null)return;delete S.msP[id];S.pts+=r;const h=$('hPts').getBoundingClientRect();if(sx!=null)for(let i=0;i<6;i++)parts.push({k:1,x:sx+(rnd()-.5)*30,y:sy+(rnd()-.5)*20,tx:h.left+6,ty:h.top+h.height/2,l:-i*.06,ml:.9});toast(LANG==='en'?`+${r} points`:`+${r} Punkte`);updHud();save()}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-msc]');if(!t)return;const r=t.getBoundingClientRect();msClaim(t.dataset.msc,r.left+r.width/2,r.top);rerender()},true);
@@ -131,5 +146,5 @@ const PROPS=[
  {id:'arzt',ok:()=>pop()>=45&&!typeCount('arzt')&&canB('arzt'),b:'arzt',de:()=>'Bei so vielen Leuten braucht das Dorf einen Arzt.',en:()=>'With so many people, the village needs a doctor.',done:()=>hasBuilt('arzt')},
  {id:'feuer',ok:()=>pop()>=30&&!typeCount('feuerwehr')&&canB('feuerwehr'),b:'feuerwehr',de:()=>'Ein Brand wäre gefährlich. Eine Feuerwehr gibt Sicherheit.',en:()=>'A fire would be dangerous. A fire brigade would make everyone safer.',done:()=>hasBuilt('feuerwehr')},
  {id:'arbeit',ok:()=>jobless()>=3,de:()=>`${jobless()} Leute suchen Arbeit. Ein neues Gewerbe würde ihnen helfen.`,en:()=>`${jobless()} people are looking for work. A new business would help them.`,done:()=>jobless()<=1,tab:'work'},
- {id:'klo',ok:()=>!!kloHouse(),h:()=>kloHouse(),de:P=>{const h=byId(P.h);return`Bei Familie ${h?famName((aptMem(h,0)[0]||{}).fam):''} reicht das Plumpsklo nicht mehr. Ein Abort mit Kalkgrube hält gesünder.`},en:P=>{const h=byId(P.h);return`The outhouse at the ${h?famName((aptMem(h,0)[0]||{}).fam):''} family's is no longer enough. A privy with a lime pit keeps people healthier.`},done:P=>{const h=byId(P.h);return!h||(h.klo||0)>=1}},
+ {id:'klo',ok:()=>!!kloHouse(),h:()=>kloHouse(),de:P=>{const h=byId(P.h);return`Bei Familie ${h?famName((aptMem(h,0)[0]||{}).fam):''} reicht das Plumpsklo nicht mehr. Ein Abort mit Kalkgrube hält gesünder.`},en:P=>{const h=byId(P.h);return`The ${h?famName((aptMem(h,0)[0]||{}).fam):''} family's outhouse is no longer enough. A privy with a lime pit keeps people healthier.`},done:P=>{const h=byId(P.h);return!h||(h.klo||0)>=1}},
  {id:'ofen',ok:()=>SEA===0&&!!coldHouse(),h:()=>coldHouse(),de:P=>{const h=byId(P.h);return`Familie ${h?famName((aptMem(h,0)[0]||{}).fam):''} friert. Ein Ofen in der Stube würde helfen.`},en:P=>{const h=byId(P.h);return`The ${h?famName((aptMem(h,0)[0]||{}).fam):''} family is cold. A stove in the living room would help.`},done:P=>{const h=byId(P.h);return!h||!!(h.items&&h.items.ofen)}}];

@@ -96,9 +96,12 @@ function dutyMap(){const v=(S.kgv||0)*1000+(S.kgroups||[]).length;if(DUTY&&v===D
 function dutyOn(p,dow){return dutyMap()[dow].has(p.id)}
 function dutyDays(p){const D=dutyMap();return[0,1,2,3,4,5,6].filter(d=>D[d].has(p.id))}
 const jobDay=(p,dow)=>!!(p.job&&p.wd[dow]&&!p.retired&&!mschutz(p)&&(!isTeen(p)||dow>=5));
+// Wie jobDay, zählt aber Arbeitstage mit, die nur wegen Kinderbetreuung ausfallen (p.wdc, Bitmaske). So bleibt die Betreuungsrechnung stabil.
+const jobDayC=(p,dow)=>!!(p.job&&(p.wd[dow]||((p.wdc||0)>>dow&1))&&!p.retired&&!mschutz(p)&&(!isTeen(p)||dow>=5));
+const wdOff=(p,d)=>{if(p&&p.job&&p.wd[d]){p.wd[d]=0;p.wdc=(p.wdc||0)|(1<<d);return true}return false};
 // Wer passt an diesem Wochentag auf welches Kind auf? Kinder gehen immer vor: notfalls bleibt ein Elternteil per Los zu Hause.
 let ICCH=0;
-function careCalc(dow){careSets(dow);ICCH=0;const st=new Set(),by=new Map(),prob=[],W=curW();
+function careCalc(dow){const jobDay=jobDayC;careSets(dow);ICCH=0;const st=new Set(),by=new Map(),prob=[],auto=[],W=curW();
  for(const id of dutyMap()[dow]){const p=S.p.find(q=>q.id===id);if(p&&!p.sick)st.add(id)}
  // Kranke Kinder bleiben zu Hause, und ein Elternteil bleibt bei ihnen (zuerst wer ohnehin frei hat, sonst wer die Kindergruppe gehabt hätte, sonst per Los)
  const sickH=new Map(),sickP=new Set();
@@ -116,31 +119,33 @@ function careCalc(dow){careSets(dow);ICCH=0;const st=new Set(),by=new Map(),prob
   if(!need.length)continue;
   const home=sickH.get(h.id+':'+ai);if(home){for(const k of need)by.set(k.id,{how:'eltern',p:home});continue}
   let gp=null;for(const k of need){const gr=groupOf(k.fam),gi=gr?(S.kgroups||[]).indexOf(gr):-1,p=gi>=0?gEff.get(gi):null;if(p&&!p.sick){gp=p;break}}
-  if(gp){for(const k of need)by.set(k.id,{how:'gruppe',p:gp});continue}
-  // Fester Betreuungsplan: Ein eingeplanter Tag ersetzt den Arbeitstag (wie bei der Kindergruppe). Von Hand gewählt (m) geht vor, dann der Plan (a),
-  // sonst passt ein freies Elternteil auf. Erst wenn alle arbeiten, legt das Spiel einen Planeintrag fest (gilt als Betreuungsproblem).
-  const pl=icPlan(need[0].fam),use=(p,man)=>{if(jobDay(p,dow)){p.wd[dow]=0;ICCH=1}for(const k of need)by.set(k.id,{how:'plan',p,man});if(!man)prob.push({h,ai,kids:need,p,dow})};
-  const mp=pl.m[dow]&&adOk.find(p=>p.id===pl.m[dow]);if(mp){use(mp,1);continue}
-  let ap=pl.a[dow]&&adOk.find(p=>p.id===pl.a[dow]);if(ap&&adOk.some(p=>p!==ap&&(!p.job||p.retired))){pl.a[dow]=0;ap=null}
-  if(ap){use(ap,0);continue}
+  const stale=()=>{const pl0=icPlan(need[0].fam);if(pl0.a[dow]){pl0.a[dow]=0;ICCH=1}};
+  if(gp){stale();for(const k of need)by.set(k.id,{how:'gruppe',p:gp});continue}
+  // Betreuung der eigenen Kinder. Von Hand eingestellt (pl.m) geht vor. Sonst stellt das Spiel jemanden ein (pl.a, Art in pl.k):
+  // 'f' = ein Elternteil hat an dem Tag frei (voreingestellt, kostet nichts), 'c' = alle arbeiten, das Los schickt jemanden nach Hause.
+  // Der erste solche Plantag pro Woche und Person (♥) kostet keinen Arbeitstag; jeder weitere ist ein Aufsichtsproblem.
+  const pl=icPlan(need[0].fam),mp=pl.m[dow]&&adOk.find(p=>p.id===pl.m[dow]);
+  if(mp){if(wdOff(mp,dow))ICCH=1;if(pl.a[dow]){pl.a[dow]=0;ICCH=1}for(const k of need)by.set(k.id,{how:'plan',p:mp,man:1});continue}
+  const ill=pl.m[dow]?S.p.find(q=>q.id===pl.m[dow]&&q.sick):null,fam=need[0].fam,cntAll=p=>pl.m.filter((x,d)=>x===p.id&&d!==dow).length+pl.a.filter((x,d)=>x===p.id&&d!==dow).length;
   const free=adOk.filter(p=>!jobDay(p,dow)||st.has(p.id));
-  if(free.length){free.sort((a,b)=>(a.job?1:0)-(b.job?1:0));for(const k of need)by.set(k.id,{how:'eltern',p:free[0]});continue}
-  if(adOk.length){const sk=pl.a[dow]&&S.p.find(q=>q.id===pl.a[dow]);if(sk&&sk.sick&&sk.home===h.id&&(sk.apt||0)===ai){const f2=adOk[(hsh(dow,h.id*3+ai)*adOk.length)|0];st.add(f2.id);for(const k of need)by.set(k.id,{how:'los',p:f2});prob.push({h,ai,kids:need,p:f2,dow,ill:sk});continue}
-   const cnt=p=>pl.a.filter((x,d)=>x===p.id&&d!==dow).length+pl.m.filter(x=>x===p.id).length,f=adOk.slice().sort((a,b)=>cnt(a)-cnt(b)||a.wd.filter(Boolean).length-b.wd.filter(Boolean).length||hsh(a.id,need[0].fam)-hsh(b.id,need[0].fam))[0];
-   pl.a[dow]=f.id;use(f,0);continue}
+  if(free.length){let fp=pl.a[dow]&&pl.k[dow]==='f'&&free.find(p=>p.id===pl.a[dow]);
+   if(!fp){fp=free.slice().sort((a,b)=>cntAll(a)-cntAll(b)||hsh(a.id,dow*13+fam)-hsh(b.id,dow*13+fam))[0];pl.a[dow]=fp.id;pl.k[dow]='f'}
+   for(const k of need)by.set(k.id,{how:'eltern',p:fp,auto:1});auto.push({h,ai,kids:need,p:fp,dow,kind:'f'});continue}
+  if(adOk.length){let f=pl.a[dow]&&pl.k[dow]==='c'&&adOk.find(p=>p.id===pl.a[dow]);
+   if(!f){f=adOk.slice().sort((a,b)=>cntAll(a)-cntAll(b)||a.wd.filter(Boolean).length-b.wd.filter(Boolean).length||hsh(a.id,dow*13+fam)-hsh(b.id,dow*13+fam))[0];pl.a[dow]=f.id;pl.k[dow]='c'}
+   if(wdOff(f,dow))ICCH=1;const before=pl.m.filter((x,d)=>x===f.id&&d<dow).length+pl.a.filter((x,d)=>x===f.id&&d<dow&&pl.k[d]==='c').length,heart=!before&&!ill;
+   for(const k of need)by.set(k.id,{how:ill?'los':'plan',p:f,man:heart?2:0});
+   if(ill)prob.push({h,ai,kids:need,p:f,dow,ill});else prob.push({h,ai,kids:need,p:f,dow,heart});continue}
   for(const k of need)by.set(k.id,{how:'nachbarn'})}}
- if(ICCH){ICCH=0;kgBump()}const car=new Set(),sic=new Set();for(const c of by.values())if(c.p){if(c.how==='gruppe')car.add(c.p.id);if(c.how==='krank')sic.add(c.p.id)}return{st,by,prob,car,sic}}
+ if(ICCH){ICCH=0;kgBump()}const car=new Set(),sic=new Set();for(const c of by.values())if(c.p){if(c.how==='gruppe')car.add(c.p.id);if(c.how==='krank')sic.add(c.p.id)}return{st,by,prob,auto,car,sic}}
 function careStay2(dow){return careCalc(dow).st}
-function icPlan(f){S.ic=S.ic||{};let pl=S.ic[f];if(!pl||!pl.a||!pl.m)pl=S.ic[f]={a:[0,0,0,0,0,0,0],m:[0,0,0,0,0,0,0]};return pl}
+function icPlan(f){S.ic=S.ic||{};let pl=S.ic[f];if(!pl||!pl.a||!pl.m)pl=S.ic[f]={a:[0,0,0,0,0,0,0],m:[0,0,0,0,0,0,0]};if(!pl.k)pl.k=pl.a.map(x=>x?'c':0);return pl}
 // Einzelbetreuung der eigenen Kinder an Tagen, an denen die Person sonst arbeiten würde. Der erste solche Tag der Woche ist geschenkt (aus Liebe zu den Kindern).
 function icDays(p){if(!S||!S.p)return[];const o=[];for(let d=0;d<7;d++){const C=careCalcC(d);for(const c of C.by.values())if(c.how==='plan'&&c.p===p&&!dutyOn(p,d)){o.push(d);break}}return o}
 function icWork(p,dow){const ds=icDays(p);return ds.includes(dow)&&ds[0]!==dow}
 let CCK='',CCV=null;
 function careCalcC(dow){const k=Math.floor(gNow()/24)+':'+(S.kgv||0)+':'+S.p.length+':'+S.b.length+':'+S.p.filter(p=>p.sick).length;if(k!==CCK){CCK=k;CCV=[]}return CCV[dow]||(CCV[dow]=careCalc(dow))}
-function careTxt(k,dow,short){const c0=careCalcC(dow).by.get(k.id);if(c0&&c0.how==='krank')return c0.p?(short?`${c0.p.first} (krank)`:`krank zu Hause, ${c0.p.first} bleibt bei ${k.sex==='f'?'ihr':'ihm'}${jobDay(c0.p,dow)&&!dutyOn(c0.p,dow)?' und fehlt bei der Arbeit':''}`):'krank, Nachbarn schauen vorbei';if(ageFr(k)>=10)return short?'selbstständig':'braucht keine Aufsicht mehr (ab 10)';const c=c0;if(!c)return'—';
- if(c.how==='kg')return'Kindergarten';if(c.how==='sc')return'Schule';if(c.how==='nachbarn')return short?'Nachbarn':'Nachbarn (alle krank)';
- const nm=c.p.first;return c.how==='gruppe'?(short?nm:`${nm} (Kindergruppe)`):c.how==='los'?(short?nm+' (!)':`${nm} (die geplante Person ist krank, ${nm} springt ein und fehlt bei der Arbeit)`):c.how==='plan'?(short?nm+(c.man?'':' (!)'):`${nm} (laut Betreuungsplan${c.man?'':', vom Spiel eingeteilt'})`):nm}
-function careProbs(){const out=[];for(let d=0;d<7;d++)for(const pr of careCalcC(d).prob)out.push(pr);return out}
-function kidProbDays(k){const o=[];for(let d=0;d<7;d++){const c=careCalcC(d).by.get(k.id);if(c&&(c.how==='los'||c.how==='plan'&&!c.man))o.push([d,c.p])}return o}
-function dutyHome(p,dow){if(dow==null)dow=Math.floor(gNow()/24)%7;const c=careCalcC(dow).by.get(p.id);return c&&c.how==='gruppe'&&c.p&&!c.p.sick?byId(c.p.home):null}
-function grpHosts(dow){const C=careCalcC(dow),o=new Set();for(const c of C.by.values())if(c.how==='gruppe'&&c.p)o.add(c.p.home);return o}
+function careTxt(k,dow,short){const E=LANG==='en',c0=careCalcC(dow).by.get(k.id);if(c0&&c0.how==='krank')return c0.p?(short?`${c0.p.first} (${E?'sick':'krank'})`:E?`sick at home, ${c0.p.first} stays with ${k.sex==='f'?'her':'him'}${jobDayC(c0.p,dow)&&!dutyOn(c0.p,dow)?' and misses work':''}`:`krank zu Hause, ${c0.p.first} bleibt bei ${k.sex==='f'?'ihr':'ihm'}${jobDayC(c0.p,dow)&&!dutyOn(c0.p,dow)?' und fehlt bei der Arbeit':''}`):E?'sick, the neighbours look in':'krank, Nachbarn schauen vorbei';if(ageFr(k)>=10)return short?(E?'independent':'selbstständig'):E?'no longer needs looking after (10 and over)':'braucht keine Aufsicht mehr (ab 10)';const c=c0;if(!c)return'—';
+ if(c.how==='kg')return E?'Kindergarten':'Kindergarten';if(c.how==='sc')return E?'School':'Schule';if(c.how==='nachbarn')return short?(E?'Neighbours':'Nachbarn'):E?'Neighbours (everyone is sick)':'Nachbarn (alle krank)';
+ const nm=c.p.first;if(E)return c.how==='gruppe'?(short?nm:`${nm} (childcare group)`):c.how==='los'?(short?nm+' (!)':`${nm} (the planned person is sick, ${nm} steps in and misses work)`):c.how==='plan'?(short?nm+(c.man===1?'':' (!)'):`${nm} (${c.man===1?'care plan':'assigned by the game by lot, misses work'})`):c.auto?(short?nm+' (auto)':`${nm} (preset by the game, has the day off)`):nm;
+ return c.how==='gruppe'?(short?nm:`${nm} (Kindergruppe)`):c.how==='los'?(short?nm+' (!)':`${nm} (die geplante Person ist krank, ${nm} springt ein und fehlt bei der Arbeit)`):c.how==='plan'?(short?nm+(c.man===1?'':' (!)'):`${nm} (${c.man===1?'laut Betreuungsplan':'vom Spiel per Los eingeteilt, fehlt bei der Arbeit'})`):c.auto?(short?nm+' (auto)':`${nm} (vom Spiel voreingestellt, hat an dem Tag frei)`):nm}

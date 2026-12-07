@@ -1,14 +1,4 @@
-const I18N_B=`Abberufen|Dismiss
-Abbrechen|Cancel
-Abends kommen Leute vorbei. Jeden Tag können hier Freundschaften entstehen|People drop by in the evening. Friendships can form here every day
-Abends trifft man sich hier. Es entstehen Freundschaften|People meet here in the evening. Friendships form
-Abreißen|Demolish
-Achtung: kein Weg ins Dorf|Warning: no path to the village
-Alle Stellen sind besetzt|All positions are filled
-Alle sind auf dem Platz|Everyone is on the square
-Alles beginnt von vorn: eigene Kasse, eigene Häuser|Everything starts afresh: own treasury, own houses
-Am Kartenrand führt ein Wegweiser zurück|A signpost at the map edge leads back
-Am Kartenrand stehen Wegweiser zu den Nachbardörfern. Antippen bringt dich hinüber|Signposts at the map edge lead to the neighbouring villages. Tap one to travel there
+const I18N_B=`Am Kartenrand stehen Wegweiser zu den Nachbardörfern. Antippen bringt dich hinüber|Signposts at the map edge lead to the neighbouring villages. Tap one to travel there
 Apotheke|Pharmacy
 Apothekerin|Pharmacist
 Apotheker|Pharmacist
@@ -178,7 +168,7 @@ Gasthaus|Inn
 Gebäude|Building
 Geld will also ausgegeben werden|So money wants to be spent
 Gemeinderat|Village council
-Gemeinde|Council
+Gemeinde|Community
 Gepflasterte Straße für Kutschen und Fuhrwerke|Paved road for coaches and carts
 Gerade ist hier niemand|Nobody is here right now
 Gerade ist niemand frei|Nobody is free right now
@@ -624,7 +614,7 @@ Noch etwa|About
 Noch|Still
 Jetzt|Now
 Dorf|village
-Gemeinde|Council
+Gemeinde|Community
 Alle|Everyone
 Arbeit|Work
 Talent|Talent
@@ -950,7 +940,7 @@ nach Traumberuf|by dream job
 Unzufriedene zuerst.|Least happy first.
 ✓ heißt: arbeitet schon im Traumberuf.|✓ means: already works in their dream job.
 Im Dorf zeigen|Show in village
-Das Fachwerkhaus hat zwei Wohnungen: unten und oben. Oben siehst du über die Knöpfe rechts im Bild.|The timber house has two flats: downstairs and upstairs. Use the buttons on the right of the picture to see upstairs.
+Das Fachwerkhaus hat zwei Wohnungen: unten und oben. Oben siehst du über die Knöpfe rechts im Bild.|The timber-frame house has two flats: downstairs and upstairs. Use the buttons on the right of the picture to see upstairs.
 Wohnung unten|Downstairs flat
 Wohnung oben|Upstairs flat
 2. Wohnung|2nd flat
@@ -978,4 +968,23 @@ Eine Familie würde kommen|A family would come
 Drei Leute aus einem anderen Dorf ziehen ein, wenn das Dorf beim Umzug hilft. Das Angebot gilt noch|Three people from another village will move in if the village helps with the move. The offer is valid for another
 Umzug bezahlen|Pay for the move
 Ablehnen|Decline
-Abgelehnt.|Declined.`;
+Abgelehnt.|Declined.
+Briefe sind unterwegs.|Letters are on their way.
+Antwort in etwa|Reply in about
+Dafür muss unten erst jemand wohnen.|Someone has to live downstairs first.
+Das Dorf ist voll.|The village is full.
+Verwandte und Freunde anschreiben|Write to relatives and friends
+Dauert ein paar Wochen. Oft wollen die Leute Hilfe beim Umzug, das kostet dann Punkte.|Takes a few weeks. People often want help with the move, which costs points.
+Aufteilung|Layout
+Das Gutshaus ist in zwei Wohnungen geteilt (5 und 4 Plätze).|The manor is split into two flats (5 and 4 places).
+Das Gutshaus ist eine große Wohnung für 9 Leute. Geteilt passen zwei Familien hinein (5 und 4 Plätze).|The manor is one large home for 9 people. Split, it fits two families (5 and 4 places).
+Wieder zusammenlegen|Merge again
+Geht erst, wenn oben niemand mehr wohnt.|Only possible when nobody lives upstairs.
+In zwei Wohnungen teilen|Split into two flats
+Dafür wohnen gerade zu viele Leute hier.|Too many people live here right now.
+Das Gutshaus hat jetzt zwei Wohnungen.|The manor now has two flats.
+Ansehen|Standing
+im Dorf: aus Freundschaften, Können, Wettkampfsiegen, Beruf, Gemeinderat, eigenem Betrieb der Familie und dem Zuhause.|in the village: from friendships, skills, contest wins, job, council, the family's own business and their home.
+Die Familie führt:|The family runs:
+Erwartet ein Kind, in etwa|Expecting a baby in about
+Ab 6 Wochen vor der Geburt bis 8 Wochen danach ist Mutterschutz.|Maternity leave runs from 6 weeks before to 8 weeks after the birth.`;

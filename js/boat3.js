@@ -14,7 +14,7 @@ function burnB(b,d){b.burn=Math.max(.2,Math.min(1,d));b.ann=1;const W=curW();
   for(const[apt,g]of gs){const hosts=S.b.filter(h=>DB(h).kind==='house'&&built(h)&&h!==b&&S.p.some(q=>q.home===h.id&&!g.includes(q)));const host=hosts.find(h=>S.p.some(q=>q.home===h.id&&g.some(a=>!a.kid&&((a.friends||[]).includes(q.id)||kin(a,q)))))||hosts[0];
    if(!host){for(const p of g)p.shel={until:W+3,host:b.id,from:b.id,apt};continue}const hp=S.p.find(q=>q.home===host.id);
    for(const p of g){p.home=host.id;p.apt=hp?hp.apt||0:0;p.shel={until:W+3,host:host.id,from:b.id,apt}}
-   news(`${g.length>1?'Familie '+g[0].sur:pName(g[0])} kommt nach dem Brand bei ${hp?pName(hp):'Nachbarn'} unter. Wird ${DB(b).n} nicht in drei Wochen wieder aufgebaut und findet sich keine freie Wohnung, ${g.length>1?'ziehen sie':'zieht '+(g[0].sex==='f'?'sie':'er')} weg.`)}
+   news(LANG==='en'?`${g.length>1?'The '+g[0].sur+' family':pName(g[0])} ${g.length>1?'are':'is'} staying with ${hp?pName(hp):'neighbours'} after the fire. If the ${tr(DB(b).n)} is not rebuilt within three weeks and no free flat turns up, ${g.length>1?'they':(g[0].sex==='f'?'she':'he')} will move away.`:`${g.length>1?'Familie '+g[0].sur:pName(g[0])} kommt nach dem Brand bei ${hp?pName(hp):'Nachbarn'} unter. Wird ${DB(b).n} nicht in drei Wochen wieder aufgebaut und findet sich keine freie Wohnung, ${g.length>1?'ziehen sie':'zieht '+(g[0].sex==='f'?'sie':'er')} weg.`)}
   ensureBeds()}
  rebuildNet()}
 // Wiederaufbau: Bauzeit wie ein halber Neubau, danach ziehen die Bewohner zurück
@@ -42,7 +42,7 @@ function fireDraw(c,b,cx,cy,t){const d=DB(b),P=isoP(cx,cy),F=S.fire,on=F&&F.on&&
 setInterval(()=>{if(S&&S.fire)fireRun()},1500);
 // Bedienung: Wiederaufbau im Gebäude-Fenster, Feuerwehr verwalten
 function burnHtml(b){const c=rebuildCost(b),ws=workers(b).length,res=S.p.filter(p=>p.shel&&p.shel.from===b.id);
- return`<div class="kasse" style="background:#ffe1dc"><b>${b.burn>=.6?'Ausgebrannt':'Brandschaden'}</b><p>${b.burn>=.6?'Nur die Mauern stehen noch.':'Dach und Innenräume sind verkohlt.'} Bis zum Wiederaufbau ist hier nichts in Betrieb.${ws?` ${ws} ${ws===1?'Person bleibt':'Leute bleiben'} angestellt, räumt tagsüber auf und wartet.`:''}${res.length?` ${res.length} Bewohner kommen woanders unter und ziehen nach dem Wiederaufbau zurück.`:''}</p><div class="row" style="margin:0"><button class="btn" data-rebuild${S.pts<c?' disabled':''}>Wieder aufbauen · ${c}</button></div></div>`}
+ return`<div class="kasse" style="background:#ffe1dc"><b>${b.burn>=.6?'Ausgebrannt':'Brandschaden'}</b><p>${b.burn>=.6?'Nur die Mauern stehen noch.':'Dach und Innenräume sind verkohlt.'} Bis zum Wiederaufbau ist hier nichts in Betrieb.${ws?(LANG==='en'?` ${ws} ${ws===1?'person stays employed, clears up during the day and waits.':'people stay employed, clear up during the day and wait.'}`:` ${ws} ${ws===1?'Person bleibt':'Leute bleiben'} angestellt, räumt tagsüber auf und wartet.`):''}${res.length?` ${res.length} Bewohner kommen woanders unter und ziehen nach dem Wiederaufbau zurück.`:''}</p><div class="row" style="margin:0"><button class="btn" data-rebuild${S.pts<c?' disabled':''}>Wieder aufbauen · ${c}</button></div></div>`}
 {const o=bldPanel;bldPanel=function(){const b=byId(roomB);if(b&&b.burn){$('pT').textContent=DB(b).n;$('pB').innerHTML=burnHtml(b)+`<p>${esc(DB(b).d)}</p><div class="row"><button class="btn light" data-del>Abreißen · ${demoCost(b)}</button></div>`;return}return o()}}
 function fwHtml(b){const ms=fwMem(b),lv=b.fwl||0,nx=FW_LV[lv+1],eff=Math.round(fwEff()*100);
  let h=`<div class="kasse"><b>Freiwillige Feuerwehr · ${ms.length} von ${FW_MAX}</b><p>Die Mitglieder haben ganz normal ihre Arbeit und üben dienstags und donnerstags nach Feierabend eine Stunde. Wer allein kleine Kinder hat, kann nicht mitmachen.</p>`;
@@ -120,5 +120,3 @@ function herdSpots(b){const k=b.id+':'+netVer+':'+S.b.length+':'+SEA;const c=HSP
   for(const[a,d]of NB){const nx=x+a,ny=y+d;if(!inMap(nx,ny))continue;const ni=ix(nx,ny);if(!seen.has(ni)&&(ok(ni)||ROAD[ni])){seen.add(ni);q.push(ni)}}}
  cand.sort((u,v)=>v[2]-u[2]||hsh(u[0],u[1])-hsh(v[0],v[1]));const s=[];for(const c of cand){if(s.every(o=>Math.hypot(o[0]-c[0],o[1]-c[1])>=3))s.push(c);if(s.length>=8)break}
  const out=s.map(c=>[c[0]+.5,c[1]+.5]);HSPC.set(b.id,{k,s:out});return out}
-function herdDay(b,day){if(SEA===0||!herdAn(b).length||!b.ent||!built(b)||b.dec)return null;if(hsh(b.id*7,day)>=.4||badWx(day*24+11))return null;const sp=herdSpots(b);if(sp.length<2)return null;
- const night=(b.dogs||[]).length>=2&&(SEA===1||SEA===2)&&hsh(b.id*11,day)<.45&&!badWx(day*24+22);return{sp,night,ns:sp[(hsh(b.id,day+3)*sp.length)|0]}}

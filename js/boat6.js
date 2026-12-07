@@ -1,7 +1,17 @@
+// Gastboot am Anleger, solange der Gast da ist (beim Steg sichtbar, beim Flusshafen im Gästeschuppen)
+function wandObs(ob,t,vis){const g=gNow();for(const w of S.wand||[]){const r=wandPos(w,g);
+  if(w.via==='steg'&&g>=w.arr-.7&&g<w.dep+.7&&(!r||!r.boat)){const st=byId(w.dock);if(st){const bp=berthPos(st,guestBerthK(st));if(!vis||vis(bp[0],bp[1],60)){const c=W2(...bp);ob.push([bp[0]+bp[1],()=>drawRentBoat(ctx,c[0],c[1],t,w.id,0)])}}}
+  if(!r)continue;const[x,y]=r.pos;if(vis&&!vis(x,y,40))continue;const c=W2(x,y),P=w.p;P.wtxt=w.m?`${P.first} ${P.sur} · ${tr('Kaufmann aus')} ${w.from}`:`${P.first} ${P.sur} · ${tr('auf Wanderschaft, aus')} ${w.from}`;
+  if(r.boat){ob.push([x+y,()=>w.via==='hafen'?drawRiverBoat(ctx,c[0],c[1],t,w.id,1):drawRentBoat(ctx,c[0],c[1],t,w.id,1)]);continue}
+  ob.push([x+y-1,()=>{if(w.m&&r.stand){pf(ctx,[[c[0]+8,c[1]-2],[c[0]+20,c[1]+4],[c[0]+14,c[1]+7],[c[0]+2,c[1]+1]],'#a8784e');ctx.fillStyle='#e8c25a';ctx.fillRect(c[0]+7,c[1]-4,4,3);ctx.fillStyle='#c4442e';ctx.fillRect(c[0]+12,c[1]-2,4,3)}
+   person(ctx,P,c[0],c[1],1,r.stand?'chat':null,t,!!r.mv,w.id,true);if(!w.m)ln(ctx,[c[0]-6,c[1]-20],[c[0]-8,c[1]+1],'#7a4b2e',LW*1.3);else{ctx.fillStyle='#8a6440';ctx.fillRect(c[0]-9,c[1]-19,5,8)}const s=w2s(c[0],c[1]);PHIT.push({p:P,x:s[0],y:s[1]})}])}
+ // Gästeanleger am Steg markieren
+ for(const st of stegsAll()){const bp=berthPos(st,guestBerthK(st)),n=stegN(),q=[bp[0]-n[0]*.35,bp[1]-n[1]*.35];if(vis&&!vis(q[0],q[1],60))continue;const c=W2(...q);ob.push([q[0]+q[1]+.1,()=>{ln(ctx,c,[c[0],c[1]-20],OUT,LW*2.2);ln(ctx,c,[c[0],c[1]-20],'#8a5236',LW);pf(ctx,[[c[0],c[1]-20],[c[0]+9,c[1]-17],[c[0],c[1]-14]],'#2f6f8f')}])}}
+{const o=plusObs;plusObs=function(ob,t,L,n,vis){o(ob,t,L,n,vis);try{wandObs(ob,t,vis)}catch(e){}}}
 // Lichtkammern im Gasthaus: Gäste zählen bei der Ansicht mit
 function wandHtml(b){if(b.type!=='gasthaus')return'';const g=gNow(),ws=(S.wand||[]).filter(w=>w.inn===b.id&&g<w.dep&&g>=w.a0-24),R=wandRates();
  let h=`<div class="kasse"><b>Gästekammern: ${ws.filter(w=>wandIn(w,g)).length} von ${WROOMS} belegt</b><p>Ab und zu machen Wanderer für ein paar Tage Rast, manchmal sind es Kaufleute. Gäste bringen dem Gasthaus mehr Geld. Solange ein Kaufmann da ist, verkaufen die Gewerbe 15 % mehr, und ein Markttag bringt 70 % statt 40 % mehr. ${!R?'Gäste kommen erst, wenn jemand im Gasthaus bedient.':`Gäste kommen ${R.hafen?'oft: zu Fuß, übers Meer und mit dem Boot den Fluss herauf':R.steg?'gelegentlich: zu Fuß und mit dem Boot am Gästeanleger des Stegs':'selten, zu Fuß. Ein Steg am Meer oder ein Flusshafen mit Gästeschuppen bringt mehr'}.`}</p>`;
- for(const w of ws)h+=`<div class="lt"><b>${esc(w.p.first)} ${esc(w.p.sur)}</b> · ${w.m?'Kaufmann':'Wanderer'} aus ${esc(w.from)} · ${wandIn(w,g)?`bleibt noch etwa ${Math.max(1,Math.round((w.dep-g)/24))} ${Math.round((w.dep-g)/24)<=1?'Tag':'Tage'}`:'ist unterwegs hierher'}</div>`;return h+'</div>'}
+ for(const w of ws)h+=`<div class="lt"><b>${esc(w.p.first)} ${esc(w.p.sur)}</b> · ${w.m?'Kaufmann':'Wanderer'} aus ${esc(w.from)} · ${wandIn(w,g)?`${LANG==='en'?'stays about':'bleibt noch etwa'} ${Math.max(1,Math.round((w.dep-g)/24))} ${Math.round((w.dep-g)/24)<=1?'Tag':'Tage'}`:'ist unterwegs hierher'}</div>`;return h+'</div>'}
 
 // ---------- Personal der Freizeitplätze arbeitet sichtbar draußen ----------
 // Biergarten: bedienen zwischen den Tischen; Bootsverleih: an den Liegeplätzen helfen; Spielplatz: aufpassen; Eisweiher, Rodelhang, Hackplatz, Eisstockbahn, Rennbahn: Platz pflegen
@@ -13,7 +23,7 @@ function staffSpots(b){if(b.type==='bootsverleih'){const st=stegsAll().sort((a,c
 // ===================== Feiertage im Dorf: Wege und Bilder =====================
 // Maibaum mit Tanz, Johannisfeuer, Laternenumzug, Ostereiersuche, Neujahrsraketen, Erntedankfest, Weihnachten zu Hause
 const PZOFF={mai:[-1.05,1.05],fire:[0,1.15]};
-const pzPt=(pz,k)=>[pz.x+1.5+PZOFF[k][0],pz.y+1.5+PZOFF[k][1]];
+let pzPt=(pz,k)=>[pz.x+1.5+PZOFF[k][0],pz.y+1.5+PZOFF[k][1]];
 const ringAround=(c,r,n)=>[...Array(n)].map((_,i)=>{const a=i/n*6.283;return[c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r*.9]});
 function holNow(g){const h=g%24,cur=holG(g),nxt=holG(g+24);if(nxt&&nxt.id==='ny'&&h>=23.7)return{hol:nxt,h:h-24};return cur?{hol:cur,h}:null}
 // Laternenumzug: vom Dorfplatz über die Wege hinaus und zurück
@@ -88,18 +98,3 @@ function giftModal(){const g=S.giftMsg;if(!g)return;S.giftMsg=null;const EN=LANG
  modal(EN?`<h1>A gift for your village</h1><p><b>Your village is stuck.</b> For ${g.days} days it has earned almost nothing: the costs eat up nearly all the wages, and the treasury does not even cover the cheapest business. On its own it would never get out of this.</p><p>A benefactor from town gives you <b>${g.amt} points</b>.</p><p><b>Please invest them in businesses</b> so that money comes in again. Only work brings wages. Empty houses and people without a job only cost money.${jl?` Right now ${jl} ${jl===1?'person has':'people have'} no job.`:''}</p><div class="row"><button class="btn" data-giftbau>Build a business</button><button class="btn light" data-close>Later</button></div>`
   :`<h1>Ein Geldgeschenk für dein Dorf</h1><p><b>Dein Dorf steckt fest.</b> Seit ${g.days} Tagen verdient es fast nichts: Die Kosten fressen den Lohn fast ganz auf, und die Kasse reicht nicht einmal für das billigste Gewerbe. Von allein käme es da nicht mehr heraus.</p><p>Ein Gönner aus der Stadt schenkt dir <b>${g.amt} Punkte</b>.</p><p><b>Bitte investiere sie in Gewerbe</b>, damit wieder Geld hereinkommt. Nur Arbeit bringt Lohn. Leere Häuser und Leute ohne Arbeit kosten nur.${jl?` Gerade ${jl===1?'hat 1 Person':`haben ${jl} Leute`} keine Arbeit.`:''}</p><div class="row"><button class="btn" data-giftbau>Gewerbe bauen</button><button class="btn light" data-close>Später</button></div>`)}
 setInterval(()=>{try{if(S&&S.giftMsg&&!window.TUT&&!window.VISIT&&!document.hidden&&$('modal').hidden)giftModal()}catch(e){}},2500);
-$('mC').addEventListener('click',e=>{if(e.target.closest('[data-giftbau]')){$('modal').hidden=true;setTimeout(()=>{bauTab='work';openPanel('bauen')},0)}});
-
-// ---------- Jedes Haus hat von Anfang an einen einfachen Tisch (Bauerntisch, verschiebbar) ----------
-// Steht dort schon etwas, sucht der Tisch eine freie Stelle; der Teppich darf darunter liegen. Wegnehmen bringt kein Geld, er war ja geschenkt.
-const TDEF='tisch_'+STYK[0];
-function tischSpot(b,ik){const P=b[ik==='items2'?'pos2':'pos']||{},I=b[ik]||{},obs=[];
- for(const k of Object.keys(I)){const bs=k.split('#')[0];if(!FURNR[bs]||bs==='tisch')continue;const p=P[k]||DEFPOS[bs],o=ORG[bs];if(p)obs.push([p[0]+(o?.35:0),p[1]+(o?.3:0),FURNR[bs]])}
- obs.push([DEFPOS.herd[0]+.35,DEFPOS.herd[1]+.3,FURNR.herd]);
- const clr=q=>Math.min(...obs.map(([x,y,r])=>Math.hypot(q[0]+.35-x,q[1]+.3-y)-r-FURNR.tisch*.8));
- if(clr(DEFPOS.tisch)>=0)return null;const mx=b.type==='kate'||b.type==='bauernhaus'||ik==='items2'?4.2:5.2;let best=null,bv=-1e9;
- for(let x=.6;x<=mx;x+=.25)for(let y=1.2;y<=4.6;y+=.25){if(x<1.5&&y>3.4)continue;const v=Math.min(clr([x,y]),1)-Math.hypot(x-DEFPOS.tisch[0],y-DEFPOS.tisch[1])*.05;if(v>bv){bv=v;best=[Math.round(x*100)/100,Math.round(y*100)/100]}}return best}
-function giveTisch(b){if(!b||DB(b).kind!=='house')return;const n=aptCaps(b).length;for(let ai=0;ai<n;ai++){const ik=ai?'items2':'items',pk=ai?'pos2':'pos';b[ik]=b[ik]||{};if(b[ik].tisch)continue;const p=tischSpot(b,ik);b[ik].tisch=TDEF;if(p){b[pk]=b[pk]||{};b[pk].tisch=p}b.tdef=b.tdef||{};b.tdef[ik]=1}}
-function tischMig(){if(!S||S.tischV)return;S.tischV=1;for(const b of S.b)giveTisch(b)}
-{const o=placeB;placeB=function(){const b=o.apply(this,arguments);try{giveTisch(b)}catch(e){}return b}}
-{const o=restore;restore=function(){const r=o.apply(this,arguments);try{tischMig()}catch(e){}return r}}
