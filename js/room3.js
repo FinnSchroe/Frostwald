@@ -12,25 +12,15 @@ function drawBeds(c,R,u,b,t,add,sleepers){const out=[];let x=BEDX,row=0;const mu
    if(L===3){for(const[a,b2]of[[x0,y1],[x1,y1],[x1,y0],[x0,y0]])ln(c,R(a,b2,0),R(a,b2,2.3),wood,LW*2.2);pf(c,[R(x0,y0,2.3),R(x1,y0,2.3),R(x1,y1,2.3),R(x0,y1,2.3)],'#8a2f4a');pf(c,[R(x0,y1,2.3),R(x1,y1,2.3),R(x1,y1,1.9),R(x0,y1,1.9)],'#9a3f5a')}
    if(own.length&&!sl.length){c.font=`500 ${u*.26}px Fredoka,sans-serif`;c.textAlign='center';c.fillStyle='rgba(43,34,56,.85)';const lp=R((x0+x1)/2,y1+.15,0);c.fillText(own.map(p=>p.first).join(' & '),lp[0],lp[1]+u*.3);c.textAlign='left'}})}
  return out}
-// Strohballen wie im Minispiel (gleiche Farben, Halme, zwei Schnüre), isometrisch; sichtbar: Deckel, Seite y1, Seite x1
-function isoBale(c,P,u,x0,y0,x1,y1,z0,z1,sd){const e=.07,rnd=(k)=>{const v=Math.sin(sd*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};
- const face=(pts,c0,c1,lng)=>{c.save();c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();const g=c.createLinearGradient(pts[3][0],pts[3][1],pts[0][0],pts[0][1]);g.addColorStop(0,c0);g.addColorStop(1,c1);c.fillStyle=g;c.fill();c.clip();c.lineWidth=Math.max(1,u*.035);c.lineCap='round';
-  for(let k=0;k<22;k++){const a=rnd(k),b=rnd(k+40),l=rnd(k+80)>.6;const A=[pts[0][0]+(pts[1][0]-pts[0][0])*a,pts[0][1]+(pts[1][1]-pts[0][1])*a],h=[(pts[3][0]-pts[0][0])*b,(pts[3][1]-pts[0][1])*b];const x=A[0]+h[0],y=A[1]+h[1];c.strokeStyle=l?'rgba(255,246,200,.55)':'rgba(120,78,22,.38)';c.beginPath();c.moveTo(x,y);c.lineTo(x+lng[0]*u*.16,y+lng[1]*u*.16);c.stroke()}
-  c.restore();c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.strokeStyle='rgba(110,70,25,.55)';c.lineWidth=1;c.stroke()};
- // leicht eingezogene Kanten statt scharfer Kisten
- const fl=[P(x0+e,y1,z0),P(x1-e,y1,z0),P(x1-e,y1,z1-e),P(x0+e,y1,z1-e)];
- const fr=[P(x1,y1-e,z0),P(x1,y0+e,z0),P(x1,y0+e,z1-e),P(x1,y1-e,z1-e)];
- const tp=[P(x0+e,y0+e,z1),P(x1-e,y0+e,z1),P(x1-e,y1-e,z1),P(x0+e,y1-e,z1)];
- // Rundungen: Kantenstreifen zwischen den Flächen
- const rim=(pts,col)=>{c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fillStyle=col;c.fill()};
- c.fillStyle='rgba(0,0,0,.18)';c.beginPath();const s0=P(x0,y1+.06,0),s1=P(x1+.06,y1+.06,0),s2=P(x1+.06,y0,0);c.moveTo(s0[0],s0[1]);c.lineTo(s1[0],s1[1]);c.lineTo(s2[0],s2[1]);c.lineTo(s2[0]-u*.1,s2[1]);c.closePath();if(z0<.01)c.fill();
- rim([P(x1-e,y1,z0),P(x1,y1-e,z0),P(x1,y1-e,z1-e),P(x1-e,y1,z1-e)],'#c99a3c');
- rim([P(x0+e,y1,z1-e),P(x1-e,y1,z1-e),P(x1-e,y1-e,z1),P(x0+e,y1-e,z1)],'#ecc463');
- rim([P(x1,y1-e,z1-e),P(x1,y0+e,z1-e),P(x1-e,y0+e,z1),P(x1-e,y1-e,z1)],'#d8ab4a');
- rim([P(x1-e,y1,z1-e),P(x1,y1-e,z1-e),P(x1-e,y1-e,z1)],'#dcb050');
- face(fl,'#ecc35e','#c8963a',[1,.25]);face(fr,'#d8a645','#a97a2a',[-.6,.3]);face(tp,'#f8de86','#efca68',[1,.5]);
- c.strokeStyle='#7a4c22';c.lineWidth=Math.max(1.3,u*.06);c.lineCap='round';
- for(const f of[.26,.74]){const x=x0+(x1-x0)*f,a=P(x,y0+e,z1),b=P(x,y1-e,z1),d=P(x,y1,z1-e),g=P(x,y1,z0);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.quadraticCurveTo(...P(x,y1,z1),d[0],d[1]);c.lineTo(g[0],g[1]);c.stroke()}}
+// Strohballen wie im Minispiel (Halme, zwei Schnüre), aber im Stil des Spiels: flache, gedeckte Flächen mit Umriss (pf); sichtbar: Deckel, Seite y1, Seite x1
+function isoBale(c,P,u,x0,y0,x1,y1,z0,z1,sd){const rnd=k=>{const v=Math.sin(sd*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};
+ const fl=[P(x0,y1,z0),P(x1,y1,z0),P(x1,y1,z1),P(x0,y1,z1)],fr=[P(x1,y1,z0),P(x1,y0,z0),P(x1,y0,z1),P(x1,y1,z1)],tp=[P(x0,y0,z1),P(x1,y0,z1),P(x1,y1,z1),P(x0,y1,z1)];
+ const face=(pts,col,dir,k0)=>{pf(c,pts,col,false);c.save();c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.clip();c.lineWidth=Math.max(1,u*.03);c.lineCap='round';
+  for(let k=0;k<16;k++){const a=rnd(k+k0),b=rnd(k+k0+40),A=[pts[0][0]+(pts[1][0]-pts[0][0])*a+(pts[3][0]-pts[0][0])*b,pts[0][1]+(pts[1][1]-pts[0][1])*a+(pts[3][1]-pts[0][1])*b];c.strokeStyle=rnd(k+k0+80)>.65?'rgba(255,240,190,.28)':'rgba(110,75,25,.32)';c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(A[0]+dir[0]*u*.13,A[1]+dir[1]*u*.13);c.stroke()}c.restore()};
+ if(z0<.01){c.fillStyle='rgba(0,0,0,.16)';const s0=P(x0,y1+.05,0),s1=P(x1+.05,y1+.05,0),s2=P(x1+.05,y0,0);c.beginPath();c.moveTo(s0[0],s0[1]);c.lineTo(s1[0],s1[1]);c.lineTo(s2[0],s2[1]);c.closePath();c.fill()}
+ face(fl,'#cfae62',[1,.25],0);face(fr,'#b08c48',[-.6,.3],20);face(tp,'#dcc27e',[1,.5],10);
+ c.strokeStyle='#6e4a26';c.lineWidth=Math.max(1.2,u*.05);c.lineCap='round';for(const f of[.26,.74]){const x=x0+(x1-x0)*f,a=P(x,y0,z1),b=P(x,y1,z1),g=P(x,y1,z0);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.lineTo(g[0],g[1]);c.stroke()}
+ for(const q of[fl,fr,tp])pf(c,q,null)}
 function workRoom(c,R,u,b,t,n,add,L){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R,x0,y0,x1,y1,z0,z1,tp,l,r);workExtras(c,R,u,b,t,add,L);
  const lamp=(x,y)=>{const p=R(x,y,RZ-.6);ln(c,R(x,y,RZ),p,OUT,LW);pf(c,[[p[0]-u*.14,p[1]],[p[0]+u*.14,p[1]],[p[0]+u*.1,p[1]+u*.3],[p[0]-u*.1,p[1]+u*.3]],'#ffe7a0');pf(c,[[p[0]-u*.2,p[1]],[p[0],p[1]-u*.15],[p[0]+u*.2,p[1]]],'#3a3040');L.push([p[0],p[1]+u*.15,80,.9])};
  const barrelR=(x,y)=>add(x+y,()=>{const p=R(x,y,0);cyl(c,p[0],p[1],u*.28,u*.65,'#9a6a40','#7a4b2e');ln(c,[p[0]-u*.28,p[1]-u*.2],[p[0]+u*.28,p[1]-u*.2],OUT,LW*.6);ln(c,[p[0]-u*.28,p[1]-u*.45],[p[0]+u*.28,p[1]-u*.45],OUT,LW*.6)});

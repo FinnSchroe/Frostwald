@@ -1,8 +1,8 @@
 // Minispiele in den Gewerben (5.76). Erstes Spiel: Strohballen stapeln im Bauernhof.
 // Regeln (Finn, 8. Dezember 2026): 12 Lohnrunden pro ECHTEM Tag über alle Gewerbe. Je Gewerbeart: bei einer Art mit Spiel alle 12, bei zwei je 6, ab drei je höchstens 4.
-// Nur mit Personal. Die 12 Runden bringen zusammen höchstens 1,2 × den Preis der günstigsten Kate (costOf('kate')), je Runde anteilig nach Leistung.
+// Nur mit Personal. Die 12 Runden bringen zusammen höchstens 0,7 × (bis 5.82: 1,2 ×) den Preis der günstigsten Kate (costOf('kate')), je Runde anteilig nach Leistung.
 // Danach weiter spielbar: 3 Extrarunden je Art und Tag geben allen Angestellten dieser Art bis zu +2 Zufriedenheit (nicht über 90), danach nur noch zum Spaß.
-const MGN=12,MGX=3,MGSAT=2,MGSATCAP=90,MGPAY=1.2;
+const MGN=12,MGX=3,MGSAT=2,MGSATCAP=90,MGPAY=.7; // 5.83 (Finn): 0,7 statt 1,2 Katen am Tag
 const MINIG={hof:{n:['Strohballen stapeln','Stacking straw bales']}};
 const mgL=(de,en)=>LANG==='en'?en:de;
 function mgDay(){const d=new Date(now());return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
@@ -125,8 +125,9 @@ function mgWall(c,t,opt){const V=MGV,s=V.s,n=mgNight(),wx=weather(gNow()),EZ=3.4
  for(let k=k0;k<=k1;k++){const b=k*sec,posts=[b-1.4,b+opt.play+1.4,b+opt.play+1.4+(sec-opt.play-2.8)/2];
   for(const px of posts){mgBeam(c,px,0,px,LZ,.22,'#7a4b2e')}
   mgBeam(c,b-1.4,EZ-.1,b-.2,EZ-1.2,.14,'#7a4b2e');mgBeam(c,b+opt.play+1.4,EZ-.1,b+opt.play+.2,EZ-1.2,.14,'#7a4b2e');
-  mgBeam(c,b+opt.play/2,EZ+.1,b+opt.play/2-1.5,LZ-.2,.14,'#7a4b2e');mgBeam(c,b+opt.play/2,EZ+.1,b+opt.play/2+1.5,LZ-.2,.14,'#7a4b2e');
-  mgWindow(c,b+.45,1.2,b+1.95,2.6,t,n,wx);mgRect(c,b+.37,1.15,b+2.03,1.22,'#f7f1e6');mgWindow(c,b+opt.play/2-.45,4.6,b+opt.play/2+.45,5.4,t,n,wx);
+  // Giebel (Finn): Sparren als Dreieck zur Mitte, Querbalken, Firstständer; kein zweites Fenster
+  {const L0=b-1.4,R0=b+opt.play+1.4,cx=(L0+R0)/2,z0=EZ+.15,pk=LZ-.05,cz=z0+(pk-z0)*.45,f=(cz-z0)/(pk-z0);mgBeam(c,L0,z0,cx,pk,.2,'#6a3a24');mgBeam(c,R0,z0,cx,pk,.2,'#6a3a24');mgBeam(c,L0+(cx-L0)*f,cz,R0-(R0-cx)*f,cz,.18,'#7a4b2e');mgBeam(c,cx,cz,cx,pk,.14,'#7a4b2e')}
+  mgWindow(c,b+.45,1.2,b+1.95,2.6,t,n,wx);mgRect(c,b+.37,1.15,b+2.03,1.22,'#f7f1e6');
   const lx=b+opt.play-1.1,lp=mgP(lx,EZ-.75);mgBeam(c,lx,EZ,lx,EZ-.55,.04,'#2b1d12');mgRect(c,lx-.13,EZ-.95,lx+.13,EZ-.55,'#2b1d12');mgRect(c,lx-.08,EZ-.9,lx+.08,EZ-.62,'#ffd27a');
   (opt.lamps=opt.lamps||[]).push(lp)}
  // Dachraum über dem Boden: dunkel, Sparren, gelagerte Ballen

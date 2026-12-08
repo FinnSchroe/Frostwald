@@ -67,13 +67,14 @@ function drawHerd(c,Rs,B,u,t,L,lv,n,legs){const hr=gNow()%24,fire=hr>=5.5&&hr<8|
 // Mehrere Zimmer gleichzeitig: jedes Zimmer bekommt ein eigenes Feld, das aktive ist gelb umrandet
 let RPANELS=null,PLANO=null;
 // Mehrere Räume eines Stockwerks: nebeneinander wie im Grundriss, Zwischenwände halbhoch; Stockwerk über die Knöpfe am Rand
-const roomDim=(b,k)=>k==='garderobe'?[3,7]:k==='flur'?[3,6]:k==='treppe'||k==='treppe2'?[3.4,6]:k==='biblio'||k==='gast'?[6,6]:k==='g1'||k==='g2'?[9,7]:isCare(b)&&k==='kueche'?[6,7]:k==='stube'?[7,6]:k==='kammer'?[7,6.6]:k==='kueche'?[6,5]:k==='oben'||k==='one'?[9,6.4]:[6,5];
-const PSEUDO=new Set(['flur','treppe','treppe2','biblio','gast','garderobe']);
+const roomDim=(b,k)=>b&&b.type==='villa'&&(k==='stube'||k==='kammer'||k==='veranda')?{stube:[8,6.6],kammer:[7,6.6],veranda:[15,2.8]}[k]:k==='garderobe'?[3,7]:k==='flur'?[3,6]:k==='treppe'||k==='treppe2'?[3.4,6]:k==='biblio'||k==='gast'?[6,6]:k==='g1'||k==='g2'?[9,7]:isCare(b)&&k==='kueche'?[6,7]:k==='stube'?[7,6]:k==='kammer'?[7,6.6]:k==='kueche'?[6,5]:k==='oben'||k==='one'?[9,6.4]:[6,5];
+const PSEUDO=new Set(['flur','treppe','treppe2','biblio','gast','garderobe','veranda']);
 // Was in einem Stockwerk nebeneinander liegt: Fachwerk mit Treppenhaus je Etage, geteiltes Gutshaus mit Flur zwischen den Wohnungen, ungeteiltes mit Bibliothek und Gästezimmer
 function planOf(b,rs,k){if(b.type==='fachwerk')return k==='oben'?[['treppe2','Treppenhaus'],...rs.filter(r=>r[0]==='oben')]:[['treppe','Treppenhaus'],...rs.filter(r=>r[0]!=='oben')];
  if(b.type==='gutshaus'){const w1=rs.filter(r=>r[0]!=='oben');return b.split?[...w1,['flur','Flur'],...rs.filter(r=>r[0]==='oben')]:[...w1,['biblio','Bibliothek'],['gast','Gästezimmer']]}
  if(isCare(b)&&rs.length>2)return[...rs,['garderobe','Garderobe']];
  return k==='oben'?rs.filter(r=>r[0]==='oben'):rs.filter(r=>r[0]!=='oben')}
+let RTXT=null; // Texte im Grundriss erst nach allen Räumen zeichnen, sonst decken die Wände des Nachbarraums sie ab
 function drawRooms(c,w,h,b,t,mode){const rs=(DB(b).kind==='house'||isCare(b))&&typeof roomsOf==='function'&&roomsOf(b);PLANO=null;
  if(!rs||rs.length<2){RPANELS=null;drawRoom(c,w,h,b,t,mode);return}
  if(!rs.some(r=>r[0]===RVIEW))RVIEW=rs[0][0];const act=RVIEW,fl=planOf(b,rs,act);RACT=act;
@@ -82,18 +83,23 @@ function drawRooms(c,w,h,b,t,mode){const rs=(DB(b).kind==='house'||isCare(b))&&t
  const L=planLayout(b,fl),X=L.X,Y=L.Y,zf=RZM;
  const wq=w-58,u0=Math.min(wq/(X+Y+.6),h/((X+Y)/2+RZ+1.4)),u=u0*zf,oy0=RZ*u0+(h-((X+Y)/2+RZ)*u0)/2+u0*.1;
  const ox=wq/2+(RMIR?(X-Y):(Y-X))*u/2+(zf>1?RPAN[0]:0),oy=h/2+(oy0+(X+Y)*u0/4-RZ*u0/2-h/2)*zf-(X+Y)*u/4+RZ*u/2+(zf>1?RPAN[1]:0)+u0*.25;
- const RH=[],keep={},Ls=[],labs=[];RPANELS=[];let nn=0;
+ const RH=[],keep={},Ls=[],labs=[];RPANELS=[];let nn=0;RTXT=[];
  L.items.forEach((it,j)=>{const k=it.k,l=it.l;PLANO={u,u0,ox,oy,xoff:it.x,yoff:it.y,RX:it.w,RY:it.d,part:it.x>0,partB:it.y>0,gx:it.gx,door:it.door,edgeR:it.edgeR,first:j===0,L:[]};RVIEW=k;drawRoom(c,w,h,b,t,mode);nn=PLANO.n||0;Ls.push(...PLANO.L);
   const P=(x,y,z)=>{const xx=x+it.x,yy=y+it.y,a=RMIR?[yy,xx]:[xx,yy];return[ox+(a[0]-a[1])*u,oy+(a[0]+a[1])*u/2-(z||0)*u]};
   const poly=[P(0,0),P(it.w,0),P(it.w,it.d),P(0,it.d)],xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);
-  if(!PSEUDO.has(k))RPANELS.push({k,poly,x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)});
+  if(!PSEUDO.has(k)&&!isCare(b))RPANELS.push({k,poly,x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)});
   RH.push(...RHIT);if(k===act){keep.I=IHIT;keep.B=BHIT;keep.F=FLOORM;keep.g=[RX,RY,BEDX,FURNMAX,RV]}
   labs.push({k,l,p:it.y>0?P(it.w/2,it.d*.12,1.1):P(it.w/2,0,RZ+.45),poly})});
  PLANO=null;
  c.fillStyle=`rgba(20,20,60,${.42*nn})`;c.fillRect(0,0,w,h);
  if(nn>.05||Ls.length){c.globalCompositeOperation='lighter';for(const[x,y,r,s2,col]of Ls){const cc=col?hex(col):[255,180,100];const gr=c.createRadialGradient(x,y,0,x,y,r*u/30);gr.addColorStop(0,`rgba(${cc},${.35*s2})`);gr.addColorStop(1,`rgba(${cc},0)`);c.fillStyle=gr;c.fillRect(x-r*u/30,y-r*u/30,r*u/15,r*u/15)}c.globalCompositeOperation='source-over'}
- for(const L0 of labs){if(L0.k===act){c.strokeStyle='#ffcf4a';c.lineWidth=3;c.beginPath();L0.poly.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.stroke()}
-  c.font='600 12px Fredoka,sans-serif';const tx=tr(L0.l),tw=c.measureText(tx).width+14,lx=L0.p[0]-tw/2,ly=L0.p[1]-12;c.fillStyle=L0.k===act?'#ffcf4a':'rgba(255,253,245,.92)';c.beginPath();c.roundRect?c.roundRect(lx,ly,tw,20,8):c.rect(lx,ly,tw,20);c.fill();c.fillStyle='#2b2238';c.textAlign='left';c.fillText(tx,lx+7,ly+14)}
+ // 5.83 (Finn: Auswahl im Grundriss wirkte hässlich und im Kindergarten sinnlos): Räume sind nur in Wohnhäusern beim Einrichten oder bei den Betten anwählbar.
+ // Dann bekommt der gewählte Raum eine feine Kante und ein gelbes Schild, sonst tragen alle Räume nur kleine, dezente Namensschilder.
+ const T0=RTXT;RTXT=null;
+ const SEL=DB(b).kind==='house'&&typeof roomTab!=='undefined'&&(roomTab==='e'||roomTab==='b');
+ for(const L0 of labs){const on=SEL&&L0.k===act;if(on){c.save();c.strokeStyle='rgba(255,207,74,.9)';c.lineWidth=2;c.lineJoin='round';c.setLineDash([7,5]);c.beginPath();L0.poly.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.stroke();c.restore()}
+  c.font='600 11px Fredoka,sans-serif';const tx=tr(L0.l),tw=c.measureText(tx).width+12,lx=L0.p[0]-tw/2,ly=L0.p[1]-10;c.fillStyle=on?'#ffcf4a':'rgba(36,28,52,.62)';c.beginPath();c.roundRect?c.roundRect(lx,ly,tw,17,6):c.rect(lx,ly,tw,17);c.fill();c.fillStyle=on?'#2b2238':'rgba(255,253,245,.92)';c.textAlign='left';c.fillText(tx,lx+6,ly+12.5)}
+ for(const f of T0)f();
  RVIEW=act;RHIT=RH;IHIT=keep.I||[];BHIT=keep.B||[];FLOORM=keep.F||null;if(keep.g)[RX,RY,BEDX,FURNMAX,RV]=keep.g}
 function planLayout(b,fl){const dm=fl.map(([k])=>roomDim(b,k)),n=fl.length,ent=fl.findIndex(r=>r[0]==='flur'||r[0]==='treppe'||r[0]==='treppe2');
  const gi=fl.map(r=>r[0]),care=isCare(b)&&gi.includes('g1')&&gi.includes('g2')&&gi.includes('garderobe');
@@ -113,4 +119,3 @@ function planLayout(b,fl){const dm=fl.map(([k])=>roomDim(b,k)),n=fl.length,ent=f
  // Tür nach hinten: mitten in die Überlappung mit dem ersten Raum der hinteren Reihe
  for(const it of items){if(!it.ri)continue;const bk=items.find(o=>!o.ri&&o.x<=it.x+.5&&o.x+o.w>it.x+.5);if(bk){const a=Math.max(it.x,bk.x),e=Math.min(it.x+it.w,bk.x+bk.w);it.gx=(a+e)/2-it.x}}
  return{X,Y:D[0]+D[1],items}}
-const pip=(x,y,P)=>{let inn=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inn=!inn}return inn};

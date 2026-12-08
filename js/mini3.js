@@ -52,8 +52,11 @@ const HOLZG={side:1,
    R.fell+=mv*(.5+Math.min(1.6,v*.55));hzChips(R,HZ.L/2+(dx>0?hzD(0)/2:-hzD(0)/2),HZ.KH,Math.sign(dx),Math.min(4,1+Math.round(mv*12)),Math.min(1.5,.5+v*.3));
    if(R.fell>=HZ.FELL){R.fell=HZ.FELL;R.ph='fall';R.ptr=null;mgHint(mgL('Baum fällt!','Timber!'),2)}return}
   if(R.ph==='pull'){if(dy<0)R.pull=Math.min(1,R.pull-dy/1.6);if(R.pull>=1){R.ph='cut';R.ptr=null;mgTip('hz_cut',mgL('10 gleich lange Stücke: Säge anlegen, auf und ab sägen.','10 equal pieces: place the saw, saw up and down.'),4)}return}
-  if(R.ph==='cut'&&R.cutX!=null){if(!R.lock&&Math.abs(dx)>Math.abs(dy)*1.2){R.cutX=Math.max(R.cur+HZ.MIN,Math.min(HZ.L-.02,R.cutX+dx));return}
-   const ns=Math.max(-.3,Math.min(.3,R.saw+dy)),mv=Math.abs(ns-R.saw);R.saw=ns;if(mv>.004){R.lock=true;const v=mv/dt;R.cutP=Math.min(1,R.cutP+mv*(.6+Math.min(1,v*.35))/HZ.CUT*1.3);
+  if(R.ph==='cut'&&R.cutX!=null){
+   // 5.83 (Finn: blieb hängen): Vor dem Einrasten verschiebt seitliches Wischen die Säge. Sobald sich der Finger merklich auf und ab bewegt, rastet sie ein
+   // (R.lock) und bleibt bis zum Schnitt stehen. Jede Auf-und-ab-Bewegung zählt, auch ganz kleine (vorher fielen Schritte unter 0,004 weg, daher das Hängen).
+   if(!R.lock){p.ax=(p.ax||0)+Math.abs(dx);p.ay=(p.ay||0)+Math.abs(dy);if(p.ay<.05||p.ax>p.ay*1.4){if(Math.abs(dx)>Math.abs(dy))R.cutX=Math.max(R.cur+HZ.MIN,Math.min(HZ.L-.02,R.cutX+dx));return}R.lock=true;mgTip('hz_lock',mgL('Säge sitzt. Jetzt auf und ab sägen.','Saw set. Now saw up and down.'),2)}
+   const ns=Math.max(-.3,Math.min(.3,R.saw+dy)),mv=Math.abs(ns-R.saw);R.saw=ns;if(mv>0){const v=mv/dt;R.cutP=Math.min(1,R.cutP+mv*(.6+Math.min(1,v*.35))/HZ.CUT*1.3);
     const d=hzD(R.cutX);if(Math.random()<.8)hzChips(R,R.cutX+(Math.random()<.5?-.03:.03),d*(1-R.cutP)+.02,Math.random()<.5?-1:1,Math.min(3,1+Math.round(mv*10)),.6+Math.min(1,v*.3));
     if(R.cutP>=1)this.cut(R)}}},
  up(R){R.ptr=null},

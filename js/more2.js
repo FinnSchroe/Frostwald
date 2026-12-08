@@ -1,8 +1,15 @@
+function careStay2(dow){return careCalc(dow).st}
+function icPlan(f){S.ic=S.ic||{};let pl=S.ic[f];if(!pl||!pl.a||!pl.m)pl=S.ic[f]={a:[0,0,0,0,0,0,0],m:[0,0,0,0,0,0,0]};if(!pl.k)pl.k=pl.a.map(x=>x?'c':0);return pl}
+// Einzelbetreuung der eigenen Kinder an Tagen, an denen die Person sonst arbeiten würde. Der erste solche Tag der Woche ist geschenkt (aus Liebe zu den Kindern).
+// Tage, an denen jemand die eigenen Kinder betreut: eingeteilt, per Los oder voreingestellt an freien Tagen (Finn: auch das ist Arbeit). Der erste Tag der Woche ist geschenkt (♥), die weiteren zählen als Arbeitstage.
+function icDays(p){if(!S||!S.p)return[];const o=[];for(let d=0;d<7;d++){const C=careCalcC(d);for(const c of C.by.values())if(c.p===p&&!c.sub&&(c.how==='plan'||c.how==='eltern'&&c.auto)&&!dutyOn(p,d)){o.push(d);break}}return o}
 function icWork(p,dow){const ds=icDays(p);return ds.includes(dow)&&ds[0]!==dow}
 let CCK='',CCV=null;
 function careCalcC(dow){const k=Math.floor(gNow()/24)+':'+(S.kgv||0)+':'+S.p.length+':'+S.b.length+':'+S.p.filter(p=>p.sick).length;if(k!==CCK){CCK=k;CCV=[]}return CCV[dow]||(CCV[dow]=careCalc(dow))}
 function careTxt(k,dow,short){const E=LANG==='en',c0=careCalcC(dow).by.get(k.id);if(c0&&c0.how==='krank')return c0.p?(short?`${c0.p.first} (${E?'sick':'krank'})`:E?`sick at home, ${c0.p.first} stays with ${k.sex==='f'?'her':'him'}${jobDayC(c0.p,dow)&&!dutyOn(c0.p,dow)?' and misses work':''}`:`krank zu Hause, ${c0.p.first} bleibt bei ${k.sex==='f'?'ihr':'ihm'}${jobDayC(c0.p,dow)&&!dutyOn(c0.p,dow)?' und fehlt bei der Arbeit':''}`):E?'sick, the neighbours look in':'krank, Nachbarn schauen vorbei';if(ageFr(k)>=10)return short?(E?'independent':'selbstständig'):E?'no longer needs looking after (10 and over)':'braucht keine Aufsicht mehr (ab 10)';const c=c0;if(!c)return'—';
  if(c.how==='kg')return E?'Kindergarten':'Kindergarten';if(c.how==='sc')return E?'School':'Schule';if(c.how==='nachbarn')return short?(E?'Neighbours':'Nachbarn'):E?'Neighbours (everyone is sick)':'Nachbarn (alle krank)';
+ if(c.how==='mit')return short?`${c.p.first} (${E?'at work':'Arbeit'})`:E?`comes along to work with ${c.p.first}`:`kommt mit ${c.p.first} zur Arbeit`;
+ if(c.sub&&c.how==='eltern')return short?`${c.p.first} (${E?'for':'für'} ${c.sub.first})`:E?`${c.p.first} (${c.sub.first} is planned but sick)`:`${c.p.first} (geplant ist ${c.sub.first}, krank)`;
  const nm=c.p.first;if(E)return c.how==='gruppe'?(short?nm:`${nm} (childcare group)`):c.how==='los'?(short?nm+' (!)':`${nm} (the planned person is sick, ${nm} steps in and misses work)`):c.how==='plan'?(short?nm+(c.man===1?'':c.man===2?' (♥ !)':' (!)'):`${nm} (${c.man===1?'care plan':c.man===2?'assigned by the game by lot, misses work; first day of the week ♥':'assigned by the game by lot, misses work'})`):c.auto?(short?nm+' (auto)':`${nm} (preset by the game, has the day off)`):nm;
  return c.how==='gruppe'?(short?nm:`${nm} (Kindergruppe)`):c.how==='los'?(short?nm+' (!)':`${nm} (die geplante Person ist krank, ${nm} springt ein und fehlt bei der Arbeit)`):c.how==='plan'?(short?nm+(c.man===1?'':c.man===2?' (♥ !)':' (!)'):`${nm} (${c.man===1?'laut Betreuungsplan':c.man===2?'vom Spiel per Los eingeteilt, fehlt bei der Arbeit; erster Tag der Woche ♥':'vom Spiel per Los eingeteilt, fehlt bei der Arbeit'})`):c.auto?(short?nm+' (auto)':`${nm} (vom Spiel voreingestellt, hat an dem Tag frei)`):nm}
 function careProbs(){const out=[];for(let d=0;d<7;d++)for(const pr of careCalcC(d).prob)out.push(pr);return out}
@@ -13,7 +20,7 @@ let CSYNC=0;function careSync(){if(CSYNC||!S||!S.p)return;CSYNC=1;let ch=[];try{
  if(ch.length){kgBump();const by=new Map();for(const[p,d]of ch){if(!by.has(p))by.set(p,[]);by.get(p).push(d)}return[...by].map(([p,ds])=>LANG==='en'?`${p.first} works again on ${ds.map(d=>tr(WD[d])).join(', ')}.`:`${p.first} arbeitet am ${ds.map(d=>WD[d]).join(', ')} wieder.`)}return[]}
 function kidProbDays(k){const o=[];for(let d=0;d<7;d++){const c=careCalcC(d).by.get(k.id);if(c&&(c.how==='los'||c.how==='plan'&&c.man!==1))o.push([d,c.p])}return o}
 // Was eine Person an jedem Wochentag für die Kinder tut: 'g' Kindergruppe, 'm' von Hand, 'c' vom Spiel (kostet Arbeit), 'h' vom Spiel (♥, erster Tag, bleibt Aufsichtsproblem), 'f' voreingestellt (hat frei, zählt als Arbeitstag), 'F' wie 'f', aber erster Betreuungstag der Woche (♥, geschenkt), 0 nichts
-function careDayKinds(p){const o=[];for(let d=0;d<7;d++){if(dutyOn(p,d)){o.push('g');continue}let r=0;for(const c of careCalcC(d).by.values()){if(c.p!==p)continue;if(c.how==='plan')r=c.man===1?'m':c.man===2?'h':'c';else if(c.how==='los')r='c';else if(c.how==='eltern'&&c.auto&&!r)r='f';if(r&&r!=='f')break}o.push(r)}const i=o.findIndex(x=>x==='f'||x==='m'||x==='h'||x==='c');if(i>=0&&o[i]==='f')o[i]='F';return o}
+function careDayKinds(p){const o=[];for(let d=0;d<7;d++){if(dutyOn(p,d)){o.push('g');continue}let r=0;for(const c of careCalcC(d).by.values()){if(c.sub===p&&!r){r='m';continue}if(c.p!==p||c.sub)continue;if(c.how==='plan')r=c.man===1?'m':c.man===2?'h':'c';else if(c.how==='los')r='c';else if(c.how==='eltern'&&c.auto&&!r)r='f';if(r&&r!=='f')break}o.push(r)}const i=o.findIndex(x=>x==='f'||x==='m'||x==='h'||x==='c');if(i>=0&&o[i]==='f')o[i]='F';else if(i>=0&&o[i]==='m')o[i]='M';return o}
 // Brauchen die Kinder im Haushalt von p am Tag d jemanden aus der Familie (also keine Gruppe, kein Kindergarten, keine Schule)?
 function famCareNeed(p,d){for(const k of S.p){if(!k.kid||k.home!==p.home||(k.apt||0)!==(p.apt||0))continue;const c=careCalcC(d).by.get(k.id);if(c&&(c.how==='plan'||c.how==='eltern'||c.how==='los'))return k.fam}return 0}
 function dutyHome(p,dow){if(dow==null)dow=Math.floor(gNow()/24)%7;const c=careCalcC(dow).by.get(p.id);return c&&c.how==='gruppe'&&c.p&&!c.p.sick?byId(c.p.home):null}
@@ -36,7 +43,7 @@ function grpKidT(p,g,home){const h=g%24,dow=Math.floor(g/24)%7,a=ageFr(p,g);if(!
  if(!out)return{key:'v'+dh.id,tile:dh.ent,hide:true,host:[cid]};return{key:'play'+dh.id,tile:dh.ent,anim:'play',roam:yardSpots(dh,true),host:[cid]}}
 function kidGrpWin(p,dow){const c=careCalcC(dow).by.get(p.id);return c&&c.how==='gruppe'&&c.p&&!c.p.sick?grpWins(dow).get('k'+p.id)||null:null}
 function kidTarget(p,g,home){const h=g%24,dow=Math.floor(g/24)%7,a=ageFr(p,g),bad=badWx(g);
- if(a<CAREMAX){const ki=kidInst(p,g);if(ki)return ki}else if(dow<5&&h>=8&&h<14&&CSC.has(p.id)&&!holOffDow(dow)){const s=byId(CAREB.get(p.id));if(s&&s.ent)return{key:'s',tile:s.ent,hide:true}}
+ if(a<CAREMAX){const ki=kidInst(p,g);if(ki)return ki}else if(dow<5&&h>=8&&h<14&&CSC.has(p.id)&&!holOffDow(dow)&&!closedOn(p,dow)){const s=byId(CAREB.get(p.id));if(s&&s.ent)return{key:'s',tile:s.ent,hide:true}}
  {const gt=grpKidT(p,g,home);if(gt)return gt}
  if(a<3||bad)return null;const pl=S.b.find(b=>b.type==='spielplatz'&&built(b)&&staffed(b));
  if(pl&&a>=3&&a<CAREMAX&&plDay(p,g)){const ad=plAdult(p,g);if(ad)return{key:'pl'+pl.id,tile:pl.ent,anim:'play',roam:workSpots(pl)}}
@@ -104,13 +111,3 @@ function visitKid(p,g){if(p.kid&&ageFr(p,g)>=6&&ageFr(p,g)<12&&!badWx(g)){
 
 // Wer gerade in der Kindergruppe ist, geht nicht allein zu Freunden: die Gruppe bleibt zusammen
 {const o=visitKid;visitKid=function(p,g){const h=g%24,dow=Math.floor(g/24)%7;if(p.kid&&ageFr(p,g)<CAREMAX&&needsCare(p,dow)){const W=kidGrpWin(p,dow);if(W&&h>=W[0]&&h<W[1])return null}return o(p,g)}}
-// ===================== Meer und Hafen =====================
-const SEAN={sw:[0,1],se:[1,0],nw:[-1,0],ne:[0,-1]};
-function seaV(x,y){const d=S.seaDir;if(!d)return -99;const ph=S.ph||0,w=(a)=>Math.sin(a*.23+ph)*1.2+vn((S.seed||1)+12,a,a*.5,6)*2.4;
- return d==='sw'?y-(N-7)-w(x):d==='se'?x-(N-7)-w(y):d==='nw'?6-x-w(y):6-y-w(x)}
-let SEAB=null,SEAK='';
-function seaBand(){const k=GX0+','+GY0+','+GW+','+GH+','+S.seaDir;if(SEAB&&SEAK===k)return SEAB;SEAK=k;SEAB=new Float32Array(NN);for(let i=0;i<NN;i++)SEAB[i]=seaV(tX(i),tY(i));return SEAB}
-const isBeach=i=>{const v=seaBand()[i];return v<0&&v>=-1.8&&!TT[i]};
-function pickSeaDir(){if(S.seaDir!==undefined)return;const nb=S.nb||{};S.seaDir=['sw','se','nw','ne'].find(d=>nb[d]==null)||null}
-function seaify(){if(!S.seaDir||S.seaOK===S.seaDir)return;S.seaOK=S.seaDir;SEAB=null;const sb=seaBand();
- for(let i=0;i<NN;i++){const v=sb[i];if(v>=0){if(OCC[i]||ROAD[i]||PLZ[i])continue;TT[i]=4;ELEV[i]=0;TREE[i]=0;BRIDGE[i]=0}else if(v>=-1.8){if(!OCC[i]){ELEV[i]=0;if(TREE[i]&&TREE[i]!==4)TREE[i]=0}}}}

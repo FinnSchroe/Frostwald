@@ -1,4 +1,27 @@
-const I18N_B=`Arbeitsplatz ansehen|View workplace
+const I18N_B=`1 echter Tag sind 2 Spielwochen|1 real day is 2 game weeks
+17:00 Uhr|5 pm
+Ab 50 Einwohnern gibt es einen Gemeinderat|From 50 inhabitants there is a village council
+Abberufen|Dismiss
+Abbrechen|Cancel
+Abends kommen Leute vorbei. Jeden Tag können hier Freundschaften entstehen|People drop by in the evening. Friendships can form here every day
+Abends trifft man sich hier. Es entstehen Freundschaften|People meet here in the evening. Friendships form
+Abreißen|Demolish
+Achtung: kein Weg ins Dorf|Warning: no path to the village
+Alle Stellen sind besetzt|All positions are filled
+Alle sind auf dem Platz|Everyone is on the square
+Alles beginnt von vorn: eigene Kasse, eigene Häuser|Everything starts afresh: own treasury, own houses
+Am Kartenrand führt ein Wegweiser zurück|A signpost at the map edge leads back
+Am Kartenrand stehen Wegweiser zu den Nachbardörfern. Antippen bringt dich hinüber|Signposts at the map edge lead to the neighbouring villages. Tap one to travel there
+Apotheke|Pharmacy
+Apothekerin|Pharmacist
+Apotheker|Pharmacist
+Arbeitstage pro Woche. Antippen schaltet einen Tag um|workdays per week. Tap to toggle a day
+Arbeitstage, die|workdays that
+Arbeitstage verträgt jede und jeder. Dazu kommen bis zu +1 durch ein gutes Leben|workdays are fine for everyone. Plus up to +1 from a good life
+und bis zu +1 durch Feste|and up to +1 from festivals
+Arbeitstage|workdays
+Arbeitstag|workday
+Arbeitsplatz ansehen|View workplace
 Arbeitsstelle|Workplace
 Arztpraxis|Doctor's practice
 Arzt|Doctor
@@ -986,16 +1009,4 @@ Familie sucht ein kleineres Zuhause (Warteliste).|Family is looking for a smalle
 Dafür ist es zu spät.|It is too late for that.
 Es ist schon ein Kind unterwegs.|A baby is already on the way.
 Das letzte Baby ist gerade erst da.|The last baby has only just arrived.
-Zu Hause ist kein Platz für ein Kind.|There is no room at home for a child.
-wünschen sich ein Kind. Es kann ein paar Wochen dauern.|wish for a child. It may take a few weeks.
-Kinderwunsch:|Wish for a baby:
-und ihr Partner wünschen sich ein Kind.|and her partner wish for a child.
-Gestern: erarbeitet|Yesterday: earned
-Essen und Alltag der Leute|food and living costs of the people
-Anteil an Dorfkosten|share of village costs
-Rücklage für Rohstoffe|reserve for materials
-ins Lager als Rohstoff|into storage as material
-für den Markt|for the market
-in die Kasse|into the till
-Gegründet von|Founded by
-führt den Betrieb und genießt dafür Ansehen.|family runs the business and gains standing for it.`;
+Zu Hause ist kein Platz für ein Kind.|There is no room at home for a child.`;

@@ -95,7 +95,7 @@ function petWeek(){const W=curW();for(const x of[...(S.pets||[])]){const o=petOw
   if(!o){S.pets=S.pets.filter(y=>y!==x);continue}
   if(W-x.born>=x.life){S.pets=S.pets.filter(y=>y!==x);PA.delete(x.id);for(const q of hhOf(o))q.sat=clamp(q.sat-4,0,100);news(`${x.n}, ${x.t==='hund'?'der Hund':'die Katze'} von ${pName(o)}, ist mit ${petAge(x)} Jahren gestorben.`)}}}
 function petRows(h,ai){const ps=petsOf(h,ai),m=aptMem(h,ai);if(!m.some(p=>!p.kid))return'';let s='';
- for(const x of ps){const o=petOwner(x);s+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${x.t==='hund'?'🐕':'🐈'} ${esc(x.n)}, ${petAge(x)} ${petAge(x)===1?'Jahr':'Jahre'}</b><span>${PETS[x.t].n} · gehört ${o?esc(o.first):'?'} · wird etwa ${Math.round(x.life/52)} Jahre alt</span></div><button class="btn light mini" data-petrem="${x.id}">Verkaufen · +${Math.round(petPrice(x.t)*.5)}</button></div>`}
+ for(const x of ps){const o=petOwner(x);s+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${x.t==='hund'?'🐕':'🐈'} ${esc(x.n)}, ${petAge(x)} ${petAge(x)===1?'Jahr':'Jahre'}</b><span>${PETS[x.t].n} · gehört ${o?esc(o.first):'?'} · wird etwa ${Math.round(x.life/52)} Jahre alt</span><span class="pdo" data-petdo="${x.id}">${typeof petDoing==='function'?esc(petDoing(x)):''}</span></div><button class="btn light mini" data-petrem="${x.id}">Verkaufen · +${Math.round(petPrice(x.t)*.5)}</button></div>`}
  if(ps.length<2)s+=`<div class="row sortr"><b>${LANG==='en'?'Buy a pet:':'Haustier kaufen:'}</b>${Object.keys(PETS).map(k=>`<button class="btn light mini" data-pet="${ai},${k}"${S.pets&&S.pts<petPrice(k)?' disabled':''}>${PETS[k].n} · ${petPrice(k)}</button>`).join('')}</div><p class="lt">Haustiere machen alle im Haushalt zufriedener, Kinder besonders. Hunde begleiten ihren Menschen zur Arbeit auf Hof, Schäferei, Jagd, Wald und Post.</p>`;return s}
 const petsHtml=petRows;
 // Bewegung draußen: folgen dem Besitzer (Hund zur Arbeit) oder streunen ums Haus
@@ -127,5 +127,3 @@ function petsRoom(c,R,u,b,t,add){const want=RV==='oben'?1:0;for(const x of petsO
 
 // ---------- Tiere bewegen sich (Koppel, Stall) ----------
 // Weg von Ziel zu Ziel: 45 % der Zeit laufen, sonst stehen und grasen. Liefert [x, y, Blickrichtung, läuft]
-function wanderPos(seed,t,x0,x1,y0,y1){const T=7,o=hsh(seed,1)*T,i=Math.floor((t+o)/T),f=((t+o)/T)-i;const pt=k=>[x0+hsh(seed,k*3+2)*(x1-x0),y0+hsh(seed+5,k*3+1)*(y1-y0)];const a=pt(i),b=pt(i+1);
- let x,y,mv=false;if(f<.45){const e=f/.45,s=e*e*(3-2*e);x=a[0]+(b[0]-a[0])*s;y=a[1]+(b[1]-a[1])*s;mv=true}else{x=b[0];y=b[1]}const sx=(b[0]-a[0])-(b[1]-a[1]);return[x,y,sx>=0?1:-1,mv]}

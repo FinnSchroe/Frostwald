@@ -59,13 +59,13 @@ const STRG={
 MINIG.hof.g=STRG;MINIG.hof.steps=[['Zieh einen Ballen von einem Haufen und leg ihn auf eine freie Stelle am Boden.','Leg die übrigen Ballen oben drauf. Der Turm wackelt, und am Rand rutschen die runden Ballen ab.','Pro Runde baust du drei Stapel mit je 12 Ballen. Fällt einer um, geht es mit dem nächsten weiter. Jeder Ballen auf dem Turm zählt.'],['Drag a bale from a heap and put it on a free spot on the floor.','Put the other bales on top. The stack wobbles, and round bales slide off near the edge.','Each round you build three stacks of 12 bales. If one falls, carry on with the next. Every bale on a stack counts.']];MINIG.hof.how=['Drei Stapel mit je 12 Ballen bauen. Fällt einer um, geht es mit dem nächsten weiter.','Build three stacks of 12 bales each. If one falls, carry on with the next.'];
 
 // ===== Holz sägen (Holzfällerhütte): Baum umsägen (je schneller, desto schneller fällt er), Stamm am Boden heranziehen, in 10 gleich lange Stücke schneiden =====
-// Wertung (5.77, milder): q = exp(−(2,2 × mittlere Abweichung + 0,6 × größte Abweichung)), Abweichung relativ zur mittleren Länge.
-// f = 0,2 + 0,8 × q; weniger als 10 Stücke (Stamm vorher aufgebraucht): × (0,4 + 0,6 × (n/10)^1,5). Jede fertige Runde bringt also etwas.
-const HZ={L:5,FELL:16,CUT:2.2,MIN:.12,KH:.42};
+// Wertung (5.79, Finn: 5.77 war zu großzügig): q = exp(−(3,5 × mittlere Abweichung + 1 × größte Abweichung)), Abweichung relativ zur mittleren Länge.
+// f = 0,08 + 0,92 × q; weniger als 10 Stücke (Stamm vorher aufgebraucht): × (0,4 + 0,6 × (n/10)^1,5). Jede fertige Runde bringt also etwas.
+const HZ={L:5,FELL:24,CUT:3.3,MIN:.12,KH:.42}; // 5.83 (Finn): Sägen 1,5-mal so lang wie in 5.77 (FELL 16, CUT 2,2)
 const hzRow=()=>MGV?Math.min(-.55,-(MGV.H-MGV.fy)/MGV.s*.45):-.55;
 const hzD=x=>.46-.16*Math.max(0,Math.min(1,x/HZ.L)); // Durchmesser am Stamm (verjüngt sich)
 function hzScore(P,L){const n=P.length;if(!n)return{f:0,u:0,rms:0,mx:0};const m=P.reduce((a,b)=>a+b,0)/n,dev=P.map(v=>Math.abs(v-m)/m),rms=Math.sqrt(dev.reduce((a,b)=>a+b*b,0)/n),mx=Math.max(...dev);
- const u=Math.exp(-(2.2*rms+.6*mx)),f=(.2+.8*u)*(n>=10?1:.4+.6*Math.pow(n/10,1.5));return{f,u,rms,mx}}
+ const u=Math.exp(-(3.5*rms+1*mx)),f=(.08+.92*u)*(n>=10?1:.4+.6*Math.pow(n/10,1.5));return{f,u,rms,mx}}
 // Tanne in Seitenansicht (Bildschirm-Pixel): Fuß x,yb, Höhe h, Breite w
 function mgFir(c,x,yb,h,w,col,dark,snow,tr){c.fillStyle=tr||'#5a3a22';c.fillRect(x-w*.06,yb-h*.18,w*.12,h*.18);const n=5;
  for(let i=0;i<n;i++){const y0=yb-h*.12-i*h*.17,ww=w*(1-i*.17)/2,hh=h*.34;c.fillStyle=i%2?col:dark;c.beginPath();c.moveTo(x-ww,y0);c.quadraticCurveTo(x,y0-hh*.18,x+ww,y0);c.lineTo(x,y0-hh);c.closePath();c.fill();

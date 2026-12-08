@@ -1,3 +1,13 @@
+// ===================== Meer und Hafen =====================
+const SEAN={sw:[0,1],se:[1,0],nw:[-1,0],ne:[0,-1]};
+function seaV(x,y){const d=S.seaDir;if(!d)return -99;const ph=S.ph||0,w=(a)=>Math.sin(a*.23+ph)*1.2+vn((S.seed||1)+12,a,a*.5,6)*2.4;
+ return d==='sw'?y-(N-7)-w(x):d==='se'?x-(N-7)-w(y):d==='nw'?6-x-w(y):6-y-w(x)}
+let SEAB=null,SEAK='';
+function seaBand(){const k=GX0+','+GY0+','+GW+','+GH+','+S.seaDir;if(SEAB&&SEAK===k)return SEAB;SEAK=k;SEAB=new Float32Array(NN);for(let i=0;i<NN;i++)SEAB[i]=seaV(tX(i),tY(i));return SEAB}
+const isBeach=i=>{const v=seaBand()[i];return v<0&&v>=-1.8&&!TT[i]};
+function pickSeaDir(){if(S.seaDir!==undefined)return;const nb=S.nb||{};S.seaDir=['sw','se','nw','ne'].find(d=>nb[d]==null)||null}
+function seaify(){if(!S.seaDir||S.seaOK===S.seaDir)return;S.seaOK=S.seaDir;SEAB=null;const sb=seaBand();
+ for(let i=0;i<NN;i++){const v=sb[i];if(v>=0){if(OCC[i]||ROAD[i]||PLZ[i])continue;TT[i]=4;ELEV[i]=0;TREE[i]=0;BRIDGE[i]=0}else if(v>=-1.8){if(!OCC[i]){ELEV[i]=0;if(TREE[i]&&TREE[i]!==4)TREE[i]=0}}}}
 const nearSea=(x,y,w,h)=>{for(let j=-1;j<=h;j++)for(let i=-1;i<=w;i++)if(inMap(x+i,y+j)&&TT[ix(x+i,y+j)]===4)return true;return false};
 // Boote: fahren morgens hinaus, fischen draußen und kommen am Nachmittag zurück
 function boatsOf(b){const g=S.simGh!=null?gNow():gNow(),h=g%24,dow=Math.floor(g/24)%7,ws=workers(b).filter(p=>worksOn(p,dow,CARE)).length;
@@ -26,15 +36,17 @@ function drawYard(c,t0,x,y,t,lit,L,ctxb){const SN=SNO(),P=isoP(x,y);if(t0==='hoc
  else if(t0==='gemuesebeet'){pf(c,[P(-.4,-.4,0),P(.4,-.4,0),P(.4,.4,0),P(-.4,.4,0)],SN?'#eef3fa':'#8a5a36');if(!SN&&SEA!==0)for(let i=0;i<3;i++)for(let j=0;j<3;j++){const q=P(-.25+i*.25,-.25+j*.25,0);el(c,q[0],q[1]-2,3,2.4,SEA===3?'#8cc0a8':'#6aa84a',false)}}
  else if(t0==='sauna'){box(c,P,-.4,-.35,.4,.35,0,16,null,'#8a5a38','#7a4b2e');pf(c,[P(-.45,-.4,16),P(.45,-.4,16),P(.45,.4,13),P(-.45,.4,13)],SN?'#f4f8fd':'#5a3a24');const ch=P(.2,-.2,18);ln(c,ch,[ch[0],ch[1]-8],OUT,LW*2.4);if((gNow()%24)>=17&&(SEA===0||SEA===3))for(let k=0;k<3;k++){const ph=(t*.4+k/3)%1;c.fillStyle=`rgba(255,255,255,${.5*(1-ph)})`;c.beginPath();c.arc(ch[0]+Math.sin(t+k)*3,ch[1]-10-ph*20,3+ph*4,0,6.283);c.fill()}}
  else if(t0==='schaukel'){const a=P(-.35,0,0),b=P(.35,0,0);for(const q of[a,b]){ln(c,q,[q[0],q[1]-22],OUT,LW*2.2);ln(c,q,[q[0],q[1]-22],'#7a4b2e',LW)}ln(c,[a[0],a[1]-22],[b[0],b[1]-22],'#7a4b2e',LW*1.6);const m=lerp(a,b,.5),sw=Math.sin(t*2.2)*4;ln(c,[m[0],m[1]-22],[m[0]+sw,m[1]-7],OUT,LW*.6);pf(c,[[m[0]+sw-4,m[1]-7],[m[0]+sw+4,m[1]-7],[m[0]+sw+4,m[1]-5],[m[0]+sw-4,m[1]-5]],'#c4442e')}
- else if(t0==='sandkasten'){pf(c,[P(-.4,-.4,0),P(.4,-.4,0),P(.4,.4,0),P(-.4,.4,0)],SN?'#f4f8fd':'#ecd9a0');box(c,P,-.42,.33,.42,.42,0,3,'#a8784e','#8a5a38','#7a4b2e');box(c,P,.33,-.42,.42,.42,0,3,'#a8784e','#8a5a38','#7a4b2e');if(!SN)el(c,x+3,y-1,2,2,'#d9473e')}
+ else if(t0==='sandkasten'){pf(c,[P(-.4,-.4,0),P(.4,-.4,0),P(.4,.4,0),P(-.4,.4,0)],SN?'#f4f8fd':'#ecd9a0');box(c,P,-.42,-.42,.42,-.33,0,3,'#a8784e','#8a5a38','#7a4b2e');box(c,P,-.42,-.42,-.33,.42,0,3,'#a8784e','#8a5a38','#7a4b2e');box(c,P,-.42,.33,.42,.42,0,3,'#a8784e','#8a5a38','#7a4b2e');box(c,P,.33,-.42,.42,.42,0,3,'#a8784e','#8a5a38','#7a4b2e');if(!SN)el(c,x+3,y-1,2,2,'#d9473e')}
  else if(t0==='wippe'){const tl=Math.sin(t*1.6)*4,a=P(-.4,0,0),b=P(.4,0,0);pf(c,[[x-3,y],[x+3,y],[x,y-6]],'#7a4b2e');ln(c,[a[0],a[1]-6-tl],[b[0],b[1]-6+tl],OUT,LW*2.4);ln(c,[a[0],a[1]-6-tl],[b[0],b[1]-6+tl],'#2f6f8f',LW*1.3)}
  else if(t0==='baumhaus'){ln(c,[x,y],[x,y-30],OUT,LW*4);ln(c,[x,y],[x,y-30],'#6a4126',LW*2.4);const cols=SN?['#eef3fa','#dfe8f3']:SEA===3?['#d9792a','#c4442e']:['#4f8f3a','#5f9f46'];el(c,x,y-44,17,12,cols[0]);el(c,x-9,y-38,10,8,cols[1]);el(c,x+10,y-38,10,8,cols[1]);
   box(c,isoP(x,y-24),-.28,-.22,.28,.22,0,9,'#a8784e','#8a5a38','#7a4b2e');pf(c,[...[[-.32,-.26],[.32,-.26],[.32,.26],[-.32,.26]].map(([a,b])=>isoP(x,y-24)(a,b,9))],null);ln(c,[x+8,y-24],[x+8,y-2],'#c9a46a',LW*.7);ln(c,[x+11,y-24],[x+11,y-2],'#c9a46a',LW*.7)}}
  // Spielgeräte für Kindergarten und Schule
 {const o=drawYard;drawYard=function(c,t0,x,y,t,lit,L,ex){if(!['rutsche','kletter','reck','bank'].includes(t0))return o(c,t0,x,y,t,lit,L,ex);const SN=SNO(),P=isoP(x,y),W='#a8784e',Wd='#7a4b2e',post=(q,h,col)=>{ln(c,q,[q[0],q[1]-h],OUT,LW*2.4);ln(c,q,[q[0],q[1]-h],col||W,LW*1.2)};
- if(t0==='rutsche'){const top=P(-.25,-.2,0),bot=P(.42,.3,0);post(P(-.38,-.32,0),20);post(P(-.12,-.32,0),20);post(P(-.38,-.08,0),20);post(P(-.12,-.08,0),20);
-  box(c,P,-.4,-.34,-.1,-.06,18,20,SN?'#f4f8fd':'#c9a46a','#8a5a38','#7a4b2e');for(let k=0;k<4;k++){const q=P(-.42,-.2,4+k*4);ln(c,[q[0]-3,q[1]],[q[0]+3,q[1]],Wd,LW*.9)}
-  pf(c,[P(-.1,-.3,19),P(-.1,-.1,19),P(.45,.4,1),P(.45,.2,1)],SN?'#e8eef6':'#c4442e');ln(c,P(-.1,-.3,21),P(.45,.2,3),OUT,LW*1.3);ln(c,P(-.1,-.1,21),P(.45,.4,3),OUT,LW*1.3)}
+ if(t0==='rutsche'){post(P(-.44,-.13,0),13);post(P(-.2,-.13,0),13);post(P(-.44,.13,0),13);post(P(-.2,.13,0),13);
+  // Finn (5.80): flacher und quer zur Blickrichtung, damit man die Neigung sieht; kurzer Auslauf am Ende
+  box(c,P,-.46,-.15,-.18,.15,11.5,13,SN?'#f4f8fd':'#c9a46a','#8a5a38','#7a4b2e');for(let k=0;k<3;k++){const q=P(-.48,0,3+k*3.5);ln(c,[q[0]-3,q[1]],[q[0]+3,q[1]],Wd,LW*.9)}
+  const sl=SN?'#e8eef6':'#c4442e';pf(c,[P(-.18,-.11,12.5),P(-.18,.11,12.5),P(.36,.11,2.2),P(.36,-.11,2.2)],sl);pf(c,[P(.36,-.11,2.2),P(.36,.11,2.2),P(.52,.11,1.6),P(.52,-.11,1.6)],sl);
+  for(const b of[-.11,.11]){ln(c,P(-.18,b,14.3),P(.36,b,4),OUT,LW*1.3);ln(c,P(.36,b,4),P(.52,b,3.4),OUT,LW*1.3)}}
  else if(t0==='kletter'){const pts=[[-.35,-.35],[.35,-.35],[.35,.35],[-.35,.35]];for(const[a,b]of pts)post(P(a,b,0),22);for(const z of[7,14,21]){for(let k=0;k<4;k++){const[a,b]=pts[k],[a2,b2]=pts[(k+1)%4];ln(c,P(a,b,z),P(a2,b2,z),OUT,LW*1.8);ln(c,P(a,b,z),P(a2,b2,z),SN&&z===21?'#f4f8fd':'#c9a46a',LW*.9)}}
   for(let k=1;k<4;k++){ln(c,P(-.35+k*.175,-.35,21),P(-.35+k*.175,.35,21),'#c9a46a',LW*.9)}}
  else if(t0==='reck'){const a=P(-.38,0,0),b=P(.38,0,0);post(a,16,'#5a5662');post(b,16,'#5a5662');ln(c,[a[0],a[1]-15],[b[0],b[1]-15],OUT,LW*1.8);ln(c,[a[0],a[1]-15],[b[0],b[1]-15],'#c9ccd6',LW*.9);

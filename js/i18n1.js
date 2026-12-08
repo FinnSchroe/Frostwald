@@ -1,6 +1,41 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`Das Dorf hätte gern ein neues Gewerbe:|The village would like a new business:
+const I18N_A=`Bauernbank|Farmhouse bench
+Runder Esstisch|Round dining table
+Teppich|Rug
+Wände|Walls
+Holzkate|Log cottage
+Biedermeier-Kate|Biedermeier cottage
+Ziegelkate|Brick cottage
+Steinkate|Stone cottage
+Künstlerkate|Artist's cottage
+Biedermeier-Haus|Biedermeier house
+Backsteinhaus|Brick house
+Gründerzeithaus|Wilhelmine house
+Jugendstilhaus|Art Nouveau house
+Landvilla|Country villa
+Biedermeier-Villa|Biedermeier villa
+Backsteinvilla|Brick villa
+Gründerzeitvilla|Wilhelmine villa
+Jugendstilvilla|Art Nouveau villa
+Biedermeier-Doppelhaus|Biedermeier double house
+Bürgerhaus|Burgher house
+Stadthaus|Town house
+Jugendstil-Doppelhaus|Art Nouveau double house
+Landgut|Country estate
+Biedermeier-Gutshaus|Biedermeier manor
+Herrenhaus|Mansion
+Jugendstil-Landsitz|Art Nouveau country seat
+Großzügiges Landhaus mit Veranda, Stube und Schlafkammer für eine Familie bis 5 Personen.|Spacious country house with a veranda, parlour and bedroom for a family of up to 5.
+Veranda|Veranda
+Ballonschießen|Balloon shooting
+Stil wählen|Choose a style
+Wanderschaft|Travels
+Kinderliste|Children list
+Nächstes Kind|Next child
+Ohrenkanapee|Wing sofa
+wird abgeholt|is being picked up
+Das Dorf hätte gern ein neues Gewerbe:|The village would like a new business:
 Das Dorf hätte gern ein neues Gewerbe.|The village would like a new business.
 Es wird Zeit für ein Fest auf dem Dorfplatz.|It is time for a festival on the village square.
 Junge Leute suchen Wohnraum. Ein weiteres Wohnhaus wäre gut.|Young people are looking for homes. Another house would be good.
@@ -976,27 +1011,4 @@ täglich|daily
 weitere|more
 zurücklegen|set aside
 Menü|Menu
-1 echter Tag sind 2 Spielwochen, ein Jahr hat 52 Wochen und vier Jahreszeiten. Kinder werden mit 15 erwachsen, Paare bekommen Kinder, Leute werden krank und alt|1 real day is 2 game weeks, a year has 52 weeks and four seasons. Children grow up at 15, couples have children, people fall ill and grow old
-1 echter Tag sind 2 Spielwochen|1 real day is 2 game weeks
-17:00 Uhr|5 pm
-Ab 50 Einwohnern gibt es einen Gemeinderat|From 50 inhabitants there is a village council
-Abberufen|Dismiss
-Abbrechen|Cancel
-Abends kommen Leute vorbei. Jeden Tag können hier Freundschaften entstehen|People drop by in the evening. Friendships can form here every day
-Abends trifft man sich hier. Es entstehen Freundschaften|People meet here in the evening. Friendships form
-Abreißen|Demolish
-Achtung: kein Weg ins Dorf|Warning: no path to the village
-Alle Stellen sind besetzt|All positions are filled
-Alle sind auf dem Platz|Everyone is on the square
-Alles beginnt von vorn: eigene Kasse, eigene Häuser|Everything starts afresh: own treasury, own houses
-Am Kartenrand führt ein Wegweiser zurück|A signpost at the map edge leads back
-Am Kartenrand stehen Wegweiser zu den Nachbardörfern. Antippen bringt dich hinüber|Signposts at the map edge lead to the neighbouring villages. Tap one to travel there
-Apotheke|Pharmacy
-Apothekerin|Pharmacist
-Apotheker|Pharmacist
-Arbeitstage pro Woche. Antippen schaltet einen Tag um|workdays per week. Tap to toggle a day
-Arbeitstage, die|workdays that
-Arbeitstage verträgt jede und jeder. Dazu kommen bis zu +1 durch ein gutes Leben|workdays are fine for everyone. Plus up to +1 from a good life
-und bis zu +1 durch Feste|and up to +1 from festivals
-Arbeitstage|workdays
-Arbeitstag|workday`;
+1 echter Tag sind 2 Spielwochen, ein Jahr hat 52 Wochen und vier Jahreszeiten. Kinder werden mit 15 erwachsen, Paare bekommen Kinder, Leute werden krank und alt|1 real day is 2 game weeks, a year has 52 weeks and four seasons. Children grow up at 15, couples have children, people fall ill and grow old`;

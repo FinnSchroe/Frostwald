@@ -7,7 +7,7 @@ function pf(c,p,fill,st=true){c.beginPath();c.moveTo(p[0][0],p[0][1]);for(let i=
 function ln(c,a,b,col,w){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}
 function el(c,x,y,rx,ry,fill,st=true){c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,6.2832);if(fill){c.fillStyle=fill;c.fill()}if(st){c.strokeStyle=OUT;c.lineWidth=LW;c.stroke()}}
 const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-let NODOOR=false,BACK=false;let MIRV=1;try{if(localStorage.getItem('frostwald_mir')==='1')MIRV=-1}catch(e){}
+let NODOOR=false,BACK=false,HSNOW=null;let MIRV=1;try{if(localStorage.getItem('frostwald_mir')==='1')MIRV=-1}catch(e){}
 const isoP=(cx,cy)=>(a,b,z)=>[cx+(a-b)*HW*MIRV,cy+(a+b)*HH-z];
 const daylight=h=>{const[r,s2]=SUNT[SEA];return sm(r-.6,r+.8,h)*(1-sm(s2-.8,s2+.6,h))};
 const SNO=()=>SNOWV>.5;
@@ -77,7 +77,7 @@ function bodyB(c,P,s,lit,L,det,smoke,dec){const f=s.f,[x0,y0,x1,y1]=f;let h=s.h;
  if(BACK&&!s.bk){s.bk=1;const sx=x0+x1,sy=y0+y1,fl=k=>w=>[k-w[1],k-w[0],...w.slice(2)];if(s.wl2)s.wl2=s.wl2.map(fl(sx));if(s.wr2)s.wr2=s.wr2.map(fl(sy));if(s.ch)s.ch=(s.ridge||'x')==='y'?[s.ch[0],sy-s.ch[1]-.14]:[sx-s.ch[0]-.14,s.ch[1]];if(s.mid0)s.mid0=null;if(s.dl)s.dl=fl(sx)(s.dl);if(s.dr)s.dr=fl(sy)(s.dr)}
  for(const w of s.wl2||[])windowQ(c,QL,w,lit,L,det,s.sh,s.cur,dec);for(const w of s.wr2||[])windowQ(c,QR,w,lit,L,det,s.sh,s.cur,dec);
  if(s.dl)doorQ(c,QL,s.dl,lit,L,det,dec);if(s.dr)doorQ(c,QR,s.dr,lit,L,det,dec);
- if(s.mid0)s.mid0(QL,QR);
+ if(s.mid0)s.mid0(QL,QR);if(s.mid1)s.mid1(QL,QR);
  if(s.flat){pf(c,[P(x0,y0,h),P(x1,y0,h),P(x1,y1,h),P(x0,y1,h)],'#f6f9fe')}
  else roof(c,P,f,h,s.rh,s.ridge||'x',s.rc,s.ch&&!dec?()=>chimney(c,P,s.ch[0],s.ch[1],h+4,h+s.rh+8,smoke):null,det,dec);
  if(s.post)s.post(QL,QR);
@@ -116,6 +116,19 @@ function specOf(c,type,v,face,t,lit,L){const hv=HV[v%HV.length],dl=face!=='R';co
   wl2:dl?[[-.5,-.26,8,18,1],[.25,.48,8,18,1]]:[[-.4,-.12,8,18,1],[.15,.42,8,18,1]],dl:dl?[-.08,.12,18]:null,wr2:dl?[[-.15,.12,8,18]]:[],dr:dl?null:[-.1,.1,18],ch:[.25,-.35],
   post:(QL,QR,c,P)=>{box(c,P,.68,-.5,.86,.1,0,10,'#fbfdff','#a0734a','#7a5232');// Hackklotz mit Axt neben dem Holzstapel (früher schwebte hier ein loser Stiel vor der Hausecke)
    const s=P(.8,.34,0);cyl(c,s[0],s[1],3.6,5,'#8a5a36',SNO()?'#f6f9fe':'#c79a64');ln(c,[s[0]+.5,s[1]-6],[s[0]-3.5,s[1]-13],'#7a4b2e',LW*1.3);pf(c,[[s[0]-1,s[1]-6.5],[s[0]+3,s[1]-7.5],[s[0]+3,s[1]-4.8],[s[0]-.5,s[1]-4.6]],'#9aa2b0')}};
+ case'villa':{// 5.83 Landvilla: breiter als das Bauernhaus, zwei volle Geschosse, vorn eine überdachte Veranda mit Geländer (Farben über sp.vw/sp.rc, Hausstile ändern sie)
+  const sp={f:[-.85,-.75,.85,.28],h:42,wl:'#f1e4c8',wr:'#d3c09c',pat:'fach',pl:6,rh:34,rc:'#9a4a3a',sh:'#3e7a4f',cur:'#b8433a',vw:'#a8784e',
+   wl2:[[-.66,-.42,8,19,1],[.38,.62,8,19,1],[-.66,-.42,27,37,1],[-.12,.12,27,37,1],[.38,.62,27,37,1]],dl:[-.12,.12,20],wr2:[[-.58,-.34,8,19,1],[-.06,.18,8,19,1],[-.58,-.34,27,37,1],[-.06,.18,27,37,1]],ch:[.45,-.55]};
+  sp.post=(QL,QR,c,P)=>{if(BACK)return;const SN=SNO(),w=sp.vw,wd=mix(w,'#000000',.25),y0=sp.f[3],y1=.82,X0=-.84,X1=.84;
+   box(c,P,X0,y0,X1,y1,0,3.2,SN?'#eef3fa':mix(w,'#ffffff',.2),w,wd);for(let k=1;k<6;k++){const x=X0+(X1-X0)*k/6;ln(c,P(x,y0,3.2),P(x,y1,3.2),'rgba(60,35,20,.25)',LW*.5)}
+   box(c,P,-.7,y0+.06,-.38,y0+.12,3.2,11,null,w,wd);box(c,P,-.7,y0+.12,-.38,y0+.26,3.2,6.5,mix(w,'#000000',.1),w,wd);
+   if(!SN){const p=P(.62,y0+.18,3.2);cyl(c,p[0],p[1],3,4,'#a8603a','#5f9f46');el(c,p[0]-1,p[1]-6,2,1.6,'#d9473e',false);el(c,p[0]+1.5,p[1]-5.5,1.6,1.4,'#e8c86a',false)}
+   const xs=[X0+.04,-.3,.3,X1-.04];for(const x of xs)box(c,P,x-.035,y1-.07,x+.035,y1,3.2,22.5,null,w,wd);
+   for(let k=0;k<3;k++){const a=xs[k]+.04,b=xs[k+1]-.04;if(k===1)continue;ln(c,P(a,y1-.035,10),P(b,y1-.035,10),OUT,LW*1.8);ln(c,P(a,y1-.035,10),P(b,y1-.035,10),w,LW);for(let x=a+.07;x<b;x+=.09)ln(c,P(x,y1-.035,3.2),P(x,y1-.035,10),wd,LW*.8)}
+   box(c,P,-.16,y1,.16,y1+.1,0,1.6,SN?'#eef3fa':mix(w,'#ffffff',.2),w,wd);
+   const rc=SN?'#e8eef8':sp.rc,rd=SN?'#c9d6e8':mix(sp.rc,'#000000',.25);pf(c,[P(-.86,y0,27),P(.86,y0,27),P(.86,y1+.06,22.5),P(-.86,y1+.06,22.5)],rc);pf(c,[P(-.86,y1+.06,22.5),P(.86,y1+.06,22.5),P(.86,y1+.06,20.8),P(-.86,y1+.06,20.8)],w);pf(c,[P(.86,y0,27),P(.86,y1+.06,22.5),P(.86,y1+.06,20.8),P(.86,y0,25.3)],rd);
+};
+  return sp}
  case'fachwerk':return{f:[-.72,-.62,.72,.62],h:44,wl:hv[0],wr:hv[1],pat:'fach',pl:5,rh:30,rc:'#9a4a3a',sh:hv[2],cur:'#f7f1e6',
   wl2:[[-.56,-.34,8,18,1],[.3,.52,8,18,1],[-.56,-.34,28,38,1],[-.1,.12,28,38,1],[.3,.52,28,38,1]],dl:[-.1,.12,19],wr2:[[-.45,-.22,8,18,1],[.15,.38,8,18,1],[-.45,-.22,28,38,1],[.15,.38,28,38,1]],ch:[.2,-.38]};
  case'gutshaus':return{f:[-1.25,-1.15,1.25,1.15],h:48,wl:'#ece6da',wr:'#ccc4b4',pat:'stone',pl:7,rh:34,rc:'#59607a',sh:'#3f5a7a',cur:'#d8c08a',

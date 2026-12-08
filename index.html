@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Frostwald 1900</title>
+<meta name="claude:search" content="Frostwald 1900 is an isometric village-building game set in a snowy forest around 1900. Players build houses and workshops, furnish rooms, look after families and children and play small mini-games such as stacking straw bales or balloon shooting. Hand-drawn canvas graphics in a cosy storybook style, similar to a village or town builder.">
 <style>/* Fredoka (SIL Open Font License, siehe fonts/OFL.txt), lokal statt von Google */
 @font-face{font-family:'Fredoka';font-style:normal;font-display:swap;font-weight:300 700;src:url(fonts/fredoka-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Fredoka';font-style:normal;font-display:swap;font-weight:300 700;src:url(fonts/fredoka-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
@@ -54,6 +55,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-o
 #mbar{position:fixed;left:50%;bottom:calc(var(--sb) + 10px);transform:translateX(-50%);display:none;align-items:center;gap:10px;padding:6px 6px 6px 16px;font-weight:500;z-index:6;max-width:calc(100vw - 100px)}
 #mbar.on{display:flex}#mbar .btn{flex:none}
 #mbar{width:max-content;max-width:calc(100vw - var(--sl,0px) - var(--sr,0px) - 210px)}
+.hsg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.hsc{font:inherit;color:inherit;border:2.5px solid var(--ink);border-radius:12px;background:#fff;padding:4px;display:flex;flex-direction:column;align-items:center;cursor:pointer;min-width:0}.hsc.on{background:var(--gold)}.hsc canvas{width:100%;max-width:120px;height:auto}.hsc b{font-size:12px;font-weight:600;text-align:center;line-height:1.15}.hsc span{font-size:11px;color:var(--mute)}
 #mR{font-size:22px;padding-left:12px;padding-right:12px}#mT{flex:1;font-size:15px;line-height:1.25}#mT b{font-weight:600}#mT.bad{color:var(--acc)}
 #pc{position:fixed;left:calc(var(--sl) + 82px);bottom:calc(var(--sb) + 8px);width:min(380px,48vw);max-height:calc(100% - 70px - var(--st));display:flex;flex-direction:column;z-index:36}#pc[hidden]{display:none}#pc .ph h2{font-size:19px}
 </style>
@@ -98,6 +100,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-o
 .av{width:36px;height:36px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-weight:700;color:#fff;font-size:15px}
 .ppl b{font-weight:600;font-size:16px;display:block}
 .ppl span{font-size:13px;color:var(--mute);display:block}
+.ppl span.pdo,.opt span.pdo{color:var(--mint);font-style:italic}
 .ppl .tag{display:inline-block;color:#fff}
 .bar{height:10px;border:2px solid var(--ink);border-radius:6px;background:#fff;overflow:hidden}
 .bar i{display:block;height:100%}
@@ -155,6 +158,11 @@ select{font:inherit;font-size:16px;min-height:42px;border:2.5px solid var(--ink)
 .kgd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}.kgday{font:inherit;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:3px 2px;display:flex;flex-direction:column;align-items:center;min-height:44px;line-height:1.1}.kgday b{font-size:12px}.kgday span{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kgday.on{background:#ffe9a8}.kgh{margin:4px 0 6px}.kgh .lt{margin:2px 0}
 body.gpan #mbar{left:calc(var(--sl) + 84px + (100vw - min(400px,50vw) - var(--sl) - var(--sr) - 100px)/2);max-width:calc(100vw - min(400px,50vw) - var(--sl) - var(--sr) - 104px);padding-left:12px}body.gpan #mT{font-size:13.5px}body.gmap #panel{display:none}body.gmap #mbar{left:50%;max-width:calc(100vw - var(--sl,0px) - var(--sr,0px) - 120px)}
 .kgday{position:relative}.kgday i{font-style:normal;font-size:9px;opacity:.6;line-height:1}.kgday.sel{outline:3px solid var(--acc)}
+.kfam{border:2.5px solid var(--ink);border-radius:14px;background:#fff;margin-bottom:8px;overflow:hidden}.kfam.bad{border-color:var(--acc)}.kfam>.opt,.kfam>.row,.kfam>.dd,.kfam>p,.kfam>.kgd,.kfam>.kgh{margin:6px 8px}.kfam>.opt{width:auto}
+.kfh{font:inherit;color:inherit;display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:8px 10px;text-align:left;cursor:pointer}.kfh>i{font-style:normal;width:12px;opacity:.7}.kfh>span{flex:1;min-width:0}.kfh b{display:block;font-weight:600;font-size:16px}.kfh small{display:block;font-size:13px;color:var(--mute)}
+.kfh em{font-style:normal;font-size:12px;font-weight:600;border-radius:8px;padding:2px 7px;white-space:nowrap}.kfh em.kbad{background:var(--acc);color:#fff}.kfh em.ksick{background:#c9d8ef;color:var(--ink)}.kfh em.kauto{background:#dfe9cf;color:var(--ink)}
+.kkb{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;min-width:0}.kkb b{display:block;font-size:15px;font-weight:600}.kkb span{display:block;font-size:13px;color:var(--mute)}
+.kdet{margin:14px 0 6px}.kdet summary{font-weight:600;cursor:pointer;padding:4px 0}
 .dd{border:2px solid var(--ink);border-radius:12px;background:#fff;margin:2px 0 8px;overflow:hidden;box-shadow:0 4px 0 rgba(0,0,0,.12)}.dd .ddh{font-weight:600;padding:6px 10px;background:#ffe9a8;font-size:13px}.dd button{display:flex;flex-direction:column;align-items:flex-start;width:100%;font:inherit;text-align:left;border:0;border-top:1px solid #eee3cf;background:#fff;padding:7px 10px;min-height:44px}.dd button span{font-size:12px;opacity:.7}.dd button.on{background:#fff4d6}.dd button.on b::after{content:' ✓'}.dd button:disabled{opacity:.45}
 @media (orientation:portrait){#mbar,body.gpan #mbar,body.gmap #mbar{left:calc(var(--sl,0px) + 8px);right:calc(var(--sr,0px) + 8px);transform:none;width:auto;max-width:none;bottom:calc(var(--sb) + 76px);flex-wrap:wrap;padding-left:12px}#mbar #mT{flex:1 1 180px}}
 body.visit #rail [data-p]:not([data-p=leute]){display:none}body.visit #hudR,body.visit .rb.menu{display:none}#visitBar{position:fixed;left:50%;bottom:calc(var(--sb,0px) + 14px);transform:translateX(-50%);z-index:25;display:flex;gap:12px;align-items:center;padding:8px 10px 8px 16px;max-width:calc(100vw - 24px);font-weight:500}#visitBar[hidden],#room:not([hidden])~#visitBar{display:none}
@@ -227,6 +235,8 @@ body.visit #rail [data-p=rang]{display:flex}@media (orientation:landscape) and (
 <script src="js/mini2.js"></script>
 <script src="js/mini3.js"></script>
 <script src="js/mini4.js"></script>
+<script src="js/haus1.js"></script>
+<script src="js/haus2.js"></script>
 <script src="js/tut1.js"></script>
 <script src="js/tut2.js"></script>
 <script src="js/tut3.js"></script>

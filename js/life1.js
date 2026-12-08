@@ -1,5 +1,5 @@
 // ---------- Leben im Dorf: Wohnungen, Familien, Schwangerschaft, Streit, Ansehen ----------
-const APTS={kate:[3],bauernhaus:[4],fachwerk:[4,4],gutshaus:[9]};
+const APTS={kate:[3],bauernhaus:[4],villa:[5],fachwerk:[4,4],gutshaus:[9]};
 const aptCaps=h=>h.type==='gutshaus'&&h.split?[5,4]:(APTS[h.type]||[DB(h).cap]);
 const aptMem=(h,i)=>S.p.filter(p=>p.home===h.id&&(p.apt||0)===i);
 const aptLoad=(h,i)=>{const m=aptMem(h,i);return m.length+m.filter(q=>q.preg||q.wish&&!q.preg).length};
@@ -8,6 +8,8 @@ const pregCount=()=>S.p.filter(p=>p.preg).length;
 const isTeen=p=>!p.kid&&ageOf(p)<18;
 const mschutz=p=>{const W=curW();return!!(p.preg&&W>=p.preg.due-6||p.ms&&W<p.ms)};
 const roomFull=()=>pop()+pregCount()>=vMax();
+// 5.83 (Finn): Kinderwünsche zählen mit. Ist das Dorf mit Schwangerschaften und Wünschen voll, ist der Kinderwunsch gesperrt, bis jemand wegzieht oder stirbt.
+const wishN=()=>S.p.filter(p=>p.wish&&!p.preg).length,popRes=()=>pop()+pregCount()+wishN();
 
 // Neue Leute: meist eine Familie mit 3 Personen, manchmal ein Ehepaar mit Bruder oder Schwester, in einer Kate auch Alleinstehende
 function family3(h,i,o){o=o||{};const sur=o.sur||freeSur(),fam=S.nid++,out=[],r=o.kind!=null?o.kind:rnd();
@@ -96,7 +98,7 @@ function pregWeek(W){const ar=arztOn();
  if(roomFull())return;
  for(const m of S.p){if(m.sex!=='f'||m.kid||m.preg||!m.partner)continue;if(!fertile(m)){m.wish=false;continue}const f=S.p.find(q=>q.id===m.partner);if(!f||ageOf(f)<18||f.home!==m.home||(f.apt||0)!==(m.apt||0))continue;
   const h=byId(m.home);if(!h)continue;const cap=aptCaps(h)[m.apt||0]||0;if(aptLoad(h,m.apt||0)-(m.wish?1:0)>=cap)continue;if(m.ms&&W<m.ms+4)continue;
-  const kids=S.p.filter(q=>q.fam===m.fam&&q.kid).length;if(rnd()<(m.wish?.25:.03/(1+kids*.6))){m.preg={due:W+40,since:W};m.wish=false;news(`${m.first} und ${f.first} erwarten ein Kind.`);press('Freudige Nachricht',`${pName(m)} und ${pName(f)} erwarten Nachwuchs.`);if(roomFull())return}}}
+  if(!m.wish&&popRes()>=vMax())continue;const kids=S.p.filter(q=>q.fam===m.fam&&q.kid).length;if(rnd()<(m.wish?.25:.03/(1+kids*.6))){m.preg={due:W+40,since:W};m.wish=false;news(`${m.first} und ${f.first} erwarten ein Kind.`);press('Freudige Nachricht',`${pName(m)} und ${pName(f)} erwarten Nachwuchs.`);if(roomFull())return}}}
 function birth(m,W,ar){const f=S.p.find(q=>q.id===m.partner)||S.p.find(q=>q.fam===m.fam&&!q.kid&&q!==m);m.preg=null;m.ms=W+8;const sex=rnd()<.5?'m':'f';
  const c=mkP({sur:m.sur,fam:m.fam,home:m.home,kid:true,sex,age:0,native:true,clans:[...new Set([...(m.clans||[m.fam]),...(f&&f.clans||[])])].slice(-6)});c.apt=m.apt||0;c.born=W;
  for(const k of DISCK)c.tal[k]=clamp(((m.tal?m.tal[k]:.5)+(f&&f.tal?f.tal[k]:.5))/2+(rnd()-.5)*.5,.08,1);S.p.push(c);
@@ -114,7 +116,7 @@ function fixOrphans(){for(const k of S.p){if(!(k.kid||isTeen(k)))continue;if(hhO
 // Ansehen
 function statusOf(p){if(p.kid)return 0;let s=Math.min(15,p.friends.length*3);s+=Math.min(20,Math.max(0,...DISCK.map(k=>abil(p,k)))/5);s+=Math.min(15,(p.wins||0)*5);
  const b=p.job&&byId(p.job);if(b&&DB(b).qual)s+=8;if(S.b.some(x=>x.ffam===p.fam&&built(x)))s+=15;if(S.mayor===p.id)s+=20;else if((S.council||[]).includes(p.id))s+=10;
- const h=byId(p.home);if(h)s+={kate:0,bauernhaus:4,fachwerk:7,gutshaus:12}[h.type]||0;return Math.round(Math.min(100,s))}
+ const h=byId(p.home);if(h)s+={kate:0,bauernhaus:4,villa:6,fachwerk:7,gutshaus:12}[h.type]||0;return Math.round(Math.min(100,s))}
 function setFounder(b,p){if(b&&!b.founder&&DB(b).kind==='work'){b.founder=p.id;b.ffam=p.fam;b.fname=pName(p);news(`${pName(p)} gründet ${DB(b).n} und führt sie mit der Familie.`);press(`Neu gegründet: ${DB(b).n}`,`${pName(p)} führt den Betrieb. Die Familie ${p.sur} gewinnt an Ansehen.`)}}
 
 // Streit: selten, legt sich immer wieder

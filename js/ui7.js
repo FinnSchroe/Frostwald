@@ -81,7 +81,8 @@ function roomViews(){const b=byId(roomB),el=$('rvw');const rs=b&&roomsOf(b);if(!
 $('rvw').addEventListener('click',e=>{const bt=e.target.closest('[data-rv]');if(bt){cancelPreview();RVIEW=bt.dataset.rv;roomViews();renderRoomSide()}});
 
 // Leben: Wohnungen, Warteliste, Anwerben, Kinderwunsch, Streit, Geldübersicht
-function aptHtml(b){const cs=aptCaps(b),W=curW();let h=b.cut?'<p style="color:var(--acc)">Achtung: kein Weg ins Dorf.</p>':'';
+function aptHtml(b){PRDO=1;try{return aptHtml0(b)}finally{PRDO=0}}
+function aptHtml0(b){const cs=aptCaps(b),W=curW();let h=b.cut?'<p style="color:var(--acc)">Achtung: kein Weg ins Dorf.</p>':'';
  if(b.type==='fachwerk')h+='<p>Das Fachwerkhaus hat zwei Wohnungen: unten und oben. Das Stockwerk wechselst du rechts im Bild, ein Zimmer antippen wählt es zum Einrichten aus.</p>';
  cs.forEach((cap,i)=>{const m=aptMem(b,i),ad=m.filter(p=>!p.kid),fam=ad[0]&&ad[0].fam,sp=m.length?cap/m.length:0;
   h+=`<h3>${cs.length>1?(i===0?'Wohnung unten':'Wohnung oben')+' · ':''}${m.length} von ${cap} Plätzen${m.some(q=>q.preg||q.wish)?` (+1 Baby ${m.some(q=>q.preg)?'unterwegs':'geplant'}, Platz ist reserviert)`:''}</h3>`;

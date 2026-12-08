@@ -1,4 +1,16 @@
-const I18N_C=`Geld im Dorf|Money in the village
+const I18N_C=`wünschen sich ein Kind. Es kann ein paar Wochen dauern.|wish for a child. It may take a few weeks.
+Kinderwunsch:|Wish for a baby:
+und ihr Partner wünschen sich ein Kind.|and her partner wish for a child.
+Gestern: erarbeitet|Yesterday: earned
+Essen und Alltag der Leute|food and living costs of the people
+Anteil an Dorfkosten|share of village costs
+Rücklage für Rohstoffe|reserve for materials
+ins Lager als Rohstoff|into storage as material
+für den Markt|for the market
+in die Kasse|into the till
+Gegründet von|Founded by
+führt den Betrieb und genießt dafür Ansehen.|family runs the business and gains standing for it.
+Geld im Dorf|Money in the village
 sind gerade frei. Dazu liegen|are available right now. Plus
 Punkte abholbereit in den Kassen der Betriebe.|points waiting to be collected in the businesses' tills.
 Nach dem ersten Feierabend (17 Uhr) steht hier, was der Tag gebracht und gekostet hat.|After the first end of work (5 pm) you will see here what the day earned and cost.

@@ -7,7 +7,7 @@ function collect(b,sx,sy){const amt=Math.round((b.pend||0)*10)/10;if(amt<.1){toa
  toast(`+${amt} Punkte abgeholt`);updHud();save()}
 $('rc').addEventListener('click',e=>{const r=$('rc').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,b=byId(roomB);
  if(rcDragged){rcDragged=false;return}
- {const pa=panelAt(x,y);if(pa&&pa.k!==RVIEW){cancelPreview();RVIEW=pa.k;if(roomTab==='b'&&(pa.k==='stube'||pa.k==='kueche'))roomTab='e';else if(roomTab==='e'&&pa.k==='kammer')roomTab='b';renderRoomSide();return}}
+ {const pa=panelAt(x,y);if(pa&&pa.k!==RVIEW){cancelPreview();RVIEW=pa.k;if(pa.k==='kammer')roomTab='b';else if(roomTab!=='e')roomTab='e';renderRoomSide();return}}
  let best=null,bd=1e9;for(const h of RHIT){const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h}}if(best&&bd<60){openCard(best.p);return}
  if(b&&DB(b).kind==='house'){let bb=null,d3=1e9;for(const h of BHIT){const d=Math.hypot(h.x-x,h.y-y);if(d<d3){d3=d;bb=h}}if(bb&&d3<90)bedCard(b.beds.indexOf(bb.bd))}});
 

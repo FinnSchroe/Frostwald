@@ -1,3 +1,14 @@
+let RMARK=null;
+function gotoInside(p,a,dg){const m=/^(rat|kj|kg|sh|h|w|m|v|k)(\d+)$/.exec(a.key||''),b=m&&byId(+m[2]),EN=LANG==='en';if(!b||!built(b)||b.dec)return false;const d=DB(b);if(d.plaza||d.kind==='deco'||d.ground||d.open)return false;
+ closeCard();closePanel();$('modal').hidden=true;openRoom(b);if(roomB!==b.id)return false;
+ if(d.kind==='house'&&typeof roomsOf==='function'){const rs=roomsOf(b),ks=rs?rs.map(r=>r[0]):[];if(ks.length){const act=typeof homeAct==='function'&&p.home===b.id?homeAct(p,gNow()).a:'',bed=act==='sleep'||act==='sick';
+  RVIEW=(p.apt||0)===1&&p.home===b.id&&ks.includes('oben')?'oben':bed&&ks.includes('kammer')?'kammer':ks.includes('stube')?'stube':ks[0];if(typeof roomViews==='function')roomViews();renderRoomSide()}}
+ RMARK={id:p.id,until:performance.now()+6000};toast(`${p.first}: ${dg||(EN?'inside':'drinnen')}`);return true}
+{const o=drawRooms;drawRooms=function(c,w,h,b,t,mode){o.apply(this,arguments);try{if(!RMARK)return;if(performance.now()>RMARK.until){RMARK=null;return}let pt=null;const r=(RHIT||[]).find(x=>x.p&&x.p.id===RMARK.id);if(r)pt=[r.x,r.y-6];else{const q=(BHIT||[]).find(x=>x.bd&&x.bd.o.includes(RMARK.id));if(q)pt=[q.x,q.y-18]}if(!pt)return;
+  const y=pt[1]-22-Math.abs(Math.sin(t*4))*6,x=pt[0];c.save();c.fillStyle='#ffcf3a';c.strokeStyle=OUT;c.lineWidth=2;c.beginPath();c.moveTo(x,y+14);c.lineTo(x-8,y);c.lineTo(x-3,y);c.lineTo(x-3,y-9);c.lineTo(x+3,y-9);c.lineTo(x+3,y);c.lineTo(x+8,y);c.closePath();c.fill();c.stroke();c.restore()}catch(e){}}}
+{const o=showPerson;showPerson=function(p){const a=A.get(p.id);if(a&&typeof kloIn==='function'&&kloIn(a))toast(LANG==='en'?`${p.first} is on the privy right now.`:`${p.first} sitzt gerade auf dem Klo.`);o(p);const b=A.get(p.id);if(b&&!b.hide)MARKP={id:p.id,until:performance.now()+6000}}}
+{const o=renderCard;renderCard=function(){o();try{const p=S.p.find(q=>q.id===cardP);if(!p)return;const B=$('pcB');if(!B||B.querySelector('[data-gotop]'))return;const d=document.createElement('div');d.className='row';d.style.margin='0 0 8px';d.innerHTML=`<button class="btn light" data-gotop="${p.id}">📍 ${LANG==='en'?'Show on the map':'Auf der Karte zeigen'}</button>`;B.prepend(d)}catch(e){}}}
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-gotop]');if(!x)return;const p=S.p.find(q=>q.id===+x.dataset.gotop);if(p)gotoPerson(p)});
 // Pfeil über der gesuchten Person, die Kamera läuft ein paar Sekunden mit
 {const o=plusObs;plusObs=function(ob,t,L,n,vis){o(ob,t,L,n,vis);try{if(!MARKP)return;if(performance.now()>MARKP.until){MARKP=null;return}const a=A.get(MARKP.id);if(!a||a.hide||typeof kloIn==='function'&&kloIn(a))return;
  const c=W2(a.x,a.y);if(performance.now()<MARKP.until-1500){cam.x+=(c[0]-cam.x)*.08;cam.y+=(c[1]-14-cam.y)*.08}
@@ -50,3 +61,24 @@ function hostsNow(){const n=performance.now();if(n-HOSTS.t<700)return HOSTS.s;co
 {const o=targetOf;targetOf=function(p,g){const r=o(p,g);try{if(r&&typeof r.key==='string'&&LEIS.test(r.key)&&!/^h\d/.test(r.key)&&hostsNow().has(p.id)){const hm=byId(p.home);if(hm&&hm.ent&&built(hm))return{key:'h'+hm.id,tile:hm.ent,hide:true}}}catch(e){}return r}}
 {const o=doingOf;doingOf=function(p){const a=A.get(p.id);try{const u=a&&a.goal&&a.goal.out;if(u){const ot=u.ids.filter(id=>id!==p.id).map(id=>(S.p.find(q=>q.id===id)||{}).first).filter(Boolean),EN=LANG==='en',w=ot.length?(EN?' with '+ot.join(', '):' mit '+ot.join(', ')):'',b=u.b?byId(u.b):null,bn=b?tr(DB(b).n):'';
   if(u.t==='wald')return EN?`is walking in the forest${w}`:`geht${w} im Wald spazieren`;if(u.t==='walk')return EN?`is out for a walk${w}`:`geht${w} spazieren`;if(u.t==='markt')return EN?`is strolling across the market${w}`:`schlendert${w} über den Markt`;if(u.t==='laden')return EN?`is shopping${w}: ${bn}`:`kauft${w} ein: ${bn}`;if(u.t==='meet')return EN?`is${w} at the ${bn}`:`ist${w} hier: ${bn}`}}catch(e){}return o(p)}}
+// ===================== 5.80 Kindergarten und Schule (Finn) =====================
+// Kräfte in Kindergarten und Schule arbeiten fest Montag bis Freitag. Werktags keine Kindergruppen-Dienste und keine Betreuungstage für sie.
+function careStaffFix(){const msg=[],EN=LANG==='en';let ch=0;for(const p of S.p){if(!careWorker(p))continue;if(!p.wd||p.wd.join('')!=='1111100'||p.wdc){p.wd=[1,1,1,1,1,0,0];p.wdc=0;ch=1}
+  for(const gr of S.kgroups||[])for(let d=0;d<5;d++)if(gr.duty&&gr.duty[d]===p.id){gr.duty[d]=null;ch=1;msg.push(EN?`${p.first} works at the ${tr(DB(byId(p.job)).n)} and no longer has childcare group duty on ${tr(WD[d])}.`:`${p.first} arbeitet im ${DB(byId(p.job)).n} und hat am ${WD[d]} keinen Kindergruppen-Dienst mehr.`)}
+  for(const f in S.ic||{}){const pl=S.ic[f];for(let d=0;d<5;d++){if(pl.m&&pl.m[d]===p.id){pl.m[d]=0;ch=1}if(pl.a&&pl.a[d]===p.id){pl.a[d]=0;ch=1}}}}
+ if(ch)kgBump();return msg}
+// Sofort statt erst am nächsten Tag: Bekommen Kinder einen Platz, tritt ihre Familie aus der Kindergruppe aus; frei gewordene Arbeitstage kommen zurück
+let CTSIG='';
+function careTick(){if(typeof S==='undefined'||!S||!S.p||!S.b)return;try{careSets(0);const sig=()=>[...CKG].join(',')+'|'+[...CSC].join(',')+'|'+S.p.filter(careWorker).map(p=>p.id+':'+(p.wd||[]).join('')).join(',')+'|'+(S.kgroups||[]).map(g=>g.fams.join('.')+'/'+(g.duty||[]).join('.')).join(';');
+ if(sig()===CTSIG)return;const m=careStaffFix();kgPrune();kgBump();m.push(...careSync());for(const x of m)news(x);careSets(0);CTSIG=sig()}catch(e){console.error(e)}}
+setInterval(careTick,1500);
+// Einmalig: Kindergärten haben jetzt beide Räume von Anfang an; ein schon gekaufter zweiter Raum wird erstattet
+function kgRoomMig(){if(!S||(S.kgRoomV||0)>=2)return;const v=S.kgRoomV||0;S.kgRoomV=2;for(const b of S.b)if((v<1&&b.type==='kindergarten'||b.type==='schule')&&(b.cl||0)>0){const r=Math.round((b.type==='schule'?200:140)*priceI());S.pts+=r;b.cl=0;{const sc=b.type==='schule';news(LANG==='en'?`${sc?'School: both classrooms':'Kindergarten: both group rooms'} are now there from the start. ${r} points for the second room came back.`:`${sc?'Schule: Beide Klassenräume':'Kindergarten: Beide Gruppenräume'} gibt es jetzt von Anfang an. ${r} Punkte für den zweiten Raum kamen zurück.`)}}}
+{const o=initAdvance;initAdvance=function(...a){try{kgRoomMig()}catch(e){console.error(e)}return o.apply(this,a)}}
+{const o=restore;restore=function(...a){const r=o.apply(this,a);try{kgRoomMig();CTSIG=''}catch(e){}return r}}
+// Kinder, die mit einer Kraft aus Kindergarten oder Schule zur Arbeit kommen
+{const o=kidTarget;kidTarget=function(p,g,home){try{const dow=Math.floor(g/24)%7,h=g%24;if(dow<5&&ageFr(p,g)<CAREMAX&&!p.sick){const c=careCalcC(dow).by.get(p.id);if(c&&c.how==='mit'&&c.p&&!c.p.sick){const jb=byId(c.p.job),[a,e]=jobHrs(c.p);if(jb&&jb.ent&&h>=a&&h<e)return{key:'kj'+jb.id,tile:jb.ent,hide:true}}}}catch(e){}return o(p,g,home)}}
+
+// 5.83 (Finn): Beim Besuch in fremden Dörfern stehen keine Kauf-, Verkaufs-, Ausbau- oder Stilknöpfe (body.visit, CSS aus CF_BUY/CF_SELL)
+{const st=document.createElement('style');st.textContent=(CF_BUY+','+CF_SELL+',[data-hupg],[data-hsty],[data-wander],[data-wish]').split(',').map(x=>'body.visit '+x).join(',')+'{display:none!important}';document.head.appendChild(st);
+ setInterval(()=>{const v=!!window.VISIT;if(document.body.classList.contains('visit')!==v)document.body.classList.toggle('visit',v)},500)}
