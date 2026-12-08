@@ -1,3 +1,42 @@
+const panelAt=(x,y)=>RPANELS&&RPANELS.find(p=>p.poly?pip(x,y,p.poly):x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h);
+
+// ---------- Kindergarten und Schule: Gruppenräume und Küche ----------
+let CARESH=-1;
+function careRoom(c,R,u,b,t,n,add,L,hr){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R,x0,y0,x1,y1,z0,z1,tp,l,r),kg=b.type==='kindergarten',dow=Math.floor(gNow()/24)%7,meal=dow<5&&hr>=12&&hr<12.75,SN=SNO();
+ const lamp=(x,y)=>{const p=R(x,y,RZ-.6);ln(c,R(x,y,RZ),p,OUT,LW);pf(c,[[p[0]-u*.14,p[1]],[p[0]+u*.14,p[1]],[p[0]+u*.1,p[1]+u*.3],[p[0]-u*.1,p[1]+u*.3]],'#ffe7a0');L.push([p[0],p[1]+u*.15,90,.9])};
+ if(RV==='kueche'){kitchen(c,R,u,b,t,n,add,L);const cook=dow<5&&hr>=10.5&&hr<12.3;
+  add(2.6,()=>{const p=R(1.6,.7,1.1);cyl(c,p[0],p[1],u*.34,u*.42,'#5a5662','#7a7682');el(c,p[0],p[1]-u*.42,u*.34,u*.14,'#3a3640');if(cook)for(let k=0;k<3;k++){const f=(t*.5+k/3)%1;c.globalAlpha=.5*(1-f);el(c,p[0]+Math.sin(t+k)*u*.1,p[1]-u*(.5+f*.9),u*(.1+f*.15),u*(.08+f*.1),'#ffffff',false);c.globalAlpha=1}});
+  for(const[x,y]of[[3.6,1.9],[4.6,1.9]])add(x+y,()=>{for(const[a,bb]of[[x-.55,y+.35],[x+.45,y+.35],[x+.45,y-.35]])ln(c,R(a,bb,0),R(a,bb,1),OUT,LW*1.8);B(x-.6,y-.4,x+.5,y+.4,1,1.1,'#c99a66','#a87a4e','#8a5a38')});
+  add(6,()=>{for(let k=0;k<6;k++){const p=R(3.4+k*.06,1.8,1.12+k*.07);el(c,p[0],p[1],u*.2,u*.08,'#fbfdff')}for(let k=0;k<5;k++){const p=R(4.4+(k%3)*.25,1.7+(k>2?.3:0),1.1);el(c,p[0],p[1],u*.1,u*.05,'#e8dcc0')}});
+  lamp(3,2.5);return 0}
+ const gi=RV==='g2'?1:0,G=careGroups(b)[gi],per=CAREPER[b.type],hereP=p=>{const a=A.get(p.id);return a&&a.hide&&!a.path.length};
+ // Wand: Bilder bzw. Tafel, Regal, Garderobe (Raum 9 × 7)
+ const WB=!(PLANO&&PLANO.partB);
+ if(kg){if(WB)add(0,()=>{for(let k=0;k<5;k++){const x=1.4+k*1.45,col=['#e8b84a','#5f9f46','#d9473e','#3f6596','#c98f2b'][k];pf(c,[R(x,0,1.4),R(x+.8,0,1.4),R(x+.8,0,2.1),R(x,0,2.1)],'#fbfdff');el(c,...R(x+.4,0,1.75),u*.12,u*.12,col,false)}});
+  add(.6,()=>{B(.1,.4,.55,2.6,0,1.3,'#a8784e','#8a5a38','#7a4b2e');for(let k=0;k<6;k++){const p=R(.55,.6+k*.34,1.32);pf(c,[[p[0]-u*.1,p[1]],[p[0]+u*.1,p[1]],[p[0]+u*.1,p[1]-u*.16],[p[0]-u*.1,p[1]-u*.16]],['#d9473e','#e8b84a','#3f6596','#5f9f46','#c98f2b','#8a5ab0'][k])}});
+  add(1,()=>{pf(c,[R(2.4,4.3,.01),R(6.8,4.3,.01),R(6.8,6.5,.01),R(2.4,6.5,.01)],'#b8504a');pf(c,[R(2.6,4.5,.02),R(6.6,4.5,.02),R(6.6,6.3,.02),R(2.6,6.3,.02)],'#d9a64a')});
+  add(8.5,()=>{for(let k=0;k<5;k++){const p=R(8.6,4.2+k*.5,0);B(8.35,4+k*.5,8.85,4.4+k*.5,0,.12,'#e8dcc0','#c9bca0','#a89c80')}})}
+ else{if(WB)add(0,()=>{pf(c,[R(1.6,0,1),R(6.8,0,1),R(6.8,0,2.5),R(1.6,0,2.5)],'#2f4a3a');c.font=`${u*.3}px Fredoka`;c.fillStyle='#fbfdff';const p=R(2,0,2);c.save();c.translate(p[0],p[1]);c.transform(1,.5,0,1,0,0);c.fillText(gi?'Diktat: Der Winter ist kalt.':'A B C   2 + 3 = 5',0,0);c.restore()});
+  add(1.9,()=>{B(7.3,.5,8.4,1.2,0,.9,'#8a5a38','#7a4b2e','#6a4126');const p=R(7.85,.85,.9);pf(c,[[p[0]-u*.15,p[1]],[p[0]+u*.15,p[1]],[p[0]+u*.15,p[1]-u*.05],[p[0]-u*.15,p[1]-u*.05]],'#fbfdff')});
+  add(14,()=>{const p=R(8.5,6,0);ln(c,p,[p[0],p[1]-u*.8],OUT,LW*1.6);el(c,p[0],p[1]-u*1.05,u*.25,u*.25,'#3f6596')})}
+ // Tisch für die ganze Gruppe: Kindergarten ein langer niedriger Tisch, Schule zwei lange Pultreihen
+ const seats=[];
+ if(kg){const x0=1.6,x1=7.6,y0=2,y1=3.1,h=.55;for(let k=0;k<5;k++){const x=x0+.6+k*1.2;seats.push([x,y0-.38,0]);seats.push([x,y1+.42,1])}
+  add(x1+y1,()=>{for(const[a,bb]of[[x0+.1,y1-.1],[x1-.1,y1-.1],[x1-.1,y0+.1]])ln(c,R(a,bb,0),R(a,bb,h),OUT,LW*1.8);B(x0,y0,x1,y1,h,h+.1,'#c99a66','#a87a4e','#8a5a38');
+   if(meal)for(const s of seats){const p=R(s[0],s[2]?y1-.25:y0+.25,h+.1);el(c,p[0],p[1],u*.14,u*.07,'#fbfdff');el(c,p[0],p[1],u*.09,u*.04,'#e0b060',false)}});
+  for(const s of seats)add(s[0]+s[1]-.1,()=>{const y=s[1]+(s[2]?.05:-.05);B(s[0]-.15,y-.15,s[0]+.15,y+.15,.3,.36,'#b07a4e','#a06a40','#7a4b2e')})}
+ else{for(const[r,y0]of[[0,2.3],[1,4.3]]){const x0=1,x1=7.6,y1=y0+.5,h=.7;for(let k=0;k<7;k++)seats.push([x0+.47+k*.94,y1+.35,1]);
+  add(x1+y1,()=>{for(const[a,bb]of[[x0+.1,y1-.05],[x1-.1,y1-.05],[x1-.1,y0+.05]])ln(c,R(a,bb,0),R(a,bb,h),OUT,LW*1.8);B(x0,y0,x1,y1,h,h+.1,'#b07a4e','#a06a40','#7a4b2e');
+   for(let k=0;k<7;k++){const p=R(x0+.47+k*.94,y0+.25,h+.1);if(meal){el(c,p[0],p[1],u*.13,u*.06,'#fbfdff');el(c,p[0],p[1],u*.08,u*.035,'#e0b060',false)}else pf(c,[[p[0]-u*.12,p[1]],[p[0]+u*.12,p[1]],[p[0]+u*.12,p[1]-u*.04],[p[0]-u*.12,p[1]-u*.04]],'#2f3a44')}});
+  add(x1+y1+.4,()=>B(x0,y1+.25,x1,y1+.5,.42,.5,'#a06a40','#8a5a38','#6a4126'))}}
+ lamp(3,2.7);lamp(6,2.7);lamp(3,5);lamp(6,5);
+ // Wer ist da: Kinder der Gruppe, am Nachmittag in der Schule die Erwachsenen in Ausbildung, dazu die Kraft
+ let ppl=G?G.kids.filter(hereP):[];if(!kg&&gi===0&&hr>=13)ppl=ppl.concat(S.p.filter(p=>!p.kid&&p.train&&hereP(p)&&A.get(p.id).key==='s'));
+ const tch=G&&G.t&&hereP(G.t)&&A.get(G.t.id).key==='w'+b.id?G.t:null;let cnt=0;
+ ppl.slice(0,seats.length).forEach((p,i)=>{const s=seats[i],q=R(s[0],s[1],0);RHIT.push({p,x:q[0],y:q[1]-u});add(s[0]+s[1]+.05,()=>person(c,p,q[0],q[1],u/13*(p.kid?.85:1),'sit',t,false,0,true));cnt++});
+ if(tch){const tp=kg?[8.2,2.6]:[5.2,1.3],q=R(tp[0],tp[1],0);RHIT.push({p:tch,x:q[0],y:q[1]-u});add(tp[0]+tp[1],()=>person(c,tch,q[0],q[1],u/13,'chat',t,false,0,true));cnt++}
+ if(!G){c.font=`500 ${Math.max(10,u*.3)}px Fredoka`;c.fillStyle='rgba(255,255,255,.7)';c.textAlign='center';const p=R(3.5,3,0);c.fillText(tr(kg?'Für diese Gruppe fehlt noch eine Betreuungskraft':'Für diese Klasse fehlt noch eine Lehrkraft'),p[0],p[1]);c.textAlign='left'}
+ return cnt}
 // ---------- Flur, Treppenhaus, Bibliothek, Gästezimmer (fest eingerichtet) ----------
 function pseudoRoom(c,R,u,b,t,n,add,L){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R,x0,y0,x1,y1,z0,z1,tp,l,r);
  const lamp=(x,y)=>{const p=R(x,y,RZ-.6);ln(c,R(x,y,RZ),p,OUT,LW);pf(c,[[p[0]-u*.14,p[1]],[p[0]+u*.14,p[1]],[p[0]+u*.1,p[1]+u*.3],[p[0]-u*.1,p[1]+u*.3]],'#ffe7a0');L.push([p[0],p[1]+u*.15,80,.9])};

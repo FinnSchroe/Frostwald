@@ -103,7 +103,8 @@ Nur selbst gegrabene Bäche und Flussarme lassen sich zuschütten.|Only streams 
 Hier steht etwas.|Something is standing here.
 Hier fließt ein Bach.|A stream flows here.
 Über einen Bach kommt man auch ohne Brücke.|You can cross a stream without a bridge.
-Muss direkt am Wasser stehen. Ein Bach reicht nicht, erst ein Flussarm.|Must be right by the water. A stream is not enough, it needs a river arm.
+Muss direkt an Fluss oder See stehen. Ein Bach reicht nicht, erst ein Flussarm.|Must be right by a river or lake. A stream is not enough, it needs a river arm.
+Die Fischerhütte steht an Fluss oder See. Am Meer baut man die Fischerei.|The fishing hut belongs by a river or lake. By the sea you build the fishery.
 Neuer Pfad:|New path:
 Bäume fällen|trees felled
 Baum fällen|tree felled
@@ -939,7 +940,7 @@ Fünf Jahre im Dorf|Five years in the village
 300 Einwohner|300 inhabitants
 Die Belohnung (|The reward (
 Punkte) liegt unter Leute → Gemeinde → Meilensteine bereit.|points) is waiting under People → Community → Milestones.
-Fischt am Fluss oder Weiher. Im Winter hacken die Fischer morgens erst ein Loch ins Eis, über Nacht friert es wieder zu. Muss am Wasser stehen.|Fishes in the river or pond. In winter the fishers first hack a hole in the ice each morning; it freezes over again at night. Must stand by the water.
+Fischt am Fluss oder See. Im Winter hacken die Fischer morgens erst ein Loch ins Eis, über Nacht friert es wieder zu. Muss an Fluss oder See stehen, nicht am Meer (dort steht die Fischerei).|Fishes in the river or lake. In winter the fishers first hack a hole in the ice each morning; it freezes over again at night. Must stand by a river or lake, not by the sea (that is what the fishery is for).
 Muss nah am Berg stehen.|Must stand close to the mountain.
 Nicht aufs Wasser.|Not on the water.
 Streit unter Kollegen:|Quarrel among colleagues:

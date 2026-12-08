@@ -1,3 +1,4 @@
+function dayPts(p,sat){const b=p.job&&byId(p.job);if(!b||!built(b))return 0;const d=DB(b);if(!d.rate)return 0;const pi=d.kind==='work'?prodInfo(b,null):{m:1};const e=(sat>=50?1+(sat-50)/250:.35+.65*sat/50)*(p.train?.8:1)*offMul(p);return d.rate*e*eduMul(p,b)*(pi.m||0)*9}
 function daily(day){unlockCheck();const dow=day%7,W=Math.floor(day/7),st=careStay2(dow),ar=arztOn(),gh=day*24+24;
  const MB=meetBonus()+.05*spzSum('dorf'),HDB={};for(const b of S.b)if(b.hd&&b.hd.length)HDB[b.id]=Math.min(.15,.04*HDECO.filter(x=>x.s===SEA&&b.hd.includes(x.id)).length);
  for(const p of S.p){if(p.kid){p.sat+=(75-p.sat)*.2;continue}

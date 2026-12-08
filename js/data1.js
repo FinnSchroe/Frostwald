@@ -1,4 +1,4 @@
-const FWVER='5.74 · 7. Dezember';
+const FWVER='5.78 · 8. Dezember';
 // ---------- Konstanten & Kataloge (um 1900) ----------
 // Betreuung: Kinder bis einschließlich 6 brauchen immer jemanden (Kindergarten 0–6, Kindergruppe), ab 7 Schule und allein unterwegs
 const CAREMAX=7;
@@ -23,7 +23,7 @@ const BT={
  feld:{req:['ackerhof'],n:'Feld',kind:'deco',w:3,h:3,cost:25,u:0,d:'Ein Acker beim Ackerhof. Wähle, was angebaut wird. Die Leute vom Ackerhof pflügen, säen und ernten.'},
  hof:{n:'Bauernhof',kind:'work',w:3,h:2,job:['Bauer','Bäuerin'],slots:3,min:1,rate:1.96,cost:120,u:0,out:'fork',d:'Stall und Scheune. Kühe melken, Heu schleppen.'},
  holzf:{n:'Holzfällerhütte',kind:'work',w:2,h:2,job:['Holzfäller','Holzfällerin'],slots:2,min:1,rate:2.16,cost:60,u:0,need:'forest',out:'chop',d:'Fällt Bäume im Wald ringsum. Braucht viel Wald in der Nähe.'},
- fischer:{n:'Fischerhütte',kind:'work',w:2,h:2,job:['Fischer','Fischerin'],slots:2,min:1,rate:2.16,cost:80,u:3,need:'water',out:'fish',d:'Fischt am Fluss oder Weiher. Im Winter hacken die Fischer morgens erst ein Loch ins Eis, über Nacht friert es wieder zu. Muss am Wasser stehen.'},
+ fischer:{n:'Fischerhütte',kind:'work',w:2,h:2,job:['Fischer','Fischerin'],slots:2,min:1,rate:2.16,cost:80,u:3,need:'water',out:'fish',d:'Fischt am Fluss oder See. Im Winter hacken die Fischer morgens erst ein Loch ins Eis, über Nacht friert es wieder zu. Muss an Fluss oder See stehen, nicht am Meer (dort steht die Fischerei).'},
  imker:{n:'Imkerei',kind:'work',w:2,h:2,job:['Imker','Imkerin'],slots:1,min:1,rate:2.16,cost:70,u:5,d:'Bienenkörbe unter Stroh. Honig und Wachs.'},
  muehle:{n:'Wassermühle',qual:1,kind:'work',w:2,h:2,job:['Müller','Müllerin'],slots:2,min:1,rate:2.36,cost:170,u:8,need:'flow',d:'Das Mühlrad mahlt Korn. Muss am Fluss oder an einem Flussarm stehen, am Bach geht es mit 15 % weniger Leistung.'},
  baecker:{req:['muehle'],n:'Bäckerei',kind:'work',w:2,h:2,job:['Bäcker','Bäckerin'],slots:2,min:1,rate:2.56,cost:140,u:15,syn:'muehle',d:'Brot und Brezeln. Mit einer Mühle im Dorf läuft es besser.'},

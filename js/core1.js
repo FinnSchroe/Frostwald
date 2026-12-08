@@ -98,7 +98,7 @@ function dugLoose(){const F=flowNet(),dug=new Set(S.dug||[]),ok=new Uint8Array(T
  for(const i of dug){if(TT[i]===3&&!F[i]||TT[i]===2&&!ok[i])return i}return-1}
 const millSite=(type,x,y,w,h)=>{let f=0,b=0;for(let j=0;j<h;j++)for(let i=0;i<w;i++)for(const[a,c]of NB){const X=x+i+a,Y=y+j+c;if(X>=x&&X<x+w&&Y>=y&&Y<y+h||!inMap(X,Y))continue;if(flowAt(X,Y))f=1;else if(TT[ix(X,Y)]===2)b=1}return f?'fluss':b?'bach':''};
 function needOK(type,x,y,rot){const d=DT(type,rot||0);if(!d.need)return'';
- if(d.need==='water'){for(let j=-1;j<=d.h;j++)for(let i=-1;i<=d.w;i++)if(inMap(x+i,y+j)&&WET(ix(x+i,y+j)))return'';return'Muss direkt am Wasser stehen. Ein Bach reicht nicht, erst ein Flussarm.'}
+ if(d.need==='water'){for(let j=-1;j<=d.h;j++)for(let i=-1;i<=d.w;i++)if(inMap(x+i,y+j)&&WET(ix(x+i,y+j))&&(type!=='fischer'||TT[ix(x+i,y+j)]!==4))return'';return type==='fischer'&&nearSea(x,y,d.w,d.h)?'Die Fischerhütte steht an Fluss oder See. Am Meer baut man die Fischerei.':'Muss direkt an Fluss oder See stehen. Ein Bach reicht nicht, erst ein Flussarm.'}
  if(d.need==='coast'){if(!nearSea(x,y,d.w,d.h))return'Muss direkt am Meer stehen.'}
  if(d.need==='flow'){if(millSite(type,x,y,d.w,d.h))return'';return'Muss direkt an einem Fluss, Flussarm oder Bach stehen. Am See, Weiher oder Meer dreht sich kein Mühlrad.'}
  if(d.need==='river'){for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++)for(const[a,b]of NB){const X=x+i+a,Y=y+j+b;if((X<x||X>=x+d.w||Y<y||Y>=y+d.h)&&flowAt(X,Y))return''}return'Muss direkt an einem Fluss oder Flussarm stehen, nicht am See, Weiher oder Meer.'}
@@ -150,6 +150,3 @@ const staffed=b=>{const d=DB(b);if(!d.staff)return true;if(b.sg&&curW()<b.sg)ret
 const dwellers=b=>S.p.filter(p=>p.home===b.id);
 const abrissOn=()=>S.b.some(b=>b.type==='abriss'&&built(b)&&!b.dec&&workers(b).length>=BT.abriss.min);
 const demoCost=b=>{const c=Math.max(8,Math.round(DB(b).cost*.25));return abrissOn()?Math.ceil(c/2):c};
-const upCost=L=>[0,0,4,10][L+1]||0;
-const downCost=L=>{const c=[0,0,2,3][L]||0;return abrissOn()?Math.max(1,Math.ceil(c/2)):c};
-function typeCount(t){return S.b.filter(b=>b.type===t).length}

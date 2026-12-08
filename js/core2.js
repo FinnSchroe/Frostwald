@@ -1,3 +1,6 @@
+const upCost=L=>[0,0,4,10][L+1]||0;
+const downCost=L=>{const c=[0,0,2,3][L]||0;return abrissOn()?Math.max(1,Math.ceil(c/2)):c};
+function typeCount(t){return S.b.filter(b=>b.type===t).length}
 // Aufbauhilfe gilt für alles, was Geld kostet: bis 4 Einwohner 60 %, ab 30 Einwohnern voller Preis
 const priceT=()=>(1+pop()/12)*earlyF(pop()), priceI=()=>(1+pop()/60)*earlyF(pop());
 // Aufbauhilfe: Bis 4 Einwohner kostet alles 60 %, ab 30 Einwohnern wieder den vollen Preis (dazwischen gleitend)
@@ -123,4 +126,3 @@ function satHDB(){const HDB={};for(const b of S.b)if(b.hd&&b.hd.length)HDB[b.id]
 // Vorschau: Zufriedenheit in zwei Wochen, wenn alles so weiterläuft
 function satIn2W(p){const day=Math.floor(gNow()/24),MB=meetBonus()+.05*spzSum('dorf'),HDB=satHDB();let s=p.sat;for(let k=1;k<=14;k++){const dow=(day+k)%7;s=clamp(s+satDelta(p,dow,careStay2(dow),MB,HDB),0,100)}return s}
 // Punkte, die jemand an einem Arbeitstag erarbeitet (vor Essen und Dorfkosten), bei Zufriedenheit sat
-function dayPts(p,sat){const b=p.job&&byId(p.job);if(!b||!built(b))return 0;const d=DB(b);if(!d.rate)return 0;const pi=d.kind==='work'?prodInfo(b,null):{m:1};const e=(sat>=50?1+(sat-50)/250:.35+.65*sat/50)*(p.train?.8:1)*offMul(p);return d.rate*e*eduMul(p,b)*(pi.m||0)*9}

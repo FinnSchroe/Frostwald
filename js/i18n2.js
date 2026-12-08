@@ -509,6 +509,7 @@ abzüglich|minus
 am Tag, je|a day, each worth
 am Tag|a day
 am Wasser|by water
+an Fluss oder See|by a river or lake
 an einen Nachbarhof verkauft|sold to a neighbouring farm
 arbeitet bisher als|currently works as
 arbeitet jetzt hier, Mo bis Mi|now works here, Mon to Wed
