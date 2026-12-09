@@ -77,7 +77,7 @@ function sleepSt(p,g){const h=g%24,d=Math.floor(g/24);if(h<12){const b=bedTime(p
 // ---------- Aufs Klo: tagsüber ab und zu, nachts manchmal schlaftrunken ----------
 function kloAt(p,g){if(ageFr(p,g)<3)return null;const h=g%24,d=Math.floor(g/24);
  if(h<5){if(hsh(p.id*5+3,d)<.3){const s=.6+hsh(p.id*5+4,d)*3.8;if(h>=s&&h<s+.22)return{a:'klo',t:'stolpert schlaftrunken aufs Klo'}}return null}
- const bk=Math.floor((h-6)/3);if(bk<0||h>=23)return null;if(hsh(p.id*11+bk,d)<.4){const s=6+bk*3+.2+hsh(p.id*13+bk,d)*2.5;if(h>=s&&h<s+.18){const lv=(byId(p.home)||{}).klo||0;return{a:'klo',t:['ist auf dem Plumpsklo','ist auf dem Abort','ist auf dem Torfklosett'][lv]||'ist auf dem Klo'}}}return null}
+ const bk=Math.floor((h-6)/3);if(bk<0||h>=23)return null;if(hsh(p.id*11+bk,d)<.4){const s=6+bk*3+.2+hsh(p.id*13+bk,d)*2.5;if(h>=s&&h<s+.18){const hh=byId(p.home)||{},lv=hh.klo||0;if(typeof kloIndoor==='function'&&kloIndoor(hh)&&!kloOf(hh))return{a:'klo',t:'ist auf dem Klo'};return{a:'klo',t:['ist auf dem Plumpsklo','ist auf dem Abort','ist auf dem Torfklosett'][lv]||'ist auf dem Klo'}}}return null}
 
 // ---------- Was machen die Leute zu Hause? Text und Platz im Zimmer passen zusammen ----------
 function homeAct(p,g){const h=g%24,a=A.get(p.id),k=a&&a.key||'';const home=byId(p.home);
@@ -91,9 +91,10 @@ function homeAct(p,g){const h=g%24,a=A.get(p.id),k=a&&a.key||'';const home=byId(
   if(hol&&hol.id==='x1'){if(h>=10&&h<12.5)return p.kid?{a:'play',t:'spielt mit den Geschenken'}:first()?{a:'cook',t:'brät die Weihnachtsgans'}:{a:'help',t:'deckt den Festtisch'};if(h>=12.5&&h<14.5)return{a:'eat',t:'isst Gänsebraten'}}}
  const dt=dinnerTxt(p,g);if(dt){const dn=dinnerOf(p,g);return{a:h>=18?'eat':dn&&dn.d.host===p.id?'cook':p.kid?'play':'help',t:dt}}
  if(CARE&&CARE.has(p.id)){const sk=hhOf(p).filter(q=>q.kid&&q.sick);if(sk.length)return{a:'help',t:`pflegt ${sk.map(q=>q.first).join(' und ')}`};return{a:'care',t:'passt auf die Kinder auf'}}
- if(h>=17.5&&h<19)return{a:'eat',t:'isst zu Abend'};
- if(h>=16.5&&h<17.5){if(p.kid)return{a:'play',t:'spielt zu Hause'};const hm=hhOf(p).filter(q=>!q.kid&&A.get(q.id)&&A.get(q.id).key===k).sort((x,y)=>x.id-y.id);return rotPick(hm,g,p.home)===p?{a:'cook',t:'kocht das Abendessen'}:{a:'help',t:'hilft in der Küche'}}
- if(h>=19||h<5)return p.kid?{a:'play',t:'spielt auf dem Teppich'}:{a:'sit',t:'sitzt in der Stube'};
+ const mo=(hsh((p.home||0)*7+(p.apt||0),3)-.5)*.8+(hsh((p.home||0)*13+(p.apt||0),Math.floor(g/24))-.5)*.7,hm=h-mo; // 5.88 (Finn): Essenszeiten je Haushalt leicht verschoben
+ if(hm>=17.5&&hm<19)return{a:'eat',t:'isst zu Abend'};
+ if(hm>=16.5&&hm<17.5){if(p.kid)return{a:'play',t:'spielt zu Hause'};const hm=hhOf(p).filter(q=>!q.kid&&A.get(q.id)&&A.get(q.id).key===k).sort((x,y)=>x.id-y.id);return rotPick(hm,g,p.home)===p?{a:'cook',t:'kocht das Abendessen'}:{a:'help',t:'hilft in der Küche'}}
+ if(hm>=19||h<5)return p.kid?{a:'play',t:'spielt auf dem Teppich'}:{a:'sit',t:'sitzt in der Stube'};
  if(p.kid)return{a:'play',t:'spielt zu Hause'};return{a:'stand',t:'ist zu Hause'}}
 function roomPlaces(b,hr,it,shown,g){const pos=b[IK()[1]]||{},P=sl=>pos[sl]||DEFPOS[sl],TZ=tszOf(b),SX=[1,1.45,1.9][TZ],tp=P('tisch'),cx=tp[0]+.05,cy=tp[1]+.1,hx=.75*SX,hy=.62;
  const seats=[];if(it.tisch){const n=1+TZ;for(let i=0;i<n;i++){const x=cx-hx+2*hx*(i+.5)/n;seats.push([x,cy-hy-.42,'sit'],[x,cy+hy+.42,'sit'])}seats.push([cx-hx-.45,cy,'sit'],[cx+hx+.45,cy,'sit'])}

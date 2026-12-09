@@ -1,3 +1,27 @@
+function landAt(sx,sy){if(LTOOL==='roden'){rodeAt(sx,sy);return}const[x,y]=w2t(...s2w(sx,sy));if(!inMap(x,y))return;const i=ix(x,y),c=lPrice(LTOOL),p=W2(x+.5,y+.5);
+ const nbw=f=>NB.some(([a,b])=>inMap(x+a,y+b)&&f(ix(x+a,y+b))),free=()=>!TT[i]&&!ELEV[i]&&!OCC[i]&&!ROAD[i]&&!PLZ[i];
+ const fail=m=>{toast(m);return};
+ if(LTOOL==='weg'){if(ROAD[i]||PLZ[i])return fail('Hier ist schon ein Weg.');if(TREE[i])return fail('Erst roden.');if(OCC[i])return fail('Hier steht ein Gebäude.');if(TT[i])return fail('Übers Wasser führt eine Brücke.');if(ELEV[i])return fail('Zu steil.');if(yardAt(i))return fail('Hier steht etwas im Garten.');
+  if(!nbw(k=>walkable(k)&&ROOTM[k])||TREE[i]){wegPlan(x,y);return}WEGPLAN=null;if(!pay(c))return;ROAD[i]=1;landBar()}
+ else if(LTOOL==='wegab'){if(!ROAD[i]||PLZ[i])return fail('Hier ist kein Weg.');if(BRIDGE[i]||TT[i])return fail('Auf der Brücke geht das nicht.');if(ROAD[i]>=3)return fail('Erst die Fahrstraße zum Weg zurückbauen.');
+  const eb=S.b.find(b=>b.ent&&b.ent[0]===x&&b.ent[1]===y);if(eb)return fail(`Das ist der Eingang von ${DB(eb).n}.`);
+  const r=rootTile(),m0=comp(r),o=ROAD[i];ROAD[i]=0;const m1=comp(r),cut=S.b.find(b=>b.ent&&inMap(...b.ent)&&m0[ix(...b.ent)]&&!m1[ix(...b.ent)]);
+  if(cut){ROAD[i]=o;return fail(`Dann wäre ${DB(cut).n} vom Weg abgeschnitten.`)}ROAD[i]=o;if(!pay(c))return;ROAD[i]=0}
+ else if(LTOOL==='pflanzen'){if(TREE[i])return fail('Hier steht schon ein Baum.');if(!free())return fail('Nur auf freier Wiese.');if(!pay(c))return;TREE[i]=LTREE||(()=>{const r=hsh(x*3,y*7);return r>.75?3:r>.5?2:1})()}
+ else if(LTOOL==='bach'){if(TREE[i])return fail('Erst roden.');if(!free())return fail('Nur auf freier Wiese, nicht auf Wegen.');if(!nbw(k=>TT[k]>0))return fail('Ein Bach muss an Wasser oder einen anderen Bach grenzen.');if(!pay(c))return;TT[i]=2;S.dug=S.dug||[];S.dug.push(i);S.dugV=(S.dugV||0)+1}
+ else if(LTOOL==='fluss'){if(TT[i]!==2)return fail('Tippe auf einen Bach.');if(ROAD[i])return fail('Über diesen Bach führt ein Weg. Erst den Weg verlegen.');const F=flowNet();if(!nbw(k=>F[k]))return fail('Ein Flussarm muss an den Fluss, ans Meer oder an einen Flussarm grenzen, der mit ihnen verbunden ist. Ein See oder Weiher reicht nicht.');if(!pay(c))return;TT[i]=3;S.dugV=(S.dugV||0)+1}
+ else if(LTOOL==='fuellen'){if(!TT[i])return fail('Hier ist kein Wasser.');if(!(S.dug||[]).includes(i))return fail('Nur selbst gegrabene Bäche und Flussarme lassen sich zuschütten.');if(OCC[i])return fail('Hier steht etwas.');
+  {const o=TT[i];TT[i]=0;S.dugV=(S.dugV||0)+1;const lo=dugLoose();TT[i]=o;S.dugV++;if(lo>=0)return fail(TT[lo]===3?'Dann hinge ein Flussarm nicht mehr am Fluss oder Meer. Erst das Ende zuschütten.':'Dann hinge ein Bach an keinem Wasser mehr. Erst das Ende zuschütten.')}
+  if(!pay(c))return;TT[i]=0;BRIDGE[i]=0;S.dug=S.dug.filter(k=>k!==i);S.dugV=(S.dugV||0)+1}
+ puff(p[0],p[1]-6,8);rebuildNet();updHud();save()}
+// 5.88: Weg ziehen. Ein Feld weiter weg antippen: der kürzeste Weg vom Wegenetz dorthin erscheint gestrichelt. Gebaut wird erst nach Bestätigen.
+let WEGPLAN=null;
+function wegPlan(x,y){const i=ix(x,y);if(TREE[i]===4){toast(tr('Erst den Felsen wegräumen.'));return}
+ const p=ROOTM?route([x,y],ROOTM,true):null;if(!p||p.length<2){toast(tr('Dorthin lässt sich kein Weg legen: Wasser, Berg, Gebäude oder Garten sind im Weg.'));return}
+ const nw=p.filter(k=>!ROAD[k]&&!PLZ[k]),t=nw.filter(k=>TREE[k]&&TREE[k]!==4).length,r=nw.filter(k=>TREE[k]===4).length;
+ WEGPLAN={p,to:i,n:nw.length,t,r,c:nw.length*lPrice('weg')+t*lPrice('roden')+r*3};landBar()}
+function wegPlanBar(){const w=WEGPLAN,EN=LANG==='en';return`<span class="lt"><b>${EN?'New path':'Neuer Weg'}: ${w.n} ${EN?(w.n===1?'tile':'tiles'):(w.n===1?'Feld':'Felder')}</b>${w.t?(EN?`, fell ${w.t} ${w.t===1?'tree':'trees'}`:`, ${w.t} ${w.t===1?'Baum':'Bäume'} fällen`):''}${w.r?(EN?`, remove ${w.r} ${w.r===1?'rock':'rocks'}`:`, ${w.r} ${w.r===1?'Fels':'Felsen'} weg`):''} · ${w.c} ${EN?'points':'Punkte'}. ${EN?'Tap another tile to change the goal.':'Anderes Feld antippen ändert das Ziel.'}</span><span class="ltools"><button class="btn" data-wegok${S.pts<w.c?' disabled':''}>${EN?'Build path':'Weg bauen'}</button><button class="btn light" data-wegx>${EN?'Cancel':'Abbrechen'}</button></span>`}
+function wegPlanOK(){const w=WEGPLAN;if(!w)return;if(!pay(w.c))return;for(const k of w.p){if(!ROAD[k]&&!PLZ[k]){ROAD[k]=1;TREE[k]=0}}const q=W2(tX(w.to)+.5,tY(w.to)+.5);puff(q[0],q[1]-6,10);WEGPLAN=null;rebuildNet();updHud();save();landBar();toast(tr('Weg gebaut.'))}
 function rodeAt(sx,sy){const[x,y]=w2t(...s2w(sx,sy));if(!inMap(x,y))return;const i=ix(x,y);if(!TREE[i])return;const c=TREE[i]===4?3:1;if(S.pts<c){toast('Keine Punkte mehr zum Roden.');return}
  S.pts-=c;TREE[i]=0;const p=W2(x+.5,y+.5);puff(p[0],p[1]-14,8);updHud()}
 function bridgeTap(sx,sy){const[x,y]=w2t(...s2w(sx,sy));if(!inMap(x,y)||!TT[ix(x,y)]){toast('Tippe direkt aufs Wasser.');return}if(BRIDGE[ix(x,y)]){toast('Hier ist schon eine Brücke.');return}

@@ -1,6 +1,197 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`Bauernbank|Farmhouse bench
+const I18N_A=`Holzpferdchen|Wooden horse
+Kreisel|Spinning top
+Steckenpferd|Hobby horse
+Vogelhäuschen|Birdhouse
+Holzschachtel mit Schnitzerei|Carved wooden box
+Schlitten|Sledge
+Puppe mit Stoffkleid|Doll in a cloth dress
+Wollschal|Woollen scarf
+Gestrickte Handschuhe|Knitted gloves
+Bestickte Tischdecke|Embroidered tablecloth
+Strickwolle in vielen Farben|Knitting wool in many colours
+Murmeln im Säckchen|Bag of marbles
+Bilderbuch|Picture book
+Zuckerstangen|Candy sticks
+Mundharmonika|Harmonica
+Kartenspiel|Pack of cards
+Duftseife|Scented soap
+Haarband|Hair ribbon
+Pfeifentabak|Pipe tobacco
+Lebkuchenherz|Gingerbread heart
+Geburtstagstorte|Birthday cake
+Hefezopf|Braided loaf
+Butterkekse|Butter biscuits
+Apfelstrudel|Apple strudel
+Glas Waldhonig|Jar of forest honey
+Bienenwachskerze|Beeswax candle
+Blumenvase|Flower vase
+Tasse mit Namen|Mug with a name on it
+Spardose aus Ton|Clay money box
+Taschenmesser|Pocket knife
+Kerzenleuchter aus Eisen|Iron candlestick
+Notizbuch|Notebook
+Briefpapier|Writing paper
+Federkiel und Tinte|Quill and ink
+Jahresabo der Dorfzeitung|A year of the village paper
+Kräutertee|Herbal tea
+Kölnisch Wasser|Eau de Cologne
+Räucheraal|Smoked eel
+Krug Dunkelbier|Jug of dark beer
+Selbst gemaltes Bild|Home-made painting
+Selbst gebackener Kuchen|Home-baked cake
+Brief mit Glückwünschen|Letter with good wishes
+Selbst geschnitzter Löffel|Hand-carved spoon
+Bild vom Kornfeld|Picture of a cornfield
+Wandkalender|Wall calendar
+Wanduhr|Wall clock
+Zunftschild mit Ähre|Guild sign with an ear of grain
+Kartoffelkorb|Potato basket
+Saatkiste|Seed box
+Milchkanne|Milk churn
+Holzschemel|Wooden stool
+Topfgeranie|Potted geranium
+Glückshufeisen|Lucky horseshoe
+Bild von der Weide|Picture of the pasture
+Stallkalender|Stable calendar
+Kuhglocke an der Wand|Cowbell on the wall
+Heukorb|Hay basket
+Melkschemel|Milking stool
+Futtereimer|Feed bucket
+Strohballen|Straw bale
+Bild mit Schafherde|Picture of a flock of sheep
+Zunftschild mit Schaf|Guild sign with a sheep
+Leithammel-Glocke|Bellwether's bell
+Wollkorb|Wool basket
+Wollsack|Wool sack
+Scherschemel|Shearing stool
+Wassereimer|Water bucket
+Zunftschild mit Axt|Guild sign with an axe
+Bild vom Wald|Picture of the forest
+Hirschgeweih|Stag antlers
+Holzkorb mit Scheiten|Log basket
+Werkzeugkiste|Toolbox
+Eiserner Ofen|Iron stove
+Tannengrün im Krug|Fir sprigs in a jug
+Zunftschild mit Fisch|Guild sign with a fish
+Bild vom See|Picture of the lake
+Rettungsring|Lifebuoy
+Anker an der Wand|Anchor on the wall
+Fischkorb|Fish basket
+Kiste mit Netz|Box with a net
+Kleiderständer mit Öljacke|Coat stand with oilskin
+Zunftschild mit Biene|Guild sign with a bee
+Bild mit Blumenwiese|Picture of a meadow
+Wandbord mit Honiggläsern|Wall shelf with honey jars
+Honigkorb|Honey basket
+Topfblumen für die Bienen|Potted flowers for the bees
+Kiste mit Wachs|Box of wax
+Gießkanne|Watering can
+Zunftschild mit Mühlrad|Guild sign with a mill wheel
+Bild vom Mühlbach|Picture of the mill stream
+Mehlsieb an der Wand|Flour sieve on the wall
+Mehlsack|Flour sack
+Kornkorb|Grain basket
+Mehlkiste|Flour bin
+Besen|Broom
+Zunftschild mit Brot|Guild sign with a loaf
+Wandbord mit Gewürzdosen|Wall shelf with spice tins
+Brotkorb|Bread basket
+Zunftschild mit Tanne|Guild sign with a fir
+Kohlenkorb|Coal basket
+Kohlensack|Coal sack
+Bauplan an der Wand|Building plan on the wall
+Zunftschild mit Hammer|Guild sign with a hammer
+Werkzeugbrett|Tool board
+Kalkeimer|Lime bucket
+Ziegelstapel|Stack of bricks
+Zunftschild mit Hufeisen|Guild sign with a horseshoe
+Bild vom Dorf|Picture of the village
+Löscheimer|Quenching bucket
+Wasserfass|Water barrel
+Zunftschild mit Sägeblatt|Guild sign with a saw blade
+Sack mit Sägemehl|Sack of sawdust
+Topfpflanze|Potted plant
+Zunftschild mit Krug|Guild sign with a jug
+Bild mit Blumen|Picture with flowers
+Zierteller an der Wand|Decorative plates
+Kiste mit Ton|Box of clay
+Blumen im Tonkrug|Flowers in a clay jug
+Landkarte|Map
+Bild mit Segelboot|Picture with a sailing boat
+Gerahmte Urkunde|Framed certificate
+Globus|Globe
+Aktenkiste|File box
+Gummibaum|Rubber plant
+Schirmständer|Umbrella stand
+Geldtruhe|Strongbox
+Zunftschild mit Waage|Guild sign with scales
+Wandspiegel|Wall mirror
+Apfelkorb|Apple basket
+Kartoffelsack|Potato sack
+Eierkorb|Egg basket
+Bild von den Bergen|Picture of the mountains
+Bild von den Feldern|Picture of the fields
+Wandbord mit Krügen|Wall shelf with jugs
+Hopfensack|Hop sack
+Korb mit Gerste|Basket of barley
+Kleines Fass|Small barrel
+Zunftschild mit Weberschiffchen|Guild sign with a shuttle
+Garnbord an der Wand|Yarn shelf on the wall
+Garnkorb|Yarn basket
+Stoffballen|Bolts of cloth
+Bild von der Kirche|Picture of the church
+Kranz an der Wand|Wreath on the wall
+Gerahmter Bibelspruch|Framed Bible verse
+Lilien im Topf|Potted lilies
+Truhe|Chest
+Bild mit Fischerboot|Picture with a fishing boat
+Fass mit Salzheringen|Barrel of salted herring
+Wacholderkranz|Juniper wreath
+Korb mit Buchenspänen|Basket of beech chips
+Salzfass|Salt barrel
+Bild vom Segelboot|Picture of a sailing boat
+Bootsplan an der Wand|Boat plan on the wall
+Teerfass|Tar barrel
+Taurolle|Coil of rope
+Flusskarte|River chart
+Bild vom Fluss|Picture of the river
+Frachtkiste|Cargo crate
+Sehtafel|Eye chart
+Gerahmtes Diplom|Framed diploma
+Wartebank|Waiting bench
+Wäschekorb|Laundry basket
+Zunftschild mit Mörser|Guild sign with a mortar
+Bild mit Heilkräutern|Picture of healing herbs
+Wandbord mit Kräutertöpfen|Wall shelf with herb pots
+Kräuterkorb|Herb basket
+Arzneitruhe|Medicine chest
+Schild mit Posthorn|Sign with a post horn
+Korb mit Briefen|Basket of letters
+Postsack|Mail sack
+Schild mit Jagdhorn|Sign with a hunting horn
+Rehgeweih|Roe antlers
+Munitionskiste|Ammunition box
+Hundenapf|Dog bowl
+Zunftschild mit Feder|Guild sign with a quill
+Gerahmte Meisterurkunde|Framed master's certificate
+Papierstapel|Stack of paper
+Lumpenkorb|Rag basket
+Gerahmte erste Ausgabe|Framed first issue
+Korb mit Zeitungen|Basket of newspapers
+Wand rechts|Right wall
+Wand links|Left wall
+Ecke vorn|Front corner
+Seite|Side
+Raum|Room
+Stücke, die zu diesem Gewerbe passen. Auf jeden Platz passt eins davon.|Pieces made for this trade. Each place holds one of them.
+Feld antippen: neben dem Weg wird es sofort gebaut, weiter weg wird ein Weg dorthin geplant.|Tap a tile: next to a path it is built at once, further away a path there is planned.
+Erst den Felsen wegräumen.|Clear the rock first.
+Dorthin lässt sich kein Weg legen: Wasser, Berg, Gebäude oder Garten sind im Weg.|No path can be laid there: water, mountain, a building or a garden is in the way.
+Weg gebaut.|Path built.
+Setz eine der Familien im Haus auf die Warteliste für ein größeres Zuhause.|Put one of the families on the waiting list for a bigger home in the house panel.
+Bauernbank|Farmhouse bench
 Runder Esstisch|Round dining table
 Teppich|Rug
 Wände|Walls
@@ -884,131 +1075,4 @@ Bessere Lager & Regale bringen mehr Platz.|Better storage & shelves give more sp
 Was zurückgelegt wird, kommt nicht in die Kasse, sondern wartet im Lager auf den nächsten Markttag am Dorfplatz. Dort bringt es 40 % mehr. Lager:|What is set aside doesn't go into the till but waits in storage for the next market day on the square. There it fetches 40 % more. Storage:
 Jede Stufe bringt +2 % Leistung. Lager & Regale schaffen außerdem mehr Platz für Markt­waren|Each level adds +2 % output. Storage & shelves also make room for market goods
 Rohstoffe: Holz, Bretter, Stein, Ziegel und Eisen kommen aus den passenden Gewerben. Größere Bauten brauchen sie.|Resources: wood, planks, stone, bricks and iron come from the matching trades. Larger buildings need them.
-Holz|wood
-Bretter|planks
-Stein|stone
-Ziegel|bricks
-Eisen|iron
-Die Redaktion wartet noch auf Neuigkeiten.|The editors are still waiting for news.
-Zeitung|Newspaper
-Dorfzeitung|Village newspaper
-Redakteurin|Editor
-Redakteur|Editor
-Druckerpresse und Redaktion. Berichtet über Feste, Wettkämpfe, Neubauten und Klatsch im Dorf.|Printing press and newsroom. Reports on festivals, contests, new buildings and village gossip.
-Stube|Parlour
-Schlafkammer|Bedchamber
-Salon|Salon
-Schlafzimmer|Bedroom
-Küche|Kitchen
-Gerade niemand im Zimmer|Nobody in this room right now
-Hochzeit in der Dorfkirche|Wedding in the village church
-haben sich das Jawort gegeben. Das ganze Dorf gratuliert.|have said "I do". The whole village congratulates them.
-Nachwuchs im Dorf|A new arrival in the village
-freuen sich über|are delighted about
-Nachruf|Obituary
-Jahren friedlich eingeschlafen. Das Dorf trauert.|years. The village mourns.
-ist mit|passed away peacefully at
-begeistert das Dorf|delights the village
-Auf dem Dorfplatz wurde gefeiert. Die Stimmung ist bestens.|There was a celebration on the village square. Spirits are high.
-Markttag auf dem Dorfplatz|Market day on the village square
-Stände boten ihre Waren an und nahmen|stalls offered their goods and took
-Punkte ein|points
-siegt|wins
-Beim Wettkampf auf dem Dorfplatz gewann|At the contest on the village square the winner was
-der Konkurrenz|the competition
-gewinnt den Dorfwettkampf!|wins the village contest!
-Sieg für|Victory for
-Gewertet wurden Holzhacken, Schlittenrennen, Eisstockschießen und Gesang. Preisgeld:|Scored disciplines: wood chopping, sledge race, ice stock sport and singing. Prize money:
-Nachbardörfern feierten in|neighbouring villages celebrated in
-Neu im Dorf:|New in the village:
-Skandal im Dorf! Eine Affäre ist aufgeflogen.|Scandal in the village! An affair has been exposed.
-Skandal im Dorf!|Scandal in the village!
-Skandal! Die Affäre von|Scandal! The affair between
-ist aufgeflogen|has been exposed
-hat sich von|has left
-getrennt|
-zieht aus|moves out
-Spielzeit|Playtime
-Stunden gespielt|hours played
-Dorf gegründet am|village founded on
-Zurück ins Dorf|Back to the village
-Dreh dein Handy ins Querformat.|Turn your phone to landscape.
-Trotzdem hochkant spielen|Play in portrait anyway
-Hier bauen|Build here
-Nach|To
-verheiratet|married
-Ab 20 Einwohnern wählt das Dorf eine Bürgermeisterin oder einen Bürgermeister, ab 50 kommen 4 Leute in den Gemeinderat, ab 100 sind es 9. Du bestimmst, wer. Der Berufszweig eines Amtsträgers arbeitet im ganzen Dorf etwas besser (Bürgermeister +8 %, jedes Ratsmitglied +3 %, zusammen höchstens +20 %). Die Ämter kosten aber Zeit: Wer eines hat, arbeitet selbst etwas weniger (Bürgermeister −15 %, Rat −8 %).|From 20 inhabitants the village elects a mayor, from 50 four people join the village council, from 100 it's nine. You decide who. The profession of an office holder works a little better throughout the village (mayor +8 %, each council member +3 %, at most +20 % in total). But offices take time: office holders work a little less themselves (mayor −15 %, council −8 %).
-Als Datei speichern|Save as file
-Arbeiter|Workers
-Ausbildung nötig|training needed
-Betriebe können bis zu 30 % ihrer Ware für den Markt zurücklegen (einstellbar im Betrieb). Auf dem Markt bringt sie 40 % mehr, alle freuen sich und bekommen ein wenig Festschwung. Das Standgeld wächst mit dem Dorf. Höchstens ein Markttag pro echtem Tag.|Businesses can set aside up to 30 % of their goods for the market (set in each business). At the market they fetch 40 % more, everyone is pleased and gets a little festive spirit. The stall fee grows with the village. At most one market day per real day.
-Brücke gebaut|Bridge built
-Das ersetzt dein jetziges Spiel|This replaces your current game
-Das ist kein gültiger Frostwald-Spielstand|This is not a valid Frostwald save game
-Datei gespeichert|File saved
-Datei wählen|Choose file
-Dein Dorf|Your village
-Dein jetziges Spiel wird dabei ersetzt|Your current game will be replaced
-Einwohnern, exportiert am|inhabitants, exported on
-Exportieren|Export
-Importieren|Import
-Falls das Speichern als Datei nicht klappt: Text kopieren und zum Beispiel in einer Notiz oder E-Mail an dich selbst ablegen|If saving as a file doesn't work: copy the text and keep it in a note or an email to yourself
-Für ein paar Wochen vertragen alle bis zu einen Arbeitstag mehr. Der sechste Arbeitstag ist nur mit Festen drin. Je größer das Dorf, desto teurer das Fest. Schmuck macht jedes Fest prächtiger|for a few weeks everyone copes with up to one more workday. The sixth workday only comes from festivals. The bigger the village, the more expensive the festival. Decorations make every festival grander
-Gebäude wählen und an eine freie Stelle ziehen. Bäume vorher roden (antippen). Ein Pfad entsteht von selbst. Unter Gelände legst du Wege selbst an oder nimmst sie weg. Wege und Brücken antippen, um sie auszubauen. Mehr Land gibt es unter Bauen → Sonstiges.|Choose a building and drag it to a free spot. Clear trees first (tap them). A path appears by itself. Under Terrain you can lay paths yourself or remove them. Tap paths and bridges to upgrade them. More land is under Build → Other.
-Gefunden|Found
-Import fehlgeschlagen: zu wenig Speicher|Import failed: not enough storage
-Ist das Dorf voll|Once the village is full
-kannst du eine Expedition ausrüsten: Bis zu 5 Leute ziehen in eine Himmelsrichtung los und gründen ein neues Dorf mit höchstens|you can equip an expedition: up to 5 people set off in one direction and found a new village with at most
-Ja, ersetzen|Yes, replace
-KB). Auf dem neuen Handy im Menü unter Importieren wieder laden.|KB). Load it on your new phone under Menu → Import.
-in einer Datei|in one file
-Kopieren ging nicht|Copying didn't work
-Lädt einen exportierten Spielstand.|Loads an exported save game.
-Noch keine Koppel in der Nähe (Bauen → Sonstiges).|No paddock nearby yet (Build → Other).
-Oder den kopierten Text hier einfügen:|Or paste the copied text here:
-Plätze|Places
-Punkte täglich von den Tieren|points a day from the animals
-Speichern ging nicht. Nutze Text kopieren.|Saving didn't work. Use copy text.
-Spielstand in die Zwischenablage kopiert.|Save game copied to the clipboard.
-Text laden|Load text
-Schließen|Close
-Tiere liefern jeden Tag Waren, die abends in die Kasse kommen. Im Stall ist Platz für 3, jede Koppel in der Nähe für 4 weitere. Auf der Koppel geben sie außerhalb des Winters 25 % mehr, im Winter stehen alle im Stall und geben 20 % weniger. Ein Pferd hilft bei der Arbeit (+5 %, höchstens +20 %). Tiere werden alt und sterben irgendwann, bis dahin haben sie ihren Preis aber mehrfach eingebracht.|Animals deliver goods every day, which go into the till in the evening. The stable holds 3, each paddock nearby 4 more. On the paddock they give 25 % more outside winter; in winter they all stay in the stable and give 20 % less. A horse helps with the work (+5 %, at most +20 %). Animals grow old and eventually die, but by then they have earned their price several times over.
-Tiere|Animals
-Ursprungsdorf|founding village
-Vier Disziplinen. Die acht Besten des Dorfs treten an, aber auch die Tagesform zählt: Nicht immer gewinnt die oder der Stärkste. Jeder Mensch hat eigene Talente, das Alter spielt mit, und auf den Trainingsplätzen (Bauen → Treffpunkte) werden die Leute besser. Startgeld|Four disciplines. The village's best eight compete, but form on the day counts: the strongest doesn't always win. Everyone has their own talents, age plays a part, and people improve at the training grounds (Build → Meeting places). Entry fee
-Wirklich importieren?|Really import?
-am besten|ideally
-beginnt die Ausbildung|starts training
-mit allen Dörfern|with all villages
-mit zusammen|with a total of
-stärkt den eigenen Berufszweig im Dorf, arbeitet selbst aber etwas weniger|boosts their own profession in the village, but works a little less themselves
-steigt (keine Arbeit)|rises (no work)
-und bis zu +1 durch Feste (jetzt|and up to +1 from festivals (now
-Arbeitstage verträgt jede und jeder. Dazu kommen bis zu +1 durch ein gutes Leben (jetzt|workdays are fine for everyone. Plus up to +1 from a good life (now
-passende Stücke zu Hause (|matching pieces at home (
-Tage pro Woche|days per week
-Tage pro Woche verträgt|days a week
-bewirtschaftet einen kleinen Hof im verschneiten Wald|runs a small farm in the snowy forest
-Familie Brandt|The Brandt family
-Familie|Family
-Leicht|Mildly
-Arbeitstage, die sie gut verträgt|workdays she copes with well
-Arbeitstage, die er gut verträgt|workdays he copes with well
-Training: keine|Training: none
-keine|none
-Plätze:|Places:
-belegt|taken
-Mehr|More
-Festen|festivals
-Fest|festival
-Waren|goods
-Milch|milk
-Eier|eggs
-Kasse|till
-Stall|stable
-Ware|goods
-täglich|daily
-weitere|more
-zurücklegen|set aside
-Menü|Menu
-1 echter Tag sind 2 Spielwochen, ein Jahr hat 52 Wochen und vier Jahreszeiten. Kinder werden mit 15 erwachsen, Paare bekommen Kinder, Leute werden krank und alt|1 real day is 2 game weeks, a year has 52 weeks and four seasons. Children grow up at 15, couples have children, people fall ill and grow old`;
+Holz|wood`;

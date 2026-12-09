@@ -102,8 +102,7 @@ function coupleMove(a,b){const ha=byId(a.home),hb=byId(b.home);if(!ha||!hb||ha==
  const opts=[[ga,hb,b.apt||0,a,b],[gb,ha,a.apt||0,b,a]].sort((x,y)=>x[0].length-y[0].length);
  for(const[g,h,ai,mv,to]of opts)if(fits(g,h,ai)){for(const q of g){q.home=h.id;q.apt=ai;q.wantOwn=0}S.wl=(S.wl||[]).filter(e=>!g.some(q=>q.id===e.pid));
   news(LANG==='en'?(g.length>1?`${mv.first} moves in with ${to.first}, together with ${g.filter(q=>q!==mv).map(q=>q.first).join(' and ')}.`:`${mv.first} moves in with ${to.first}.`):g.length>1?`${mv.first} zieht mit ${g.filter(q=>q!==mv).map(q=>q.first).join(' und ')} zu ${to.first}.`:`${mv.first} zieht zu ${to.first}.`);ensureBeds();return}
- news(`${a.first} und ${b.first} würden gern zusammenziehen, aber es ist nirgends genug Platz. Ein größeres Zuhause hilft (Warteliste).`);
- const big=ga.length>=gb.length?a:b;S.wl=S.wl||[];if(!S.wl.some(e=>e.fam===big.fam&&!e.pid))S.wl.push({fam:big.fam,dir:'up',since:curW()});ensureBeds()}
+ news(`${a.first} und ${b.first} würden gern zusammenziehen, aber es ist nirgends genug Platz. Setz eine der Familien im Haus auf die Warteliste für ein größeres Zuhause.`);ensureBeds()}
 
 // Nach einem Abriss: passende leere Wohnung, sonst eine Woche bei Freunden oder Verwandten unterschlüpfen, dann Wegzug
 function rehouse(g,from){const need=g.length+g.filter(p=>p.preg).length;let s=null;for(const b of S.b){if(DB(b).kind!=='house'||!built(b)||!b.moved||b.dec||b.burn||b===from)continue;aptCaps(b).forEach((c,i)=>{if(!s&&!aptMem(b,i).length&&c>=need&&!(b.ord&&b.ord[i]))s={h:b,i}})}

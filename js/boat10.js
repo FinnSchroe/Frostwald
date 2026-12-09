@@ -76,7 +76,7 @@ function drawKloHut(c,P,x,y,lv,r){r=r||0;withRot(r,r>=2,()=>{const A=.19,Hh=17,S
   const k=lerp(d[0],d[2],.55);el(c,k[0]+2.2,k[1],.7,.7,'#e8b84a',false)}
  if(lv===2){const v=P(.1,-.1,Hh+3.2);ln(c,v,[v[0],v[1]-7],OUT,LW*2);ln(c,v,[v[0],v[1]-7],'#8a8494',LW*.9)}})}
 // Wo die Leute stehen, wenn sie hineingehen: vor der Tür, je nach Drehung
-const KLODOOR=[[.45,.9],[.9,.45],[.55,.1],[.1,.55]];
+const KLODOOR=[[.5,.74],[.74,.5],[.5,.26],[.26,.5]],KLOFRONT=[[0,1],[1,0],[0,-1],[-1,0]]; // 5.88: Stehplatz direkt vor der Tür, Anlauf vom Feld vor der Tür
 const kloDoorPt=k=>{const q=KLODOOR[(k.r||0)&3];return[k.x+q[0],k.y+q[1]]};
 // Platz fürs Häuschen: ein Feld bis zwei Felder vom Haus, lieber direkt daneben und hinten, weg von Tür, Weg und Garten.
 // o: {x,y,w,h,ent,self,block:Set (geplante Wegfelder),tree:true = Bäume zählen als frei (nur einmalig für bestehende Häuser)}
@@ -100,9 +100,9 @@ function kloAll(){if(!S)return;const mig=(S.kloV||0)<1;KLOFELL=0;for(const h of 
 {const o=initAdvance;initAdvance=function(...a){try{kloAll()}catch(e){console.error(e)}return o.apply(this,a)}}
 {const o=daily;daily=function(...a){const r=o.apply(this,a);try{kloAll()}catch(e){}return r}}
 // Wer zu Hause ist und aufs Klo muss, geht hinaus zum Häuschen und ist kurz darin verschwunden
-{const o=targetOf;targetOf=function(p,g){const t=o.apply(this,arguments);try{if(t&&t.hide&&p.home&&t.key==='h'+p.home&&kloAt(p,g)){const h=byId(p.home),k=h&&(h.klo||0)<2&&kloOf(h);if(k&&h.ent)return{key:'kl'+h.id,tile:h.ent,roam:[kloDoorPt(k)],klo:1}}}catch(e){}return t}}
+{const o=targetOf;targetOf=function(p,g){const t=o.apply(this,arguments);try{if(t&&t.hide&&p.home&&t.key==='h'+p.home&&kloAt(p,g)){const h=byId(p.home),k=h&&(h.klo||0)<2&&kloOf(h);if(k&&h.ent&&!(typeof kloIndoor==='function'&&kloIndoor(h)&&hsh(p.id*3+1,Math.floor(g/3))>.3)){const f=KLOFRONT[(k.r||0)&3],fx=k.x+f[0],fy=k.y+f[1],via=inMap(fx,fy)&&walkable(ix(fx,fy))?[fx,fy]:null;return{key:'kl'+h.id,tile:h.ent,roam:[kloDoorPt(k)],via,exact:true,klo:1}}}}catch(e){}return t}}
 {const o=doingOf;doingOf=function(p){const a=A.get(p.id);if(a&&typeof a.key==='string'&&a.key.startsWith('kl')){const h=byId(+a.key.slice(2)),lv=h&&h.klo||0,inn=kloIn(a),n=(gNow()%24)<5;return inn?['ist auf dem Plumpsklo','ist auf dem Abort','ist auf dem Torfklosett'][lv]||'ist auf dem Klo':n?'stolpert schlaftrunken zum Klo':'geht zum Klohäuschen'}return o(p)}}
-function kloIn(a){const r=a&&a.goal&&a.goal.roam&&a.goal.roam[0];return!!(r&&a.key&&String(a.key).startsWith('kl')&&!a.path.length&&Math.hypot(a.x-r[0],a.y-r[1])<.45)}
+function kloIn(a){const r=a&&a.goal&&a.goal.roam&&a.goal.roam[0];return!!(r&&a.key&&String(a.key).startsWith('kl')&&!a.path.length&&!(a.rp&&a.rp.length)&&Math.hypot(a.x-r[0],a.y-r[1])<.12)}
 
 // Klohäuschen im Garten verschieben (kostenlos): Feld am Haus, mit Zaun nur im Garten, nicht vor die Haustür
 function kloMoveOK(h,x,y){const k=kloOf(h);if(!k)return'Kein Klohäuschen da.';if(k.x===x&&k.y===y)return'Da steht es schon.';if(inMap(x,y)&&hofTaken(ix(x,y),0,true))return LANG==='en'?'That belongs to the yard of the kindergarten or school.':'Das gehört zum Hof von Kindergarten oder Schule.';const e=yardOK(h,x,y);if(e)return e;if(h.ent&&Math.abs(h.ent[0]-x)+Math.abs(h.ent[1]-y)<=1)return LANG==='en'?'Not right in front of the front door.':'Nicht direkt vor die Haustür.';

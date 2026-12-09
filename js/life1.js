@@ -51,8 +51,7 @@ function wlMove(h,i){if(!S.wl||!S.wl.length)return false;const cap=aptCaps(h)[i]
 function wlAuto(){S.wl=S.wl||[];const W=curW();
  for(const p of S.p){if(p.kid||isTeen(p)||p.partner||ageOf(p)<19||ageOf(p)>50||S.wl.some(e=>e.pid===p.id))continue;const hh=hhOf(p),cpl=hh.some(q=>q!==p&&q.partner&&hh.some(r=>r.id===q.partner));if(!cpl)continue;
   if(!p.wantOwn&&!(p.native&&ageOf(p)<36&&rnd()<.03))continue;S.wl.push({pid:p.id,fam:p.fam,dir:'own',since:W});p.wantOwn=1;news(`${pName(p)} möchte ein eigenes Zuhause und steht jetzt auf der Warteliste (Kate oder Wohnung für Alleinstehende).`)}
- S.wl=S.wl.filter(e=>!e.pid||S.p.some(q=>q.id===e.pid&&!q.kid&&hhOf(q).some(r=>r!==q&&r.partner&&r.id!==q.partner)));for(const h of S.b){if(DB(h).kind!=='house'||!built(h))continue;aptCaps(h).forEach((cap,i)=>{const m=aptMem(h,i),ad=m.filter(p=>!p.kid);if(!ad.length)return;const fam=ad[0].fam;if(S.wl.some(e=>e.fam===fam&&!e.pid))return;
-  if(m.length>=cap&&m.some(p=>p.kid))S.wl.push({fam,dir:'up',since:W});else if(cap>=5&&m.length<=Math.floor(cap/3)&&ad.every(p=>ageOf(p)>=55))S.wl.push({fam,dir:'down',since:W})})}}
+ S.wl=S.wl.filter(e=>!e.pid||S.p.some(q=>q.id===e.pid&&!q.kid&&hhOf(q).some(r=>r!==q&&r.partner&&r.id!==q.partner)));/* 5.88: Familien kommen nur noch von Hand auf die Warteliste (im Haus unter Bewohner). Von selbst melden sich nur erwachsene Kinder, die ausziehen wollen. */}
 const wlBumpCost=()=>Math.round(60*priceI());
 
 // Aufträge für leere Wohnungen: Single oder Familie suchen. Nach ein paar Wochen kommt jemand, manchmal nur mit Umzugshilfe.

@@ -58,7 +58,11 @@ function pseudoRoom(c,R,u,b,t,n,add,L){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c
  if(RV==='treppe2'){add(1,()=>{pf(c,[R(.3,.15,.01),R(3.2,.15,.01),R(3.2,1.45,.01),R(.3,1.45,.01)],'#2a2030');for(let i=0;i<5;i++){const x=.45+i*.55;pf(c,[R(x,.25,.02),R(x+.3,.25,.02),R(x+.3,1.35,.02),R(x,1.35,.02)],'#5a3a24')}});
   add(3,()=>{for(const[x0,y0,x1,y1]of[[.3,1.45,3.2,1.45]]){ln(c,R(x0,y0,.9),R(x1,y1,.9),OUT,LW*2);ln(c,R(x0,y0,.9),R(x1,y1,.9),'#8a5a38',LW);for(let x=x0;x<=x1;x+=.7)ln(c,R(x,y0,0),R(x,y0,.9),'#8a5a38',LW*.8)}});lamp(1.7,3);return}
  if(RV==='garderobe'){add(2,()=>{for(let k=0;k<Math.floor((RX-1)/1.6);k++){const x=.8+k*1.6;B(x,RY-1.4,x+1.2,RY-1.05,0,.45,'#a8784e','#8a5a38','#7a4b2e');B(x,RY-1.12,x+1.2,RY-1.05,.45,1.9,null,'#a8784e','#8a5a38');for(let j=0;j<4;j++){const p=R(x+.15+j*.3,RY-1.1,1.6);el(c,p[0],p[1]+u*.15,u*.09,u*.2,['#d9473e','#3f6596','#e8b84a','#5f9f46'][(j+k)%4])}}});
-  add(1,()=>pf(c,[R(.6,.6,.01),R(RX-.6,.6,.01),R(RX-.6,2,.01),R(.6,2,.01)],'#9a3e3a'));lamp(RX/2,RY/2);return}
+  add(1,()=>pf(c,[R(.6,.6,.01),R(RX-.6,.6,.01),R(RX-.6,2,.01),R(.6,2,.01)],'#9a3e3a'));lamp(RX/2,RY/2);
+  // 5.88 (Finn): Eltern bringen die Kinder bis in die Garderobe und holen sie dort ab
+  if(b.type==='kindergarten'){const ks=['br'+b.id,'ab'+b.id],ps=S.p.filter(p=>{const a=A.get(p.id);return a&&a.hide&&!a.path.length&&ks.includes(a.key)}).sort((x,y)=>(x.fam||0)-(y.fam||0)||(x.kid?1:0)-(y.kid?1:0));
+   ps.slice(0,10).forEach((p,j)=>{const col=j%5,row=j/5|0,x=.9+col*(RX-1.8)/4,y=2.8+row*1.6+(p.kid?.45:0),xx=x+(p.kid?.45:0),q=R(xx,y,0);RHIT.push({p,x:q[0],y:q[1]-u});add(xx+y+2,()=>person(c,p,q[0],q[1],u/13,'chat',t,false,0,true))})}
+  return}
  if(RV==='biblio'){for(let k=0;k<3;k++){const x0=.4+k*1.6;add(x0,()=>{B(x0,.1,x0+1.4,.5,0,2.6,null,'#7a4b2e','#5a3424');for(let z=.3;z<2.5;z+=.55)for(let j=0;j<8;j++){const q=R(x0+.1+j*.16,.5,z);pf(c,[[q[0],q[1]],[q[0]+u*.1,q[1]+u*.05],[q[0]+u*.1,q[1]-u*.38],[q[0],q[1]-u*.43]],['#8a2a26','#2f4a6a','#3e6a3a','#c98f2b','#5a3a5a'][(j+k*3)%5])}})}
   add(6.5,()=>{B(2,3,3.6,3.8,.75,.85,'#7a4b2e','#6a4126','#5a3424');for(const[a,bb]of[[2.1,3.7],[3.5,3.7],[3.5,3.1]])ln(c,R(a,bb,0),R(a,bb,.75),OUT,LW*1.6);const p=R(2.4,3.3,.85);pf(c,[[p[0]-u*.2,p[1]],[p[0]+u*.2,p[1]],[p[0]+u*.2,p[1]-u*.04],[p[0]-u*.2,p[1]-u*.04]],'#fbfdff');const lp=R(3.3,3.3,.85);ln(c,lp,[lp[0],lp[1]-u*.5],OUT,LW);el(c,lp[0],lp[1]-u*.55,u*.15,u*.1,'#4f8f3a');if(n>.1)L.push([lp[0],lp[1]-u*.5,60,.8])});
   add(8.5,()=>{B(4.4,4.2,5.2,5,0,.5,'#8a2a26','#7a2420','#5a1a18');B(4.4,4.8,5.2,5,.5,1.2,null,'#8a2a26','#6a1e1c')});
@@ -66,12 +70,13 @@ function pseudoRoom(c,R,u,b,t,n,add,L){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c
  if(RV==='gast'){add(5,()=>{B(.4,2,2.4,4.6,.35,.55,'#fbfdff','#e8e0d0','#cfc6b6');B(.4,2,.6,4.6,0,1.3,null,'#8a5a38','#6a4126');pf(c,[R(.7,2.2,.56),R(1.4,2.2,.56),R(1.4,4.4,.56),R(.7,4.4,.56)],'#fbfdff');pf(c,[R(1.5,2.1,.58),R(2.3,2.1,.58),R(2.3,4.5,.58),R(1.5,4.5,.58)],'#c98f5a')});
   add(3,()=>B(3.6,.1,5.2,.7,0,2.2,null,'#8a5a38','#6a4126'));add(6,()=>{B(4.4,3.6,5.2,4.2,0,.85,'#e8e0d0','#a8784e','#8a5a38');const p=R(4.8,3.9,.85);el(c,p[0],p[1],u*.2,u*.1,'#fbfdff');cyl(c,p[0]+u*.3,p[1]-u*.05,u*.07,u*.25,'#fbfdff','#e8e0d0')});lamp(3,3);return}}
 function fwRoom(c,R,u,b,t,n,add,L){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R,x0,y0,x1,y1,z0,z1,tp,l,r),lv=b.fwl||0;
- add(0,()=>{for(let k=0;k<4;k++){const p=R(1.2+k*.8,0,1.9);ln(c,p,[p[0],p[1]+u*.1],OUT,LW);el(c,p[0],p[1]+u*.22,u*.2,u*.14,'#2b2238');el(c,p[0],p[1]+u*.18,u*.17,u*.1,'#c9a84a')}});
+ // Helme an einem Brett rechts neben dem Fenster (vorher hingen sie vor dem Fenster)
+ add(0,()=>{pf(c,[R(3.25,.02,1.95),R(RX-.3,.02,1.95),R(RX-.3,.02,2.1),R(3.25,.02,2.1)],'#7a4b2e');for(let k=0;k<4;k++){const p=R(3.5+k*.6,0,1.95);ln(c,p,[p[0],p[1]+u*.1],OUT,LW);el(c,p[0],p[1]+u*.22,u*.2,u*.14,'#2b2238');el(c,p[0],p[1]+u*.18,u*.17,u*.1,'#c9a84a')}});
  add(.8,()=>{for(let k=0;k<5;k++){const p=R(.2,1.2+k*.5,0);cyl(c,p[0],p[1],u*.14,u*.32,'#c4442e','#d85a44')}});
  add(5,()=>{B(2.4,2.2,4.6,3.6,.45,1,'#c4442e','#a8342e','#8a2a26');for(const[x,y]of[[2.6,3.7],[4.4,3.7]]){const p=R(x,y,.4);el(c,p[0],p[1],u*.38,u*.38,'#7a4b2e');el(c,p[0],p[1],u*.1,u*.1,'#3a3640')}
   if(lv>=1){const p=R(3.5,2.9,1);cyl(c,p[0],p[1],u*.22,u*.6,'#b87333','#d08a4a');ln(c,[p[0],p[1]-u*.6],[p[0]+u*.5,p[1]-u*.9],OUT,LW*1.4)}
   if(lv>=2){const p=R(2.8,2.9,1);el(c,p[0],p[1]-u*.15,u*.3,u*.3,'#5a5662');el(c,p[0],p[1]-u*.15,u*.15,u*.15,'#3a3640')}});
- const p=R(3,2.5,RZ-.6);ln(c,R(3,2.5,RZ),p,OUT,LW);pf(c,[[p[0]-u*.14,p[1]],[p[0]+u*.14,p[1]],[p[0]+u*.1,p[1]+u*.3],[p[0]-u*.1,p[1]+u*.3]],'#ffe7a0');L.push([p[0],p[1]+u*.15,80,.9])}
+ const wa=R(0,2.2,2.35),we=R(.42,2.2,2.35),p=R(.42,2.2,2.05);add(.3,()=>{ln(c,wa,we,OUT,LW*1.6);ln(c,we,p,OUT,LW);pf(c,[[p[0]-u*.14,p[1]],[p[0]+u*.14,p[1]],[p[0]+u*.1,p[1]+u*.3],[p[0]-u*.1,p[1]+u*.3]],'#ffe7a0');pf(c,[[p[0]-u*.2,p[1]],[p[0],p[1]-u*.15],[p[0]+u*.2,p[1]]],'#3a3040')});L.push([p[0],p[1]+u*.15,80,.9])}
 // Freie Stelle im Raum für Dinge, die von selbst auftauchen (Weihnachtsbaum, Geschenke): nicht auf Möbeln, Betten oder vor der Tür (Teppich ist erlaubt)
 const FURNR={tisch:1.5,sitz:1.0,sitz2:1.0,herd:1.0,ofen:.9,schrank:1.1,musik:1.0,licht:.6,spiel:.9};
 function roomFreeSpot(b,w,h){const it=roomItems(b),pos=b[IK()[1]]||{},obs=[];for(const sl in FURNR){if(!it[sl])continue;const p=pos[sl]||DEFPOS[sl],o=ORG[sl];obs.push([p[0]+(o?.35:0),p[1]+(o?.3:0),FURNR[sl]])}

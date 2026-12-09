@@ -5,9 +5,9 @@ function updAgents(dt,g){for(const p of S.p){let a=A.get(p.id);const tg=targetOf
  else if(!tg.hide&&a.hide&&a.goal&&a.goal.hide&&!a.path.length){a.goal=tg;a.hide=false;a.anim=tg.anim||null;a.rt=rnd()*2}
  else if(a.goal&&tg.roam)a.goal.roam=tg.roam;
  a.mv=false;{const nw=a.path.length?a.path[0]:a.rp&&a.rp[0];if(nw){const cx=Math.floor(a.x),cy=Math.floor(a.y),nx=Math.floor(nw[0]),ny=Math.floor(nw[1]);if((cx!==nx||cy!==ny)&&Math.hypot(nw[0]-a.x,nw[1]-a.y)<1.3&&typeof gateTouch==='function')gateTouch(cx,cy,nx,ny)}}
- if(a.path.length){const w=a.path[0],gx=w[0]+.5+a.o*.6,gy=w[1]+.5-a.o*.6,dx=gx-a.x,dy=gy-a.y,d=Math.hypot(dx,dy),st=1.6*dt*(S.rs>.05&&typeof snowSpd==='function'?snowSpd(a):1);a.mv=true;a.ph+=dt*11;
+ if(a.path.length){const w=a.path[0],dp=a.path.length===1&&a.goal&&a.goal.hide&&typeof doorAt==='function'?doorAt(w):null,gx=dp?dp[0]:w[0]+.5+a.o*.6,gy=dp?dp[1]:w[1]+.5-a.o*.6,dx=gx-a.x,dy=gy-a.y,d=Math.hypot(dx,dy),st=1.6*dt*(S.rs>.05&&typeof snowSpd==='function'?snowSpd(a):1);a.mv=true;a.ph+=dt*11;
   if(d<=st||d>6){a.x=gx;a.y=gy;a.tx=w[0];a.ty=w[1];a.path.shift();if(!a.path.length&&a.goal){a.hide=!!a.goal.hide;a.anim=a.goal.anim||null;a.skate=a.goal.skate||null;a.rt=1+rnd()*4}}else{a.x+=dx/d*st;a.y+=dy/d*st}}
- else if(a.goal&&a.goal.roam&&a.goal.roam.length&&!a.hide&&!a.skate){if(!a.rp){a.rt=(a.rt||0)-dt;if(a.rt<=0){const r0=a.goal.roam[(rnd()*a.goal.roam.length)|0],tt=[Math.floor(r0[0]),Math.floor(r0[1])],pp=roamPath([Math.floor(a.x),Math.floor(a.y)],tt);
+ else if(a.goal&&a.goal.roam&&a.goal.roam.length&&!a.hide&&!a.skate){if(!a.rp){a.rt=(a.rt||0)-dt;if(a.rt<=0){const r0=a.goal.seq?a.goal.roam[(a.ri=(a.ri==null?-1:a.ri)+1)%a.goal.roam.length]:a.goal.roam[(rnd()*a.goal.roam.length)|0],tt=a.goal.via||[Math.floor(r0[0]),Math.floor(r0[1])],pp=roamPath([Math.floor(a.x),Math.floor(a.y)],tt);
    if(pp){a.rp=pp.map(q=>[q[0]+.5+(rnd()-.5)*.3,q[1]+.5+(rnd()-.5)*.3]);a.rp.push(a.goal.exact?[r0[0],r0[1]]:[r0[0]+(rnd()-.5)*.4,r0[1]+(rnd()-.5)*.4]);a.anim=a.goal.anim==='skate'?'skate':null}else a.rt=3}}
   else{const w=a.rp[0],dx=w[0]-a.x,dy=w[1]-a.y,d=Math.hypot(dx,dy),st=1.1*dt;if(d<=st||d>3){a.x=w[0];a.y=w[1];a.tx=Math.floor(w[0]);a.ty=Math.floor(w[1]);a.rp.shift();if(!a.rp.length){a.rp=null;a.anim=a.goal.anim||null;a.rt=a.goal.stroll?1.5+rnd()*5:5+rnd()*12}}else{a.mv=true;a.ph+=dt*10;a.x+=dx/d*st;a.y+=dy/d*st}}}}
  for(const id of A.keys())if(!S.p.some(p=>p.id===id))A.delete(id)}
@@ -130,4 +130,3 @@ function marketBuy(){let local=0,trade=0,miss=0;const want={};
    const tr=Math.min(def,b.fund/(RES[k].v*TRADER));if(tr>0){b.inv[k]=(b.inv[k]||0)+tr;const p=tr*RES[k].v*TRADER;b.fund-=p;trade+=p;def-=tr}
    if(def>.5)miss+=def}}
  return{local:Math.round(local),trade:Math.round(trade),miss:Math.round(miss),want}}
-function supplyInfo(){const need={};let fund=0,low=0;for(const b of S.b){const I=INPUT[b.type];if(!I||!built(b)||b.dec)continue;fund+=b.fund||0;if(inputAvail(b)<1)low++;for(const k in I)need[k]=(need[k]||0)+Math.max(0,invCap(b,k)-((b.inv||{})[k]||0))}return{need,fund:Math.round(fund),low}}

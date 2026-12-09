@@ -44,7 +44,8 @@ const HOLZG={side:1,
    c.fillStyle='#2b1d12';c.font=`600 ${Math.max(11,Math.round(s*.2))}px Fredoka,sans-serif`;c.textAlign='center';R.P.forEach((h,i)=>{if(R.fly[i].scrap)return;const p=mgP(this.rowX(i),hzRow()-.24);c.fillStyle='rgba(255,250,238,.8)';c.fillRect(p[0]-s*.2,p[1]-s*.19,s*.4,s*.24);c.fillStyle='#2b1d12';c.fillText(Math.round(h*100),p[0],p[1])});c.textAlign='left'}
   hzWeather(c,t);hzNightOver(c);c.restore()},
  down(R,px,py){const[x,y]=this.pt(px,py);R.ptr={x,y,lx:x,ly:y,t:performance.now()};mgBegin();
-  if(R.ph==='cut'){if(R.lock)return true;if(y>-.6&&y<hzD(Math.max(R.cur,Math.min(HZ.L,x)))+.9&&x>R.cur-.2&&x<HZ.L+.2){R.cutX=Math.max(R.cur+HZ.MIN,Math.min(HZ.L-.02,x));R.cutP=0}else return false}
+  // 5.88 (Finn: klemmt noch): Antippen irgendwo im Bild setzt die Säge an die nächste Stelle am Stamm, egal wie hoch der Finger liegt
+  if(R.ph==='cut'){if(R.lock)return true;R.cutX=Math.max(R.cur+HZ.MIN,Math.min(HZ.L-.02,x));R.cutP=0}
   return true},
  move(R,px,py){const p=R.ptr;if(!p)return;const[x,y]=this.pt(px,py),dx=x-p.lx,dy=y-p.ly;p.lx=x;p.ly=y;const now=performance.now(),dt=Math.max(.008,(now-(p.t||now))/1000);p.t=now;
   if(R.ph==='fell'){const ns=Math.max(-.32,Math.min(.32,R.saw+dx)),mv=Math.abs(ns-R.saw);R.saw=ns;if(!mv)return;const v=mv/dt;R.spd=Math.max(R.spd,Math.min(4,v));
@@ -55,8 +56,9 @@ const HOLZG={side:1,
   if(R.ph==='cut'&&R.cutX!=null){
    // 5.83 (Finn: blieb hängen): Vor dem Einrasten verschiebt seitliches Wischen die Säge. Sobald sich der Finger merklich auf und ab bewegt, rastet sie ein
    // (R.lock) und bleibt bis zum Schnitt stehen. Jede Auf-und-ab-Bewegung zählt, auch ganz kleine (vorher fielen Schritte unter 0,004 weg, daher das Hängen).
-   if(!R.lock){p.ax=(p.ax||0)+Math.abs(dx);p.ay=(p.ay||0)+Math.abs(dy);if(p.ay<.05||p.ax>p.ay*1.4){if(Math.abs(dx)>Math.abs(dy))R.cutX=Math.max(R.cur+HZ.MIN,Math.min(HZ.L-.02,R.cutX+dx));return}R.lock=true;mgTip('hz_lock',mgL('Säge sitzt. Jetzt auf und ab sägen.','Saw set. Now saw up and down.'),2)}
-   const ns=Math.max(-.3,Math.min(.3,R.saw+dy)),mv=Math.abs(ns-R.saw);R.saw=ns;if(mv>0){const v=mv/dt;R.cutP=Math.min(1,R.cutP+mv*(.6+Math.min(1,v*.35))/HZ.CUT*1.3);
+   if(!R.lock){p.ax=(p.ax||0)+Math.abs(dx);p.ay=(p.ay||0)+Math.abs(dy);if(p.ay<.03||p.ax>p.ay*1.4){if(Math.abs(dx)>Math.abs(dy))R.cutX=Math.max(R.cur+HZ.MIN,Math.min(HZ.L-.02,R.cutX+dx));return}R.lock=true;mgTip('hz_lock',mgL('Säge sitzt. Jetzt auf und ab sägen.','Saw set. Now saw up and down.'),2)}
+   // 5.88: Jede Auf-und-ab-Bewegung zählt voll, auch über den Hub der Säge hinaus (vorher blieb sie am Ende des Hubs stehen und der Rest des Zugs ging verloren)
+   const mv=Math.min(.15,Math.abs(dy));R.saw=Math.max(-.3,Math.min(.3,R.saw+dy));if(mv>0){const v=mv/dt;R.cutP=Math.min(1,R.cutP+mv*(.6+Math.min(1,v*.35))/HZ.CUT*1.3);
     const d=hzD(R.cutX);if(Math.random()<.8)hzChips(R,R.cutX+(Math.random()<.5?-.03:.03),d*(1-R.cutP)+.02,Math.random()<.5?-1:1,Math.min(3,1+Math.round(mv*10)),.6+Math.min(1,v*.3));
     if(R.cutP>=1)this.cut(R)}}},
  up(R){R.ptr=null},

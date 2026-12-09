@@ -104,7 +104,7 @@ const plazaSpot=(b,k1,k2)=>{let t=bTiles(b);if(DB(b).plaza&&typeof plazaLayout==
  const t2=t.filter(([x,y])=>!bl.has(x+','+y));if(t2.length)t=t2}return t[(hsh(k1,k2)*t.length)|0]};
 let CARE=new Set(),CAREDAY=-1;
 // Arbeitszeiten: Bäcker fangen früh an, Läden haben bis in den Abend offen
-const JOBH={baecker:[-1.5,-2.5],kraemer:[1,1.8],raeucherei:[1,1.8],gasthaus:[6,5.5],hafenschenke:[6,5.5],biergarten:[4,4],tanzsaal:[9,6],liederhalle:[9,2.5],bootsverleih:[2,1.5],rennbahn:[2,2.5],eislauf:[2,3],spielplatz:[1.5,0],hackplatz:[2,2.5],rodelhang:[2,2.5],stockbahn:[2,2.5]};
+const JOBH={kindergarten:[-.9,0],baecker:[-1.5,-2.5],kraemer:[1,1.8],raeucherei:[1,1.8],gasthaus:[6,5.5],hafenschenke:[6,5.5],biergarten:[4,4],tanzsaal:[9,6],liederhalle:[9,2.5],bootsverleih:[2,1.5],rennbahn:[2,2.5],eislauf:[2,3],spielplatz:[1.5,0],hackplatz:[2,2.5],rodelhang:[2,2.5],stockbahn:[2,2.5]};
 function jobHrs(p){const sl=hsh(p.id,3),b=p.job!=null?byId(p.job):null,o=b&&JOBH[b.type]||[0,0];return[7.3+sl*.6+o[0],17+sl*.5+o[1]]}
 // 5.82 (Finn): ziellos draußen ('st') morgens selten, tagsüber und abends etwas seltener als vorher (war 28 % je 1,5-h-Block)
 const stollP=(h,dow)=>h<9?(dow>=5?.07:.04):h<11?(dow>=5?.16:.11):h>=20?.2:.23;

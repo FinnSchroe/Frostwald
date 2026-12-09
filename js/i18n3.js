@@ -1,4 +1,67 @@
-const I18N_C=`wünschen sich ein Kind. Es kann ein paar Wochen dauern.|wish for a child. It may take a few weeks.
+const I18N_C=`Sortieren:|Sort:
+nach Haus|by house
+nach Laune|by mood
+nach Traumberuf|by dream job
+Unzufriedene zuerst.|Least happy first.
+✓ heißt: arbeitet schon im Traumberuf.|✓ means: already works in their dream job.
+Im Dorf zeigen|Show in village
+Das Fachwerkhaus hat zwei Wohnungen: unten und oben. Oben siehst du über die Knöpfe rechts im Bild.|The timber-frame house has two flats: downstairs and upstairs. Use the buttons on the right of the picture to see upstairs.
+Wohnung unten|Downstairs flat
+Wohnung oben|Upstairs flat
+2. Wohnung|2nd flat
+Plätzen|places
+Viel Platz: alle fühlen sich wohl (+0,4 Tage).|Lots of room: everyone feels at home (+0.4 days).
+Angenehm geräumig (+0,25 Tage).|Pleasantly roomy (+0.25 days).
+Etwas Platz übrig (+0,1 Tage).|A little room to spare (+0.1 days).
+Eng, aber es geht. Mehr Platz pro Person macht zufriedener.|Cramped, but it works. More room per person makes people happier.
+Auf der Warteliste:|On the waiting list:
+größeres Zuhause gesucht|looking for a bigger home
+kleineres Zuhause gesucht|looking for a smaller home
+Platz|Place
+seit|for
+Die Reihenfolge ergibt sich aus Ansehen der Familie|The order depends on the family's standing
+und Wartezeit. Wird etwas Passendes frei, zieht die Familie um und ihre alte Wohnung wird frei.|and waiting time. When something suitable frees up, the family moves and their old home becomes free.
+Nach vorne|Move up
+Von der Liste nehmen|Remove from list
+Größeres Zuhause suchen|Look for a bigger home
+Kleineres suchen|Look for a smaller one
+Leer.|Empty.
+Das Dorf ist voll, es zieht niemand mehr zu.|The village is full, nobody else is moving in.
+Zuerst ziehen Familien von der Warteliste um. Sonst kommt eine neue Familie mit drei Personen, wenn die Laune im Dorf gut ist.|Families on the waiting list move first. Otherwise a new family of three arrives when the village mood is good.
+Leer. Familien von der Warteliste ziehen zuerst ein. Sonst kann die Familie unten Verwandte oder Freunde aus anderen Dörfern anschreiben.|Empty. Families on the waiting list move in first. Otherwise the family downstairs can write to relatives or friends in other villages.
+Eine Familie würde kommen|A family would come
+Drei Leute aus einem anderen Dorf ziehen ein, wenn das Dorf beim Umzug hilft. Das Angebot gilt noch|Three people from another village will move in if the village helps with the move. The offer is valid for another
+Umzug bezahlen|Pay for the move
+Ablehnen|Decline
+Abgelehnt.|Declined.
+Briefe sind unterwegs.|Letters are on their way.
+Antwort in etwa|Reply in about
+Dafür muss unten erst jemand wohnen.|Someone has to live downstairs first.
+Das Dorf ist voll.|The village is full.
+Verwandte und Freunde anschreiben|Write to relatives and friends
+Dauert ein paar Wochen. Oft wollen die Leute Hilfe beim Umzug, das kostet dann Punkte.|Takes a few weeks. People often want help with the move, which costs points.
+Aufteilung|Layout
+Das Gutshaus ist in zwei Wohnungen geteilt (5 und 4 Plätze).|The manor is split into two flats (5 and 4 places).
+Das Gutshaus ist eine große Wohnung für 9 Leute. Geteilt passen zwei Familien hinein (5 und 4 Plätze).|The manor is one large home for 9 people. Split, it fits two families (5 and 4 places).
+Wieder zusammenlegen|Merge again
+Geht erst, wenn oben niemand mehr wohnt.|Only possible when nobody lives upstairs.
+In zwei Wohnungen teilen|Split into two flats
+Dafür wohnen gerade zu viele Leute hier.|Too many people live here right now.
+Das Gutshaus hat jetzt zwei Wohnungen.|The manor now has two flats.
+Ansehen|Standing
+im Dorf: aus Freundschaften, Können, Wettkampfsiegen, Beruf, Gemeinderat, eigenem Betrieb der Familie und dem Zuhause.|in the village: from friendships, skills, contest wins, job, council, the family's own business and their home.
+Die Familie führt:|The family runs:
+Erwartet ein Kind, in etwa|Expecting a baby in about
+Ab 6 Wochen vor der Geburt bis 8 Wochen danach ist Mutterschutz.|Maternity leave runs from 6 weeks before to 8 weeks after the birth.
+Im Mutterschutz, noch etwa|On maternity leave, about
+Legt sich in etwa|Should blow over in about
+Familie sucht ein größeres Zuhause (Warteliste).|Family is looking for a bigger home (waiting list).
+Familie sucht ein kleineres Zuhause (Warteliste).|Family is looking for a smaller home (waiting list).
+Dafür ist es zu spät.|It is too late for that.
+Es ist schon ein Kind unterwegs.|A baby is already on the way.
+Das letzte Baby ist gerade erst da.|The last baby has only just arrived.
+Zu Hause ist kein Platz für ein Kind.|There is no room at home for a child.
+wünschen sich ein Kind. Es kann ein paar Wochen dauern.|wish for a child. It may take a few weeks.
 Kinderwunsch:|Wish for a baby:
 und ihr Partner wünschen sich ein Kind.|and her partner wish for a child.
 Gestern: erarbeitet|Yesterday: earned
@@ -745,7 +808,7 @@ Im harten Winter sind auf dem Hof|In the harsh winter on the farm
 Tiere erfroren. Es fehlte ein Unterstand.|animals froze to death. There was no shelter.
 zu|to
 zieht zu|moves in with
-würden gern zusammenziehen, aber es ist nirgends genug Platz. Ein größeres Zuhause hilft (Warteliste).|would like to move in together, but there is not enough room anywhere. A bigger home would help (waiting list).
+würden gern zusammenziehen, aber es ist nirgends genug Platz. Setz eine der Familien im Haus auf die Warteliste für ein größeres Zuhause.|would like to move in together, but there is not enough room anywhere. Put one of the families on the waiting list for a bigger home in the house panel.
 braucht keine Aufsicht mehr (ab 10)|no longer needs supervision (10 and over)
 (müsste arbeiten, bleibt per Los zu Hause)|(should be working, stays home by lot)
 Eine Familie verlässt die Kindergruppe: Ihre Kinder sind jetzt groß genug.|A family leaves the childcare group: their children are big enough now.

@@ -92,6 +92,7 @@ function ystat(){const y=yearOf(curW());if(!S.yst||S.yst.y!==y)S.yst={y,births:0
 // ===================== Meilensteine: anfangs lenkend, später grob bis ins Endspiel =====================
 const workTypes=()=>new Set(S.b.filter(b=>DB(b).kind==='work'&&DB(b).rate>0&&built(b)).map(b=>b.type)).size;
 const nHouses=()=>S.b.filter(b=>DB(b).kind==='house'&&built(b)).length;
+// 5.88 (Finn): Reihenfolge nach typischem Spielverlauf (Freischaltung u, Zeit). Ein Jahr = etwa 26 echte Tage, zweites Dorf erst ab 275 Einwohnern.
 const MS=[
  ['holzf',8,'Baue eine Holzfällerhütte','Build a woodcutter\'s hut',()=>hasBuilt('holzf')],
  ['kate',8,'Baue eine zweite Wohnung, zum Beispiel eine Kate','Build a second home, for example a cottage',()=>nHouses()>=2],
@@ -106,14 +107,13 @@ const MS=[
  ['gew5',20,'5 verschiedene Gewerbe','5 different businesses',()=>workTypes()>=5],
  ['kiga',20,'Kindergarten oder Schule','A kindergarten or a school',()=>hasBuilt('kindergarten')||hasBuilt('schule')],
  ['markt',20,'Halte einen Markttag ab','Hold a market day',()=>S.lastMkt>-999],
+ ['pop30',25,'30 Einwohner','30 inhabitants',()=>pop()>=30],
  ['kontor',20,'Baue ein Kontor','Build a counting house',()=>hasBuilt('kontor')],
  ['eis',20,'Lege eine Eisbahn an','Build an ice rink',()=>hasBuilt('eislauf')],
- ['pop30',25,'30 Einwohner','30 inhabitants',()=>pop()>=30],
  ['gew8',30,'8 verschiedene Gewerbe','8 different businesses',()=>workTypes()>=8],
  ['wett',25,'Veranstalte einen Wettkampf','Hold a competition',()=>S.lastComp>-999],
  ['feuer',25,'Gründe eine Feuerwehr','Set up a fire brigade',()=>hasBuilt('feuerwehr')],
  ['pop50',35,'50 Einwohner','50 inhabitants',()=>pop()>=50],
- ['jahr',40,'Ein ganzes Jahr im Dorf','A whole year in the village',()=>S.week0!=null&&yearOf(curW())>yearOf(S.week0)],
  ['arzt',30,'Ein Arzt für das Dorf','A doctor for the village',()=>hasBuilt('arzt')],
  ['tanz',40,'Baue einen Tanzsaal','Build a dance hall',()=>hasBuilt('tanzsaal')],
  ['gut',40,'Baue ein Gutshaus','Build a manor house',()=>hasBuilt('gutshaus')],
@@ -121,17 +121,18 @@ const MS=[
  ['pop100',50,'100 Einwohner','100 inhabitants',()=>pop()>=100],
  ['pfarr',50,'Ein Pfarrer kommt ins Dorf (Pfarrhaus)','A priest comes to the village (rectory)',()=>hasBuilt('pfarrhaus')],
  ['rennbahn',55,'Baue eine Rennbahn','Build a racecourse',()=>hasBuilt('rennbahn')],
- ['dorf2',50,'Gründe ein zweites Dorf','Found a second village',()=>{try{return metaGet().vs.length>=2}catch(e){return false}}],
- ['zeitung',50,'Das Dorf bekommt eine Zeitung','The village gets a newspaper',()=>hasBuilt('zeitung')],
  ['post',60,'Das Dorf bekommt eine Post','The village gets a post office',()=>hasBuilt('post')],
- ['jahr3',60,'Drei Jahre im Dorf','Three years in the village',()=>S.week0!=null&&yearOf(curW())-yearOf(S.week0)>=3],
+ ['zeitung',50,'Das Dorf bekommt eine Zeitung','The village gets a newspaper',()=>hasBuilt('zeitung')],
+ ['jahr',40,'Ein ganzes Jahr im Dorf','A whole year in the village',()=>S.week0!=null&&yearOf(curW())>yearOf(S.week0)],
  ['gew16',60,'16 verschiedene Gewerbe','16 different businesses',()=>workTypes()>=16],
  ['pop150',60,'150 Einwohner','150 inhabitants',()=>pop()>=150],
  ['kirche',70,'Baue die Kirche','Build the church',()=>hasBuilt('kirche')],
- ['dorf3',80,'Gründe ein drittes Dorf','Found a third village',()=>{try{return metaGet().vs.length>=3}catch(e){return false}}],
  ['pop200',80,'200 Einwohner','200 inhabitants',()=>pop()>=200],
  ['gew20',100,'20 verschiedene Gewerbe','20 different businesses',()=>workTypes()>=20],
  ['pop250',100,'250 Einwohner','250 inhabitants',()=>pop()>=250],
+ ['dorf2',50,'Gründe ein zweites Dorf','Found a second village',()=>{try{return metaGet().vs.length>=2}catch(e){return false}}],
+ ['jahr3',60,'Drei Jahre im Dorf','Three years in the village',()=>S.week0!=null&&yearOf(curW())-yearOf(S.week0)>=3],
  ['gew25',120,'25 verschiedene Gewerbe','25 different businesses',()=>workTypes()>=25],
- ['jahr5',100,'Fünf Jahre im Dorf','Five years in the village',()=>S.week0!=null&&yearOf(curW())-yearOf(S.week0)>=5],
- ['pop300',120,'300 Einwohner','300 inhabitants',()=>pop()>=300]].map(([id,b,de,en,ok])=>({id,b,de,en,ok}));
+ ['pop300',120,'300 Einwohner','300 inhabitants',()=>pop()>=300],
+ ['dorf3',80,'Gründe ein drittes Dorf','Found a third village',()=>{try{return metaGet().vs.length>=3}catch(e){return false}}],
+ ['jahr5',100,'Fünf Jahre im Dorf','Five years in the village',()=>S.week0!=null&&yearOf(curW())-yearOf(S.week0)>=5]].map(([id,b,de,en,ok])=>({id,b,de,en,ok}));

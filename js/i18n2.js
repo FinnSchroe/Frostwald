@@ -1,4 +1,131 @@
-const I18N_B=`1 echter Tag sind 2 Spielwochen|1 real day is 2 game weeks
+const I18N_B=`Bretter|planks
+Stein|stone
+Ziegel|bricks
+Eisen|iron
+Die Redaktion wartet noch auf Neuigkeiten.|The editors are still waiting for news.
+Zeitung|Newspaper
+Dorfzeitung|Village newspaper
+Redakteurin|Editor
+Redakteur|Editor
+Druckerpresse und Redaktion. Berichtet über Feste, Wettkämpfe, Neubauten und Klatsch im Dorf.|Printing press and newsroom. Reports on festivals, contests, new buildings and village gossip.
+Stube|Parlour
+Schlafkammer|Bedchamber
+Salon|Salon
+Schlafzimmer|Bedroom
+Küche|Kitchen
+Gerade niemand im Zimmer|Nobody in this room right now
+Hochzeit in der Dorfkirche|Wedding in the village church
+haben sich das Jawort gegeben. Das ganze Dorf gratuliert.|have said "I do". The whole village congratulates them.
+Nachwuchs im Dorf|A new arrival in the village
+freuen sich über|are delighted about
+Nachruf|Obituary
+Jahren friedlich eingeschlafen. Das Dorf trauert.|years. The village mourns.
+ist mit|passed away peacefully at
+begeistert das Dorf|delights the village
+Auf dem Dorfplatz wurde gefeiert. Die Stimmung ist bestens.|There was a celebration on the village square. Spirits are high.
+Markttag auf dem Dorfplatz|Market day on the village square
+Stände boten ihre Waren an und nahmen|stalls offered their goods and took
+Punkte ein|points
+siegt|wins
+Beim Wettkampf auf dem Dorfplatz gewann|At the contest on the village square the winner was
+der Konkurrenz|the competition
+gewinnt den Dorfwettkampf!|wins the village contest!
+Sieg für|Victory for
+Gewertet wurden Holzhacken, Schlittenrennen, Eisstockschießen und Gesang. Preisgeld:|Scored disciplines: wood chopping, sledge race, ice stock sport and singing. Prize money:
+Nachbardörfern feierten in|neighbouring villages celebrated in
+Neu im Dorf:|New in the village:
+Skandal im Dorf! Eine Affäre ist aufgeflogen.|Scandal in the village! An affair has been exposed.
+Skandal im Dorf!|Scandal in the village!
+Skandal! Die Affäre von|Scandal! The affair between
+ist aufgeflogen|has been exposed
+hat sich von|has left
+getrennt|
+zieht aus|moves out
+Spielzeit|Playtime
+Stunden gespielt|hours played
+Dorf gegründet am|village founded on
+Zurück ins Dorf|Back to the village
+Dreh dein Handy ins Querformat.|Turn your phone to landscape.
+Trotzdem hochkant spielen|Play in portrait anyway
+Hier bauen|Build here
+Nach|To
+verheiratet|married
+Ab 20 Einwohnern wählt das Dorf eine Bürgermeisterin oder einen Bürgermeister, ab 50 kommen 4 Leute in den Gemeinderat, ab 100 sind es 9. Du bestimmst, wer. Der Berufszweig eines Amtsträgers arbeitet im ganzen Dorf etwas besser (Bürgermeister +8 %, jedes Ratsmitglied +3 %, zusammen höchstens +20 %). Die Ämter kosten aber Zeit: Wer eines hat, arbeitet selbst etwas weniger (Bürgermeister −15 %, Rat −8 %).|From 20 inhabitants the village elects a mayor, from 50 four people join the village council, from 100 it's nine. You decide who. The profession of an office holder works a little better throughout the village (mayor +8 %, each council member +3 %, at most +20 % in total). But offices take time: office holders work a little less themselves (mayor −15 %, council −8 %).
+Als Datei speichern|Save as file
+Arbeiter|Workers
+Ausbildung nötig|training needed
+Betriebe können bis zu 30 % ihrer Ware für den Markt zurücklegen (einstellbar im Betrieb). Auf dem Markt bringt sie 40 % mehr, alle freuen sich und bekommen ein wenig Festschwung. Das Standgeld wächst mit dem Dorf. Höchstens ein Markttag pro echtem Tag.|Businesses can set aside up to 30 % of their goods for the market (set in each business). At the market they fetch 40 % more, everyone is pleased and gets a little festive spirit. The stall fee grows with the village. At most one market day per real day.
+Brücke gebaut|Bridge built
+Das ersetzt dein jetziges Spiel|This replaces your current game
+Das ist kein gültiger Frostwald-Spielstand|This is not a valid Frostwald save game
+Datei gespeichert|File saved
+Datei wählen|Choose file
+Dein Dorf|Your village
+Dein jetziges Spiel wird dabei ersetzt|Your current game will be replaced
+Einwohnern, exportiert am|inhabitants, exported on
+Exportieren|Export
+Importieren|Import
+Falls das Speichern als Datei nicht klappt: Text kopieren und zum Beispiel in einer Notiz oder E-Mail an dich selbst ablegen|If saving as a file doesn't work: copy the text and keep it in a note or an email to yourself
+Für ein paar Wochen vertragen alle bis zu einen Arbeitstag mehr. Der sechste Arbeitstag ist nur mit Festen drin. Je größer das Dorf, desto teurer das Fest. Schmuck macht jedes Fest prächtiger|for a few weeks everyone copes with up to one more workday. The sixth workday only comes from festivals. The bigger the village, the more expensive the festival. Decorations make every festival grander
+Gebäude wählen und an eine freie Stelle ziehen. Bäume vorher roden (antippen). Ein Pfad entsteht von selbst. Unter Gelände legst du Wege selbst an oder nimmst sie weg. Wege und Brücken antippen, um sie auszubauen. Mehr Land gibt es unter Bauen → Sonstiges.|Choose a building and drag it to a free spot. Clear trees first (tap them). A path appears by itself. Under Terrain you can lay paths yourself or remove them. Tap paths and bridges to upgrade them. More land is under Build → Other.
+Gefunden|Found
+Import fehlgeschlagen: zu wenig Speicher|Import failed: not enough storage
+Ist das Dorf voll|Once the village is full
+kannst du eine Expedition ausrüsten: Bis zu 5 Leute ziehen in eine Himmelsrichtung los und gründen ein neues Dorf mit höchstens|you can equip an expedition: up to 5 people set off in one direction and found a new village with at most
+Ja, ersetzen|Yes, replace
+KB). Auf dem neuen Handy im Menü unter Importieren wieder laden.|KB). Load it on your new phone under Menu → Import.
+in einer Datei|in one file
+Kopieren ging nicht|Copying didn't work
+Lädt einen exportierten Spielstand.|Loads an exported save game.
+Noch keine Koppel in der Nähe (Bauen → Sonstiges).|No paddock nearby yet (Build → Other).
+Oder den kopierten Text hier einfügen:|Or paste the copied text here:
+Plätze|Places
+Punkte täglich von den Tieren|points a day from the animals
+Speichern ging nicht. Nutze Text kopieren.|Saving didn't work. Use copy text.
+Spielstand in die Zwischenablage kopiert.|Save game copied to the clipboard.
+Text laden|Load text
+Schließen|Close
+Tiere liefern jeden Tag Waren, die abends in die Kasse kommen. Im Stall ist Platz für 3, jede Koppel in der Nähe für 4 weitere. Auf der Koppel geben sie außerhalb des Winters 25 % mehr, im Winter stehen alle im Stall und geben 20 % weniger. Ein Pferd hilft bei der Arbeit (+5 %, höchstens +20 %). Tiere werden alt und sterben irgendwann, bis dahin haben sie ihren Preis aber mehrfach eingebracht.|Animals deliver goods every day, which go into the till in the evening. The stable holds 3, each paddock nearby 4 more. On the paddock they give 25 % more outside winter; in winter they all stay in the stable and give 20 % less. A horse helps with the work (+5 %, at most +20 %). Animals grow old and eventually die, but by then they have earned their price several times over.
+Tiere|Animals
+Ursprungsdorf|founding village
+Vier Disziplinen. Die acht Besten des Dorfs treten an, aber auch die Tagesform zählt: Nicht immer gewinnt die oder der Stärkste. Jeder Mensch hat eigene Talente, das Alter spielt mit, und auf den Trainingsplätzen (Bauen → Treffpunkte) werden die Leute besser. Startgeld|Four disciplines. The village's best eight compete, but form on the day counts: the strongest doesn't always win. Everyone has their own talents, age plays a part, and people improve at the training grounds (Build → Meeting places). Entry fee
+Wirklich importieren?|Really import?
+am besten|ideally
+beginnt die Ausbildung|starts training
+mit allen Dörfern|with all villages
+mit zusammen|with a total of
+stärkt den eigenen Berufszweig im Dorf, arbeitet selbst aber etwas weniger|boosts their own profession in the village, but works a little less themselves
+steigt (keine Arbeit)|rises (no work)
+und bis zu +1 durch Feste (jetzt|and up to +1 from festivals (now
+Arbeitstage verträgt jede und jeder. Dazu kommen bis zu +1 durch ein gutes Leben (jetzt|workdays are fine for everyone. Plus up to +1 from a good life (now
+passende Stücke zu Hause (|matching pieces at home (
+Tage pro Woche|days per week
+Tage pro Woche verträgt|days a week
+bewirtschaftet einen kleinen Hof im verschneiten Wald|runs a small farm in the snowy forest
+Familie Brandt|The Brandt family
+Familie|Family
+Leicht|Mildly
+Arbeitstage, die sie gut verträgt|workdays she copes with well
+Arbeitstage, die er gut verträgt|workdays he copes with well
+Training: keine|Training: none
+keine|none
+Plätze:|Places:
+belegt|taken
+Mehr|More
+Festen|festivals
+Fest|festival
+Waren|goods
+Milch|milk
+Eier|eggs
+Kasse|till
+Stall|stable
+Ware|goods
+täglich|daily
+weitere|more
+zurücklegen|set aside
+Menü|Menu
+1 echter Tag sind 2 Spielwochen, ein Jahr hat 52 Wochen und vier Jahreszeiten. Kinder werden mit 15 erwachsen, Paare bekommen Kinder, Leute werden krank und alt|1 real day is 2 game weeks, a year has 52 weeks and four seasons. Children grow up at 15, couples have children, people fall ill and grow old
+1 echter Tag sind 2 Spielwochen|1 real day is 2 game weeks
 17:00 Uhr|5 pm
 Ab 50 Einwohnern gibt es einen Gemeinderat|From 50 inhabitants there is a village council
 Abberufen|Dismiss
@@ -946,67 +1073,4 @@ nur an einem Tag pro Woche arbeiten. Mit 18 ist|only work one day a week. At 18
 volljährig.|comes of age.
 darf sie|she may
 darf er|he may
-hilft hier montags aus.|helps out here on Mondays.
-Sortieren:|Sort:
-nach Haus|by house
-nach Laune|by mood
-nach Traumberuf|by dream job
-Unzufriedene zuerst.|Least happy first.
-✓ heißt: arbeitet schon im Traumberuf.|✓ means: already works in their dream job.
-Im Dorf zeigen|Show in village
-Das Fachwerkhaus hat zwei Wohnungen: unten und oben. Oben siehst du über die Knöpfe rechts im Bild.|The timber-frame house has two flats: downstairs and upstairs. Use the buttons on the right of the picture to see upstairs.
-Wohnung unten|Downstairs flat
-Wohnung oben|Upstairs flat
-2. Wohnung|2nd flat
-Plätzen|places
-Viel Platz: alle fühlen sich wohl (+0,4 Tage).|Lots of room: everyone feels at home (+0.4 days).
-Angenehm geräumig (+0,25 Tage).|Pleasantly roomy (+0.25 days).
-Etwas Platz übrig (+0,1 Tage).|A little room to spare (+0.1 days).
-Eng, aber es geht. Mehr Platz pro Person macht zufriedener.|Cramped, but it works. More room per person makes people happier.
-Auf der Warteliste:|On the waiting list:
-größeres Zuhause gesucht|looking for a bigger home
-kleineres Zuhause gesucht|looking for a smaller home
-Platz|Place
-seit|for
-Die Reihenfolge ergibt sich aus Ansehen der Familie|The order depends on the family's standing
-und Wartezeit. Wird etwas Passendes frei, zieht die Familie um und ihre alte Wohnung wird frei.|and waiting time. When something suitable frees up, the family moves and their old home becomes free.
-Nach vorne|Move up
-Von der Liste nehmen|Remove from list
-Größeres Zuhause suchen|Look for a bigger home
-Kleineres suchen|Look for a smaller one
-Leer.|Empty.
-Das Dorf ist voll, es zieht niemand mehr zu.|The village is full, nobody else is moving in.
-Zuerst ziehen Familien von der Warteliste um. Sonst kommt eine neue Familie mit drei Personen, wenn die Laune im Dorf gut ist.|Families on the waiting list move first. Otherwise a new family of three arrives when the village mood is good.
-Leer. Familien von der Warteliste ziehen zuerst ein. Sonst kann die Familie unten Verwandte oder Freunde aus anderen Dörfern anschreiben.|Empty. Families on the waiting list move in first. Otherwise the family downstairs can write to relatives or friends in other villages.
-Eine Familie würde kommen|A family would come
-Drei Leute aus einem anderen Dorf ziehen ein, wenn das Dorf beim Umzug hilft. Das Angebot gilt noch|Three people from another village will move in if the village helps with the move. The offer is valid for another
-Umzug bezahlen|Pay for the move
-Ablehnen|Decline
-Abgelehnt.|Declined.
-Briefe sind unterwegs.|Letters are on their way.
-Antwort in etwa|Reply in about
-Dafür muss unten erst jemand wohnen.|Someone has to live downstairs first.
-Das Dorf ist voll.|The village is full.
-Verwandte und Freunde anschreiben|Write to relatives and friends
-Dauert ein paar Wochen. Oft wollen die Leute Hilfe beim Umzug, das kostet dann Punkte.|Takes a few weeks. People often want help with the move, which costs points.
-Aufteilung|Layout
-Das Gutshaus ist in zwei Wohnungen geteilt (5 und 4 Plätze).|The manor is split into two flats (5 and 4 places).
-Das Gutshaus ist eine große Wohnung für 9 Leute. Geteilt passen zwei Familien hinein (5 und 4 Plätze).|The manor is one large home for 9 people. Split, it fits two families (5 and 4 places).
-Wieder zusammenlegen|Merge again
-Geht erst, wenn oben niemand mehr wohnt.|Only possible when nobody lives upstairs.
-In zwei Wohnungen teilen|Split into two flats
-Dafür wohnen gerade zu viele Leute hier.|Too many people live here right now.
-Das Gutshaus hat jetzt zwei Wohnungen.|The manor now has two flats.
-Ansehen|Standing
-im Dorf: aus Freundschaften, Können, Wettkampfsiegen, Beruf, Gemeinderat, eigenem Betrieb der Familie und dem Zuhause.|in the village: from friendships, skills, contest wins, job, council, the family's own business and their home.
-Die Familie führt:|The family runs:
-Erwartet ein Kind, in etwa|Expecting a baby in about
-Ab 6 Wochen vor der Geburt bis 8 Wochen danach ist Mutterschutz.|Maternity leave runs from 6 weeks before to 8 weeks after the birth.
-Im Mutterschutz, noch etwa|On maternity leave, about
-Legt sich in etwa|Should blow over in about
-Familie sucht ein größeres Zuhause (Warteliste).|Family is looking for a bigger home (waiting list).
-Familie sucht ein kleineres Zuhause (Warteliste).|Family is looking for a smaller home (waiting list).
-Dafür ist es zu spät.|It is too late for that.
-Es ist schon ein Kind unterwegs.|A baby is already on the way.
-Das letzte Baby ist gerade erst da.|The last baby has only just arrived.
-Zu Hause ist kein Platz für ein Kind.|There is no room at home for a child.`;
+hilft hier montags aus.|helps out here on Mondays.`;
