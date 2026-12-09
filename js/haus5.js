@@ -27,9 +27,10 @@ function fokTripOpts(p){const kids=fokHH(p).some(q=>q.kid),out=[];for(const T of
 // Ausflug am nächsten Samstag oder Sonntag am Nachmittag
 // mode: true = Abend am nächsten Tag, false = Wochenende nachmittags, 'free' = nächster Tag: abends nach der Arbeit oder nachmittags, wenn alle frei haben
 // 5.92: Haben alle gerade frei (nicht bei der Arbeit, im Kindergarten, in der Schule, nicht schlafend) und reicht die Zeit, geht es sofort los
-const FREEK=/^(h\d|m\d|y\d|st\d|play|v\d|wk|x$|sh|sw|hc)/;
+const FREEK=/^(h\d|m\d|y\d|st\d|play|pl\d|v\d|wk|x$|sh|sw|hc|kl|fo\d|fw\d|ou)/;
 function fokFreeNow(pids,g,len){const h=g%24;if(h<8||h+len>21.2)return false;for(const id of pids){const q=fokP(id);if(!q||q.sick)return false;for(let t=0;t<=len;t+=.5){let r=null;try{r=targetOf(q,g+t)}catch(e){return false}const k=r&&typeof r.key==='string'?r.key:'';if(!FREEK.test(k))return false}}return true}
-const fokWhen=()=>{const F=fokS(),O=F.out[F.out.length-1],EN=fokEN();if(!O)return'';const g=fokGh(),D=Math.floor(g/24),pm=O.s>=17;if(O.day===D&&O.s-g%24<.6)return EN?'right now':'jetzt gleich';if(O.day===D)return EN?(pm?'this evening':'this afternoon'):(pm?'heute Abend':'heute Nachmittag');if(O.day===D+1)return EN?(pm?'tomorrow evening':'tomorrow afternoon'):(pm?'morgen Abend':'morgen Nachmittag');return EN?`${FWD(O.day%7)} ${pm?'evening':'afternoon'}`:`${FWD(O.day%7)}${pm?'abend':'nachmittag'}`};
+const whenO=O=>{const EN=fokEN(),g=fokGh(),D=Math.floor(g/24),h=g%24,part=O.s>=17.5?(EN?'evening':'Abend'):O.s<12?(EN?'morning':'Vormittag'):(EN?'afternoon':'Nachmittag');if(O.day===D&&h>=O.s&&h<O.e)return EN?'right now':'gerade jetzt';if(O.day===D)return EN?`this ${part}`:`heute ${part}`;if(O.day===D+1)return EN?`tomorrow ${part}`:`morgen ${part}`;return EN?`${FWD(O.day%7)} ${part}`:`${FWD(O.day%7)}${part.toLowerCase()}`};
+const fokWhen=()=>{const F=fokS(),O=F.out[F.out.length-1],EN=fokEN();if(!O)return'';const g=fokGh(),D=Math.floor(g/24),pm=O.s>=17,am=O.s<12;if(am&&O.day!==D||am&&O.s-g%24>=.6){const dn=O.day===D?(EN?'this':'heute'):O.day===D+1?(EN?'tomorrow':'morgen'):FWD(O.day%7);return EN?`${dn} morning`:O.day>D+1?`${dn}vormittag`:`${dn} Vormittag`}if(O.day===D&&O.s-g%24<.6)return EN?'right now':'jetzt gleich';if(O.day===D)return EN?(pm?'this evening':'this afternoon'):(pm?'heute Abend':'heute Nachmittag');if(O.day===D+1)return EN?(pm?'tomorrow evening':'tomorrow afternoon'):(pm?'morgen Abend':'morgen Nachmittag');return EN?`${FWD(O.day%7)} ${pm?'evening':'afternoon'}`:`${FWD(O.day%7)}${pm?'abend':'nachmittag'}`};
 function fokOuting(pids,loc,act,mode){const F=fokS(),D=fokDay();let d=D+1,s,e;const g=fokGh(),h=g%24,len=loc&&loc.wald?2.6+hsh(D,pids[0])*1.4:2.2;
  if((mode!==true||h>=17)&&(mode!==false||D%7>=5)&&fokFreeNow(pids,g,Math.min(len,2.2))){F.out.push({pids,loc,act,day:D,s:h+.04,e:Math.min(21.2,h+.04+len)});return D}if(mode==='kid'){s=16.6;e=18.4}else if(mode==='free'){const wk=pids.some(id=>{const q=fokP(id);return q&&jobDay(q,d%7)&&!q.retired});[s,e]=wk?[17.9,19.9]:[14.2,16.6]}else if(mode){s=18.4;e=20.6}else{while(d%7<5)d++;s=14;e=16.6}F.out.push({pids,loc,act,day:d,s,e});return d}
 {const o=targetOf;targetOf=function(p,g){try{if(S.fok&&S.fok.out.length){const day=Math.floor(g/24),h=g%24;for(const O of S.fok.out){if(O.day!==day||h<O.s||h>=O.e||!O.pids.includes(p.id)||p.sick)continue;const L=O.loc;
@@ -44,7 +45,7 @@ function fokGen(){const F=fokS(),D=fokDay(),EN=fokEN();
    if(fokAdd({t:'gift',pid:p.id,rid:r.id,bd,opts:pick5.map(i=>({gi:i})),dl:(bd-1)*24+12}))continue}
   const sk=fokFam(p).find(q=>q.sick&&q.sick.until-fokGh()>24&&!F.q.some(d=>d.t==='sick'&&d.rid===q.id)&&!(q.fokMed>=D-3));
   if(sk&&!p.sick){fokAdd({t:'sick',pid:p.id,rid:sk.id,opts:[{k:'apo'},{k:'arzt'},{k:'tee'}]});continue}
-  if((x.next||0)>D||rnd()>.2)continue;x.next=D+2;
+  if((x.next||0)>D||!fokRoll())continue;x.next=D+2;
   const ty=[];if(p.friends.length<frCap(p))ty.push('friend');const sg=!p.partner&&ageOf(p)>=18&&ageOf(p)<60?p.friends.map(fokP).filter(q=>q&&!q.kid&&!q.partner&&ageOf(q)>=18&&!kin(p,q)&&agesOK(p,q)):[];if(sg.length)ty.push('love','love');
   if(p.sat<62)ty.push('treat');ty.push('help');if(fokHH(p).length>1&&!F.q.some(d=>d.t==='trip'&&d.pid===p.id)&&!F.out.some(O=>O.pids.includes(p.id)))ty.push('trip','trip');
   const t=ty[(rnd()*ty.length)|0];

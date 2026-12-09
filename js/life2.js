@@ -70,17 +70,19 @@ function workSpots(b){const key=b.id+':'+netVer+':'+S.b.length+':'+(b.yard||[]).
  if(s.length<3&&b.type!=='fischer')for(const i of ringTiles(b,1))if(!TREE[i]&&!ROAD[i]||s.length<2)s.push([tX(i)+.5,tY(i)+.5]);
  const open=new Set(S.b.filter(x=>x.type==='feld'||x.type==='koppel').map(x=>x.id));s=s.filter(([x,y])=>{const X=Math.floor(x),Y=Math.floor(y);if(!inMap(X,Y))return false;const i=ix(X,Y);return ELEV[i]===0&&!WET(i)&&!TREE[i]&&(!OCC[i]||open.has(OCC[i]))});
  s=s.slice(0,40);SPOTC.set(b.id,{k:key,s});return s}
-function homeSpots(h){const key=netVer+':'+S.b.length,c=SPOTC.get('h'+h.id);if(c&&c.k===key)return c.s;const s=ringTiles(h,1).filter(i=>!TREE[i]&&!ROAD[i]).map(i=>[tX(i)+.5,tY(i)+.5]).slice(0,16);SPOTC.set('h'+h.id,{k:key,s});return s}
+function homeSpots(h){const key=netVer+':'+S.b.length+':'+(h.yard||[]).length+':'+(typeof yardIdx==='function'?yardIdx().size:0),c=SPOTC.get('h'+h.id);if(c&&c.k===key)return c.s;const s=ringTiles(h,1).filter(i=>!TREE[i]&&!ROAD[i]&&!(typeof yardAt==='function'&&yardAt(i))).map(i=>[tX(i)+.5,tY(i)+.5]).slice(0,16);SPOTC.set('h'+h.id,{k:key,s});return s}
 
 // ---------- Kinderwunsch: Alter mit etwas Spielraum ----------
 const fertile=p=>{const a=ageOf(p),hi=p.sex==='f'?38+((hsh(p.id,21)*7)|0):55+((hsh(p.id,21)*10)|0),lo=18+((hsh(p.id,22)*3)|0);return a>=lo&&a<=hi};
 const pastureOwner=k=>S.b.filter(b=>animTypes(b.type).length&&built(b)&&pastures(b).includes(k));
 
 // Freie Wege abseits der Straßen: nie durch Gebäude, Wasser oder Berge (Felder, Koppeln und Plätze sind begehbar)
-function roamPath(s,t,maxN){if(!inMap(...s))return null;maxN=maxN||900;const open=new Set();for(const b of S.b)if(b.type==='feld'||b.type==='koppel'||b.type==='friedhof'||DB(b).open)open.add(b.id);
- const ok=i=>ELEV[i]===0&&!TREE[i]&&(!TT[i]||BRIDGE[i]||SEA===0&&TT[i]!==4)&&(!OCC[i]||PLZ[i]||open.has(OCC[i]));const FB=typeof fenceBlock==='function'?fenceBlock():null;const si=ix(...s),ti=t&&inMap(...t)?ix(...t):-1;if(t&&(ti<0||!ok(ti)))return null;
+function roamPath(s,t,maxN,ny){if(!inMap(...s))return null;maxN=maxN||900;const open=new Set();for(const b of S.b)if(b.type==='feld'||b.type==='koppel'||b.type==='friedhof'||DB(b).open)open.add(b.id);
+ const si=ix(...s),ti=t&&inMap(...t)?ix(...t):-1,YA=!ny&&typeof yardIdx==='function',YM=YA?yardIdx():null;
+ // 5.98: Gartendinge (Klohäuschen, Sauna, Beet, Schaukel …) umgehen; nur das Ziel selbst darf eins sein
+ const ok=i=>ELEV[i]===0&&!TREE[i]&&(!TT[i]||BRIDGE[i]||SEA===0&&TT[i]!==4)&&(!OCC[i]||PLZ[i]||open.has(OCC[i]))&&(!YA||i===ti||!YM.has(i));const FB=typeof fenceBlock==='function'?fenceBlock():null;if(t&&(ti<0||!ok(ti)))return null;
  const prev=new Map([[si,si]]),q=[si];let end=-1;for(let k=0;k<q.length&&k<maxN;k++){const c=q[k];if(t?c===ti:(c!==si&&walkable(c))){end=c;break}const x=tX(c),y=tY(c);for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!prev.has(n)&&ok(n)&&!(FB&&FB.size&&FB.has(Math.min(c,n)+'|'+Math.max(c,n)))){prev.set(n,c);q.push(n)}}}
- if(end<0)return t&&si===ti?[]:null;const p=[];for(let c=end;c!==si;c=prev.get(c))p.push([tX(c),tY(c)]);return p.reverse()}
+ if(end<0){if(YA&&!(t&&si===ti))return roamPath(s,t,maxN,1);return t&&si===ti?[]:null}const p=[];for(let c=end;c!==si;c=prev.get(c))p.push([tX(c),tY(c)]);return p.reverse()}
 
 // ---------- Tiere im Winter: Stall, Unterstände an der Koppel ----------
 const touches=(a,b)=>a.x<=b.x+DB(b).w&&b.x<=a.x+DB(a).w&&a.y<=b.y+DB(b).h&&b.y<=a.y+DB(a).h;

@@ -111,7 +111,11 @@ const stollP=(h,dow)=>h<9?(dow>=5?.07:.04):h<11?(dow>=5?.16:.11):h>=20?.2:.23;
 function targetOf(p,g){const h=g%24,day=Math.floor(g/24),dow=day%7,sl=hsh(p.id,3),home=byId(p.home),a=ageOf(p),bad=badWx(g);
  const homeT=home&&home.ent&&built(home)?{key:'h'+home.id,tile:home.ent,hide:true}:{key:'x',tile:ROADS.length?[tX(ROADS[p.id%ROADS.length]),tY(ROADS[p.id%ROADS.length])]:START,anim:'chat'};
  if(p.sick)return homeT;const pz=plazaB();
- if(festActive()&&pz&&h>7&&h<23.6&&a>=2){const sp=plazaSpot(pz,p.id,S.fest.until);return{key:'fest'+sp,tile:sp,anim:'dance'}}
+ if(festActive()&&pz&&h>7&&h<23.6){
+  // 5.92: Fest oder Wettkampf: Babys kommen mit (stehen dabei). Ist ein kleines Kind krank, bleibt ein Erwachsener des Haushalts bei ihm zu Hause.
+  if(!p.kid&&home&&DB(home).kind==='house'){const m=aptMem(home,p.apt||0),sk=m.some(q=>q.kid&&q.sick&&ageOf(q)<CAREMAX);if(sk){const who=S.fest.who||[],ad=m.filter(q=>!q.kid&&!isTeen(q)&&!q.sick&&!who.includes(q.id)).sort((x,y)=>x.id-y.id);if(ad[0]===p)return homeT}}
+  if(!p.kid&&typeof festSit==='function'&&festSit().sit.has(p.id))return homeT;
+  const sp=plazaSpot(pz,p.id,S.fest.until);return{key:'fest'+sp,tile:sp,anim:a>=2?'dance':null}}
  {const ck=typeof careCalcC==='function'?(careCalcC(dow),CCK):day;if(CAREDAY!==ck){CAREDAY=ck;CARE=careStay2(dow)}}
  if(!p.kid){const pi=parentInst(p,g);if(pi)return pi}else if(ageFr(p,g)<CAREMAX){const ki=kidInst(p,g);if(ki)return ki}
  const [r0,s0]=SUNT[SEA];if(p.kid&&typeof grpKidT==='function'){const gt=grpKidT(p,g,home);if(gt)return gt}

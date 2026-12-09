@@ -157,6 +157,8 @@ function careCalc(dow){const jobDay=jobDayC;careSets(dow);ICCH=0;const st=new Se
    if(!f){f=adL.slice().sort((a,b)=>cntAll(a)-cntAll(b)||a.wd.filter(Boolean).length-b.wd.filter(Boolean).length||hsh(a.id,dow*13+fam)-hsh(b.id,dow*13+fam))[0];pl.a[dow]=f.id;pl.k[dow]='c'}
    if(wdOff(f,dow))ICCH=1;const before=pl.m.filter((x,d)=>x===f.id&&d<dow).length+pl.a.filter((x,d)=>x===f.id&&d<dow&&(pl.k[d]==='c'||pl.k[d]==='f')).length,heart=!before&&!ill;
    for(const k of need)by.set(k.id,ill?{how:'los',p:f,man:0,sub:ill}:{how:'plan',p:f,man:heart?2:0});
-   if(ill)prob.push({h,ai,kids:need,p:f,dow,ill});else prob.push({h,ai,kids:need,p:f,dow,heart});continue}
+   // 5.94: Ist nur der Kindergarten oder die Schule vorübergehend zu (Erzieherin oder Lehrerin krank), ist das kein Fehler im Plan: nicht als Betreuungsproblem zeigen
+   const tmp=dow<5&&!holOffDow(dow)&&need.every(k=>(CKG.has(k.id)||CSC.has(k.id))&&closedOn(k,dow)&&!sickOn(k,dow));
+   if(ill)prob.push({h,ai,kids:need,p:f,dow,ill,tmp});else prob.push({h,ai,kids:need,p:f,dow,heart,tmp});continue}
   for(const k of need)by.set(k.id,{how:'nachbarn'})}}
  if(ICCH){ICCH=0;kgBump()}const car=new Set(),sic=new Set();for(const c of by.values())if(c.p){if(c.how==='gruppe')car.add(c.p.id);if(c.how==='krank')sic.add(c.p.id)}return{st,by,prob,auto,car,sic}}

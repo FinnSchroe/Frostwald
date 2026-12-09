@@ -64,6 +64,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-gitem],[da
 // Achtung: S.simGh ist immer gesetzt (die bis dahin simulierte Spielzeit), nicht null.
 const FWD=d=>(LANG==='en'?['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']:['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'])[d];
 const gen=n=>/[sxzß]$/.test(n)?n+'’':n+'s',femB=b=>/(ei|e|praxis|zeitung|station)$/.test(DB(b).n),zuB=b=>(femB(b)?'zur ':'zum ')+DB(b).n,ausB=b=>(femB(b)?'aus der ':'aus dem ')+DB(b).n;
+function fokRoll(){const F=fokS(),D=fokDay(),n=Math.max(1,F.sl.length);if(F.evD!==D){F.evD=D;F.evN=0}if(F.evN>=1)return false;if(rnd()<.55/n){F.evN++;return true}return false}
 const FOKQ=13,FOKMAX=5,FOKAUTO=28*24;
 const fokSlots=()=>{const n=pop();return n>=100?5:n>=30?4:n>=20?3:n>=10?2:1};
 const fokS=()=>{S.fok=S.fok||{sl:[],q:[],log:[],err:[],gifts:[],out:[],nid:1};const F=S.fok;F.out=F.out||[];F.sl=F.sl.filter(x=>S.p.some(p=>p.id===x.pid));return F};

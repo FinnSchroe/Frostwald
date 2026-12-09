@@ -12,7 +12,7 @@ function careTxt(k,dow,short){const E=LANG==='en',c0=careCalcC(dow).by.get(k.id)
  if(c.sub&&c.how==='eltern')return short?`${c.p.first} (${E?'for':'für'} ${c.sub.first})`:E?`${c.p.first} (${c.sub.first} is planned but sick)`:`${c.p.first} (geplant ist ${c.sub.first}, krank)`;
  const nm=c.p.first;if(E)return c.how==='gruppe'?(short?nm:`${nm} (childcare group)`):c.how==='los'?(short?nm+' (!)':`${nm} (the planned person is sick, ${nm} steps in and misses work)`):c.how==='plan'?(short?nm+(c.man===1?'':c.man===2?' (♥ !)':' (!)'):`${nm} (${c.man===1?'care plan':c.man===2?'assigned by the game by lot, misses work; first day of the week ♥':'assigned by the game by lot, misses work'})`):c.auto?(short?nm+' (auto)':`${nm} (preset by the game, has the day off)`):nm;
  return c.how==='gruppe'?(short?nm:`${nm} (Kindergruppe)`):c.how==='los'?(short?nm+' (!)':`${nm} (die geplante Person ist krank, ${nm} springt ein und fehlt bei der Arbeit)`):c.how==='plan'?(short?nm+(c.man===1?'':c.man===2?' (♥ !)':' (!)'):`${nm} (${c.man===1?'laut Betreuungsplan':c.man===2?'vom Spiel per Los eingeteilt, fehlt bei der Arbeit; erster Tag der Woche ♥':'vom Spiel per Los eingeteilt, fehlt bei der Arbeit'})`):c.auto?(short?nm+' (auto)':`${nm} (vom Spiel voreingestellt, hat an dem Tag frei)`):nm}
-function careProbs(){const out=[];for(let d=0;d<7;d++)for(const pr of careCalcC(d).prob)out.push(pr);return out}
+function careProbs(){const out=[];for(let d=0;d<7;d++)for(const pr of careCalcC(d).prob)if(!pr.tmp)out.push(pr);return out}
 function careAutos(){const out=[];for(let d=0;d<7;d++)for(const pr of careCalcC(d).auto||[])out.push(pr);return out}
 // Arbeitstage zurückgeben, die nur wegen Betreuung ausgefallen sind, sobald niemand sie mehr braucht (Gruppe aufgelöst, Tag abgewählt, Kind im Kindergarten)
 let CSYNC=0;function careSync(){if(CSYNC||!S||!S.p)return;CSYNC=1;let ch=[];try{for(const p of S.p){if(!p.wdc)continue;for(let d=0;d<7;d++){if(!(p.wdc>>d&1))continue;let used=dutyOn(p,d);if(!used){const C=careCalcC(d);for(const c of C.by.values())if(c.how==='plan'&&c.p===p){used=true;break}}
@@ -92,7 +92,7 @@ const YARD={feuerstelle:{n:'Feuerstelle',p:20,d:'Abends sitzt die Familie am Feu
  hochsitz:{n:'Hochsitz',p:0,d:'Hochsitz der Jägerei am Waldrand.',kid:0,hide:1},klohaus:{n:'Klohäuschen',p:0,d:'Das Klo hinterm Haus.',kid:0,hide:1}};
 const yPrice=k=>Math.round(YARD[k].p*priceI());
 let YSET=new Map(),YVER='';
-function yardIdx(){const v=S.b.map(b=>b.yard?b.id+':'+b.yard.length:'').join();if(v===YVER)return YSET;YVER=v;YSET=new Map();for(const h of S.b)for(const y of h.yard||[])YSET.set(ix(y.x,y.y),{h,y});return YSET}
+function yardIdx(){let v=S.b.length*.5;for(const b of S.b)if(b.yard)for(let k=0;k<b.yard.length;k++){const y=b.yard[k];v=(v*31+b.id*7+k+y.x*131+y.y*977)%1e12}v=v+'|'+(S.b.length);if(v===YVER)return YSET;YVER=v;YSET=new Map();for(const h of S.b)for(const y of h.yard||[])YSET.set(ix(y.x,y.y),{h,y});return YSET}
 const yardAt=i=>yardIdx().get(i);
 function yardOK(h,x,y){if(!inMap(x,y))return'Außerhalb der Karte.';const d=DB(h);if(isCare(h)){const i=ix(x,y);if(!fenceTiles(h).tiles.has(i))return'Nur innerhalb des Hofzauns.';if(TREE[i])return'Hier steht ein Baum. Erst roden.';if(yardAt(i))return'Hier steht schon etwas.';return''}if(x<h.x-2||y<h.y-2||x>=h.x+d.w+2||y>=h.y+d.h+2)return'Nur direkt am Haus (bis 2 Felder entfernt).';
  const i=ix(x,y);if(OCC[i])return'Hier steht ein Gebäude.';if(ROAD[i])return'Nicht auf den Weg.';if(TT[i])return'Nicht ins Wasser.';if(ELEV[i])return'Zu steil.';if(TREE[i])return'Hier steht ein Baum. Erst roden.';if(yardAt(i))return'Hier steht schon etwas.';return''}
@@ -108,6 +108,3 @@ function visitKid(p,g){if(p.kid&&ageFr(p,g)>=6&&ageFr(p,g)<12&&!badWx(g)){
   // nachmittags zu Kindern befreundeter Familien mit Spielsachen
   const h=g%24,day=Math.floor(g/24);if(h>=14&&h<16.5&&hsh(p.id,day*3)<.3){const par=S.p.find(q=>!q.kid&&q.home===p.home);if(par)for(const fid of par.friends||[]){const f=S.p.find(q=>q.id===fid),b=f&&byId(f.home);if(b&&b.ent&&b.id!==p.home&&(b.yard||[]).some(y=>YARD[y.t].kid)&&S.p.some(q=>q.kid&&q.home===b.id))return{key:'vk'+b.id,tile:b.ent,anim:'play',roam:b.yard.filter(y=>YARD[y.t].kid).map(y=>[y.x+.5,y.y+.65]),host:S.p.filter(q=>q.kid&&q.home===b.id).map(q=>q.id)}}}}
  return null}
-
-// Wer gerade in der Kindergruppe ist, geht nicht allein zu Freunden: die Gruppe bleibt zusammen
-{const o=visitKid;visitKid=function(p,g){const h=g%24,dow=Math.floor(g/24)%7;if(p.kid&&ageFr(p,g)<CAREMAX&&needsCare(p,dow)){const W=kidGrpWin(p,dow);if(W&&h>=W[0]&&h<W[1])return null}return o(p,g)}}

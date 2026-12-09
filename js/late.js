@@ -15,7 +15,7 @@ const compFee=()=>Math.round(20+3*pop());const COMP_COOL=168;
 const compCool=()=>Math.max(0,(S.lastComp??-999)+COMP_COOL-gNow());
 function holdComp(k){if(!plazaB()||compCool()>0||plazaBusy()||S.pts<compFee())return null;const ps=S.p.filter(p=>!p.sick&&ageOf(p)>=8);if(ps.length<3)return null;
  S.pts-=compFee();const top=ps.map(p=>({p,a:abil(p,k)})).sort((a,b)=>b.a-a.a).slice(0,8).map(o=>({p:o.p,a:o.a,s:Math.round(o.a*(.78+.44*rnd()))})).sort((a,b)=>b.s-a.s);
- const g=gNow();S.lastComp=g;S.fest={id:'wettkampf',until:g+3};
+ const g=gNow();S.lastComp=g;S.fest={id:'wettkampf',until:g+3,who:top.map(o=>o.p.id)};
  top.forEach((o,i)=>{o.p.sat=clamp(o.p.sat+(i===0?12:i===1?8:i===2?5:2),0,100);if(i===0)o.p.wins=(o.p.wins||0)+1});for(const p of S.p){p.sat=clamp(p.sat+3,0,100);p.fb=Math.max(p.fb||0,.2)}
  for(let k2=0;k2<3;k2++)tryFriend(.5,'beim Wettkampf');const D=DISC.find(x=>x.id===k);press(`${D.n}: ${pName(top[0].p)} siegt`,`Beim Wettkampf auf dem Dorfplatz gewann ${pName(top[0].p)} vor ${top[1]?pName(top[1].p):'der Konkurrenz'}.`);news(`${D.n}: ${pName(top[0].p)} gewinnt${top[1]?' vor '+top[1].p.first:''}${top[2]?' und '+top[2].p.first:''}.`);return{D,top}}
 

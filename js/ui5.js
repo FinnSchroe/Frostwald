@@ -19,7 +19,7 @@ function intro(){modal(`<h1>Frostwald</h1><div class="row" style="margin-top:0">
  <div class="row" style="align-items:center"><b style="min-width:6em">Sprache</b><button class="btn ${LANG==='de'?'':'light'}" data-lang="de">Deutsch</button><button class="btn ${LANG==='en'?'':'light'}" data-lang="en">English</button></div>
  <div class="row" style="align-items:center"><b style="min-width:6em">Spielstand</b><button class="btn light" data-expf>Exportieren</button><button class="btn light" data-impf>Importieren</button><button class="btn light" data-newg>Neues Spiel</button></div>
  <div class="row" style="align-items:center"><b style="min-width:6em">Sicherung</b><button class="btn light" data-bkrem>${lsGet('fw_bkoff')?'Erinnerung aus':'Erinnerung jede Woche'}</button><span class="lt" id="persTxt"></span></div>
- <div class="row" style="align-items:center"><b style="min-width:6em">Version</b><span>${FWVER}</span></div>
+ <div class="row" style="align-items:center"><b style="min-width:6em">Version</b><span>${FWVER}</span><button class="btn light" data-upall>Update-Verlauf</button></div>
  ${typeof lbRow==='function'?lbRow():''}
  ${(()=>{const W=curW(),yw=yWeek(W),left=13-(yw%13);return`<div class="row" style="align-items:center"><b style="min-width:6em">Kalender</b><span>${dateTxt(doyOf(gNow()))} · ${SEASONS[SEA]}, noch ${left} ${left===1?'Woche':'Wochen'} · Woche ${W-(S.week0!=null?S.week0:W)+1} im Spiel (Jahr ${yearOf(W)-yearOf(S.week0!=null?S.week0:W)+1})</span></div>`})()}
  ${(()=>{const pi=playInfo(),d=new Date(pi.st);return`<div class="row" style="align-items:center"><b style="min-width:6em">Spielzeit</b><span>${fmt(Math.round(pi.h*10)/10)} Stunden gespielt · Dorf gegründet am ${d.toLocaleDateString(LANG==='en'?'en-GB':'de-DE')}</span></div>`})()}

@@ -61,7 +61,7 @@ MINIG.hof.g=STRG;MINIG.hof.steps=[['Zieh einen Ballen von einem Haufen und leg i
 // ===== Holz sägen (Holzfällerhütte): Baum umsägen (je schneller, desto schneller fällt er), Stamm am Boden heranziehen, in 10 gleich lange Stücke schneiden =====
 // Wertung (5.79, Finn: 5.77 war zu großzügig): q = exp(−(3,5 × mittlere Abweichung + 1 × größte Abweichung)), Abweichung relativ zur mittleren Länge.
 // f = 0,08 + 0,92 × q; weniger als 10 Stücke (Stamm vorher aufgebraucht): × (0,4 + 0,6 × (n/10)^1,5). Jede fertige Runde bringt also etwas.
-const HZ={L:5,FELL:24,CUT:4.2,MIN:.12,KH:.42}; // 5.83 (Finn): Sägen 1,5-mal so lang wie in 5.77 (FELL 16, CUT 2,2)
+const HZ={L:5,FELL:24,CUT:7,MIN:.12,KH:.42}; // 5.95 (Finn): jedes Stück braucht deutlich mehr Sägezüge (CUT 4,2 → 7) // 5.83 (Finn): Sägen 1,5-mal so lang wie in 5.77 (FELL 16, CUT 2,2)
 const hzRow=()=>MGV?Math.min(-.55,-(MGV.H-MGV.fy)/MGV.s*.45):-.55;
 const hzD=x=>.46-.16*Math.max(0,Math.min(1,x/HZ.L)); // Durchmesser am Stamm (verjüngt sich)
 function hzScore(P,L){const n=P.length;if(!n)return{f:0,u:0,rms:0,mx:0};const m=P.reduce((a,b)=>a+b,0)/n,dev=P.map(v=>Math.abs(v-m)/m),rms=Math.sqrt(dev.reduce((a,b)=>a+b*b,0)/n),mx=Math.max(...dev);

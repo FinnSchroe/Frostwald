@@ -64,8 +64,8 @@ function famGuard(p,g,home,homeT){if(!home||DB(home).kind!=='house'||isTeen(p))r
  const kids=m.filter(q=>q.kid&&ageFr(q,g)<CAREMAX);if(!kids.length)return null;if(p.kid&&(ageFr(p,g)>=CAREMAX||kidAwayNow(p,g,home)))return null;if(kids.every(k=>kidAwayNow(k,g,home)))return null;
  const ad=m.filter(q=>!q.kid&&!isTeen(q)&&!q.sick&&!busyNow(q,g));if(!ad.length)return null;
  const out=famOuting(home,ai,g,ad);if(out)return out;
- if(ad.length===1){if(!p.kid)return null;const t=targetOf(ad[0],g);if(!t||t.key===homeT.key||(t.key||'').startsWith('y'))return null;return t.hide?{key:t.key,tile:t.tile,hide:true,host:t.host}:{key:t.key,tile:t.tile,anim:'play',roam:t.roam||null,host:t.host}}
- if(p.kid)return null;const kp=ad[(hsh(day*13+Math.floor(h/2),home.id*7+ai)*ad.length)|0];if(p===kp)return adultYard(p,g,home)||homeT;return null}
+ if(ad.length===1){if(!p.kid){if(kids.some(k=>k.sick)&&ad[0]===p)return homeT;return null}const t=targetOf(ad[0],g);if(!t||t.key===homeT.key||(t.key||'').startsWith('y'))return null;return t.hide?{key:t.key,tile:t.tile,hide:true,host:t.host}:{key:t.key,tile:t.tile,anim:'play',roam:t.roam||null,host:t.host}}
+ if(p.kid)return null;const trn=q=>h>=17.3&&h<19.8&&day%7<6&&S.b.some(b=>b.tr&&b.tr.includes(q.id)&&built(b)&&staffed(b)),ad2=ad.some(q=>!trn(q))?ad.filter(q=>!trn(q)):ad,kp=ad2[(hsh(day*13+Math.floor(h/2),home.id*7+ai)*ad2.length)|0];if(p===kp)return adultYard(p,g,home)||homeT;return null}
 
 // ---------- Schlafenszeit: jede Person hat ihre eigene; erst ins Bett gehen, dann schlafen ----------
 function bedTime(p,ed){const a=ageFr(p,ed*24+20),j=hsh(p.id*7+1,ed);let b=a<4?19.2+j*.4:a<8?19.6+j*.5:a<12?20.2+j*.6:a<16?21+j*.6:21.4+j*.9;

@@ -1,3 +1,24 @@
+function fokWalk(p){const h=byId(p.home);if(!h||!h.ent)return null;const R0=[];for(let i=0;i<NN;i++){if(!ROAD[i]||!ROOTM||!ROOTM[i])continue;const x=tX(i),y=tY(i),d=Math.hypot(x-h.ent[0],y-h.ent[1]);if(d<=10)R0.push([x,y,d])}if(R0.length<3)return null;R0.sort((a,b)=>hsh(a[0]*9+a[1],p.id+fokDay())-hsh(b[0]*9+b[1],p.id+fokDay()));const pts=R0.slice(0,8).sort((a,b)=>Math.atan2(a[1]-h.ent[1],a[0]-h.ent[0])-Math.atan2(b[1]-h.ent[1],b[0]-h.ent[0]));return{tile:[pts[0][0],pts[0][1]],roam:pts.map(q=>[q[0]+.5,q[1]+.5]),seq:1}}
+{const o=fokGen;fokGen=function(){o();const F=fokS(),D=fokDay(),W=curW(),EN=fokEN();
+ for(const x of F.sl){const p=fokP(x.pid);if(!p||p.kid)continue;fokFS(p);
+  // Streit: die Fokusperson selbst
+  for(const f of S.fights||[]){if(F.q.length>=FOKMAX)return;if(f.a!==p.id&&f.b!==p.id)continue;const q=fokP(f.a===p.id?f.b:f.a);if(!q||F.q.some(d=>d.t==='fight'&&d.pid===p.id&&d.rid===q.id)||(f.fokAsk||0)>W-2)continue;f.fokAsk=W;fokAdd({t:'fight',pid:p.id,rid:q.id,why:f.why,str:f.str,opts:[{k:'sorry'},{k:'talk'},{k:'hard'},{k:'wait'}]})}
+  // Streit zwischen zwei Leuten, die der Fokusperson nahestehen
+  const near=new Set([...p.friends,...fokFam(p).map(q=>q.id)]);
+  for(const f of S.fights||[]){if(F.q.length>=FOKMAX)return;if(f.a===p.id||f.b===p.id||!near.has(f.a)||!near.has(f.b)||(f.fokSide||0)>W-2||F.q.some(d=>d.t==='side'&&d.fa===f.a&&d.fb===f.b))continue;f.fokSide=W;fokAdd({t:'side',pid:p.id,rid:f.a,fa:f.a,fb:f.b,why:f.why,opts:[{k:'pa'},{k:'pb'},{k:'mediate'},{k:'out'}]})}
+  if(F.q.length>=FOKMAX)return;
+  // Gerede: jemand hat über die Fokusperson gelästert
+  if(rnd()<.2&&fokRoll()&&!fighting(p)){const c=S.p.filter(q=>q!==p&&!q.kid&&!fighting(q)&&q.fam!==p.fam&&(!p.friends.includes(q.id)||fsOf(p,q)<35));if(c.length){const q=c[(rnd()*c.length)|0];fokAdd({t:'gossip',pid:p.id,rid:q.id,opts:[{k:'confront'},{k:'ignore'}]});continue}}
+  // Freizeit
+  if((x.nl||0)>D||F.out.some(O=>O.pids.includes(p.id))||!fokRoll())continue;if(false||F.out.some(O=>O.pids.includes(p.id)))continue;x.nl=D+3;const L=leisOpts(p);if(!L.length)continue;const act=L[(rnd()*L.length)|0];
+  const fr=p.friends.map(fokP).filter(q=>q&&!q.sick).sort((a,b)=>fsOf(p,b)-fsOf(p,a)),pick4=fr.slice(0,3);const rest=fr.slice(3);if(rest.length)pick4.push(rest[(rnd()*rest.length)|0]);
+  const opts=pick4.map(q=>({k:'with:'+q.id}));if(act[0]!=='besuch')opts.push({k:'allein'});opts.push({k:'nein'});if(opts.length<2)continue;fokAdd({t:'leisure',pid:p.id,lk:act[0],opts})}}}
+{const o=fokQText;fokQText=function(d){const p=fokP(d.pid),EN=fokEN();if(!p)return'';const r=d.rid?fokP(d.rid):null;
+ if(d.t==='fight'){const lv=EN?['','A small quarrel','A heated argument','A big row'][d.str||1]:['','Kleiner Streit','Heftiger Streit','Großer Krach'][d.str||1];return EN?`${lv}: ${p.first} and ${r.first} are at odds over ${tr(d.why)}. What does ${p.first} do?`:`${lv}: ${p.first} und ${r.first} streiten über ${d.why}. Was tut ${p.first}?`}
+ if(d.t==='side'){const a=fokP(d.fa),b=fokP(d.fb);if(!a||!b)return'';return EN?`${a.first} and ${b.first} are quarrelling over ${tr(d.why)}. Both want ${p.first} on their side.`:`${a.first} und ${b.first} streiten über ${d.why}. Beide wollen ${p.first} auf ihrer Seite.`}
+ if(d.t==='gossip')return EN?`${p.first} heard that ${pName(r)} has been talking behind ${p.sex==='f'?'her':'his'} back.`:`${p.first} hat gehört, dass ${pName(r)} hinter ${p.sex==='f'?'ihrem':'seinem'} Rücken redet.`;
+ if(d.t==='leisure'){const L=FLEIS.find(L=>L[0]===d.lk);return EN?`${p.first} fancies ${L[2]}. With whom?`:`${p.first} hat Lust auf ${L[1]}. Mit wem?`}
+ return o(d)}}
 const FOKO2={sorry:['Sich entschuldigen','Apologise',0],talk:['Aussprache bei einem Kaffee','Talk it out over coffee',2],hard:['Sich anlegen und hart bleiben','Stand firm and have it out',0],wait:['Abwarten','Wait and see',0],
  mediate:['Vermitteln','Mediate',0],out:['Sich raushalten','Stay out of it',0],confront:['Zur Rede stellen','Have it out',0],ignore:['Drüber stehen','Rise above it',0],allein:['Allein','Alone',0],nein:['Lieber nicht','Rather not',0]};
 Object.assign(FOKDEF,{fight:'wait',side:'out',gossip:'ignore',leisure:'nein'});
@@ -45,7 +66,10 @@ function fokFriendsHtml(p){const e=fokFS(p),EN=fokEN(),L=p.friends.map(fokP).fil
 // ===== 5.91 (Finn): Familie: mit dem Kind spielen, zu zweit mit dem Partner =====
 // Kinder bis 6 brauchen Aufsicht: Gehen alle Erwachsenen des Haushalts weg, kommen sie mit. Ab 7 können sie allein zu Hause bleiben.
 function fokCare(pids){const set=new Set(pids);for(const id of pids){const q=fokP(id);if(!q)continue;const hh=fokHH(q);const ad=hh.filter(x=>!x.kid&&!isTeen(x));if(ad.length&&ad.every(x=>set.has(x.id)))for(const k of hh)if(k.kid&&ageOf(k)<=6)set.add(k.id)}return[...set]}
-{const o=fokOuting;fokOuting=function(pids,loc,act,mode){return o(fokCare(pids),loc,act,mode)}}
+// Wer zur Ausflugszeit arbeitet, ist nicht zu Hause; Kinder im Kindergarten oder in der Schule bleiben dort
+function fokCareAt(pids,g){const set=new Set(pids);for(const id of pids){const q=fokP(id);if(!q)continue;const home=byId(q.home),hh=fokHH(q),ad=hh.filter(x=>!x.kid&&!isTeen(x)&&!x.sick);if(!ad.length||!ad.every(x=>set.has(x.id)||busyNow(x,g)))continue;
+ for(const k of hh)if(k.kid&&ageOf(k)<=6&&!(home&&kidAwayNow(k,g,home)))set.add(k.id)}return[...set]}
+{const o=fokOuting;fokOuting=function(pids,loc,act,mode){const d=o(pids,loc,act,mode),F=fokS(),O=F.out[F.out.length-1];if(O)try{O.pids=fokCareAt(O.pids,O.day*24+O.s)}catch(e){O.pids=fokCare(O.pids)}return d}}
 // See oder Weiher in der Nähe: Ufer zum Spazieren, Weg als Ziel
 function fokLake(p){const h=byId(p.home);if(!h||!h.ent)return null;const hx=h.ent[0],hy=h.ent[1];let f=null,fd=1e9;for(let y=Math.max(0,hy-25);y<Math.min(N,hy+26);y++)for(let x=Math.max(0,hx-25);x<Math.min(N,hx+26);x++){if(!passable(x,y)||TREE[ix(x,y)])continue;let w=0;for(const[a,c]of NB)if(inMap(x+a,y+c)&&TT[ix(x+a,y+c)]&&TT[ix(x+a,y+c)]!==2)w++;if(!w)continue;const d=Math.hypot(x-hx,y-hy);if(d<fd){fd=d;f=[x,y]}}
  if(!f)return null;let t=null,td=1e9;for(let y=f[1]-7;y<=f[1]+7;y++)for(let x=f[0]-7;x<=f[0]+7;x++){if(!inMap(x,y)||!ROAD[ix(x,y)]||!ROOTM||!ROOTM[ix(x,y)])continue;const d=Math.hypot(x-f[0],y-f[1]);if(d<td){td=d;t=[x,y]}}if(!t)return null;
@@ -57,8 +81,8 @@ function famLoc(k,p){if(k==='spielplatz'){const b=fokShop('spielplatz',p);return
 {const o=fokGen;fokGen=function(){o();const F=fokS(),D=fokDay();
  for(const x of F.sl){if(F.q.length>=FOKMAX)return;const p=fokP(x.pid);if(!p||p.kid||(x.nf||0)>D||F.out.some(O=>O.pids.includes(p.id)))continue;
   const kids=fokHH(p).filter(q=>q.kid&&ageOf(q)>=2&&q.fam===p.fam&&!q.sick),pt=p.partner&&fokP(p.partner);
-  if(kids.length&&rnd()<.1){x.nf=D+3;const c=kids[(rnd()*kids.length)|0],opts=['spielplatz','stube','garten','see'].filter(k=>famLoc(k,p)).map(k=>({k:'fam:'+k}));opts.push({k:'fam:nein'});fokAdd({t:'kid',pid:p.id,rid:c.id,opts});continue}
-  if(pt&&!pt.sick&&rnd()<.08){x.nf=D+3;const opts=['spazier','wald','see','gasthaus','abend'].filter(k=>famLoc(k,p)).map(k=>({k:'fam:'+k}));opts.push({k:'fam:nein'});fokAdd({t:'partner',pid:p.id,rid:pt.id,opts})}}}}
+  if(kids.length&&fokRoll()){x.nf=D+3;const c=kids[(rnd()*kids.length)|0],opts=['spielplatz','stube','garten','see'].filter(k=>famLoc(k,p)).map(k=>({k:'fam:'+k}));opts.push({k:'fam:nein'});fokAdd({t:'kid',pid:p.id,rid:c.id,opts});continue}
+  if(pt&&!pt.sick&&fokRoll()){x.nf=D+3;const opts=['spazier','wald','see','gasthaus','abend'].filter(k=>famLoc(k,p)).map(k=>({k:'fam:'+k}));opts.push({k:'fam:nein'});fokAdd({t:'partner',pid:p.id,rid:pt.id,opts})}}}}
 Object.assign(FOKDEF,{kid:'fam:nein',partner:'fam:nein'});
 {const o=fokQText;fokQText=function(d){const p=fokP(d.pid),r=d.rid&&fokP(d.rid),EN=fokEN();if(d.t==='kid'&&p&&r)return EN?`${r.first} (${ageOf(r)}) wants to play with ${p.first}.`:`${r.first} (${ageOf(r)}) möchte mit ${p.first} spielen.`;
  if(d.t==='partner'&&p&&r)return EN?`${p.first} and ${r.first} could do something together again.`:`${p.first} und ${r.first} könnten mal wieder etwas zu zweit unternehmen.`;return o(d)}}
@@ -72,8 +96,3 @@ Object.assign(FOKDEF,{kid:'fam:nein',partner:'fam:nein'});
  if(a.k==='nein'){if(a.t==='kid')r.sat=clamp(r.sat-1,0,100);fokLog((EN?`${p.first} had no time for ${r.first} this time.`:`${p.first} hatte diesmal keine Zeit für ${r.first}.`)+sfx,p.id);return}
  const v=a.t==='kid'?(a.k==='stube'?4:6):(a.k==='abend'?4:6);r.sat=clamp(r.sat+v,0,100);p.sat=clamp(p.sat+(a.t==='kid'?4:v),0,100);
  fokLog(EN?`${A[1]}: ${p.first} and ${r.first} had a lovely time (+${v}).`:`${A[0]}: ${p.first} und ${r.first} hatten eine schöne Zeit (+${v}).`,p.id)}}
-
-// Beteiligte merken, damit ein Eintrag im Verlauf beider Personen steht (z. B. zwei Fokusbewohner, die zusammen etwas unternehmen)
-{const o=fokRun;fokRun=function(a){const old=FOKREL;FOKREL=[a.rid,a.with,a.fa,a.fb];try{return o(a)}finally{FOKREL=old}}}
-{const o=fokChoose;fokChoose=function(id,i,auto){const d=S.fok&&S.fok.q.find(x=>x.id===id),old=FOKREL;let w=null;try{const k=d&&d.opts[i]&&d.opts[i].k;if(k&&k.startsWith('with:'))w=+k.slice(5)}catch(e){}FOKREL=d?[d.rid,w,d.fa,d.fb]:[];try{return o(id,i,auto)}finally{FOKREL=old}}}
-{const o=fokDaily;fokDaily=function(){const old=FOKREL;try{return o()}finally{FOKREL=old}}}

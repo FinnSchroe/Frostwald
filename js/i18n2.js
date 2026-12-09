@@ -1,4 +1,5 @@
-const I18N_B=`Bretter|planks
+const I18N_B=`Holz|wood
+Bretter|planks
 Stein|stone
 Ziegel|bricks
 Eisen|iron
@@ -1072,5 +1073,4 @@ Wochen bis zur Geburt|weeks until the birth
 nur an einem Tag pro Woche arbeiten. Mit 18 ist|only work one day a week. At 18
 volljährig.|comes of age.
 darf sie|she may
-darf er|he may
-hilft hier montags aus.|helps out here on Mondays.`;
+darf er|he may`;
