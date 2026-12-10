@@ -60,7 +60,9 @@ function frame(ms){const dt=Math.min(.1,(ms-last)/1000);last=ms;FDT=dt;const t=m
  else if(zoom>=.7||(skip=1-skip))render(t);
  hudT-=dt;if(hudT<0){hudT=.5;updHud()}saveT-=dt;if(saveT<0){saveT=5;save()}
  requestAnimationFrame(frame)}
-requestAnimationFrame(frame);
+// 6.00: Erst zeichnen, wenn alle Skripte geladen sind und die verpasste Zeit nachgerechnet ist (Aufruf am Ende von tut.js). Vorher sah man kurz ein halbes Dorf ohne Bäume.
+let FWRUN=false;function fwStart(){if(FWRUN)return;FWRUN=true;last=performance.now();requestAnimationFrame(ms=>{frame(ms);const b=document.getElementById('boot');if(b){b.classList.add('off');setTimeout(()=>b.remove(),450)}})}
+setTimeout(fwStart,15000);
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
 
 let moveSel=null;
@@ -108,7 +110,3 @@ function autoPos(b,key){const P=bPos(b),I=bIt(b),occ=[];for(const k of Object.ke
  const mx=(b.type==='kate'||b.type==='bauernhaus'||RVIEW==='oben')?5.2:6.3;let best=[1.5,2.5],bv=-1;for(let x=.7;x<=mx;x+=.35)for(let y=.6;y<=5.6;y+=.35){const d=Math.min(...occ.map(o=>Math.hypot(o[0]-x,o[1]-y)));if(d>bv){bv=d;best=[x,y]}}return best}
 function askRemove(k){const b=byId(roomB);if(!b)return;if(k==='herd'){toast('Die Kochnische gehört zum Haus. Ausbauen kannst du sie oben in der Liste unter Küche.');return}const id=bIt(b)[k];if(!id)return;const v=tischRefund(b,IKU(b)[0],k,id,Math.round(itemPrice(ITEM[id])*.25));RREM={b:b.id,k};$('rbuyT').innerHTML=`<b>${esc(ITEM[id].n)} entfernen?</b><br><span>${v?`Du bekommst ${v} Punkte zurück.`:'Er gehörte zum Haus, dafür gibt es nichts zurück.'}</span>`;$('rbuyOK').textContent='Entfernen';$('rbuy').hidden=false}
 function doRemove(){const b=byId(RREM.b),k=RREM.k;RREM=null;$('rbuy').hidden=true;$('rbuyOK').textContent='Kaufen';if(!b)return;const ik=IKU(b)[0],id=bIt(b)[k];if(!id)return;const v=tischRefund(b,ik,k,id,Math.round(itemPrice(ITEM[id])*.25));if(k==='tisch'&&b.tdef)delete b.tdef[ik];delete bIt(b)[k];delete bPos(b)[k];S.pts+=v;toast(`${ITEM[id].n} weggegeben: +${v}`);updHud();rerender();save()}
-function buyUp(){const U=UPREV,b=byId(U.b);if(!b||!pay(U.p))return;if(U.k==='bed')U.bd.lvl=U.v;else b[U.k]=U.v;UPREV=null;$('rbuy').hidden=true;toast(`${U.n}: fertig.`);updHud();rerender();save()}
-function kitchenHtml(b){const ai=IKU(b)[0]==='items2'?1:0,kh=true,kv=kueOf(b,ai),tv=tszOf(b,ai);let h='';
- if(kh){h+=`<div class="slot"><b>Küche: ${esc(KUE[kv][0])}</b><p class="lt">${esc(KUE[kv][2])} Ab 16 Uhr wird hier gekocht.</p>${kv<3?`<div class="ch3">${KUE.slice(kv+1).map((k,i)=>{const v=kv+1+i,lk=k[3]&&!hasBuilt(k[3]);return`<button data-kue="${v}"${lk?' style="opacity:.5"':''}><b>${esc(k[0])}</b><span>${esc(k[2])}</span><span>${lk?'braucht '+esc(BT[k[3]].n):upPrice(k[1])+' Punkte'}</span></button>`}).join('')}</div>`:''}</div>`}
- h+=`<div class="slot"><b>Tischgröße: ${esc(TSZ[tv][0])} (${TSZ[tv][2]} Plätze)</b><p class="lt">An einem größeren Tisch haben große Familien Platz, und öfter kommt Besuch zum Abendessen.</p>${tv<2?`<div class="ch3">${TSZ.slice(tv+1).map((k,i)=>{const v=tv+1+i,lk=k[3]&&!hasBuilt(k[3]);return`<button data-tsz="${v}"${lk?' style="opacity:.5"':''}><b>${esc(k[0])}</b><span>${k[2]} Plätze</span><span>${lk?'braucht '+esc(BT[k[3]].n):upPrice(k[1])+' Punkte'}</span></button>`}).join('')}</div>`:''}</div>`;return h}

@@ -114,6 +114,7 @@ function render(t){
    ctx.strokeStyle='rgba(196,68,46,.85)';ctx.lineWidth=2.2;for(const k of ghost.rr.rm){const c=W2(tX(k)+.5,tY(k)+.5);ctx.beginPath();ctx.moveTo(c[0]-6,c[1]-3);ctx.lineTo(c[0]+6,c[1]+3);ctx.moveTo(c[0]+6,c[1]-3);ctx.lineTo(c[0]-6,c[1]+3);ctx.stroke()}}
   if(ghost.path){ctx.setLineDash([5,5]);ctx.strokeStyle='#5a3424';ctx.lineWidth=2.5;ctx.beginPath();ghost.path.forEach((k,j)=>{const c=W2(tX(k)+.5,tY(k)+.5);j?ctx.lineTo(...c):ctx.moveTo(...c)});ctx.stroke();ctx.setLineDash([])}
   if(ghost.ent){const c=W2(ghost.ent[0]+.5,ghost.ent[1]+.5);el(ctx,c[0],c[1],8,4,'#ffcf4a')}if(ghost.hof)drawHofGhost()}
+ if(mode==='bridge'&&typeof BRP!=='undefined'&&BRP){const pu=.55+.2*Math.sin(t*4);for(const k of BRP.t){const x=tX(k),y=tY(k);pf(ctx,[W2(x,y),W2(x+1,y),W2(x+1,y+1),W2(x,y+1)],`rgba(176,122,78,${pu})`,false);for(const f of[.3,.7]){const vx=BRP.t.length>1&&tY(BRP.t[1])===tY(BRP.t[0]);ln(ctx,vx?W2(x+f,y+.15):W2(x+.15,y+f),vx?W2(x+f,y+.85):W2(x+.85,y+f),'rgba(90,52,36,.6)',1.2)}}}
  if(typeof WEGPLAN!=='undefined'&&WEGPLAN&&mode==='roden'){for(const k of WEGPLAN.p){if(ROAD[k]||PLZ[k])continue;const x=tX(k),y=tY(k);pf(ctx,[W2(x,y),W2(x+1,y),W2(x+1,y+1),W2(x,y+1)],'rgba(200,150,90,.5)',false)}ctx.setLineDash([5,5]);ctx.strokeStyle='#5a3424';ctx.lineWidth=2.5;ctx.beginPath();WEGPLAN.p.forEach((k,j)=>{const c=W2(tX(k)+.5,tY(k)+.5);j?ctx.lineTo(...c):ctx.moveTo(...c)});ctx.stroke();ctx.setLineDash([]);const c=W2(tX(WEGPLAN.to)+.5,tY(WEGPLAN.to)+.5);el(ctx,c[0],c[1],8,4,'#ffcf4a')}
  // Objekte
  const ob=[],L=[];

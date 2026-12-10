@@ -42,10 +42,18 @@ function buildPanel(){$('pT').textContent='Bauen';const tabs=[['house','Wohnen']
  if(bauTab==='work')h+='<p>Jedes Gewerbe braucht eine Mindestzahl an Leuten. Mit weniger steht es still, nach vier Wochen schließt es und beginnt zu verfallen. Manche Gewerbe brauchen andere Gewerbe im Dorf, bevor du sie bauen kannst.</p>';
  $('pB').innerHTML=h;
  for(const cv2 of $('pB').querySelectorAll('canvas')){const k=cv2.dataset.k,c=cv2.getContext('2d'),d=BT[k];const o=LW;LW=1.8;
-  if(k==='bruecke'){c.setTransform(1.2,0,0,1.2,0,0);const P=isoP(62,64);pf(c,[P(-1,-.6,0),P(1,-.6,0),P(1,.6,0),P(-1,.6,0)],'#5a8cbd');pf(c,[P(-1,-.25,5),P(1,-.25,5),P(1,.25,5),P(-1,.25,5)],'#a8784e')}
+  if(k==='bruecke'){c.setTransform(1,0,0,1,0,0);const P=isoP(76,74);
+   // 6.00: Bach zwischen verschneiten Ufern, darüber eine Holzbrücke mit Bogen und Geländer
+   pf(c,[P(-1.5,-1.1,0),P(-.55,-1.1,0),P(-.55,1.1,0),P(-1.5,1.1,0)],'#eef2f8');pf(c,[P(.55,-1.1,0),P(1.5,-1.1,0),P(1.5,1.1,0),P(.55,1.1,0)],'#eef2f8');
+   pf(c,[P(-.55,-1.1,0),P(.55,-1.1,0),P(.55,1.1,0),P(-.55,1.1,0)],'#6a9ccf');for(const v of[-.6,0,.55]){const a=P(-.3,v,0),b=P(.25,v+.12,0);ln(c,a,b,'rgba(255,255,255,.55)',1.2)}
+   const z=u=>7*Math.sin(Math.PI*u),Q=(u,v,dz)=>P(-1.2+2.4*u,v,z(u)+(dz||0)),K=12;
+   const side=[];for(let i=0;i<=K;i++)side.push(Q(i/K,.3));for(let i=K;i>=0;i--)side.push(Q(i/K,.3,-4));pf(c,side,'#7a4b2e');
+   const top=[];for(let i=0;i<=K;i++)top.push(Q(i/K,-.3));for(let i=K;i>=0;i--)top.push(Q(i/K,.3));pf(c,top,'#b07a4e');
+   for(let i=1;i<K;i+=2)ln(c,Q(i/K,-.3),Q(i/K,.3),'rgba(60,30,15,.35)',.8);
+   for(const v of[-.3,.3]){for(let i=0;i<=K;i+=3){const q=Q(i/K,v);ln(c,q,[q[0],q[1]-8],OUT,2.6);ln(c,q,[q[0],q[1]-8],'#8a5a36',1.3)}const r=[];for(let i=0;i<=K;i++){const q=Q(i/K,v);r.push([q[0],q[1]-8])}c.beginPath();r.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.strokeStyle=OUT;c.lineWidth=2.8;c.stroke();c.strokeStyle='#a8784e';c.lineWidth=1.4;c.stroke()}}
   else{const s2=d.w===3||d.h===3?.75:1;c.setTransform(s2,0,0,s2,0,0);drawBldg(c,k,1,76/s2,(d.kind==='deco'?96:104)/s2,0,null,0,true,null,'L',0)}LW=o}}
 $('pB').addEventListener('click',e=>{const bt=e.target.closest('[data-btab]');if(bt){bauTab=bt.dataset.btab;buildPanel();return}
- if(e.target.closest('[data-bridge]')){closePanel();mode='bridge';showBar('Tippe auf das Wasser, wo die Brücke hin soll.',false,null);return}
+ if(e.target.closest('[data-bridge]')){closePanel();mode='bridge';BRP=null;showBar('Tippe auf das Wasser, wo die Brücke hin soll.',false,null);return}
  const o=e.target.closest('.opt[data-k]');if(o&&panel==='bauen'){const k=o.dataset.k,d=BT[k];
   {const lk=reqMsg(k);if(lk){toast(`${d.n}: ${lk}.`);return}}if(unique(k)&&S.b.some(b=>b.type===k)){toast(`${d.n} gibt es schon im Dorf.`);return}
   if(S.pts<costOf(k)){toast(`Dafür fehlen noch ${fmtP(costOf(k)-S.pts)} Punkte.`);return}{const mr=resMissing(k);if(mr.length){toast('Dafür fehlen noch '+mr.map(([r,n])=>`${n} ${RES[r].n}`).join(', ')+'.');return}}startPlace(k,null);return}
@@ -54,7 +62,7 @@ $('pB').addEventListener('change',e=>sideChange(e));
 
 // Platzieren, Roden, Brücke
 function showBar(txt,ok,btn){$('mT').innerHTML=txt;$('mR').hidden=mode!=='place';$('mT').className=ok===false?'':ok?'':'bad';$('mOK').hidden=!btn;if(btn)$('mOK').textContent=btn;$('mbar').classList.add('on')}
-function endMode(){WEGPLAN=null;const wasPlaza=mode==='plaza',wasYard=mode==='yard'&&YPL;if(wasYard){if(YPL.t||YPL.at||YPL.klo!=null||YPL.fence||YPL.kmv){YPL.kmv=false;YPL.t=null;YPL.at=null;YPL.klo=null;YPL.fence=false;YPL.fedit=false;YPL.ft=null;YPL.fg=null;YPL.fm='f';gardenBar();renderPanel();return}const h=byId(YPL.h);YPL=null;mode=null;ghost=null;$('mbar').classList.remove('on');$('mX').textContent='Abbrechen';closePanel();if(h){openRoom(h);roomTab=GBACK||'a';renderRoomSide()}return}
+function endMode(){WEGPLAN=null;BRP=null;const wasPlaza=mode==='plaza',wasYard=mode==='yard'&&YPL;if(wasYard){if(YPL.t||YPL.at||YPL.klo!=null||YPL.fence||YPL.kmv){YPL.kmv=false;YPL.t=null;YPL.at=null;YPL.klo=null;YPL.fence=false;YPL.fedit=false;YPL.ft=null;YPL.fg=null;YPL.fm='f';gardenBar();renderPanel();return}const h=byId(YPL.h);YPL=null;mode=null;ghost=null;$('mbar').classList.remove('on');$('mX').textContent='Abbrechen';closePanel();if(h){openRoom(h);roomTab=GBACK||'a';renderRoomSide()}return}
  if(mode==='hdprev'&&HDPV){const b=byId(HDPV.b),bk=HDPV.back;HDPV=null;mode=null;$('mbar').classList.remove('on');$('mX').textContent='Abbrechen';if(b){openRoom(b);roomTab=bk;renderRoomSide()}return}
  if(mode==='hsitz'&&HSP){if(HSP.at){HSP.at=null;hsBar();return}const b=byId(HSP.b);HSP=null;mode=null;$('mbar').classList.remove('on');$('mX').textContent='Abbrechen';if(b){openRoom(b);roomTab='wk';renderRoomSide()}return}mode=null;ghost=null;$('mbar').classList.remove('on');$('mX').textContent='Abbrechen';railOn(panel);if(wasPlaza)openPanel('feste')}
 $('mX').onclick=endMode;
@@ -98,8 +106,3 @@ let LTREE=0;const TREEK=[[0,'Gemischt','Mixed'],[1,'Tanne','Fir'],[2,'Birke','Bi
 const LCOST={roden:1,pflanzen:3,weg:2,wegab:1,bach:15,fluss:30,fuellen:10};
 const lPrice=k=>k==='roden'?1:Math.round(LCOST[k]*priceI());
 const LTXT={roden:'Bäume oder Felsen antippen. Baum 1, Fels 3 Punkte.',pflanzen:'Baumart wählen, dann freie Wiese antippen. Wald hilft Holzfällern.',bach:'Freies Feld neben Wasser oder Bach antippen. Wege brauchen darüber eine Brücke.',fluss:'Bach antippen. Ein Flussarm muss über Flussarme am Fluss oder Meer hängen. Dann gehen Mühle und Flusshafen.',fuellen:'Selbst gegrabenes Wasser antippen.',weg:'Feld antippen: neben dem Weg wird es sofort gebaut, weiter weg wird ein Weg dorthin geplant.',wegab:'Wegfeld antippen. Jedes Haus bleibt am Weg.'};
-function startRoden(){closePanel();mode='roden';railOn('roden');landBar();$('mOK').hidden=true;$('mX').textContent='Fertig'}
-function landBar(){const T=[['roden','Roden'],['pflanzen','Pflanzen'],['weg','Weg'],['wegab','Weg weg'],['bach','Bach'],['fluss','Flussarm'],['fuellen','Zuschütten']];
- if(LTOOL==='weg'&&WEGPLAN){showBar(wegPlanBar(),false,null);$('mOK').hidden=true;return}
- showBar(`<span class="ltools">${T.map(([k,l])=>`<button class="btn ${LTOOL===k?'':'light'}" data-ltool="${k}">${l}${k==='roden'?'':' · '+lPrice(k)}</button>`).join('')}</span>${LTOOL==='pflanzen'?`<span class="ltools">${TREEK.map(([v,de,en])=>`<button class="btn mini ${LTREE===v?'':'light'}" data-ltree="${v}">${LANG==='en'?en:de}</button>`).join('')}</span>`:''}${LTOOL==='weg'&&WEGPLAN?wegPlanBar():`<span class="lt">${LTXT[LTOOL]}</span>`}`,false,null);$('mOK').hidden=true}
-$('mT').addEventListener('click',e=>{const b=e.target.closest('[data-ltool]');if(b){LTOOL=b.dataset.ltool;WEGPLAN=null;landBar()}if(e.target.closest('[data-wegok]')){wegPlanOK();return}if(e.target.closest('[data-wegx]')){WEGPLAN=null;landBar();return}const tb=e.target.closest('[data-ltree]');if(tb){LTREE=+tb.dataset.ltree;landBar()}const f=e.target.closest('[data-fm]');if(f&&YPL&&YPL.fence){YPL.fm=f.dataset.fm;gardenBar()}});

@@ -1,3 +1,25 @@
+function gDrawWall(c,R,u,b,x,side,pos,z){gWall(c,R,u,side,pos,z,(c,lw)=>{const p=x.pr,q=x.par;
+ if(p==='bild')gPicture(c,q,lw);
+ else if(p==='zunft'){gL(c,[[-.25,-.42],[-.25,-.3]],OUT,lw);gL(c,[[.25,-.42],[.25,-.3]],OUT,lw);gP(c,[[-.32,-.3],[.32,-.3],[.32,.15],[0,.36],[-.32,.15]],'#f2ead8',lw);gP(c,[[-.27,-.25],[.27,-.25],[.27,.12],[0,.3],[-.27,.12]],null,lw*.5);gEmblem(c,q,lw,.85)}
+ else if(p==='kalender'){gR(c,-.2,-.3,.4,.55,'#fbfdff',lw);gR(c,-.2,-.3,.4,.12,'#b8433a',lw*.6);for(let r=0;r<4;r++)for(let k=0;k<5;k++)gR(c,-.16+k*.065,-.12+r*.08,.04,.05,'#c9ccd6')}
+ else if(p==='uhr'){gE(c,0,0,.24,.24,'#8a5a36',lw);gE(c,0,0,.19,.19,'#fbfdff',lw*.6);for(let i=0;i<12;i++){const a=i*Math.PI/6;gL(c,[[Math.cos(a)*.15,Math.sin(a)*.15],[Math.cos(a)*.17,Math.sin(a)*.17]],OUT,lw*.5)}const hr=gNow()%12,mn=(gNow()%1)*60;const ha=hr/12*6.283-Math.PI/2,ma=mn/60*6.283-Math.PI/2;gL(c,[[0,0],[Math.cos(ha)*.09,Math.sin(ha)*.09]],OUT,lw*1.2);gL(c,[[0,0],[Math.cos(ma)*.14,Math.sin(ma)*.14]],OUT,lw*.8)}
+ else if(p==='kranz'){c.beginPath();c.arc(0,0,.2,0,6.283);c.strokeStyle=OUT;c.lineWidth=lw*3.6;c.stroke();c.strokeStyle=q==='aehre'?'#d8b048':'#3e6a3a';c.lineWidth=lw*2.4;c.stroke();for(let i=0;i<10;i++){const a=i*.628;gE(c,Math.cos(a)*.2,Math.sin(a)*.2,.03,.03,q==='aehre'?'#b8843a':'#5a8a4a')}gP(c,[[0,.18],[-.1,.32],[-.03,.3],[0,.2],[.03,.3],[.1,.32]],'#b8433a',lw*.6)}
+ else if(p==='glocke'){gL(c,[[0,-.35],[0,-.22]],OUT,lw*1.2);gP(c,[[-.1,-.22],[.1,-.22],[.16,.08],[-.16,.08]],'#c9a84a',lw);gE(c,0,.1,.04,.04,'#5a5662',lw*.5)}
+ else if(p==='hufeisen'){c.beginPath();c.arc(0,0,.18,Math.PI*.15,Math.PI*.85,true);c.strokeStyle=OUT;c.lineWidth=lw*3;c.stroke();c.strokeStyle='#8a8e9a';c.lineWidth=lw*1.9;c.stroke()}
+ else if(p==='geweih'){gP(c,[[-.14,0],[.14,0],[.11,.24],[-.11,.24]],'#7a4b2e',lw);c.strokeStyle='#e8dcc0';c.lineWidth=lw*1.8;for(const s of[-1,1]){c.beginPath();c.moveTo(s*.06,0);c.quadraticCurveTo(s*.3,-.15,s*.26,-.45);c.moveTo(s*.2,-.15);c.lineTo(s*.35,-.2);c.moveTo(s*.25,-.32);c.lineTo(s*.37,-.38);c.stroke()}}
+ else if(p==='ring'){c.beginPath();c.arc(0,0,.2,0,6.283);c.strokeStyle=OUT;c.lineWidth=lw*4;c.stroke();for(let i=0;i<8;i++){c.beginPath();c.arc(0,0,.2,i*.785,(i+1)*.785);c.strokeStyle=i%2?'#fbfdff':'#c4442e';c.lineWidth=lw*2.8;c.stroke()}}
+ else if(p==='anker'){c.strokeStyle=OUT;c.lineWidth=lw*2.2;const d=()=>{c.beginPath();c.moveTo(0,-.3);c.lineTo(0,.25);c.moveTo(-.14,-.18);c.lineTo(.14,-.18);c.moveTo(-.22,.08);c.quadraticCurveTo(-.18,.3,0,.27);c.quadraticCurveTo(.18,.3,.22,.08);c.stroke()};d();c.strokeStyle='#5a5662';c.lineWidth=lw*1.3;d();gE(c,0,-.34,.05,.05,null,lw*1.4)}
+ else if(p==='regal'){gR(c,-.42,.12,.84,.06,'#8a5a36',lw);gL(c,[[-.35,.18],[-.35,.3]],OUT,lw);gL(c,[[.35,.18],[.35,.3]],OUT,lw);const col={honig:['#e3a32b'],dosen:['#b8433a','#3f6596','#c98f2b'],kruege:['#c9a84a','#8a8e9a'],garn:['#b8433a','#3f6596','#c98f2b','#3e7a52'],kraeuter:['#e8e0d0']}[q]||['#c98f2b'];
+  for(let i=0;i<5;i++){const x0=-.32+i*.16,cl=col[i%col.length];if(q==='garn')gE(c,x0,.04,.06,.08,cl,lw*.6);else if(q==='kraeuter'){gR(c,x0-.05,-.02,.1,.14,cl,lw*.6);gE(c,x0,-.06,.06,.05,'#5a8a3a',lw*.4)}else{gR(c,x0-.05,-.06,.1,.18,cl,lw*.6);gR(c,x0-.05,-.08,.1,.03,q==='honig'?'#f2ead8':'#5a5662',lw*.4)}}}
+ else if(p==='sieb'){gE(c,0,0,.24,.24,'#c9a46a',lw);gE(c,0,0,.19,.19,'#e8e0d0',lw*.6);for(let i=-3;i<=3;i++){gL(c,[[i*.05,-.18],[i*.05,.18]],'rgba(80,60,40,.4)',lw*.4);gL(c,[[-.18,i*.05],[.18,i*.05]],'rgba(80,60,40,.4)',lw*.4)}}
+ else if(p==='brett'){gR(c,-.4,-.25,.8,.5,'#a8784e',lw);for(let i=0;i<4;i++){const x0=-.28+i*.19;gL(c,[[x0,-.18],[x0,.12]],'#7a4b2e',lw*1.6);[()=>gR(c,x0-.06,.08,.12,.07,'#5a5662',lw*.5),()=>gP(c,[[x0,.06],[x0+.07,.14],[x0-.07,.14]],'#9aa0ad',lw*.5),()=>gE(c,x0,.12,.05,.05,'#5a5662',lw*.5),()=>gR(c,x0-.02,.05,.04,.12,'#9aa0ad',lw*.5)][i]()}}
+ else if(p==='teller'){for(let i=0;i<3;i++){const x0=-.3+i*.3;gE(c,x0,0,.13,.13,'#fbfdff',lw);gE(c,x0,0,.08,.08,null,lw*.4);gE(c,x0,0,.04,.04,['#3f6596','#b8433a','#3e7a52'][i])}}
+ else if(p==='spiegel'){gE(c,0,0,.2,.28,'#c9a84a',lw);gE(c,0,0,.16,.24,'#d6e6f2',lw*.5);gL(c,[[-.06,-.12],[.04,-.18]],'rgba(255,255,255,.9)',lw*1.4)}
+ else if(p==='urkunde'){gR(c,-.26,-.32,.52,.64,'#5a3424',lw);gR(c,-.21,-.27,.42,.54,'#f6f0dc',lw*.5);for(let i=0;i<5;i++)gL(c,[[-.15,-.16+i*.07],[.15,-.16+i*.07]],'#8a8494',lw*.6);gE(c,.1,.17,.05,.05,'#b8433a',lw*.5)}
+ else if(p==='karte'){gR(c,-.42,-.3,.84,.6,q==='plan'?'#dfe8f4':'#efe2c0',lw);if(q==='plan'){for(let i=-3;i<=3;i++)gL(c,[[i*.12,-.28],[i*.12,.28]],'rgba(60,90,150,.25)',lw*.4);gR(c,-.25,-.15,.3,.25,null,lw*.6);gL(c,[[-.25,-.15],[-.1,-.25],[.05,-.15]],OUT,lw*.6);gP(c,[[-.2,.18],[.2,.18],[.3,.06],[-.3,.06]],null,lw*.5)}else{gL(c,[[-.42,-.05],[-.2,.02],[0,-.1],[.2,.05],[.42,0]],'#4a7ab0',lw*2);gP(c,[[-.3,-.25],[-.1,-.2],[-.15,-.1],[-.35,-.15]],'#9ab07a',lw*.4);gP(c,[[.1,.1],[.3,.12],[.28,.25],[.05,.22]],'#9ab07a',lw*.4);gE(c,.2,-.15,.03,.03,'#b8433a')}}
+ else if(p==='sehtafel'){gR(c,-.2,-.38,.4,.76,'#fbfdff',lw);[.1,.08,.06,.045,.035,.025].forEach((s,i)=>{const y=-.28+i*.11;for(let k=0;k<i+1;k++){const x0=-(i*s*1.4)/2+k*s*1.4;gR(c,x0-s/2,y,s,s,OUT)}})}
+ else if(p==='zeitung'){gR(c,-.28,-.36,.56,.72,'#5a3424',lw);gR(c,-.23,-.31,.46,.62,'#f6f0e6',lw*.5);gR(c,-.18,-.26,.36,.07,'#2b2238');gR(c,-.18,-.14,.16,.14,'#c9ccd6');for(let i=0;i<7;i++)gL(c,[[.02,-.13+i*.03],[.18,-.13+i*.03]],'#8a8494',lw*.5);for(let i=0;i<5;i++)gL(c,[[-.18,.06+i*.04],[.18,.06+i*.04]],'#8a8494',lw*.5)}
+})}
 const GKORB={kartoffel:['#c9a46a'],heu:['#d8c070'],wolle:['#f6f0e6'],holz:['#a0703e','#8a5a36'],fisch:['#9aa8b8'],honig:['#e3a32b'],korn:['#e0b040'],brot:['#c98a4a'],kohle:['#2b2238'],apfel:['#c8402e','#d86a3a'],eier:['#f6f0dc'],garn:['#b8433a','#3f6596','#c98f2b','#3e7a52'],kraeuter:['#5a8a3a','#7aa85a'],briefe:['#fbfdff','#e8dcc0'],zeitung:['#f2ead8'],waesche:['#fbfdff'],lumpen:['#b8433a','#3f6596','#e8dcc0','#8a8494'],spaene:['#e0b57c']};
 function gDrawFloor(c,R,u,b,x,X,Y,L){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R,x0,y0,x1,y1,z0,z1,tp,l,r),p=x.pr,q=x.par,P=R(X,Y,0);
  if(p==='korb'){const cl=GKORB[q]||['#c9a46a'];cyl(c,P[0],P[1],u*.32,u*.3,'#b08050','#8a6038');for(let i=0;i<7;i++){const a=i*.9,rr=i?u*.15:0;el(c,P[0]+Math.cos(a)*rr,P[1]-u*.34+Math.sin(a)*rr*.5,u*.09,u*.06,cl[i%cl.length],true)}c.strokeStyle='#8a6038';c.lineWidth=LW*1.4;c.beginPath();c.ellipse(P[0],P[1]-u*.32,u*.32,u*.45,0,Math.PI,0);c.stroke()}
@@ -50,44 +72,3 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-gitem],[da
   else{const ff=flo(x+GDRAG.ox,y+GDRAG.oy+u*.4);pos=[clamp(ff[0],.4,RX-.4),clamp(ff[1],.4,RY-.4)]}
   if(GPREV&&GPREV.id===GDRAG.id)GPREV.pos=pos;else if(b.wf&&b.wf[GDRAG.id])b.wf[GDRAG.id]=pos},true);
  const up=e=>{if(!GDRAG)return;if(GDRAG.m){rcDragged=true;if(!(GPREV&&GPREV.id===GDRAG.id))save()}GDRAG=null;e.stopImmediatePropagation()};rc.addEventListener('pointerup',up,true);rc.addEventListener('pointercancel',up,true)}
-// Umstellung: Wände, Teppich usw. in Gewerben gehen mit vollem Preis zurück; die festen Plätze aus 5.89 werden zu freien Positionen
-{const o=fixState;fixState=function(){const r=o.apply(this,arguments);try{let back=0;for(const b of S.b){if(DB(b).kind!=='work')continue;
-  if(b.items)for(const[sl]of WSLOTS){const id=b.items[sl];if(id&&ITEM[id])back+=itemPrice(ITEM[id]);delete b.items[sl]}
-  if(b.wi){b.wf=b.wf||{};for(const[sl,id]of Object.entries(b.wi)){const x=gItem(id);if(!x)continue;const sp=gSpot(b,sl);b.wf[id]=sl==='WR'?[sp[0],0]:sl==='WL'?[0,sp[0]]:[sp[0],sp[1]]}delete b.wi}}
-  if(back>0){S.pts+=back;news(LANG==='en'?`Workshops now only have furnishing made for them. Walls, rugs and the like were removed and refunded in full: +${back} points.`:`Gewerbe haben jetzt nur noch eigene, passende Einrichtung. Wände, Teppiche und Ähnliches wurden entfernt und voll erstattet: +${back} Punkte.`)}}catch(e){console.error(e)}return r}}
-
-// ===== Fokusbewohner (5.89, überarbeitet 5.90) =====
-// Freiwillig: Ein paar Leute in den Fokus nehmen und für sie kleine Entscheidungen treffen.
-// Plätze: 1 (bis 10 Einwohner), 2 (ab 10), 3 (ab 20), 4 (ab 30), 5 (ab 100). Ein Platz lässt sich nur einmal pro Vierteljahr (13 Spielwochen) neu besetzen.
-// Höchstens 5 offene Fragen. Offen bleibt eine Frage 4 Spielwochen (etwa 2 echte Tage), Geschenke bis zum Tag vor dem Geburtstag.
-// Besorgungen: Die Person geht zum nächstgelegenen passenden Laden, sobald er offen hat (S.fok.err). Ausflüge gehen an echte Orte (S.fok.out).
-// Achtung: S.simGh ist immer gesetzt (die bis dahin simulierte Spielzeit), nicht null.
-const FWD=d=>(LANG==='en'?['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']:['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'])[d];
-const gen=n=>/[sxzß]$/.test(n)?n+'’':n+'s',femB=b=>/(ei|e|praxis|zeitung|station)$/.test(DB(b).n),zuB=b=>(femB(b)?'zur ':'zum ')+DB(b).n,ausB=b=>(femB(b)?'aus der ':'aus dem ')+DB(b).n;
-function fokRoll(){const F=fokS(),D=fokDay(),n=Math.max(1,F.sl.length);if(F.evD!==D){F.evD=D;F.evN=0}if(F.evN>=1)return false;if(rnd()<.55/n){F.evN++;return true}return false}
-const FOKQ=13,FOKMAX=5,FOKAUTO=28*24;
-const fokSlots=()=>{const n=pop();return n>=100?5:n>=30?4:n>=20?3:n>=10?2:1};
-const fokS=()=>{S.fok=S.fok||{sl:[],q:[],log:[],err:[],gifts:[],out:[],nid:1};const F=S.fok;F.out=F.out||[];F.sl=F.sl.filter(x=>S.p.some(p=>p.id===x.pid));return F};
-const isFok=p=>!!(S.fok&&S.fok.sl.some(x=>x.pid===p.id));
-const fokGh=()=>S.simGh!=null?S.simGh:gNow();
-const fokDay=()=>Math.floor(fokGh()/24);
-const fokP=id=>S.p.find(q=>q.id===id);
-const fokEN=()=>LANG==='en';
-const fokFam=p=>S.p.filter(q=>q!==p&&(q.fam===p.fam||q.home===p.home&&(q.apt||0)===(p.apt||0)));
-const fokHH=p=>S.p.filter(q=>q.home===p.home&&(q.apt||0)===(p.apt||0));
-const fokCost=v=>Math.max(1,Math.round(v*priceI()));
-// Nächstgelegener Laden dieser Art (vom Zuhause aus)
-function fokShop(t,p){const L=S.b.filter(b=>b.type===t&&built(b)&&!b.dec&&b.ent);if(!L.length)return null;const h=p&&byId(p.home);if(!h)return L[0];return L.slice().sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))[0]}
-// Öffnungszeit eines Ladens an einem Tag: von wann bis wann jemand drin arbeitet
-function fokHrs(b,day){const dow=day%7,st=careStay2(dow);let s0=99,e0=-1;for(const w of workers(b)){if(w.sick||!worksOn(w,dow,st))continue;const H=jobHrs(w);s0=Math.min(s0,H[0]);e0=Math.max(e0,H[1])}return e0>s0?[s0,e0]:null}
-// Nächster Tag, an dem der Laden offen hat und die Person Zeit hat (ab Stunde h0 am Tag d0)
-function fokSlot(p,b,d0,h0){for(let d=d0;d<d0+10;d++){const oh=fokHrs(b,d);if(!oh)continue;const dow=d%7,wk=jobDay(p,dow)&&!p.retired;let s=wk?Math.max(jobHrs(p)[1]+.3,oh[0]+.2):Math.max(oh[0]+.4,9.4+hsh(p.id,d)*.8);if(d===d0)s=Math.max(s,h0+.3);if(s<oh[1]-.45)return{day:d,s}}return null}
-// ---- Geschenke: Name, Laden, Preis, für wen (k Kind, t Jugend, a Erwachsene, o Ältere). Ohne Laden: selbst gemacht. ----
-const GIFTS=[['Holzpferdchen','kraemer',6,'k'],['Kreisel','kraemer',3,'k'],['Steckenpferd','kraemer',5,'k'],['Vogelhäuschen','kraemer',6,'kto'],['Holzschachtel mit Schnitzerei','kraemer',7,'tao'],['Schlitten','kraemer',10,'kt'],
- ['Puppe mit Stoffkleid','kraemer',7,'k'],['Wollschal','kraemer',6,'tao'],['Gestrickte Handschuhe','kraemer',5,'ktao'],['Bestickte Tischdecke','kraemer',9,'ao'],['Strickwolle in vielen Farben','kraemer',4,'ao'],
- ['Murmeln im Säckchen','kraemer',2,'k'],['Bilderbuch','kraemer',5,'k'],['Zuckerstangen','kraemer',2,'kt'],['Mundharmonika','kraemer',5,'kta'],['Kartenspiel','kraemer',3,'tao'],['Duftseife','kraemer',3,'tao'],['Haarband','kraemer',2,'kt'],['Pfeifentabak','kraemer',4,'ao'],
- ['Lebkuchenherz','baecker',2,'ktao'],['Geburtstagstorte','baecker',8,'ktao'],['Hefezopf','baecker',3,'ao'],['Butterkekse','baecker',2,'ko'],['Apfelstrudel','baecker',4,'ao'],
- ['Glas Waldhonig','kraemer',4,'ao'],['Bienenwachskerze','kraemer',3,'tao'],['Blumenvase','kraemer',5,'ao'],['Tasse mit Namen','kraemer',4,'tao'],['Spardose aus Ton','kraemer',3,'kt'],
- ['Taschenmesser','kraemer',6,'ta'],['Kerzenleuchter aus Eisen','kraemer',7,'ao'],['Notizbuch','kraemer',3,'ta'],['Briefpapier','kraemer',3,'tao'],['Federkiel und Tinte','kraemer',4,'ta'],
- ['Jahresabo der Dorfzeitung','zeitung',6,'ao'],['Kräutertee','apotheke',3,'ao'],['Kölnisch Wasser','apotheke',6,'ta'],['Räucheraal','raeucherei',5,'ao'],['Krug Dunkelbier','kraemer',4,'ao'],
- ['Selbst gemaltes Bild','',0,'kao'],['Selbst gebackener Kuchen','',0,'ktao'],['Brief mit Glückwünschen','',0,'tao'],['Selbst geschnitzter Löffel','',0,'ao']];

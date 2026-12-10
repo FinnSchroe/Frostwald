@@ -1,3 +1,16 @@
+// ---------- Zur Person springen (Knopf in der Personenkarte) ----------
+// Sichtbar: Kamera hin, Pfeil über dem Kopf, kurz mitlaufen. Drinnen: zum Gebäude mit Hinweis. Auf dem Klo oder außerhalb der Karte: nur ein Hinweis.
+let MARKP=null;
+function gotoPerson(p,keepCard){const a=A.get(p.id),EN=LANG==='en',dg=tr(doingOf(p)||'');
+ if(!a){toast(EN?`${p.first} is not out in the village right now.`:`${p.first} ist gerade nicht im Dorf zu sehen.`);return false}
+ if(typeof kloIn==='function'&&kloIn(a)){toast(EN?`${p.first} is on the privy right now. Back in a moment.`:`${p.first} sitzt gerade auf dem Klo. Gleich wieder da.`);return false}
+ const ax=a.hide&&a.goal&&a.goal.tile?a.goal.tile[0]+.5:a.x,ay=a.hide&&a.goal&&a.goal.tile?a.goal.tile[1]+.5:a.y;
+ if(!inMap(Math.floor(ax),Math.floor(ay))){toast(EN?`${p.first} is outside the village right now${dg?': '+dg:''}.`:`${p.first} ist gerade außerhalb des Dorfes${dg?': '+dg:''}.`);return false}
+ // 5.83 (Finn): Ist die Person drinnen, springt „Auf der Karte zeigen“ direkt in die Innenansicht des Gebäudes und zeigt mit dem Pfeil auf sie.
+ if(a.hide&&gotoInside(p,a,dg))return true;
+ if(!keepCard)closeCard();if(roomB!=null&&!keepCard){cancelPreview();roomB=null;$('room').hidden=true;roomViews()}closePanel();$('modal').hidden=true;
+ const c=W2(ax,ay);cam.x=c[0];cam.y=c[1]-14;zoom=Math.max(zoom,2);clampCam();MARKP={id:p.id,until:performance.now()+6000,hide:!!a.hide};
+ if(a.hide)toast(`${p.first} ${dg||(EN?'is inside':'ist drinnen')}.`);return true}
 let RMARK=null;
 function gotoInside(p,a,dg){const m=/^(rat|kj|kg|sh|h|w|m|v|k)(\d+)$/.exec(a.key||''),b=m&&byId(+m[2]),EN=LANG==='en';if(!b||!built(b)||b.dec)return false;const d=DB(b);if(d.plaza||d.kind==='deco'||d.ground||d.open)return false;
  closeCard();closePanel();$('modal').hidden=true;openRoom(b);if(roomB!==b.id)return false;

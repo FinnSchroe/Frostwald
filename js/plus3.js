@@ -1,3 +1,18 @@
+function roomPlaces(b,hr,it,shown,g){const pos=b[IK()[1]]||{},P=sl=>pos[sl]||DEFPOS[sl],tp=P('tisch');
+ const TC=it.tisch?tableChairs(b,it):{seats:[],stand:[]},seats=TC.seats;
+ const sofa=[];if(it.sitz){const sp=P('sitz');sofa.push([sp[0]+.45,sp[1]+.45,'sit'],[sp[0]+.45,sp[1]+1.25,'sit'])}for(const k of Object.keys(it))if(k.startsWith('sitz#')){const q=pos[k];if(q)sofa.push([q[0]+.45,q[1]+.55,'sit'])}if(it.ofen){const op=P('ofen');sofa.push([op[0]+1,op[1]+.9,'sit'])}
+ const hp=herdHere(b)?P('herd'):null,cook=hp?[[hp[0]+.1,hp[1]+.95,'chat'],[hp[0]+.75,hp[1]+1.1,'chat']]:it.ofen?[[P('ofen')[0]+.9,P('ofen')[1]+.6,'chat']]:[];
+ const spl=it.spiel?P('spiel'):null,TS=it.spiel&&ITEM[it.spiel]&&ITEM[it.spiel].s,rug=[...(spl?[[spl[0]+.2,spl[1]-.55,'play','toy:'+(TS||'G')],[spl[0]+.95,spl[1]-.35,'play','toy:'+(TS||'G')]]:[]),[tp[0]+.5,tp[1]+1.7,'play'],[tp[0]+1.5,tp[1]+1.55,'play'],[tp[0]+1,tp[1]+2.2,'play'],[tp[0]-.3,tp[1]+2,'play']];
+ const stand=[[3.3,1.5,null],[4.5,2.4,null],[1.7,4.6,null],[3.6,4.9,null],[5,4,null],[2.4,1.6,null]];
+ const bx=typeof BEDX!=='undefined'&&BEDX<90?Math.max(2.4,BEDX-.55):4.4,L={eat:[...seats,...TC.stand],sit:[...sofa,...seats],cook:[...cook],help:[...cook.slice(1),...seats],play:[...rug],care:[...rug.map(r=>[r[0]+.5,r[1]-.2,'chat'])],stand:[...stand],klo:[[1.05,4.75,null],[1.5,5.05,null],[1.9,5.2,null]],tobed:[[bx,1.7,null],[bx,2.6,null],[bx,3.5,null],[bx,4.4,null],[bx-.5,2.1,null],[bx-.5,3,null]]};
+ const out=new Map(),used=new Set();const take=(list,fb)=>{for(const s of list){const kk=s[0].toFixed(2)+','+s[1].toFixed(2);if(!used.has(kk)){used.add(kk);return s}}return fb?take(fb):null};
+ // Erst die Erwachsenen (Gäste zuerst), dann Jugendliche, dann Kinder: Wer keinen Stuhl bekommt, steht
+ const rk=p=>(p.kid?(isTeen(p)?2:3):0)+(p.home===b.id?.5:0);for(const p of[...shown].sort((x,y)=>rk(x)-rk(y)||x.id-y.id)){const ac=homeAct(p,g).a;const s=take(L[ac]||L.stand,L.stand)||[2.5+out.size*.4,3.5,null];out.set(p.id,s)}
+ // Abends Karten am Tisch: mit Besuch öfter, sonst manchmal mit Partner oder Familie
+ if(hr>=19&&hr<21.7&&it.tisch){const sk=new Set(seats.map(q=>q[0].toFixed(2)+','+q[1].toFixed(2))),at=shown.filter(p=>!p.kid&&!isTeen(p)&&(()=>{const q=out.get(p.id);return q&&sk.has(q[0].toFixed(2)+','+q[1].toFixed(2))})());
+  const guest=shown.some(p=>p.home!==b.id),d=Math.floor((g==null?gNow():g)/24);if(at.length>=2&&hsh(b.id*7+3,d)<(guest?.6:.3))for(const p of at){const q=out.get(p.id);out.set(p.id,[q[0],q[1],'cards'])}}
+ return out}
+
 // ---------- Wetter: Regen und Schneesturm treiben die Leute nach drinnen ----------
 let BWB=-1,BWV=false;
 function badWx(g){const blk=Math.floor(g/3);if(blk===BWB)return BWV;BWB=blk;const w=weather(g);BWV=w.rain>.3||w.storm>.3;return BWV}
@@ -118,18 +133,3 @@ function instWin(k,g){const dow=Math.floor(g/24)%7;if(dow>=5||!k.kid||k.sick||ag
  if(idle.length){pick=idle[0];e=Math.max(13.5,Math.min(KGC-.3,en)-of*1.4)}
  else{const ok=wk.filter(q=>H(q)[1]<=KGC).sort((a,b)=>H(a)[1]-H(b)[1]);if(ok.length){pick=ok[0];e=Math.min(KGC-.1,H(pick)[1]+of*.3)}else{pick=[...wk].sort((a,b)=>H(a)[1]-H(b)[1])[0];e=KGC-.35-of*.6;late=[e+PKW,H(pick)[1]]}}
  return{inst,s,e,bring,pick,early,late}}
-// Kind: 0 = unterwegs mit dem Elternteil hin, 1 = drin, 2 = wartet auf Abholung; davor oder danach evtl. mit im Betrieb
-// Bringen und Abholen (Finn, 5.80): Das Kind wartet drinnen, bis das Elternteil an der Tür ist. Dann kurz zusammen an der Tür, danach gehen beide gleich los.
-const PICKT=new Map(),PKW=.6;
-const pkDone=(id,day,h,dt)=>{const t=PICKT.get(id);return!!(t&&t.d===day&&h-t.t>=dt)};
-const atKey=(q,key)=>{const a=q&&A.get(q.id);return!!(a&&a.key===key&&!a.path.length)};
-function kidInst(p,g){const W=instWin(p,g);if(!W)return null;const h=g%24,day=Math.floor(g/24),i=W.inst,kin=i.type==='schule'?'s':'kg'+i.id,inside={key:kin,tile:i.ent,hide:true};
- if(W.early&&h>=W.early[0]&&h<W.early[1]){const jb=byId(W.bring.job);if(jb&&jb.ent)return{key:'kj'+jb.id,tile:jb.ent,hide:true}}
- if(h>=W.s&&h<W.s+.4){if(!W.bring)return inside;const bk='br'+i.id;if(pkDone('b'+p.id,day,h,.06))return inside;
-  if(atKey(W.bring,bk)&&atKey(p,bk)){const t=PICKT.get('b'+p.id);if(!t||t.d!==day)PICKT.set('b'+p.id,{d:day,t:h})}return{key:bk,tile:i.ent,hide:i.type==='kindergarten',anim:null}}
- if(h>=W.s+.4&&h<W.e)return inside;
- if(h>=W.e&&h<W.e+PKW){if(!W.pick)return null;const ak='ab'+i.id,t=PICKT.get('a'+p.id);
-  const kgI=i.type==='kindergarten';if(t&&t.d===day)return h-t.t<(kgI?.08:.05)?{key:ak,tile:i.ent,hide:kgI,anim:'chat'}:null;
-  if(atKey(W.pick,ak)){PICKT.set('a'+p.id,{d:day,t:h});return{key:ak,tile:i.ent,hide:kgI,anim:'chat'}}return inside}
- if(W.late&&h>=W.late[0]&&h<W.late[1]){const jb=byId(W.pick.job);if(jb&&jb.ent)return{key:'kj'+jb.id,tile:jb.ent,hide:true}}
- return null}

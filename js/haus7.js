@@ -1,3 +1,35 @@
+function fokTake(p){const F=fokS(),EN=fokEN();if(!p||p.kid||isFok(p)||F.sl.length>=fokSlots())return;const go=()=>{F.sl.push({pid:p.id,since:curW()});toast(EN?`${p.first} is now a focus resident.`:`${p.first} ist jetzt Fokusbewohner${p.sex==='f'?'in':''}.`);try{fokGen()}catch(e){}save();rerender()};if(window.TUT){go();return}cfAsk(EN?`Put <b>${esc(p.first)}</b> into focus? The place can only be given to someone else again after ${FOKQ} weeks (a quarter).`:`<b>${esc(pName(p))}</b> in den Fokus nehmen? Der Platz lässt sich erst nach ${FOKQ} Wochen (einem Vierteljahr) neu vergeben.`,go)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fokc],[data-fokadd],[data-fokrem],[data-fokpick],[data-pcard]');if(!t)return;if(t.dataset.pcard){e.stopPropagation();const p=fokP(+t.dataset.pcard);if(p){DTAB='fok';openCard(p)}return}if(window.VISIT)return;e.stopPropagation();const EN=fokEN(),F=fokS();
+ if(t.dataset.fokc){const[id,i]=t.dataset.fokc.split(':').map(Number);fokChoose(id,i,false);save();rerender();updHud();return}
+ if(t.dataset.fokadd){fokTake(fokP(+t.dataset.fokadd));return}
+ if(t.hasAttribute('data-fokpick')){const C=S.p.filter(p=>!p.kid&&!isFok(p)),p=C.find(p=>p.id===FOKSELV);
+  if(!p){toast(EN?'Pick a name from the list.':'Wähle einen Namen aus der Liste.');return}FOKSELV=0;FOKDD='';fokTake(p);return}
+ if(t.dataset.fokrem){const id=+t.dataset.fokrem,x=F.sl.find(s=>s.pid===id);if(!x||x.since+FOKQ>curW())return;const pp=fokP(id);cfAsk(EN?`Really release <b>${esc(pp?pp.first:'')}</b> from focus? Open questions are dropped; friendships stay remembered.`:`<b>${esc(pp?pName(pp):'')}</b> wirklich aus dem Fokus abgeben? Offene Fragen fallen weg, die Freundschaften bleiben gespeichert.`,()=>{F.sl=F.sl.filter(s=>s!==x);F.q=F.q.filter(d=>d.pid!==id);save();rerender()});return}},true);
+// ===== 5.91 (Finn): Freundschaftsstufen, Freizeit mit Freunden, Streit =====
+// Freundschaftsstärke 0–100 nur für Fokusbewohner (paarweise in S.fok.fp, siehe fpKey); Stufen: Freund (unter 40), guter Freund (40–69), enger Freund (ab 70).
+// Gemeinsames steigert sie, wer 3 Wochen nichts zusammen macht, verliert 1 (Fokus: 2) pro Woche. Bei 0 schläft die Freundschaft ein (nur im Fokus).
+// Die Werte bleiben gespeichert, wenn jemand den Fokus verlässt, und sinken dann nur langsam weiter.
+const LEIST={spazier:'Spaziergang durchs Dorf',wald:'Waldspaziergang',besuch:'Besuch',gasthaus:'Abend im Gasthaus',biergarten:'Biergarten',tanzsaal:'Tanzabend',hafenschenke:'Hafenschenke',liederhalle:'Gesangverein',bootsverleih:'Bootsfahrt',eislauf:'Schlittschuhlaufen',rodelhang:'Rodeln',stockbahn:'Eisstockschießen',hackplatz:'Holzhacken',rennbahn:'Pferderennen'};
+const leisT=k=>{const L=FLEIS.find(L=>L[0]===k);return fokEN()?(L?L[2][0].toUpperCase()+L[2].slice(1):''):LEIST[k]||''};
+const fsTier=v=>v>=70?3:v>=40?2:1;
+const fsName=(v,q)=>{const t=fsTier(v),EN=fokEN(),f=q&&q.sex==='f';return EN?['','friend','good friend','close friend'][t]:['',f?'Freundin':'Freund',f?'gute Freundin':'guter Freund',f?'enge Freundin':'enger Freund'][t]};
+// Stärke gehört dem Paar, nicht einer Seite: S.fok.fp['kleineId_großeId']={v,seen}. So stimmen die Werte bei zwei Fokusbewohnern immer überein.
+const fpKey=(a,b)=>a<b?a+'_'+b:b+'_'+a;
+function fpGet(p,q,mk){const F=fokS();F.fp=F.fp||{};const k=fpKey(p.id,q.id);let e=F.fp[k];if(!e&&mk&&p.friends.includes(q.id)){const lo=Math.min(p.id,q.id),hi=Math.max(p.id,q.id);e=F.fp[k]={v:Math.round(22+hsh(lo*31+hi,5)*30),seen:curW()}}return e||null}
+function fokFS(p){const m={};for(const id of p.friends){const q=fokP(id);if(!q)continue;const e=fpGet(p,q,true);if(e)m[id]=e.v}return{m}}
+function fokBump(p,q,dv){if(!p||!q||!p.friends.includes(q.id))return;if(!isFok(p)&&!isFok(q)&&!fpGet(p,q,false))return;const e=fpGet(p,q,true);if(!e)return;e.v=clamp(e.v+dv,0,100);if(dv>0)e.seen=curW()}
+function fpSet(p,q,v){const e=fpGet(p,q,true);if(e){e.v=v;e.seen=curW()}}
+const fsOf=(p,q)=>{const e=fpGet(p,q,p.friends.includes(q.id));return e?e.v:0};
+function fokWeekly(){const F=fokS(),W=curW();if(F.wk===W)return;F.wk=W;F.fp=F.fp||{};delete F.fs;
+ for(const x of F.sl){const p=fokP(x.pid);if(p)fokFS(p)}
+ for(const[k,e]of Object.entries(F.fp)){const[a,b]=k.split('_').map(Number),A=fokP(a),B=fokP(b);if(!A||!B||!A.friends.includes(b)){delete F.fp[k];continue}if(W-(e.seen||W)<3)continue;const fk=isFok(A)||isFok(B);e.v-=fk?2:1;
+  if(e.v<=0){if(fk){A.friends=A.friends.filter(x=>x!==b);B.friends=B.friends.filter(x=>x!==a);delete F.fp[k];const P=isFok(A)?A:B,Q=P===A?B:A;fokLog(fokEN()?`${P.first} and ${Q.first} have drifted apart.`:`Die Freundschaft zwischen ${P.first} und ${Q.first} ist eingeschlafen.`,P.id)}else e.v=1}}}
+// Freizeit: Lust auf etwas, und mit wem? Am Anfang Spaziergänge und Besuche, später Gasthaus, Biergarten usw.
+const FLEIS=[['spazier','einen Spaziergang durchs Dorf','a walk through the village',0,null,'any'],['wald','einen Waldspaziergang','a walk in the woods',0,null,'any'],['besuch','Besuch bei Freunden','visiting friends',0,null,'any'],
+ ['gasthaus','einen Abend im Gasthaus','an evening at the inn',4,'gasthaus','any'],['biergarten','den Biergarten','the beer garden',4,'biergarten','warm'],['tanzsaal','Tanzen im Tanzsaal','dancing at the dance hall',3,'tanzsaal','any'],
+ ['hafenschenke','die Hafenschenke','the harbour tavern',4,'hafenschenke','any'],['liederhalle','Singen im Gesangverein','singing at the choir',0,'liederhalle','any'],['bootsverleih','eine Bootsfahrt','a boat trip',4,'bootsverleih','warm'],
+ ['eislauf','Schlittschuhlaufen','skating',0,'eislauf','winter'],['rodelhang','Rodeln','sledging',0,'rodelhang','winter'],['stockbahn','Eisstockschießen','curling',0,'stockbahn','winter'],['hackplatz','Holzhacken am Hackplatz','wood chopping at the chopping ground',0,'hackplatz','any'],['rennbahn','die Pferderennbahn','the race course',3,'rennbahn','any']];
+function leisOpts(p){const out=[];for(const L of FLEIS){if(L[5]==='warm'&&(SEA===0||SEA===3)||L[5]==='winter'&&SEA!==0)continue;if(L[0]==='wald'){if(fokForest(p))out.push(L);continue}if(L[0]==='besuch'){if(p.friends.length)out.push(L);continue}if(L[0]==='spazier'){out.push(L);continue}if(fokShop(L[4],p))out.push(L)}return out}
 function fokWalk(p){const h=byId(p.home);if(!h||!h.ent)return null;const R0=[];for(let i=0;i<NN;i++){if(!ROAD[i]||!ROOTM||!ROOTM[i])continue;const x=tX(i),y=tY(i),d=Math.hypot(x-h.ent[0],y-h.ent[1]);if(d<=10)R0.push([x,y,d])}if(R0.length<3)return null;R0.sort((a,b)=>hsh(a[0]*9+a[1],p.id+fokDay())-hsh(b[0]*9+b[1],p.id+fokDay()));const pts=R0.slice(0,8).sort((a,b)=>Math.atan2(a[1]-h.ent[1],a[0]-h.ent[0])-Math.atan2(b[1]-h.ent[1],b[0]-h.ent[0]));return{tile:[pts[0][0],pts[0][1]],roam:pts.map(q=>[q[0]+.5,q[1]+.5]),seq:1}}
 {const o=fokGen;fokGen=function(){o();const F=fokS(),D=fokDay(),W=curW(),EN=fokEN();
  for(const x of F.sl){const p=fokP(x.pid);if(!p||p.kid)continue;fokFS(p);
@@ -59,40 +91,3 @@ Object.assign(FOKDEF,{fight:'wait',side:'out',gossip:'ignore',leisure:'nein'});
 {const o=fokDaily;fokDaily=function(){try{if(S.fok){fokWeekly();for(const x of S.fok.sl){const p=fokP(x.pid);if(p)fokFS(p)}}}catch(e){console.error(e)}
  // Geschenke an Freunde zählen für die Freundschaft (vorher merken, wer heute beschenkt wird)
  const F=S.fok,D=fokDay(),G=F?F.gifts.filter(x=>x.day<=D&&x.bought):[];o();try{for(const x of G){const p=fokP(x.pid),r=fokP(x.rid);if(p&&r&&r.gLike)fokBump(p,r,[0,2,6,10][r.gLike[x.gi]||0])}}catch(e){}}}
-// Freunde in der Personenkarte (Reiter Fokus)
-function fokFriendsHtml(p){const e=fokFS(p),EN=fokEN(),L=p.friends.map(fokP).filter(Boolean).sort((a,b)=>(e.m[b.id]||0)-(e.m[a.id]||0));if(!L.length)return`<h3>${EN?'Friends':'Freunde'}</h3><p>${EN?'No friends yet.':'Noch keine Freunde.'}</p>`;
- return`<h3>${EN?'Friends':'Freunde'}</h3>`+L.map(q=>{const v=e.m[q.id]||0;return`<div class="ppl" style="margin:0 0 4px"><button data-pcard="${q.id}" style="grid-template-columns:auto minmax(0,1fr) 70px"><div class="av" style="background:${q.look.c}">${esc(q.first[0])}</div><div><b>${esc(pName(q))}</b><span>${'♥'.repeat(fsTier(v))}${'♡'.repeat(3-fsTier(v))} ${esc(fsName(v,q))}</span></div><div class="bar"><i style="width:${v}%;background:#c4442e"></i></div></button></div>`}).join('')}
-{const o=fokPersonHtml;fokPersonHtml=function(p){const h=o(p);if(!isFok(p))return h;const i=h.indexOf(`<h3>${fokEN()?'History':'Verlauf'}</h3>`);const fh=fokFriendsHtml(p);return i>=0?h.slice(0,i)+fh+h.slice(i):h+fh}}
-// ===== 5.91 (Finn): Familie: mit dem Kind spielen, zu zweit mit dem Partner =====
-// Kinder bis 6 brauchen Aufsicht: Gehen alle Erwachsenen des Haushalts weg, kommen sie mit. Ab 7 können sie allein zu Hause bleiben.
-function fokCare(pids){const set=new Set(pids);for(const id of pids){const q=fokP(id);if(!q)continue;const hh=fokHH(q);const ad=hh.filter(x=>!x.kid&&!isTeen(x));if(ad.length&&ad.every(x=>set.has(x.id)))for(const k of hh)if(k.kid&&ageOf(k)<=6)set.add(k.id)}return[...set]}
-// Wer zur Ausflugszeit arbeitet, ist nicht zu Hause; Kinder im Kindergarten oder in der Schule bleiben dort
-function fokCareAt(pids,g){const set=new Set(pids);for(const id of pids){const q=fokP(id);if(!q)continue;const home=byId(q.home),hh=fokHH(q),ad=hh.filter(x=>!x.kid&&!isTeen(x)&&!x.sick);if(!ad.length||!ad.every(x=>set.has(x.id)||busyNow(x,g)))continue;
- for(const k of hh)if(k.kid&&ageOf(k)<=6&&!(home&&kidAwayNow(k,g,home)))set.add(k.id)}return[...set]}
-{const o=fokOuting;fokOuting=function(pids,loc,act,mode){const d=o(pids,loc,act,mode),F=fokS(),O=F.out[F.out.length-1];if(O)try{O.pids=fokCareAt(O.pids,O.day*24+O.s)}catch(e){O.pids=fokCare(O.pids)}return d}}
-// See oder Weiher in der Nähe: Ufer zum Spazieren, Weg als Ziel
-function fokLake(p){const h=byId(p.home);if(!h||!h.ent)return null;const hx=h.ent[0],hy=h.ent[1];let f=null,fd=1e9;for(let y=Math.max(0,hy-25);y<Math.min(N,hy+26);y++)for(let x=Math.max(0,hx-25);x<Math.min(N,hx+26);x++){if(!passable(x,y)||TREE[ix(x,y)])continue;let w=0;for(const[a,c]of NB)if(inMap(x+a,y+c)&&TT[ix(x+a,y+c)]&&TT[ix(x+a,y+c)]!==2)w++;if(!w)continue;const d=Math.hypot(x-hx,y-hy);if(d<fd){fd=d;f=[x,y]}}
- if(!f)return null;let t=null,td=1e9;for(let y=f[1]-7;y<=f[1]+7;y++)for(let x=f[0]-7;x<=f[0]+7;x++){if(!inMap(x,y)||!ROAD[ix(x,y)]||!ROOTM||!ROOTM[ix(x,y)])continue;const d=Math.hypot(x-f[0],y-f[1]);if(d<td){td=d;t=[x,y]}}if(!t)return null;
- const roam=[];for(let a=-3;a<=3;a++)for(let c=-3;c<=3;c++){const x=f[0]+a,y=f[1]+c;if(!inMap(x,y)||!passable(x,y)||TREE[ix(x,y)])continue;if(NB.some(([a2,c2])=>inMap(x+a2,y+c2)&&TT[ix(x+a2,y+c2)]))roam.push([x+.5,y+.5])}return{tile:t,roam:roam.length?roam:[[f[0]+.5,f[1]+.5]]}}
-function fokYard(p){const h=byId(p.home);if(!h||!h.ent)return null;const roam=[];for(let a=-3;a<=3;a++)for(let c=-3;c<=3;c++){const x=h.ent[0]+a,y=h.ent[1]+c;if(inMap(x,y)&&passable(x,y)&&!TREE[ix(x,y)]&&!OCC[ix(x,y)])roam.push([x+.5,y+.5])}return roam.length>2?{tile:h.ent,roam}:null}
-const FAMA={spielplatz:['Auf dem Spielplatz spielen','Play at the playground'],stube:['Im Wohnzimmer spielen','Play in the living room'],garten:['Draußen vor dem Haus spielen','Play outside the house'],see:['An den See gehen','Go to the lake'],
- spazier:['Spaziergang zu zweit','A walk together'],wald:['Waldspaziergang zu zweit','A walk in the woods together'],gasthaus:['Zu zweit ins Gasthaus','Out to the inn, just the two'],abend:['Gemütlicher Abend zu Hause','A cosy evening at home'],nein:['Gerade keine Zeit','No time right now']};
-function famLoc(k,p){if(k==='spielplatz'){const b=fokShop('spielplatz',p);return b?{b:b.id}:null}if(k==='see')return fokLake(p);if(k==='garten')return fokYard(p);if(k==='wald')return fokForest(p);if(k==='spazier')return fokWalk(p);if(k==='gasthaus'){const b=fokShop('gasthaus',p)||fokShop('hafenschenke',p);return b?{b:b.id,hide:true}:null}return'home'}
-{const o=fokGen;fokGen=function(){o();const F=fokS(),D=fokDay();
- for(const x of F.sl){if(F.q.length>=FOKMAX)return;const p=fokP(x.pid);if(!p||p.kid||(x.nf||0)>D||F.out.some(O=>O.pids.includes(p.id)))continue;
-  const kids=fokHH(p).filter(q=>q.kid&&ageOf(q)>=2&&q.fam===p.fam&&!q.sick),pt=p.partner&&fokP(p.partner);
-  if(kids.length&&fokRoll()){x.nf=D+3;const c=kids[(rnd()*kids.length)|0],opts=['spielplatz','stube','garten','see'].filter(k=>famLoc(k,p)).map(k=>({k:'fam:'+k}));opts.push({k:'fam:nein'});fokAdd({t:'kid',pid:p.id,rid:c.id,opts});continue}
-  if(pt&&!pt.sick&&fokRoll()){x.nf=D+3;const opts=['spazier','wald','see','gasthaus','abend'].filter(k=>famLoc(k,p)).map(k=>({k:'fam:'+k}));opts.push({k:'fam:nein'});fokAdd({t:'partner',pid:p.id,rid:pt.id,opts})}}}}
-Object.assign(FOKDEF,{kid:'fam:nein',partner:'fam:nein'});
-{const o=fokQText;fokQText=function(d){const p=fokP(d.pid),r=d.rid&&fokP(d.rid),EN=fokEN();if(d.t==='kid'&&p&&r)return EN?`${r.first} (${ageOf(r)}) wants to play with ${p.first}.`:`${r.first} (${ageOf(r)}) möchte mit ${p.first} spielen.`;
- if(d.t==='partner'&&p&&r)return EN?`${p.first} and ${r.first} could do something together again.`:`${p.first} und ${r.first} könnten mal wieder etwas zu zweit unternehmen.`;return o(d)}}
-{const o=fokOptHtml;fokOptHtml=function(d,i){if(d.t!=='kid'&&d.t!=='partner')return o(d,i);const k=d.opts[i].k.slice(4),A=FAMA[k],EN=fokEN(),p=fokP(d.pid);const sm=d.t==='partner'&&k!=='abend'&&k!=='nein'&&fokHH(p).some(q=>q.kid&&ageOf(q)<=6)&&fokHH(p).filter(q=>!q.kid&&!isTeen(q)).length<=2;
- const c=k==='gasthaus'?fokCost(5):0;return`<button class="btn light" data-fokc="${d.id}:${i}"${window.VISIT||c&&S.pts<c?' disabled':''}><b>${EN?A[1]:A[0]}</b>${c||sm?`<br><small>${[c?c+(EN?' points':' Punkte'):'',sm?(EN?'the little ones come along':'die Kleinen kommen mit'):''].filter(Boolean).join(' · ')}</small>`:''}</button>`}}
-{const o=fokChoose;fokChoose=function(id,i,auto){const F=fokS(),d=F.q.find(x=>x.id===id);if(!d||d.t!=='kid'&&d.t!=='partner')return o(id,i,auto);const p=fokP(d.pid),r=fokP(d.rid),EN=fokEN();if(!p||!r){F.q=F.q.filter(x=>x!==d);return}
- const k=d.opts[i].k.slice(4),c=k==='gasthaus'?fokCost(5):0;if(c&&!auto&&!pay(c))return;F.q=F.q.filter(x=>x!==d);const act={t:d.t,k,pid:p.id,rid:r.id,auto};
- if(k==='nein'||k==='stube'||k==='abend'){fokRun(act);return}const loc=famLoc(k,p);if(!loc||loc==='home'){fokRun(act);return}
- const dd=fokOuting([p.id,r.id],loc,act,k==='gasthaus'?true:d.t==='kid'?'kid':'free'),O=F.out[F.out.length-1],A=FAMA[k];fokLog(EN?`${p.first} and ${r.first}: ${A[1].toLowerCase()} (${fokWhen()}).`:`${p.first} und ${r.first}: ${A[0]} (${fokWhen()}).`,p.id)}}
-{const o=fokRun;fokRun=function(a){if(a.t!=='kid'&&a.t!=='partner')return o(a);const p=fokP(a.pid),r=fokP(a.rid),EN=fokEN();if(!p||!r)return;const A=FAMA[a.k],sfx=a.auto?(EN?' (decided by itself)':' (von selbst entschieden)'):'';
- if(a.k==='nein'){if(a.t==='kid')r.sat=clamp(r.sat-1,0,100);fokLog((EN?`${p.first} had no time for ${r.first} this time.`:`${p.first} hatte diesmal keine Zeit für ${r.first}.`)+sfx,p.id);return}
- const v=a.t==='kid'?(a.k==='stube'?4:6):(a.k==='abend'?4:6);r.sat=clamp(r.sat+v,0,100);p.sat=clamp(p.sat+(a.t==='kid'?4:v),0,100);
- fokLog(EN?`${A[1]}: ${p.first} and ${r.first} had a lovely time (+${v}).`:`${A[0]}: ${p.first} und ${r.first} hatten eine schöne Zeit (+${v}).`,p.id)}}

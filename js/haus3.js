@@ -1,3 +1,13 @@
+// Licht nur Stehlampe (M) und Lüster (H): die übrigen Lampen stehen auf dem Esstisch, den es im Gewerbe nicht gibt.
+const WSLOTS=[['tapete','Wände'],['boden','Teppich'],['vorhang','Vorhänge'],['wand','Wandschmuck'],['licht','Licht']],WMAX=4;
+// 5.90: Gewerbe haben nur noch eigene Stücke (Wände, Teppich usw. aus den Wohnhäusern gab es dort bis 5.89)
+{const o=prodInfo;prodInfo=function(b,dow,st){const r=o(b,dow,st);try{if(!r.m||DB(b).kind!=='work')return r;const n=gCount(b);if(n){const k=Math.min(WMAX,n);r.m*=1+.01*k;r.f.push(LANG==='en'?`Furnishing (${n} ${n===1?'piece':'pieces'}): +${k} %${n>k?' (most there is)':''}`:`Einrichtung (${n} ${n===1?'Stück':'Stücke'}): +${k} %${n>k?' (mehr geht nicht)':''}`)}}catch(e){}return r}}
+
+// ===== 5.88 (Finn) =====
+// Türen: Wer in ein Gebäude geht, läuft bis an die gezeichnete Tür (core.js nimmt doorAt für den letzten Wegpunkt), statt schon in der Feldmitte davor zu verschwinden.
+let DOORM=null,DOORK='';
+function doorAt(w){const k=netVer+':'+S.b.length;if(k!==DOORK){DOORK=k;DOORM=new Map();for(const b of S.b){if(!b.ent||!built(b))continue;let d=null;try{d=doorPt(b)}catch(e){}if(!d)continue;const cx=b.ent[0]+.5,cy=b.ent[1]+.5,dx=cx-d[0],dy=cy-d[1],l=Math.hypot(dx,dy);if(l>1.3)continue;DOORM.set(b.ent[0]+','+b.ent[1],l>.01?[d[0]+dx/l*.08,d[1]+dy/l*.08]:d)}}
+ return DOORM.get(w[0]+','+w[1])||null}
 // Klo: Kate und Bauernhaus brauchen das Klohäuschen. Landvilla, Fachwerkhaus und Gutshaus haben ein Klo im Haus; neu gebaut stehen sie ohne Häuschen da (b.noKlo),
 // ein Gäste-Plumpsklo lässt sich kaufen und wieder abbauen. Wer ausbaut oder ein älteres Haus hat, behält sein Häuschen, darf es aber abbauen.
 const INDOOR=new Set(['villa','fachwerk','gutshaus']);
@@ -103,25 +113,3 @@ function gPicture(c,k,lw){const W=.36,H=.27;gR(c,-W-.06,-H-.06,2*W+.12,2*H+.12,'
  else if(k==='kirche'){gR(c,-W,.08,2*W,H,'#e8eef6');gR(c,-.12,-.05,.24,.15,'#f2ead8',lw*.5);gP(c,[[-.15,-.05],[0,-.14],[.15,-.05]],'#8a3a2e',lw*.5);gR(c,.1,-.2,.07,.27,'#f2ead8',lw*.5);gP(c,[[.09,-.2],[.135,-.3],[.18,-.2]],'#8a3a2e',lw*.5)}
  else if(k==='dorf'){gR(c,-W,.08,2*W,H,'#e8eef6');for(const[x,col]of[[-.22,'#b8433a'],[0,'#c9a46a'],[.2,'#8a3a2e']]){gR(c,x-.08,-.02,.16,.12,'#f2ead8',lw*.4);gP(c,[[x-.1,-.02],[x,-.1],[x+.1,-.02]],col,lw*.4)}}
  c.restore()}
-function gDrawWall(c,R,u,b,x,side,pos,z){gWall(c,R,u,side,pos,z,(c,lw)=>{const p=x.pr,q=x.par;
- if(p==='bild')gPicture(c,q,lw);
- else if(p==='zunft'){gL(c,[[-.25,-.42],[-.25,-.3]],OUT,lw);gL(c,[[.25,-.42],[.25,-.3]],OUT,lw);gP(c,[[-.32,-.3],[.32,-.3],[.32,.15],[0,.36],[-.32,.15]],'#f2ead8',lw);gP(c,[[-.27,-.25],[.27,-.25],[.27,.12],[0,.3],[-.27,.12]],null,lw*.5);gEmblem(c,q,lw,.85)}
- else if(p==='kalender'){gR(c,-.2,-.3,.4,.55,'#fbfdff',lw);gR(c,-.2,-.3,.4,.12,'#b8433a',lw*.6);for(let r=0;r<4;r++)for(let k=0;k<5;k++)gR(c,-.16+k*.065,-.12+r*.08,.04,.05,'#c9ccd6')}
- else if(p==='uhr'){gE(c,0,0,.24,.24,'#8a5a36',lw);gE(c,0,0,.19,.19,'#fbfdff',lw*.6);for(let i=0;i<12;i++){const a=i*Math.PI/6;gL(c,[[Math.cos(a)*.15,Math.sin(a)*.15],[Math.cos(a)*.17,Math.sin(a)*.17]],OUT,lw*.5)}const hr=gNow()%12,mn=(gNow()%1)*60;const ha=hr/12*6.283-Math.PI/2,ma=mn/60*6.283-Math.PI/2;gL(c,[[0,0],[Math.cos(ha)*.09,Math.sin(ha)*.09]],OUT,lw*1.2);gL(c,[[0,0],[Math.cos(ma)*.14,Math.sin(ma)*.14]],OUT,lw*.8)}
- else if(p==='kranz'){c.beginPath();c.arc(0,0,.2,0,6.283);c.strokeStyle=OUT;c.lineWidth=lw*3.6;c.stroke();c.strokeStyle=q==='aehre'?'#d8b048':'#3e6a3a';c.lineWidth=lw*2.4;c.stroke();for(let i=0;i<10;i++){const a=i*.628;gE(c,Math.cos(a)*.2,Math.sin(a)*.2,.03,.03,q==='aehre'?'#b8843a':'#5a8a4a')}gP(c,[[0,.18],[-.1,.32],[-.03,.3],[0,.2],[.03,.3],[.1,.32]],'#b8433a',lw*.6)}
- else if(p==='glocke'){gL(c,[[0,-.35],[0,-.22]],OUT,lw*1.2);gP(c,[[-.1,-.22],[.1,-.22],[.16,.08],[-.16,.08]],'#c9a84a',lw);gE(c,0,.1,.04,.04,'#5a5662',lw*.5)}
- else if(p==='hufeisen'){c.beginPath();c.arc(0,0,.18,Math.PI*.15,Math.PI*.85,true);c.strokeStyle=OUT;c.lineWidth=lw*3;c.stroke();c.strokeStyle='#8a8e9a';c.lineWidth=lw*1.9;c.stroke()}
- else if(p==='geweih'){gP(c,[[-.14,0],[.14,0],[.11,.24],[-.11,.24]],'#7a4b2e',lw);c.strokeStyle='#e8dcc0';c.lineWidth=lw*1.8;for(const s of[-1,1]){c.beginPath();c.moveTo(s*.06,0);c.quadraticCurveTo(s*.3,-.15,s*.26,-.45);c.moveTo(s*.2,-.15);c.lineTo(s*.35,-.2);c.moveTo(s*.25,-.32);c.lineTo(s*.37,-.38);c.stroke()}}
- else if(p==='ring'){c.beginPath();c.arc(0,0,.2,0,6.283);c.strokeStyle=OUT;c.lineWidth=lw*4;c.stroke();for(let i=0;i<8;i++){c.beginPath();c.arc(0,0,.2,i*.785,(i+1)*.785);c.strokeStyle=i%2?'#fbfdff':'#c4442e';c.lineWidth=lw*2.8;c.stroke()}}
- else if(p==='anker'){c.strokeStyle=OUT;c.lineWidth=lw*2.2;const d=()=>{c.beginPath();c.moveTo(0,-.3);c.lineTo(0,.25);c.moveTo(-.14,-.18);c.lineTo(.14,-.18);c.moveTo(-.22,.08);c.quadraticCurveTo(-.18,.3,0,.27);c.quadraticCurveTo(.18,.3,.22,.08);c.stroke()};d();c.strokeStyle='#5a5662';c.lineWidth=lw*1.3;d();gE(c,0,-.34,.05,.05,null,lw*1.4)}
- else if(p==='regal'){gR(c,-.42,.12,.84,.06,'#8a5a36',lw);gL(c,[[-.35,.18],[-.35,.3]],OUT,lw);gL(c,[[.35,.18],[.35,.3]],OUT,lw);const col={honig:['#e3a32b'],dosen:['#b8433a','#3f6596','#c98f2b'],kruege:['#c9a84a','#8a8e9a'],garn:['#b8433a','#3f6596','#c98f2b','#3e7a52'],kraeuter:['#e8e0d0']}[q]||['#c98f2b'];
-  for(let i=0;i<5;i++){const x0=-.32+i*.16,cl=col[i%col.length];if(q==='garn')gE(c,x0,.04,.06,.08,cl,lw*.6);else if(q==='kraeuter'){gR(c,x0-.05,-.02,.1,.14,cl,lw*.6);gE(c,x0,-.06,.06,.05,'#5a8a3a',lw*.4)}else{gR(c,x0-.05,-.06,.1,.18,cl,lw*.6);gR(c,x0-.05,-.08,.1,.03,q==='honig'?'#f2ead8':'#5a5662',lw*.4)}}}
- else if(p==='sieb'){gE(c,0,0,.24,.24,'#c9a46a',lw);gE(c,0,0,.19,.19,'#e8e0d0',lw*.6);for(let i=-3;i<=3;i++){gL(c,[[i*.05,-.18],[i*.05,.18]],'rgba(80,60,40,.4)',lw*.4);gL(c,[[-.18,i*.05],[.18,i*.05]],'rgba(80,60,40,.4)',lw*.4)}}
- else if(p==='brett'){gR(c,-.4,-.25,.8,.5,'#a8784e',lw);for(let i=0;i<4;i++){const x0=-.28+i*.19;gL(c,[[x0,-.18],[x0,.12]],'#7a4b2e',lw*1.6);[()=>gR(c,x0-.06,.08,.12,.07,'#5a5662',lw*.5),()=>gP(c,[[x0,.06],[x0+.07,.14],[x0-.07,.14]],'#9aa0ad',lw*.5),()=>gE(c,x0,.12,.05,.05,'#5a5662',lw*.5),()=>gR(c,x0-.02,.05,.04,.12,'#9aa0ad',lw*.5)][i]()}}
- else if(p==='teller'){for(let i=0;i<3;i++){const x0=-.3+i*.3;gE(c,x0,0,.13,.13,'#fbfdff',lw);gE(c,x0,0,.08,.08,null,lw*.4);gE(c,x0,0,.04,.04,['#3f6596','#b8433a','#3e7a52'][i])}}
- else if(p==='spiegel'){gE(c,0,0,.2,.28,'#c9a84a',lw);gE(c,0,0,.16,.24,'#d6e6f2',lw*.5);gL(c,[[-.06,-.12],[.04,-.18]],'rgba(255,255,255,.9)',lw*1.4)}
- else if(p==='urkunde'){gR(c,-.26,-.32,.52,.64,'#5a3424',lw);gR(c,-.21,-.27,.42,.54,'#f6f0dc',lw*.5);for(let i=0;i<5;i++)gL(c,[[-.15,-.16+i*.07],[.15,-.16+i*.07]],'#8a8494',lw*.6);gE(c,.1,.17,.05,.05,'#b8433a',lw*.5)}
- else if(p==='karte'){gR(c,-.42,-.3,.84,.6,q==='plan'?'#dfe8f4':'#efe2c0',lw);if(q==='plan'){for(let i=-3;i<=3;i++)gL(c,[[i*.12,-.28],[i*.12,.28]],'rgba(60,90,150,.25)',lw*.4);gR(c,-.25,-.15,.3,.25,null,lw*.6);gL(c,[[-.25,-.15],[-.1,-.25],[.05,-.15]],OUT,lw*.6);gP(c,[[-.2,.18],[.2,.18],[.3,.06],[-.3,.06]],null,lw*.5)}else{gL(c,[[-.42,-.05],[-.2,.02],[0,-.1],[.2,.05],[.42,0]],'#4a7ab0',lw*2);gP(c,[[-.3,-.25],[-.1,-.2],[-.15,-.1],[-.35,-.15]],'#9ab07a',lw*.4);gP(c,[[.1,.1],[.3,.12],[.28,.25],[.05,.22]],'#9ab07a',lw*.4);gE(c,.2,-.15,.03,.03,'#b8433a')}}
- else if(p==='sehtafel'){gR(c,-.2,-.38,.4,.76,'#fbfdff',lw);[.1,.08,.06,.045,.035,.025].forEach((s,i)=>{const y=-.28+i*.11;for(let k=0;k<i+1;k++){const x0=-(i*s*1.4)/2+k*s*1.4;gR(c,x0-s/2,y,s,s,OUT)}})}
- else if(p==='zeitung'){gR(c,-.28,-.36,.56,.72,'#5a3424',lw);gR(c,-.23,-.31,.46,.62,'#f6f0e6',lw*.5);gR(c,-.18,-.26,.36,.07,'#2b2238');gR(c,-.18,-.14,.16,.14,'#c9ccd6');for(let i=0;i<7;i++)gL(c,[[.02,-.13+i*.03],[.18,-.13+i*.03]],'#8a8494',lw*.5);for(let i=0;i<5;i++)gL(c,[[-.18,.06+i*.04],[.18,.06+i*.04]],'#8a8494',lw*.5)}
-})}

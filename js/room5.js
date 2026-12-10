@@ -6,6 +6,7 @@ let CARESH=-1;
 function careRoom(c,R,u,b,t,n,add,L,hr){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R,x0,y0,x1,y1,z0,z1,tp,l,r),kg=b.type==='kindergarten',dow=Math.floor(gNow()/24)%7,meal=dow<5&&hr>=12&&hr<12.75,SN=SNO();
  const lamp=(x,y)=>{const p=R(x,y,RZ-.6);ln(c,R(x,y,RZ),p,OUT,LW);pf(c,[[p[0]-u*.14,p[1]],[p[0]+u*.14,p[1]],[p[0]+u*.1,p[1]+u*.3],[p[0]-u*.1,p[1]+u*.3]],'#ffe7a0');L.push([p[0],p[1]+u*.15,90,.9])};
  if(RV==='kueche'){kitchen(c,R,u,b,t,n,add,L);const cook=dow<5&&hr>=10.5&&hr<12.3;
+  if(kg){const G0=careGroups(b)[0],ta=G0&&G0.t&&A.get(G0.t.id);if(ta&&ta.hide&&!ta.path.length&&ta.key==='w'+b.id&&kgTeacher(hr,dow,performance.now()/1000,0).kit){const T=performance.now()/1000,x=1.75+Math.sin(T*.4)*.5,y=1.55,q=R(x,y,0);RHIT.push({p:G0.t,x:q[0],y:q[1]-u});add(x+y,()=>person(c,G0.t,q[0],q[1],u/13,'serve',t,false,0,true))}}
   add(2.6,()=>{const p=R(1.6,.7,1.1);cyl(c,p[0],p[1],u*.34,u*.42,'#5a5662','#7a7682');el(c,p[0],p[1]-u*.42,u*.34,u*.14,'#3a3640');if(cook)for(let k=0;k<3;k++){const f=(t*.5+k/3)%1;c.globalAlpha=.5*(1-f);el(c,p[0]+Math.sin(t+k)*u*.1,p[1]-u*(.5+f*.9),u*(.1+f*.15),u*(.08+f*.1),'#ffffff',false);c.globalAlpha=1}});
   for(const[x,y]of[[3.6,1.9],[4.6,1.9]])add(x+y,()=>{for(const[a,bb]of[[x-.55,y+.35],[x+.45,y+.35],[x+.45,y-.35]])ln(c,R(a,bb,0),R(a,bb,1),OUT,LW*1.8);B(x-.6,y-.4,x+.5,y+.4,1,1.1,'#c99a66','#a87a4e','#8a5a38')});
   add(6,()=>{for(let k=0;k<6;k++){const p=R(3.4+k*.06,1.8,1.12+k*.07);el(c,p[0],p[1],u*.2,u*.08,'#fbfdff')}for(let k=0;k<5;k++){const p=R(4.4+(k%3)*.25,1.7+(k>2?.3:0),1.1);el(c,p[0],p[1],u*.1,u*.05,'#e8dcc0')}});
@@ -16,7 +17,7 @@ function careRoom(c,R,u,b,t,n,add,L,hr){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(
  if(kg){if(WB)add(0,()=>{for(let k=0;k<5;k++){const x=1.4+k*1.45,col=['#e8b84a','#5f9f46','#d9473e','#3f6596','#c98f2b'][k];pf(c,[R(x,0,1.4),R(x+.8,0,1.4),R(x+.8,0,2.1),R(x,0,2.1)],'#fbfdff');el(c,...R(x+.4,0,1.75),u*.12,u*.12,col,false)}});
   add(.6,()=>{B(.1,.4,.55,2.6,0,1.3,'#a8784e','#8a5a38','#7a4b2e');for(let k=0;k<6;k++){const p=R(.55,.6+k*.34,1.32);pf(c,[[p[0]-u*.1,p[1]],[p[0]+u*.1,p[1]],[p[0]+u*.1,p[1]-u*.16],[p[0]-u*.1,p[1]-u*.16]],['#d9473e','#e8b84a','#3f6596','#5f9f46','#c98f2b','#8a5ab0'][k])}});
   add(1,()=>{pf(c,[R(2.4,4.3,.01),R(6.8,4.3,.01),R(6.8,6.5,.01),R(2.4,6.5,.01)],'#b8504a');pf(c,[R(2.6,4.5,.02),R(6.6,4.5,.02),R(6.6,6.3,.02),R(2.6,6.3,.02)],'#d9a64a')});
-  add(12.6,()=>{for(let k=0;k<5;k++){const p=R(8.6,4.2+k*.5,0);B(8.35,4+k*.5,8.85,4.4+k*.5,0,.12,'#e8dcc0','#c9bca0','#a89c80')}})}
+  add(12.6,()=>{const left=5-Math.ceil(kgMatN(hr)/2);for(let k=0;k<left;k++){B(8.35,4+k*.5,8.85,4.4+k*.5,0,.12,'#e8dcc0','#c9bca0','#a89c80')}})}
  else{if(WB)add(0,()=>{pf(c,[R(1.6,0,1),R(6.8,0,1),R(6.8,0,2.5),R(1.6,0,2.5)],'#2f4a3a');c.font=`${u*.3}px Fredoka`;c.fillStyle='#fbfdff';const p=R(2,0,2);c.save();c.translate(p[0],p[1]);c.transform(1,.5,0,1,0,0);c.fillText(gi?'Diktat: Der Winter ist kalt.':'A B C   2 + 3 = 5',0,0);c.restore()});
   add(1.9,()=>{B(7.3,.5,8.4,1.2,0,.9,'#8a5a38','#7a4b2e','#6a4126');const p=R(7.85,.85,.9);pf(c,[[p[0]-u*.15,p[1]],[p[0]+u*.15,p[1]],[p[0]+u*.15,p[1]-u*.05],[p[0]-u*.15,p[1]-u*.05]],'#fbfdff')});
   add(14,()=>{const p=R(8.5,6,0);ln(c,p,[p[0],p[1]-u*.8],OUT,LW*1.6);el(c,p[0],p[1]-u*1.05,u*.25,u*.25,'#3f6596')})}
@@ -34,9 +35,14 @@ function careRoom(c,R,u,b,t,n,add,L,hr){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(
  lamp(3,2.7);lamp(6,2.7);lamp(3,5);lamp(6,5);
  // Wer ist da: Kinder der Gruppe, am Nachmittag in der Schule die Erwachsenen in Ausbildung, dazu die Kraft
  let ppl=G?G.kids.filter(hereP):[];if(!kg&&gi===0&&hr>=13)ppl=ppl.concat(S.p.filter(p=>!p.kid&&p.train&&hereP(p)&&A.get(p.id).key==='s'));
- const tch=G&&G.t&&hereP(G.t)&&A.get(G.t.id).key==='w'+b.id?G.t:null;let cnt=0;
- ppl.slice(0,seats.length).forEach((p,i)=>{const s=seats[i],q=R(s[0],s[1],0);RHIT.push({p,x:q[0],y:q[1]-u});add(s[3],()=>person(c,p,q[0],q[1],u/13*(p.kid?.85:1),'sit',t,false,0,true));cnt++});
- if(tch){const tp=kg?[1.05,3.95]:[5.2,1.3],q=R(tp[0],tp[1],0);RHIT.push({p:tch,x:q[0],y:q[1]-u});add(kg?11:tp[0]+tp[1],()=>person(c,tch,q[0],q[1],u/13,'chat',t,false,0,true));cnt++}
+ // 6.01: Die Kraft war nie zu sehen, weil hereP nur Kinder-Schlüssel kennt; sie hat den Arbeitsschlüssel 'w'
+ const tch=G&&G.t&&(()=>{const a=A.get(G.t.id);return a&&a.hide&&!a.path.length&&a.key==='w'+b.id})()?G.t:null;let cnt=0;
+ if(kg)cnt=kgRoomDraw(c,R,u,b,t,add,hr,dow,seats,ppl,tch,gi,{x0:1.6,x1:7.6,y0:2,y1:3.1,h:.55});
+ else{ppl.slice(0,seats.length).forEach((p,i)=>{const s=seats[i],q=R(s[0],s[1],0);RHIT.push({p,x:q[0],y:q[1]-u});add(s[3],()=>person(c,p,q[0],q[1],u/13*(p.kid?.85:1),'sit',t,false,0,true));cnt++});
+  // Lehrkraft: an der Tafel, dann durch die Reihen
+  if(tch){const WP=[[5.2,1.3,8],[1.6,3.35,4],[4.4,3.35,4],[6.9,5.35,4],[3.2,5.35,4]],T=performance.now()/1000+gi*9;let tot=0;const sg=WP.map((a,i)=>{const nb=WP[(i+1)%WP.length],tr=Math.hypot(nb[0]-a[0],nb[1]-a[1])/.8,o={a,nb,t0:tot,tr};tot+=a[2]+tr;return o});const q0=T%tot;let x=5.2,y=1.3,mv=false;
+   for(const o of sg){if(q0<o.t0+o.a[2]){x=o.a[0];y=o.a[1];break}if(q0<o.t0+o.a[2]+o.tr){const w=(q0-o.t0-o.a[2])/o.tr;x=o.a[0]+(o.nb[0]-o.a[0])*w;y=o.a[1]+(o.nb[1]-o.a[1])*w;mv=true;break}}
+   const q=R(x,y,0);RHIT.push({p:tch,x:q[0],y:q[1]-u});add(x+y,()=>person(c,tch,q[0],q[1],u/13,mv?null:'chat',t,mv,T*9,true));cnt++}}
  // Raum ohne eigene Kraft oder mit kranker Kraft: dunkel, mit Hinweis (Finn, 5.80)
  if(!G||G.sick){const EN=LANG==='en',t1=!G&&gi===0?(kg?(EN?'No carer yet':'Noch keine Betreuungskraft'):(EN?'No teacher yet':'Noch keine Lehrkraft')):!G?(kg?(EN?'Room for a second group':'Raum für eine zweite Gruppe'):(EN?'Room for a second class':'Raum für eine zweite Klasse')):(EN?`Closed: ${G.t.first} is sick`:`Geschlossen: ${G.t.first} ist krank`),t2=!G&&gi===0?(EN?'The children stay at home':'Die Kinder bleiben zu Hause'):!G?(kg?(EN?'Hire another carer to open it':'Mit einer weiteren Betreuungskraft öffnet er'):(EN?'Hire another teacher to open it':'Mit einer weiteren Lehrkraft öffnet er')):(EN?'The children stay with their parents':'Die Kinder bleiben bei ihren Eltern');
   add(1e6,()=>{c.save();c.fillStyle='rgba(16,12,32,.7)';pf(c,[R(0,0,0),R(RX,0,0),R(RX,RY,0),R(0,RY,0)],'rgba(16,12,32,.7)',false);const WZ2=PLANO?(PLANO.partB?.55:RZ):RZ,LZ2=PLANO?(PLANO.part?.55:RZ):RZ;pf(c,[R(0,0,0),R(RX,0,0),R(RX,0,WZ2),R(0,0,WZ2)],'rgba(16,12,32,.7)',false);pf(c,[R(0,0,0),R(0,RY,0),R(0,RY,LZ2),R(0,0,LZ2)],'rgba(16,12,32,.7)',false);

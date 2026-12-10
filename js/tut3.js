@@ -9,3 +9,4 @@ instGuide();
 
 // Verpasste Zeit nachrechnen, jetzt wo alle Teile geladen sind
 try{initAdvance()}catch(e){console.error(e)}
+try{fwStart()}catch(e){console.error(e)}

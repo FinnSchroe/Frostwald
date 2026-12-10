@@ -28,7 +28,7 @@ function drawDog(c,x,y,f,mv,t,col,sc,o){o=o||{};c.save();c.translate(x,y-(o.hop|
  if(o.sleep){c.fillStyle=col;c.strokeStyle=OUT;c.lineWidth=lw;c.beginPath();c.ellipse(0,-3.2,6.8,3.4,0,0,7);c.fill();c.stroke();S([[-6,-2],[-3,.6],[3,.8]],2.2,col);
   c.beginPath();c.ellipse(4.6,-3.4,3.2,2.6,0,0,7);c.fillStyle=col;c.fill();c.stroke();c.beginPath();c.ellipse(6.8,-2.8,1.8,1.3,0,0,7);c.fillStyle=lt;c.fill();c.stroke();el(c,8.4,-3,.6,.5,OUT,false);
   c.beginPath();c.ellipse(3.4,-3.6,1.2,2.2,.5,0,7);c.fillStyle=dk;c.fill();c.strokeStyle=OUT;c.lineWidth=lw*.8;c.beginPath();c.moveTo(4.6,-4);c.lineTo(5.8,-3.8);c.stroke();c.restore();return}
- const r=mv?Math.sin(t*14):0,wag=Math.sin(t*(mv?16:9))*2.2;
+ const r=mv?Math.sin(o.ph!=null?o.ph:t*14):0,wag=Math.sin(t*(mv?16:9))*2.2;
  for(const[lx,ph]of[[-4.2,r],[-2.2,-r],[3,-r],[5,r]]){S([[lx,-5],[lx+ph*1.6,-.6]],1.6,lx>0?col:dk);el(c,lx+ph*1.6+.6,-.3,1.1,.7,dk,false)}
  S([[-6,-7.5],[-8.5,-10.5+wag*.3],[-8.8+wag*.4,-13.2]],1.7,col);
  c.fillStyle=col;c.strokeStyle=OUT;c.lineWidth=lw;c.beginPath();c.ellipse(0,-6.6,6.6,3.5,0,0,7);c.fill();c.stroke();c.beginPath();c.ellipse(3.6,-5.6,2.4,2,0,0,7);c.fillStyle=lt;c.fill();
@@ -56,17 +56,27 @@ function petsUpd(t){const dt=clamp(t-PAT,0,.25);PAT=t;const out=[];
  // Hunde, die gerade nicht hinter ihrem Menschen herlaufen, toben mit einem anderen Hund in der Nähe
  const free=out.filter(([x,s])=>x.t==='hund'&&(!s.T.follow||s.T.romp));const pair=new Map();
  for(const[x,s]of free){if(pair.has(x.id))continue;let best=null,bd=3;for(const[y,q]of free){if(y.id===x.id||pair.has(y.id))continue;const d=Math.hypot(q.x-s.x,q.y-s.y);if(d<bd){bd=d;best=[y,q]}}if(best){pair.set(x.id,[best[0],best[1],0]);pair.set(best[0].id,[x,s,1])}}
- for(const[x,s,h]of out){const T=s.T;let gx,gy,sp=x.t==='hund'?2.2:1.4;const pr=pair.get(x.id),EN=LANG==='en';
-  if(pr){const[y,q,side]=pr,cx=side?(q.x+s.x)/2:(s.x+q.x)/2,cy=(q.y+s.y)/2,an=t*2.6+(side?Math.PI:0)+((x.id<y.id?x.id:y.id)%7),rr=.55+.2*Math.sin(t*1.7);
-   const ax=T.follow?T.follow.x:cx,ay=T.follow?T.follow.y:cy;gx=(ax+cx)/2+Math.cos(an)*rr;gy=(ay+cy)/2+Math.sin(an)*rr;sp=3.4;s.hop=Math.abs(Math.sin(t*7+x.id))*3;s.act=EN?`is romping with ${y.n}`:`tobt mit ${y.n}`;s.tr=[];s.g=null}
-  else if(T.follow&&T.romp){const a=T.follow,an=t*(1.8+(x.id%3)*.3)+x.id,rr=.75+.35*Math.sin(t*1.3+x.id);gx=a.x+Math.cos(an)*rr;gy=a.y+Math.sin(an)*rr*.8;sp=3;s.hop=Math.abs(Math.sin(t*6+x.id))*2.5;s.bark=Math.sin(t*1.1+x.id)>.92;s.tr=[]}
-  else if(T.follow){const a=T.follow;s.tr.push([a.x,a.y]);if(s.tr.length>14)s.tr.shift();const q=s.tr[0];gx=q[0]+.25;gy=q[1]+.2;sp=Math.max(2.4,Math.hypot(gx-s.x,gy-s.y)*1.5);s.g=null}
-  else{s.tr=[];const pk=()=>{if(T.at)return[T.at[0]+(rnd()-.5)*T.r*2,T.at[1]+(rnd()-.5)*T.r*2];const q=T.spots[(rnd()*T.spots.length)|0];return[q[0]+(rnd()-.5)*.5,q[1]+(rnd()-.5)*.5]};
-   if(!s.g||s.mode!==(T.at?'a':'s')){s.g=pk();s.mode=T.at?'a':'s'}s.pk=pk;gx=s.g[0];gy=s.g[1];
+ // 6.00 (Finn): ruhiger, nicht durch Häuser, Gartendinge, Bäume oder Wasser; Beine laufen nach zurückgelegtem Weg, Blickrichtung wechselt nicht hektisch
+ const pOK=(X,Y)=>{if(!inMap(X,Y))return false;const i=ix(X,Y);return!ELEV[i]&&!TREE[i]&&!(TT[i]&&!BRIDGE[i])&&!(OCC[i]&&!PLZ[i])&&!(typeof yardAt==='function'&&yardAt(i))};
+ const pOKp=q=>pOK(Math.floor(q[0]),Math.floor(q[1]));
+ for(const[x,s,h]of out){const T=s.T;let gx,gy,sp=x.t==='hund'?1.5:1.1,free=false;const pr=pair.get(x.id),EN=LANG==='en',win=Math.floor(t/18+x.id*.29),rompOn=hsh(x.id,win)<.38;
+  if(pr&&rompOn){const[y,q,side]=pr,cx=(q.x+s.x)/2,cy=(q.y+s.y)/2,an=t*1.9+(side?Math.PI:0)+((x.id<y.id?x.id:y.id)%7),rr=.45+.12*Math.sin(t*1.3);
+   const ax=T.follow?T.follow.x:cx,ay=T.follow?T.follow.y:cy;gx=(ax+cx)/2+Math.cos(an)*rr;gy=(ay+cy)/2+Math.sin(an)*rr;sp=2.3;s.hop=Math.abs(Math.sin(t*6+x.id))*2.2;s.act=EN?`is romping with ${y.n}`:`tobt mit ${y.n}`;s.tr=[];s.g=null}
+  else if(T.follow&&T.romp&&rompOn){const a=T.follow,an=t*1.5+x.id,rr=.6+.2*Math.sin(t*1.1+x.id);gx=a.x+Math.cos(an)*rr;gy=a.y+Math.sin(an)*rr*.8;sp=2;s.hop=Math.abs(Math.sin(t*5+x.id))*1.8;s.bark=Math.sin(t*1.1+x.id)>.94;s.tr=[]}
+  else if(T.follow&&!T.romp){const a=T.follow,L=s.tr[s.tr.length-1];if(!L||Math.hypot(a.x-L[0],a.y-L[1])>.3)s.tr.push([a.x,a.y]);while(s.tr.length>24)s.tr.shift();
+   // auf der Spur des Menschen, zwei, drei Schritte dahinter; hängt der Hund zurück, holt er auf
+   if(s.tr.length>=3){const q=s.tr[0];gx=q[0];gy=q[1];if(Math.hypot(gx-s.x,gy-s.y)<.12){s.tr.shift();const q2=s.tr[0];gx=q2[0];gy=q2[1]}sp=s.tr.length>7?2.6:1.55}else{gx=s.x;gy=s.y}s.g=null;free=true}
+  else{s.tr=[];const near=T.follow?[[T.follow.x,T.follow.y]]:null,pk=()=>{for(let k=0;k<6;k++){const q=T.at?[T.at[0]+(rnd()-.5)*T.r*2,T.at[1]+(rnd()-.5)*T.r*2]:near?[near[0][0]+(rnd()-.5)*2,near[0][1]+(rnd()-.5)*2]:(()=>{const q0=T.spots[(rnd()*T.spots.length)|0];return[q0[0]+(rnd()-.5)*.5,q0[1]+(rnd()-.5)*.5]})();if(pOKp(q))return q}return[s.x,s.y]};
+   const md=T.at?'a':near?'n':'s';if(!s.g||s.mode!==md){s.g=pk();s.mode=md;s.w=Math.max(s.w||0,2)}s.pk=pk;gx=s.g[0];gy=s.g[1];sp=x.t==='hund'?1:.9;
    if(T.hunt&&!s.mv){const ph=(t*.7+x.id*.37)%4;if(ph<.5){s.hop=Math.sin(ph/.5*Math.PI)*4;s.act=LANG==='en'?'pounces on a mouse':'springt auf eine Maus'}}}
-  const dx=gx-s.x,dy=gy-s.y,d=Math.hypot(dx,dy);if(d>12){s.x=gx;s.y=gy;s.mv=false;continue}
-  if(d>.06){const st=Math.min(d,sp*dt),nx=s.x+dx/d*st,ny=s.y+dy/d*st;const X0=Math.floor(s.x),Y0=Math.floor(s.y),X1=Math.floor(nx),Y1=Math.floor(ny);if(fCross(X0,Y0,X1,Y1)){if(T.follow){s.mv=false;continue}s.g=s.pk?s.pk():null;s.mv=false;s.w=1;continue}if(T.follow&&(X0!==X1||Y0!==Y1))gateTouch(X0,Y0,X1,Y1);s.x=nx;s.y=ny;s.mv=true;const sx=(dx-dy)*MIRV;if(Math.abs(sx)>.02)s.f=sx>0?1:-1}
-  else{s.mv=false;if(!T.follow&&!pr){s.w-=dt;if(s.w<=0){s.w=2+rnd()*6;if(s.pk&&rnd()<.6)s.g=s.pk()}}}}}
+  const dx=gx-s.x,dy=gy-s.y,d=Math.hypot(dx,dy);if(d>12){s.x=gx;s.y=gy;s.mv=false;s.tr=[];continue}
+  let moved=false;
+  if(d>.06){const st=Math.min(d,sp*dt),nx=s.x+dx/d*st,ny=s.y+dy/d*st;const X0=Math.floor(s.x),Y0=Math.floor(s.y),X1=Math.floor(nx),Y1=Math.floor(ny);
+   const blk=(X0!==X1||Y0!==Y1)&&(fCross(X0,Y0,X1,Y1)||!free&&!pOK(X1,Y1)&&pOK(X0,Y0));
+   if(blk){if(!T.follow||!free){s.g=s.pk?s.pk():null;s.w=.8}}
+   else{if(T.follow&&(X0!==X1||Y0!==Y1))gateTouch(X0,Y0,X1,Y1);s.x=nx;s.y=ny;moved=true;s.ph=(s.ph||0)+st*9;const sx=(dx-dy)*MIRV;s.ft=(s.ft||0)-dt;if(Math.abs(sx)>.35*Math.hypot(dx,dy)&&s.ft<=0){const nf=sx>0?1:-1;if(nf!==s.f){s.f=nf;s.ft=.35}}}}
+  else if(!T.follow||T.romp){s.w-=dt;if(s.w<=0){s.w=5+rnd()*10;if(s.pk&&rnd()<.4)s.g=s.pk()}}
+  s.mvT=moved?.15:Math.max(0,(s.mvT||0)-dt);s.mv=s.mvT>0}}
 // Ladenkatzen streifen tagsüber vor Bäckerei und Kramladen herum und springen ab und zu auf eine Maus
 {const o0=plusObs;plusObs=function(ob,t,L,n,vis){o0(ob,t,L,n,vis);try{const hr=gNow()%24;if(hr<7||hr>=20)return;for(const b of S.b){if(!b.cat||!b.ent||!built(b)||!SHOPCAT.includes(b.type))continue;const w=wanderPos(b.id*11,t*.35,b.ent[0]-.3,b.ent[0]+1.3,b.ent[1]-.3,b.ent[1]+1.3);if(!vis(w[0],w[1],20))continue;
  const ph=(t*.6+b.id*.31)%5,hop=!w[3]&&ph<.45?Math.sin(ph/.45*Math.PI)*4:0,c=W2(w[0],w[1]);ob.push([w[0]+w[1]-1,()=>drawCat(ctx,c[0],c[1],w[2]*MIRV,w[3],t,b.cat.col,1,{hop})])}}catch(e){}}}
@@ -84,13 +94,3 @@ document.addEventListener('click',e=>{const x=e.target.closest('[data-shopcat]')
  cfAsk(EN?`Get a shop cat for <b>${fmtP(p)}</b> points?`:`Wirklich kaufen?<br><b>Ladenkatze</b> · ${fmtP(p)} Punkte`,()=>{if(!pay(p))return;b.cat={n:petName('katze'),col:pick(['#3a3640','#e8a84a','#f2ead8','#8a8494'])};news(EN?`${tr(DB(b).n)} now has a shop cat: ${b.cat.n}.`:`${DB(b).n} hat jetzt eine Ladenkatze: ${b.cat.n}.`);save();rerender()})},true);
 
 // ----- Gewerbe einrichten (5.84, Finn): Wände, Teppich, Vorhänge, Wandschmuck, Licht aus der Möbelliste; je Stück +1 % Leistung, zusammen höchstens +4 % -----
-// Licht nur Stehlampe (M) und Lüster (H): die übrigen Lampen stehen auf dem Esstisch, den es im Gewerbe nicht gibt.
-const WSLOTS=[['tapete','Wände'],['boden','Teppich'],['vorhang','Vorhänge'],['wand','Wandschmuck'],['licht','Licht']],WMAX=4;
-// 5.90: Gewerbe haben nur noch eigene Stücke (Wände, Teppich usw. aus den Wohnhäusern gab es dort bis 5.89)
-{const o=prodInfo;prodInfo=function(b,dow,st){const r=o(b,dow,st);try{if(!r.m||DB(b).kind!=='work')return r;const n=gCount(b);if(n){const k=Math.min(WMAX,n);r.m*=1+.01*k;r.f.push(LANG==='en'?`Furnishing (${n} ${n===1?'piece':'pieces'}): +${k} %${n>k?' (most there is)':''}`:`Einrichtung (${n} ${n===1?'Stück':'Stücke'}): +${k} %${n>k?' (mehr geht nicht)':''}`)}}catch(e){}return r}}
-
-// ===== 5.88 (Finn) =====
-// Türen: Wer in ein Gebäude geht, läuft bis an die gezeichnete Tür (core.js nimmt doorAt für den letzten Wegpunkt), statt schon in der Feldmitte davor zu verschwinden.
-let DOORM=null,DOORK='';
-function doorAt(w){const k=netVer+':'+S.b.length;if(k!==DOORK){DOORK=k;DOORM=new Map();for(const b of S.b){if(!b.ent||!built(b))continue;let d=null;try{d=doorPt(b)}catch(e){}if(!d)continue;const cx=b.ent[0]+.5,cy=b.ent[1]+.5,dx=cx-d[0],dy=cy-d[1],l=Math.hypot(dx,dy);if(l>1.3)continue;DOORM.set(b.ent[0]+','+b.ent[1],l>.01?[d[0]+dx/l*.08,d[1]+dy/l*.08]:d)}}
- return DOORM.get(w[0]+','+w[1])||null}

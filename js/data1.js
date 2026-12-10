@@ -1,4 +1,4 @@
-const FWVER='5.98 · 9. Dezember';
+const FWVER='6.03 · 10. Dezember';
 // ---------- Konstanten & Kataloge (um 1900) ----------
 // Betreuung: Kinder bis einschließlich 6 brauchen immer jemanden (Kindergarten 0–6, Kindergruppe), ab 7 Schule und allein unterwegs
 const CAREMAX=7;

@@ -14,6 +14,7 @@
 <style>/* Fredoka (SIL Open Font License, siehe fonts/OFL.txt), lokal statt von Google */
 @font-face{font-family:'Fredoka';font-style:normal;font-display:swap;font-weight:300 700;src:url(fonts/fredoka-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Fredoka';font-style:normal;font-display:swap;font-weight:300 700;src:url(fonts/fredoka-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}.fokg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:6px}.fokg .btn{white-space:normal;line-height:1.25}.fokg small{font-weight:400;opacity:.8}
+#boot{position:fixed;inset:0;z-index:99;background:#1b2b52;display:flex;align-items:center;justify-content:center;transition:opacity .4s}#boot.off{opacity:0;pointer-events:none}#boot div{display:flex;flex-direction:column;align-items:center;color:#fff8ea}#boot b{font-size:34px;letter-spacing:.5px}#boot span{opacity:.6;font-size:16px}
 </style>
 <style>
 /* VOICE: warm, verspielt, ein Comic-Bilderbuch über ein Winterdorf um 1900
@@ -40,6 +41,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-o
 </head>
 <body>
 <canvas id="c" aria-label="Das Dorf"></canvas>
+<div id="boot"><div><b>Frostwald</b><span>1900</span></div></div>
 
 <style>
 #hud{position:fixed;top:calc(var(--st) + 8px);left:calc(var(--sl) + 82px);right:calc(var(--sr) + 8px);display:flex;gap:7px;flex-wrap:wrap;pointer-events:none}
@@ -237,6 +239,7 @@ body.visit #rail [data-p=rang]{display:flex}@media (orientation:landscape) and (
 <script src="js/mini2.js"></script>
 <script src="js/mini3.js"></script>
 <script src="js/mini4.js"></script>
+<script src="js/mini5.js"></script>
 <script src="js/haus1.js"></script>
 <script src="js/haus2.js"></script>
 <script src="js/haus3.js"></script>
@@ -246,6 +249,7 @@ body.visit #rail [data-p=rang]{display:flex}@media (orientation:landscape) and (
 <script src="js/haus7.js"></script>
 <script src="js/haus8.js"></script>
 <script src="js/haus9.js"></script>
+<script src="js/haus10.js"></script>
 <script src="js/tut1.js"></script>
 <script src="js/tut2.js"></script>
 <script src="js/tut3.js"></script>

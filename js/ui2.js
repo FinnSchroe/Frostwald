@@ -1,3 +1,8 @@
+function startRoden(){closePanel();mode='roden';railOn('roden');landBar();$('mOK').hidden=true;$('mX').textContent='Fertig'}
+function landBar(){const T=[['roden','Roden'],['pflanzen','Pflanzen'],['weg','Weg'],['wegab','Weg weg'],['bach','Bach'],['fluss','Flussarm'],['fuellen','Zuschütten']];
+ if(LTOOL==='weg'&&WEGPLAN){showBar(wegPlanBar(),false,null);$('mOK').hidden=true;return}
+ showBar(`<span class="ltools">${T.map(([k,l])=>`<button class="btn ${LTOOL===k?'':'light'}" data-ltool="${k}">${l}${k==='roden'?'':' · '+lPrice(k)}</button>`).join('')}</span>${LTOOL==='pflanzen'?`<span class="ltools">${TREEK.map(([v,de,en])=>`<button class="btn mini ${LTREE===v?'':'light'}" data-ltree="${v}">${LANG==='en'?en:de}</button>`).join('')}</span>`:''}${LTOOL==='weg'&&WEGPLAN?wegPlanBar():`<span class="lt">${LTXT[LTOOL]}</span>`}`,false,null);$('mOK').hidden=true}
+$('mT').addEventListener('click',e=>{const b=e.target.closest('[data-ltool]');if(b){LTOOL=b.dataset.ltool;WEGPLAN=null;landBar()}if(e.target.closest('[data-wegok]')){wegPlanOK();return}if(e.target.closest('[data-wegx]')){WEGPLAN=null;landBar();return}const tb=e.target.closest('[data-ltree]');if(tb){LTREE=+tb.dataset.ltree;landBar()}const f=e.target.closest('[data-fm]');if(f&&YPL&&YPL.fence){YPL.fm=f.dataset.fm;gardenBar()}});
 function landAt(sx,sy){if(LTOOL==='roden'){rodeAt(sx,sy);return}const[x,y]=w2t(...s2w(sx,sy));if(!inMap(x,y))return;const i=ix(x,y),c=lPrice(LTOOL),p=W2(x+.5,y+.5);
  const nbw=f=>NB.some(([a,b])=>inMap(x+a,y+b)&&f(ix(x+a,y+b))),free=()=>!TT[i]&&!ELEV[i]&&!OCC[i]&&!ROAD[i]&&!PLZ[i];
  const fail=m=>{toast(m);return};
@@ -24,11 +29,15 @@ function wegPlanBar(){const w=WEGPLAN,EN=LANG==='en';return`<span class="lt"><b>
 function wegPlanOK(){const w=WEGPLAN;if(!w)return;if(!pay(w.c))return;for(const k of w.p){if(!ROAD[k]&&!PLZ[k]){ROAD[k]=1;TREE[k]=0}}const q=W2(tX(w.to)+.5,tY(w.to)+.5);puff(q[0],q[1]-6,10);WEGPLAN=null;rebuildNet();updHud();save();landBar();toast(tr('Weg gebaut.'))}
 function rodeAt(sx,sy){const[x,y]=w2t(...s2w(sx,sy));if(!inMap(x,y))return;const i=ix(x,y);if(!TREE[i])return;const c=TREE[i]===4?3:1;if(S.pts<c){toast('Keine Punkte mehr zum Roden.');return}
  S.pts-=c;TREE[i]=0;const p=W2(x+.5,y+.5);puff(p[0],p[1]-14,8);updHud()}
+// 6.00 (Finn): Wie bei allem anderen erst eine Vorschau, dann bestätigen
+let BRP=null;
 function bridgeTap(sx,sy){const[x,y]=w2t(...s2w(sx,sy));if(!inMap(x,y)||!TT[ix(x,y)]){toast('Tippe direkt aufs Wasser.');return}if(BRIDGE[ix(x,y)]){toast('Hier ist schon eine Brücke.');return}
  const br=bridgeAt(x,y);if(!br){toast('Hier geht keine Brücke: auf beiden Seiten braucht es freies Ufer, höchstens 6 Felder Wasser.');return}
- const cost=12*br.t.length;if(!pay(cost))return;for(const i of br.t){BRIDGE[i]=1;ROAD[i]=Math.max(1,ROAD[i])}
+ const cost=12*br.t.length;BRP={x,y,t:br.t,cost};const EN=LANG==='en';showBar(EN?`<b>Bridge</b> here · ${br.t.length} ${br.t.length===1?'tile':'tiles'} · ${cost} points. Tap other water to move it.`:`<b>Brücke</b> hier · ${br.t.length} ${br.t.length===1?'Feld':'Felder'} · ${cost} Punkte. Anderes Wasser antippen zum Verschieben.`,true,(EN?'Build · ':'Bauen · ')+cost)}
+function bridgeBuild(){const P=BRP;if(!P)return;const{x,y}=P,br=bridgeAt(x,y);if(!br){toast('Hier geht keine Brücke mehr.');return}
+ const cost=12*br.t.length;if(!pay(cost))return;BRP=null;for(const i of br.t){BRIDGE[i]=1;ROAD[i]=Math.max(1,ROAD[i])}
  for(const i of[br.t[0],br.t[br.t.length-1]]){}rebuildNet();const r=rootTile();const m=comp(r);
- for(const i of[br.t[0],br.t[br.t.length-1]]){if(!m[i]){route([i%N,i/N|0],m)}}rebuildNet();
+ for(const i of[br.t[0],br.t[br.t.length-1]]){if(!m[i]){route([tX(i),tY(i)],m)}}rebuildNet();
  const c=W2(x+.5,y+.5);puff(c[0],c[1],16);toast(`Brücke gebaut (${cost} Punkte).`);endMode();save()}
 
 // Wege

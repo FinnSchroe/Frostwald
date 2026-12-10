@@ -81,7 +81,9 @@ function roamPath(s,t,maxN,ny){if(!inMap(...s))return null;maxN=maxN||900;const 
  const si=ix(...s),ti=t&&inMap(...t)?ix(...t):-1,YA=!ny&&typeof yardIdx==='function',YM=YA?yardIdx():null;
  // 5.98: Gartendinge (Klohäuschen, Sauna, Beet, Schaukel …) umgehen; nur das Ziel selbst darf eins sein
  const ok=i=>ELEV[i]===0&&!TREE[i]&&(!TT[i]||BRIDGE[i]||SEA===0&&TT[i]!==4)&&(!OCC[i]||PLZ[i]||open.has(OCC[i]))&&(!YA||i===ti||!YM.has(i));const FB=typeof fenceBlock==='function'?fenceBlock():null;if(t&&(ti<0||!ok(ti)))return null;
- const prev=new Map([[si,si]]),q=[si];let end=-1;for(let k=0;k<q.length&&k<maxN;k++){const c=q[k];if(t?c===ti:(c!==si&&walkable(c))){end=c;break}const x=tX(c),y=tY(c);for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!prev.has(n)&&ok(n)&&!(FB&&FB.size&&FB.has(Math.min(c,n)+'|'+Math.max(c,n)))){prev.set(n,c);q.push(n)}}}
+ // 6.00: Ins Klohäuschen nur von vorn hinein und nur nach vorn hinaus, also nie hindurch
+ const KD=typeof yardIdx==='function'?yardIdx():null,kf=e=>{const f=KLOFRONT[(e.y.r||0)&3],X=e.y.x+f[0],Y=e.y.y+f[1];return inMap(X,Y)?ix(X,Y):-1},kfo=e=>{const i=kf(e);return i>=0&&ok(i)},kd=(c,n)=>{if(!KD||!KD.size)return true;const A0=KD.get(c),B0=KD.get(n);if(A0&&A0.y.t==='klohaus'&&n!==kf(A0)&&kfo(A0))return false;if(B0&&B0.y.t==='klohaus'&&c!==kf(B0)&&kfo(B0))return false;return true};
+ const prev=new Map([[si,si]]),q=[si];let end=-1;for(let k=0;k<q.length&&k<maxN;k++){const c=q[k];if(t?c===ti:(c!==si&&walkable(c))){end=c;break}const x=tX(c),y=tY(c);for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!prev.has(n)&&ok(n)&&kd(c,n)&&!(FB&&FB.size&&FB.has(Math.min(c,n)+'|'+Math.max(c,n)))){prev.set(n,c);q.push(n)}}}
  if(end<0){if(YA&&!(t&&si===ti))return roamPath(s,t,maxN,1);return t&&si===ti?[]:null}const p=[];for(let c=end;c!==si;c=prev.get(c))p.push([tX(c),tY(c)]);return p.reverse()}
 
 // ---------- Tiere im Winter: Stall, Unterstände an der Koppel ----------

@@ -16,11 +16,14 @@ function homeBonus(p,h){if(!h||DB(h).kind!=='house')return 0;const ai=p.apt||0,k
 
 // ---------- Besuch zum Abendessen ----------
 function dinnerDay(day){S.dinner=(S.dinner||[]).filter(d=>d.day>=day);if(S.dinner.some(d=>d.day===day))return;
- for(const h of S.b){if(DB(h).kind!=='house'||!built(h)||!h.ent)continue;for(let ai=0;ai<aptCaps(h).length;ai++){const m=aptMem(h,ai);if(!m.length)continue;const it=(ai?h.items2:h.items)||{};if(!it.tisch)continue;
-  const tz=(ai?h.tsz2:h.tsz)||0;if(rnd()>.06+.05*tz)continue;const seats=TSZ[tz][2],ads=m.filter(p=>!p.kid&&!isTeen(p)&&!p.sick),host=ads.length?ads[(rnd()*ads.length)|0]:null;if(!host)continue;
+ for(const h of S.b){if(DB(h).kind!=='house'||!built(h)||!h.ent)continue;for(let ai=0;ai<aptCaps(h).length;ai++){const m=aptMem(h,ai);if(!m.length)continue;const it=(ai?h.items2:h.items)||{};
+  // 5.99: Mit Tisch öfter (größerer Tisch noch öfter), ohne Tisch selten; wer keinen Platz hat, isst im Stehen
+  const tz=(ai?h.tsz2:h.tsz)||0;if(rnd()>(it.tisch?.06+.05*tz:.025))continue;const seats=it.tisch?TSZ[tz][2]:0,ads=m.filter(p=>!p.kid&&!isTeen(p)&&!p.sick),host=ads.length?ads[(rnd()*ads.length)|0]:null;if(!host)continue;
   const fr=(host.friends||[]).map(id=>S.p.find(q=>q.id===id)).filter(q=>q&&q.home&&!(q.home===h.id&&(q.apt||0)===ai)&&!q.sick&&!S.dinner.some(d=>d.day===day&&(d.g.includes(q.id)||d.host===q.id)));
-  const fam=S.p.filter(q=>!q.kid&&q.home&&!(q.home===h.id&&(q.apt||0)===ai)&&kin(q,host)&&!q.sick);const pool=fr.length?fr:fam;if(!pool.length)continue;const f=pick(pool);
-  let g=hhOf(f).filter(q=>!q.sick);const room=seats-m.length;if(room<1)continue;if(g.length>room)g=[f,...g.filter(q=>q!==f&&!q.kid)].slice(0,room);
+  const fam=S.p.filter(q=>!q.kid&&q.home&&!(q.home===h.id&&(q.apt||0)===ai)&&kin(q,host)&&!q.sick);const pool=fr.length?fr:fam;if(!pool.length)continue;
+  // Lieber einen Haushalt, der mit an den Tisch passt; sonst nur manchmal, dann stehen ein paar
+  const hs=q=>hhOf(q).filter(x=>!x.sick).length,fit=pool.filter(q=>m.length+hs(q)<=seats);if(!fit.length&&rnd()>.4)continue;const f=pick(fit.length?fit:pool);
+  let g=hhOf(f).filter(q=>!q.sick);if(m.length+g.length>12)g=[f,...g.filter(q=>q!==f&&!q.kid)].slice(0,Math.max(1,12-m.length));
   S.dinner.push({day,h:h.id,ai,host:host.id,g:g.map(q=>q.id)})}}}
 function dinnerOf(p,g){const D=S.dinner;if(!D||!D.length)return null;const day=Math.floor(g/24);for(const d of D){if(d.day!==day)continue;if(d.g.includes(p.id))return{d,guest:1};if(p.home===d.h&&(p.apt||0)===d.ai)return{d,guest:0}}return null}
 function dinnerGuest(p,g){const h=g%24;if(h<16.3||h>=20.2)return null;const x=dinnerOf(p,g);if(!x)return null;const b=byId(x.d.h);if(!b||!b.ent)return null;
@@ -124,6 +127,3 @@ function drawCat(c,x,y,f,mv,t,col,sc){c.save();c.translate(x,y);c.scale(f*(sc||1
 // im Zimmer: Haustiere, die gerade drinnen sind, laufen langsam umher
 function petsRoom(c,R,u,b,t,add){const want=RV==='oben'?1:0;for(const x of petsOf(b,want).concat(aptCaps(b).length>1?[]:[])){if(!petTarget(b,x).in)continue;
   const w=wanderPos(x.id*7,t*.6,1.2,RX-1.3,2.2,RY-.7),q=R(w[0],w[1],0);add(w[0]+w[1],()=>{const sc=u/14;if(x.t==='hund')drawDog(c,q[0],q[1],(RMIR?-w[2]:w[2]),w[3],t,x.col,sc);else drawCat(c,q[0],q[1],(RMIR?-w[2]:w[2]),w[3],t,x.col,sc)})}}
-
-// ---------- Tiere bewegen sich (Koppel, Stall) ----------
-// Weg von Ziel zu Ziel: 45 % der Zeit laufen, sonst stehen und grasen. Liefert [x, y, Blickrichtung, läuft]

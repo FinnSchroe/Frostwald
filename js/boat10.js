@@ -92,7 +92,10 @@ function kloOf(h){return(h.yard||[]).find(y=>y.t==='klohaus')||null}
 let KLOFELL=0;
 function kloEnsure(h,tree){const d=DB(h);if(d.kind!=='house'||!h.ent)return;h.yard=h.yard||[];let k=kloOf(h);
  if(k&&(rectDist(h,k.x,k.y)>3||hofTaken(ix(k.x,k.y),0,true))){h.yard.splice(h.yard.indexOf(k),1);YVER='';k=null}
- if(!k){const sp=kloSpot(h)||(tree?kloSpot(h,true):null);if(sp){const i=ix(sp[0],sp[1]);if(TREE[i]){TREE[i]=0;KLOFELL++}h.yard.push({t:'klohaus',x:sp[0],y:sp[1]});YVER=''}}}
+ if(!k){const sp=kloSpot(h)||(tree?kloSpot(h,true):null);if(sp){const i=ix(sp[0],sp[1]);if(TREE[i]){TREE[i]=0;KLOFELL++}h.yard.push({t:'klohaus',x:sp[0],y:sp[1]});YVER='';k=kloOf(h);if(k)k.nf=1}}
+ // 6.00: Die Tür muss auf ein freies Feld zeigen (nicht aufs Haus); neue Häuschen schauen zur Haustür hin
+ if(k){const fr=r=>{const f=KLOFRONT[r&3];return[k.x+f[0],k.y+f[1]]},free=q=>{if(!inMap(q[0],q[1]))return false;const i=ix(q[0],q[1]);return ELEV[i]===0&&!TREE[i]&&(!TT[i]||BRIDGE[i])&&(!OCC[i]||PLZ[i])&&!(typeof yardAt==='function'&&yardAt(i))};
+  if(k.nf||!free(fr(k.r||0))){const rs=[0,1,2,3].filter(r=>free(fr(r))).sort((a,b)=>{const qa=fr(a),qb=fr(b);return Math.hypot(qa[0]-h.ent[0],qa[1]-h.ent[1])-Math.hypot(qb[0]-h.ent[0],qb[1]-h.ent[1])});if(rs.length)k.r=rs[0]}delete k.nf}}
 // Einmalregel (Finn): Bestehende Häuser ohne freien Platz bekommen kostenlos einen Baum gefällt. Danach nie mehr automatisch.
 function kloAll(){if(!S)return;const mig=(S.kloV||0)<1;KLOFELL=0;for(const h of S.b)try{kloEnsure(h,mig)}catch(e){}if(mig){S.kloV=1;if(KLOFELL)news(KLOFELL===1?'Für ein Klohäuschen wurde ein Baum am Haus gefällt.':LANG==='en'?`${KLOFELL} trees next to houses were felled to make room for privy huts.`:`Für ${KLOFELL} Klohäuschen wurde je ein Baum am Haus gefällt.`)}}
 {const o=placeB;placeB=function(...a){const b=o.apply(this,a);try{kloEnsure(b)}catch(e){}return b}}
@@ -100,7 +103,7 @@ function kloAll(){if(!S)return;const mig=(S.kloV||0)<1;KLOFELL=0;for(const h of 
 {const o=initAdvance;initAdvance=function(...a){try{kloAll()}catch(e){console.error(e)}return o.apply(this,a)}}
 {const o=daily;daily=function(...a){const r=o.apply(this,a);try{kloAll()}catch(e){}return r}}
 // Wer zu Hause ist und aufs Klo muss, geht hinaus zum Häuschen und ist kurz darin verschwunden
-{const o=targetOf;targetOf=function(p,g){const t=o.apply(this,arguments);try{if(t&&t.hide&&p.home&&t.key==='h'+p.home&&kloAt(p,g)){const h=byId(p.home),k=h&&(h.klo||0)<2&&kloOf(h);if(k&&h.ent&&!(typeof kloIndoor==='function'&&kloIndoor(h)&&hsh(p.id*3+1,Math.floor(g/3))>.3)){const f=KLOFRONT[(k.r||0)&3],fx=k.x+f[0],fy=k.y+f[1],via=inMap(fx,fy)&&walkable(ix(fx,fy))?[fx,fy]:null;return{key:'kl'+h.id,tile:h.ent,roam:[kloDoorPt(k)],via,exact:true,klo:1}}}}catch(e){}return t}}
+{const o=targetOf;targetOf=function(p,g){const t=o.apply(this,arguments);try{if(t&&t.hide&&p.home&&t.key==='h'+p.home&&kloAt(p,g)){const h=byId(p.home),k=h&&(h.klo||0)<2&&kloOf(h);if(k&&h.ent&&!(typeof kloIndoor==='function'&&kloIndoor(h)&&hsh(p.id*3+1,Math.floor(g/3))>.3)){const f=KLOFRONT[(k.r||0)&3],fx=k.x+f[0],fy=k.y+f[1],vi=inMap(fx,fy)?ix(fx,fy):-1,via=vi>=0&&(walkable(vi)||ELEV[vi]===0&&!TREE[vi]&&(!TT[vi]||BRIDGE[vi])&&(!OCC[vi]||PLZ[vi])&&!(typeof yardAt==='function'&&yardAt(vi)))?[fx,fy]:null;return{key:'kl'+h.id,tile:h.ent,roam:[kloDoorPt(k)],via,exact:true,klo:1}}}}catch(e){}return t}}
 {const o=doingOf;doingOf=function(p){const a=A.get(p.id);if(a&&typeof a.key==='string'&&a.key.startsWith('kl')){const h=byId(+a.key.slice(2)),lv=h&&h.klo||0,inn=kloIn(a),n=(gNow()%24)<5;return inn?['ist auf dem Plumpsklo','ist auf dem Abort','ist auf dem Torfklosett'][lv]||'ist auf dem Klo':n?'stolpert schlaftrunken zum Klo':'geht zum Klohäuschen'}return o(p)}}
 function kloIn(a){const r=a&&a.goal&&a.goal.roam&&a.goal.roam[0];return!!(r&&a.key&&String(a.key).startsWith('kl')&&!a.path.length&&!(a.rp&&a.rp.length)&&Math.hypot(a.x-r[0],a.y-r[1])<.12)}
 
@@ -121,17 +124,3 @@ function kloGhostMsg(g){const d=DB(g);if(d.kind!=='house'||!g.ent)return'';const
 {const o=evalGhost;evalGhost=function(){o();const g=ghost;if(!g||!g.ok)return;let m='';try{m=kloGhostMsg(g)}catch(e){}if(m){g.ok=false;const d=DB(g);showBar(`<b>${g.mv?`${d.n} versetzen`:d.n}:</b> ${esc(m)} Zum Verschieben ziehen.`,null,null)}}}
 
 $('mT').addEventListener('click',e=>{if(e.target.closest('[data-krot]')&&YPL&&YPL.kmv){YPL.kr=((YPL.kr||0)+1)%4;if(!YPL.at){const k=kloOf(byId(YPL.h));if(k)YPL.at=[k.x,k.y]}gardenBar()}});
-
-// ---------- Zur Person springen (Knopf in der Personenkarte) ----------
-// Sichtbar: Kamera hin, Pfeil über dem Kopf, kurz mitlaufen. Drinnen: zum Gebäude mit Hinweis. Auf dem Klo oder außerhalb der Karte: nur ein Hinweis.
-let MARKP=null;
-function gotoPerson(p,keepCard){const a=A.get(p.id),EN=LANG==='en',dg=tr(doingOf(p)||'');
- if(!a){toast(EN?`${p.first} is not out in the village right now.`:`${p.first} ist gerade nicht im Dorf zu sehen.`);return false}
- if(typeof kloIn==='function'&&kloIn(a)){toast(EN?`${p.first} is on the privy right now. Back in a moment.`:`${p.first} sitzt gerade auf dem Klo. Gleich wieder da.`);return false}
- const ax=a.hide&&a.goal&&a.goal.tile?a.goal.tile[0]+.5:a.x,ay=a.hide&&a.goal&&a.goal.tile?a.goal.tile[1]+.5:a.y;
- if(!inMap(Math.floor(ax),Math.floor(ay))){toast(EN?`${p.first} is outside the village right now${dg?': '+dg:''}.`:`${p.first} ist gerade außerhalb des Dorfes${dg?': '+dg:''}.`);return false}
- // 5.83 (Finn): Ist die Person drinnen, springt „Auf der Karte zeigen“ direkt in die Innenansicht des Gebäudes und zeigt mit dem Pfeil auf sie.
- if(a.hide&&gotoInside(p,a,dg))return true;
- if(!keepCard)closeCard();if(roomB!=null&&!keepCard){cancelPreview();roomB=null;$('room').hidden=true;roomViews()}closePanel();$('modal').hidden=true;
- const c=W2(ax,ay);cam.x=c[0];cam.y=c[1]-14;zoom=Math.max(zoom,2);clampCam();MARKP={id:p.id,until:performance.now()+6000,hide:!!a.hide};
- if(a.hide)toast(`${p.first} ${dg||(EN?'is inside':'ist drinnen')}.`);return true}

@@ -1,3 +1,45 @@
+// Umstellung: Wände, Teppich usw. in Gewerben gehen mit vollem Preis zurück; die festen Plätze aus 5.89 werden zu freien Positionen
+{const o=fixState;fixState=function(){const r=o.apply(this,arguments);try{let back=0;for(const b of S.b){if(DB(b).kind!=='work')continue;
+  if(b.items)for(const[sl]of WSLOTS){const id=b.items[sl];if(id&&ITEM[id])back+=itemPrice(ITEM[id]);delete b.items[sl]}
+  if(b.wi){b.wf=b.wf||{};for(const[sl,id]of Object.entries(b.wi)){const x=gItem(id);if(!x)continue;const sp=gSpot(b,sl);b.wf[id]=sl==='WR'?[sp[0],0]:sl==='WL'?[0,sp[0]]:[sp[0],sp[1]]}delete b.wi}}
+  if(back>0){S.pts+=back;news(LANG==='en'?`Workshops now only have furnishing made for them. Walls, rugs and the like were removed and refunded in full: +${back} points.`:`Gewerbe haben jetzt nur noch eigene, passende Einrichtung. Wände, Teppiche und Ähnliches wurden entfernt und voll erstattet: +${back} Punkte.`)}}catch(e){console.error(e)}return r}}
+
+// ===== Fokusbewohner (5.89, überarbeitet 5.90) =====
+// Freiwillig: Ein paar Leute in den Fokus nehmen und für sie kleine Entscheidungen treffen.
+// Plätze: 1 (bis 10 Einwohner), 2 (ab 10), 3 (ab 20), 4 (ab 30), 5 (ab 100). Ein Platz lässt sich nur einmal pro Vierteljahr (13 Spielwochen) neu besetzen.
+// Höchstens 5 offene Fragen. Offen bleibt eine Frage 4 Spielwochen (etwa 2 echte Tage), Geschenke bis zum Tag vor dem Geburtstag.
+// Besorgungen: Die Person geht zum nächstgelegenen passenden Laden, sobald er offen hat (S.fok.err). Ausflüge gehen an echte Orte (S.fok.out).
+// Achtung: S.simGh ist immer gesetzt (die bis dahin simulierte Spielzeit), nicht null.
+const FWD=d=>(LANG==='en'?['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']:['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'])[d];
+const gen=n=>/[sxzß]$/.test(n)?n+'’':n+'s',femB=b=>/(ei|e|praxis|zeitung|station)$/.test(DB(b).n),zuB=b=>(femB(b)?'zur ':'zum ')+DB(b).n,ausB=b=>(femB(b)?'aus der ':'aus dem ')+DB(b).n;
+function fokRoll(){const F=fokS(),D=fokDay(),n=Math.max(1,F.sl.length);if(F.evD!==D){F.evD=D;F.evN=0}if(F.evN>=1)return false;if(rnd()<.55/n){F.evN++;return true}return false}
+const FOKQ=13,FOKMAX=5,FOKAUTO=28*24;
+// 6.00 (Finn): einer von Anfang an, der zweite ab 25, der dritte ab 50 Einwohnern; mehr gibt es nicht
+const fokSlots=()=>{const n=pop();return n>=50?3:n>=25?2:1};
+const fokS=()=>{S.fok=S.fok||{sl:[],q:[],log:[],err:[],gifts:[],out:[],nid:1};const F=S.fok;F.out=F.out||[];F.sl=F.sl.filter(x=>S.p.some(p=>p.id===x.pid));return F};
+const isFok=p=>!!(S.fok&&S.fok.sl.some(x=>x.pid===p.id));
+const fokGh=()=>S.simGh!=null?S.simGh:gNow();
+const fokDay=()=>Math.floor(fokGh()/24);
+const fokP=id=>S.p.find(q=>q.id===id);
+const fokEN=()=>LANG==='en';
+const fokFam=p=>S.p.filter(q=>q!==p&&(q.fam===p.fam||q.home===p.home&&(q.apt||0)===(p.apt||0)));
+const fokHH=p=>S.p.filter(q=>q.home===p.home&&(q.apt||0)===(p.apt||0));
+const fokCost=v=>Math.max(1,Math.round(v*priceI()));
+// Nächstgelegener Laden dieser Art (vom Zuhause aus)
+function fokShop(t,p){const L=S.b.filter(b=>b.type===t&&built(b)&&!b.dec&&b.ent);if(!L.length)return null;const h=p&&byId(p.home);if(!h)return L[0];return L.slice().sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))[0]}
+// Öffnungszeit eines Ladens an einem Tag: von wann bis wann jemand drin arbeitet
+function fokHrs(b,day){const dow=day%7,st=careStay2(dow);let s0=99,e0=-1;for(const w of workers(b)){if(w.sick||!worksOn(w,dow,st))continue;const H=jobHrs(w);s0=Math.min(s0,H[0]);e0=Math.max(e0,H[1])}return e0>s0?[s0,e0]:null}
+// Nächster Tag, an dem der Laden offen hat und die Person Zeit hat (ab Stunde h0 am Tag d0)
+function fokSlot(p,b,d0,h0){for(let d=d0;d<d0+10;d++){const oh=fokHrs(b,d);if(!oh)continue;const dow=d%7,wk=jobDay(p,dow)&&!p.retired;let s=wk?Math.max(jobHrs(p)[1]+.3,oh[0]+.2):Math.max(oh[0]+.4,9.4+hsh(p.id,d)*.8);if(d===d0)s=Math.max(s,h0+.3);if(s<oh[1]-.45)return{day:d,s}}return null}
+// ---- Geschenke: Name, Laden, Preis, für wen (k Kind, t Jugend, a Erwachsene, o Ältere). Ohne Laden: selbst gemacht. ----
+const GIFTS=[['Holzpferdchen','kraemer',6,'k'],['Kreisel','kraemer',3,'k'],['Steckenpferd','kraemer',5,'k'],['Vogelhäuschen','kraemer',6,'kto'],['Holzschachtel mit Schnitzerei','kraemer',7,'tao'],['Schlitten','kraemer',10,'kt'],
+ ['Puppe mit Stoffkleid','kraemer',7,'k'],['Wollschal','kraemer',6,'tao'],['Gestrickte Handschuhe','kraemer',5,'ktao'],['Bestickte Tischdecke','kraemer',9,'ao'],['Strickwolle in vielen Farben','kraemer',4,'ao'],
+ ['Murmeln im Säckchen','kraemer',2,'k'],['Bilderbuch','kraemer',5,'k'],['Zuckerstangen','kraemer',2,'kt'],['Mundharmonika','kraemer',5,'kta'],['Kartenspiel','kraemer',3,'tao'],['Duftseife','kraemer',3,'tao'],['Haarband','kraemer',2,'kt'],['Pfeifentabak','kraemer',4,'ao'],
+ ['Lebkuchenherz','baecker',2,'ktao'],['Geburtstagstorte','baecker',8,'ktao'],['Hefezopf','baecker',3,'ao'],['Butterkekse','baecker',2,'ko'],['Apfelstrudel','baecker',4,'ao'],
+ ['Glas Waldhonig','kraemer',4,'ao'],['Bienenwachskerze','kraemer',3,'tao'],['Blumenvase','kraemer',5,'ao'],['Tasse mit Namen','kraemer',4,'tao'],['Spardose aus Ton','kraemer',3,'kt'],
+ ['Taschenmesser','kraemer',6,'ta'],['Kerzenleuchter aus Eisen','kraemer',7,'ao'],['Notizbuch','kraemer',3,'ta'],['Briefpapier','kraemer',3,'tao'],['Federkiel und Tinte','kraemer',4,'ta'],
+ ['Jahresabo der Dorfzeitung','zeitung',6,'ao'],['Kräutertee','apotheke',3,'ao'],['Kölnisch Wasser','apotheke',6,'ta'],['Räucheraal','raeucherei',5,'ao'],['Krug Dunkelbier','kraemer',4,'ao'],
+ ['Selbst gemaltes Bild','',0,'kao'],['Selbst gebackener Kuchen','',0,'ktao'],['Brief mit Glückwünschen','',0,'tao'],['Selbst geschnitzter Löffel','',0,'ao']];
 const GCARD=GIFTS.findIndex(G=>G[0]==='Brief mit Glückwünschen');
 const gCat=p=>p.kid?'k':isTeen(p)?'t':ageOf(p)>=60?'o':'a';
 const giftLike=(r,gi)=>{const G=GIFTS[gi],fit=G[3].includes(gCat(r)),t=hsh(r.id*97+gi,7);return clamp((fit?2:0)+(t>.66?1:t<.3?-1:0),0,3)};
@@ -27,7 +69,7 @@ function fokTripOpts(p){const kids=fokHH(p).some(q=>q.kid),out=[];for(const T of
 // Ausflug am nächsten Samstag oder Sonntag am Nachmittag
 // mode: true = Abend am nächsten Tag, false = Wochenende nachmittags, 'free' = nächster Tag: abends nach der Arbeit oder nachmittags, wenn alle frei haben
 // 5.92: Haben alle gerade frei (nicht bei der Arbeit, im Kindergarten, in der Schule, nicht schlafend) und reicht die Zeit, geht es sofort los
-const FREEK=/^(h\d|m\d|y\d|st\d|play|pl\d|v\d|wk|x$|sh|sw|hc|kl|fo\d|fw\d|ou)/;
+const FREEK=/^(h\d|m\d|y\d|st\d|play|pl\d|v\d|wk|x$|sh|sw|hc|kl|fo\d|fw\d|fm\d|ou)/;
 function fokFreeNow(pids,g,len){const h=g%24;if(h<8||h+len>21.2)return false;for(const id of pids){const q=fokP(id);if(!q||q.sick)return false;for(let t=0;t<=len;t+=.5){let r=null;try{r=targetOf(q,g+t)}catch(e){return false}const k=r&&typeof r.key==='string'?r.key:'';if(!FREEK.test(k))return false}}return true}
 const whenO=O=>{const EN=fokEN(),g=fokGh(),D=Math.floor(g/24),h=g%24,part=O.s>=17.5?(EN?'evening':'Abend'):O.s<12?(EN?'morning':'Vormittag'):(EN?'afternoon':'Nachmittag');if(O.day===D&&h>=O.s&&h<O.e)return EN?'right now':'gerade jetzt';if(O.day===D)return EN?`this ${part}`:`heute ${part}`;if(O.day===D+1)return EN?`tomorrow ${part}`:`morgen ${part}`;return EN?`${FWD(O.day%7)} ${part}`:`${FWD(O.day%7)}${part.toLowerCase()}`};
 const fokWhen=()=>{const F=fokS(),O=F.out[F.out.length-1],EN=fokEN();if(!O)return'';const g=fokGh(),D=Math.floor(g/24),pm=O.s>=17,am=O.s<12;if(am&&O.day!==D||am&&O.s-g%24>=.6){const dn=O.day===D?(EN?'this':'heute'):O.day===D+1?(EN?'tomorrow':'morgen'):FWD(O.day%7);return EN?`${dn} morning`:O.day>D+1?`${dn}vormittag`:`${dn} Vormittag`}if(O.day===D&&O.s-g%24<.6)return EN?'right now':'jetzt gleich';if(O.day===D)return EN?(pm?'this evening':'this afternoon'):(pm?'heute Abend':'heute Nachmittag');if(O.day===D+1)return EN?(pm?'tomorrow evening':'tomorrow afternoon'):(pm?'morgen Abend':'morgen Nachmittag');return EN?`${FWD(O.day%7)} ${pm?'evening':'afternoon'}`:`${FWD(O.day%7)}${pm?'abend':'nachmittag'}`};
@@ -63,34 +105,3 @@ const FOKO={kaffee:['Zum Kaffee einladen','Invite for coffee',3,null],spazier:['
  apo:['Arznei aus der Apotheke holen','Fetch medicine from the pharmacy',4,'shop:apotheke'],arzt:['In der Arztpraxis fragen','Ask at the doctor’s',5,'shop:arzt'],tee:['Tee und Bettruhe','Tea and bed rest',0,null],
  holz:['Beim Holzhacken helfen','Help chop wood',0,null],kuchenbring:['Kuchen beim Bäcker holen und vorbeibringen','Get a cake at the bakery and bring it over',3,'shop:baecker'],keine:['Keine Zeit','No time',0,null],daheim:['Zu Hause bleiben','Stay at home',0,null]};
 const FOKDEF={friend:'nein',love:'warten',treat:'ruhe',sick:'tee',help:'keine',trip:'daheim'};
-function fokOptInfo(k,p){if(k.startsWith('trip:')){const T=TRIPS.find(T=>T[0]===k.slice(5));if(!T)return null;const b=T[4]?fokShop(T[4],p):null;return{de:T[1],en:T[2],c:T[3]?fokCost(T[3]):0,trip:T,b,ok:T[0]==='wald'?!!fokForest(p):!!b}}
- const F=FOKO[k];if(!F)return null;let b=null,ok=true,mode=null;if(F[3]){const[m,ts]=F[3].split(':');mode=m;b=null;for(const t of ts.split('|')){b=fokShop(t,p);if(b)break}ok=!!b}return{de:F[0],en:F[1],c:F[2]?fokCost(F[2]):0,b,ok,mode}}
-function fokQText(d){const p=fokP(d.pid),r=d.rid?fokP(d.rid):null,EN=fokEN();if(!p||d.rid&&!r)return'';const pr=x=>EN?(x.sex==='f'?'her':'him'):(x.sex==='f'?'ihr':'ihm');
- switch(d.t){case'gift':{const dt=d.bd-fokDay(),rel=p.friends.includes(r.id)&&!fokFam(p).includes(r)?(EN?'friend':(r.sex==='f'?'Freundin':'Freund')):'';return EN?`${r.first}${rel?' ('+p.first+"'s "+rel+')':''} turns ${ageOf(r)+1} in ${dt} ${dt===1?'day':'days'}. What does ${p.first} give?`:`${r.first}${rel?' ('+(p.sex==='f'?'ihre':'seine')+' '+rel+')':''} wird in ${dt} ${dt===1?'Tag':'Tagen'} ${ageOf(r)+1}. Was schenkt ${p.first}?`}
-  case'sick':return EN?`${r.first} is ill. How does ${p.first} help?`:`${r.first} ist krank. Wie hilft ${p.first}?`;
-  case'friend':return EN?`${p.first} got on well with ${pName(r)} ${d.where}. Try to become friends?`:`${p.first} hat sich ${d.where} gut mit ${pName(r)} unterhalten. Freundschaft versuchen?`;
-  case'love':return EN?`${p.first} has grown very fond of ${r.first}. Should ${p.sex==='f'?'she':'he'} tell ${pr(r)}?`:`${p.first} mag ${r.first} sehr. Soll ${p.sex==='f'?'sie':'er'} es ${pr(r)} sagen?`;
-  case'treat':return EN?`${p.first} had a tiring week. Something nice?`:`${p.first} hatte eine anstrengende Woche. Etwas Gutes tun?`;
-  case'help':return EN?`Neighbour ${pName(r)} could use a hand. Help out?`:`${r.sex==='f'?'Nachbarin':'Nachbar'} ${pName(r)} könnte Hilfe gebrauchen. Helfen?`;
-  case'trip':return EN?`The weekend is coming. Where does ${p.first} go with the family?`:`Das Wochenende kommt. Wohin geht ${p.first} mit der Familie?`}return''}
-function fokOptHtml(d,i){const o=d.opts[i],EN=fokEN(),V=!!window.VISIT,p=fokP(d.pid);
- if(d.t==='gift'){const G=GIFTS[o.gi],sh=G[1]?fokShop(G[1],p):null,c=fokCost(G[2]);const r=fokP(d.rid),kn=r&&r.gLike&&r.gLike[o.gi]!=null?r.gLike[o.gi]:null;
-  return`<button class="btn light" data-fokc="${d.id}:${i}"${V||G[1]&&(S.pts<c||!sh)?' disabled':''}><b>${esc(tr(G[0]))}</b><br><small>${G[1]?(sh?(EN?`from the ${tr(DB(sh).n)}`:ausB(sh))+' · '+c+(EN?' pts':' Pkt.'):(EN?'no shop for this':'kein Laden dafür')):(EN?'home-made':'selbst gemacht')}${kn!=null?' · '+(EN?'last time: ':'letztes Mal: ')+(EN?LIKEEN:LIKEDE)[kn].split(' ').slice(-2).join(' '):''}</small></button>`}
- const I=fokOptInfo(o.k,p);if(!I)return'';return`<button class="btn light" data-fokc="${d.id}:${i}"${V||!I.ok||I.c&&S.pts<I.c?' disabled':''}><b>${EN?I.en:I.de}</b>${!I.ok||I.c||I.b?`<br><small>${!I.ok?(EN?'not in the village yet':'gibt es im Dorf noch nicht'):[I.b?(EN?tr(DB(I.b).n):DB(I.b).n):'',I.c?I.c+(EN?' points':' Punkte'):''].filter(Boolean).join(' · ')}</small>`:''}</button>`}
-// ---- Wirkungen ----
-const fokUp=(x,v)=>{x.sat=clamp(x.sat+v,0,100)};
-function fokRun(a){const p=fokP(a.pid),r=a.rid?fokP(a.rid):null,EN=fokEN(),sfx=a.auto?(EN?' (decided by itself)':' (von selbst entschieden)'):'';if(!p||a.rid&&!r)return;const k=a.k;
- if(a.t==='giftbuy'){const G=fokS().gifts.find(x=>x.id===a.gid);if(G){G.bought=1;fokLog(EN?`${p.first} bought ${tr(GIFTS[G.gi][0])} for ${r.first}.`:`${p.first} hat für ${r.first} gekauft: ${GIFTS[G.gi][0]}.`,p.id)}return}
- if(a.t==='friend'){if(k==='nein'){fokLog((EN?`${p.first} leaves it be with ${r.first}.`:`${p.first} lässt es mit ${r.first} bleiben.`)+sfx,p.id);return}
-  const ch=(k==='kaffee'?.75:.5)*(r.sat>=50?1:.8);if(rnd()<ch&&befriend(p,r)){fokUp(p,4);fokUp(r,3);fokLog(EN?`${p.first} and ${r.first} are friends now.`:`${p.first} und ${r.first} sind jetzt befreundet.`,p.id)}else{fokUp(p,-2);fokLog(EN?`${r.first} was friendly but had little time. Maybe another day.`:`${r.first} war nett, hatte aber wenig Zeit. Vielleicht ein andermal.`,p.id)}return}
- if(a.t==='love'){if(k==='warten'){fokLog((EN?`${p.first} waits a little longer.`:`${p.first} wartet noch ab.`)+sfx,p.id);return}
-  if(r.partner||p.partner){fokLog(EN?`Too late: ${r.first} is already spoken for.`:`Zu spät: ${r.first} ist schon vergeben.`,p.id);return}
-  const ch=k==='tanz'?.65:k==='blumen'?.6:.45;if(rnd()<ch){p.partner=r.id;r.partner=p.id;fokUp(p,8);fokUp(r,8);fokLog(EN?`${p.first} and ${r.first} are a couple now!`:`${p.first} und ${r.first} sind jetzt ein Paar!`,p.id);try{coupleMove(p,r)}catch(e){}}
-  else{fokUp(p,-6);fokLog(EN?`${r.first} likes ${p.first}, but only as a friend.`:`${r.first} mag ${p.first}, aber nur als ${p.sex==='f'?'Freundin':'Freund'}.`,p.id)}return}
- if(a.t==='treat'){const v={kuchen:8,kram:7,gast:9,ruhe:3}[k];fokUp(p,v);fokLog((EN?`${p.first} feels better (+${v} satisfaction).`:`${p.first} geht es besser (+${v} Zufriedenheit).`)+sfx,p.id);return}
- if(a.t==='sick'){if(!r.sick){fokLog(EN?`${r.first} was already well again.`:`${r.first} war schon wieder gesund.`,p.id);return}const f={apo:.4,arzt:.5,tee:.1}[k],rest=r.sick.until-fokGh();r.sick.until-=Math.max(0,rest*f);r.fokMed=fokDay();fokUp(r,k==='tee'?1:3);fokUp(p,1);
-  fokLog((EN?`${r.first} recovers faster thanks to ${p.first}.`:`${r.first} wird dank ${p.first} schneller gesund.`)+sfx,p.id);return}
- if(a.t==='help'){if(k==='keine'){fokLog((EN?`${p.first} had no time for ${r.first}.`:`${p.first} hatte keine Zeit für ${r.first}.`)+sfx,p.id);return}fokUp(r,k==='holz'?4:6);fokUp(p,1);const fr=rnd()<(k==='holz'?.5:.75)&&befriend(p,r);
-  fokLog(EN?`${r.first} was glad of the help.${fr?` ${p.first} and ${r.first} are friends now.`:''}`:`${r.first} hat sich über die Hilfe gefreut.${fr?` ${p.first} und ${r.first} sind jetzt befreundet.`:''}`,p.id);return}
- if(a.t==='trip'){if(k==='daheim'){fokLog((EN?`${p.first} stays at home with the family.`:`${p.first} bleibt mit der Familie zu Hause.`)+sfx,p.id);return}const T=TRIPS.find(T=>'trip:'+T[0]===k);const fam=fokHH(p).filter(q=>!q.sick),v=T&&T[3]?6:4;for(const q of fam)fokUp(q,v);
-  fokLog(EN?`${T?T[2]:'Outing'}: ${p.first}'s family had a lovely time (+${v}).`:`${T?T[1]:'Ausflug'}: ${gen(p.first)} Familie hatte einen schönen Tag (+${v}).`,p.id);return}}

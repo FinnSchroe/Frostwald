@@ -139,3 +139,4 @@ function shedEnd(){const b=SHP&&byId(SHP.b);SHP=null;mode=null;$('mbar').classLi
 {const o=endMode;endMode=function(){if(mode==='shed'){if(SHP&&SHP.at){SHP.at=null;shedBar();return}shedEnd();return}return o()}}
 {const o=tap;tap=function(sx,sy){if(mode==='shed'){shedTap(sx,sy);return}return o(sx,sy)}}
 {const ok0=$('mOK').onclick;$('mOK').onclick=e=>{if(mode==='shed'&&SHP){shedBuy();return}return ok0(e)}}
+{const ok0=$('mOK').onclick;$('mOK').onclick=e=>{if(mode==='bridge'){if(BRP)cfAsk((LANG==='en'?'Really build the bridge?':'Brücke wirklich bauen?')+`<br><b>${BRP.t.length} ${LANG==='en'?(BRP.t.length===1?'tile':'tiles'):(BRP.t.length===1?'Feld':'Felder')} · ${BRP.cost} ${LANG==='en'?'points':'Punkte'}</b>`,()=>bridgeBuild());return}return ok0(e)}}

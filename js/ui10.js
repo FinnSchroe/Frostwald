@@ -37,4 +37,4 @@ function hsHtml(b){if(b.type!=='jaeger')return'';const n=(b.yard||[]).filter(y=>
 {const ok0=$('mOK').onclick;$('mOK').onclick=e=>{if(mode==='yard'&&YPL){gardenBuy();return}if(mode==='hdprev'&&HDPV){hdBuy();return}if(mode==='hsitz'&&HSP){hsPlace();return}return ok0(e)}}
 
 // Garten, Deko-Vorschau oder Hochsitz verlassen, ohne irgendwohin zurückzuspringen
-function quitMode(){document.body.classList.remove('gmap');YPL=null;HDPV=null;HSP=null;mode=null;ghost=null;$('mbar').classList.remove('on');$('mX').textContent='Abbrechen';document.body.classList.remove('gpan');if(panel==='garten'){panel=null;$('panel').hidden=true}}
+function quitMode(){BRP=null;document.body.classList.remove('gmap');YPL=null;HDPV=null;HSP=null;mode=null;ghost=null;$('mbar').classList.remove('on');$('mX').textContent='Abbrechen';document.body.classList.remove('gpan');if(panel==='garten'){panel=null;$('panel').hidden=true}}
