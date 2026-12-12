@@ -1,5 +1,4 @@
-const I18N_B=`Holz|wood
-Bretter|planks
+const I18N_B=`Bretter|planks
 Stein|stone
 Ziegel|bricks
 Eisen|iron
@@ -396,6 +395,9 @@ Kleine Holzkate. Eine Familie zieht ein|Small wooden cottage. One family moves i
 Kleinstadt|Small town
 Knopfpolster-Sofa|Buttoned sofa
 Kommode|Chest of drawers
+Wege|Roads
+Bisher|Classic
+Neu|New
 Koppel|Paddock
 Kramladen|General store
 Kranke werden schneller gesund, Geburten sind sicherer. Nur mit ausgebildetem Arzt|The sick recover faster, births are safer. Only with a trained doctor
@@ -1072,5 +1074,4 @@ Mutterschutz nach der Geburt|Maternity leave after the birth
 Wochen bis zur Geburt|weeks until the birth
 nur an einem Tag pro Woche arbeiten. Mit 18 ist|only work one day a week. At 18
 volljährig.|comes of age.
-darf sie|she may
-darf er|he may`;
+darf sie|she may`;

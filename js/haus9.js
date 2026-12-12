@@ -90,19 +90,18 @@ const FOKGO=new Set();
 // ===== 6.01 (Finn): Leben im Kindergarten =====
 // Die Kinder teilen sich auf (malen, Bauklötze, Ringelreihen, Puppen, Ball rollen), essen mittags am Tisch und schlafen danach auf Matten aus dem Schrank.
 // Die Kindergärtnerin ist sichtbar unterwegs: kocht (in der Küche), deckt den Tisch, liest vor, räumt auf, legt die Matten aus und wacht über den Schlaf.
-const KGW=[[1.3,3.9,'chat',8,['liest den Kindern vor','reads to the children']],[3.6,4.3,'chat',6,['schaut beim Bauen zu','watches the block building']],[.85,1.4,'serve',5,['räumt das Regal auf','tidies the shelf']],[5.9,4.35,'chat',6,['spielt Ringelreihen mit','joins the ring game']],[7.2,3.4,'chat',5,['hilft beim Puppenspiel','helps with the dolls']],[4.6,1.5,'serve',5,['räumt den Tisch auf','clears the table']]];
+const KGW=[[1.15,4.2,'chat',8,['liest den Kindern vor','reads to the children']],[3.6,4.4,'chat',6,['schaut beim Bauen zu','watches the block building']],[.85,1.4,'serve',5,['räumt das Regal auf','tidies the shelf']],[5.9,4.3,'chat',6,['spielt Ringelreihen mit','joins the ring game']],[8.2,4.1,'chat',5,['hilft beim Puppenspiel','helps with the dolls']],[4.6,1.0,'serve',5,['räumt den Tisch auf','clears the table']]];
 const KGMAT=[...Array(10)].map((_,k)=>[2.75+(k%5)*.95,4.8+Math.floor(k/5)*1.15]),KGMS=.016;
 function kgPhase(hr,dow){if(dow>=5)return'play';if(hr>=12&&hr<12.75)return'meal';if(hr>=12.75&&hr<14.25)return'nap';if(hr>=11.8&&hr<12)return'set';if(hr>=10.6&&hr<11.8)return'cook';return'play'}
 function kgMatN(hr){return hr<12.75||hr>=14.25?0:Math.min(10,Math.floor((hr-12.75)/KGMS)+1)}
 function kgTeacher(hr,dow,T,gi){const ph=kgPhase(hr,dow),EN=LANG==='en',L=(d,e)=>EN?e:d,walk=T*9;
  if(ph==='cook')return gi?{x:4.6,y:1.5,an:'serve',txt:L('räumt den Tisch auf','clears the table')}:{kit:true,txt:L('kocht das Mittagessen','cooks lunch')};
- if(ph==='set'){const f=(T/7)%2,u=f<1?f:2-f;return{x:2+u*5,y:1.5,an:null,mv:true,ph:walk,txt:L('deckt den Tisch','sets the table')}}
+ if(ph==='set'){const f=(T/7)%2,u=f<1?f:2-f;return{x:2+u*5,y:1.0,an:null,mv:true,ph:walk,txt:L('deckt den Tisch','sets the table')}}
  if(ph==='meal')return{x:1.15,y:2.55,an:'sit',txt:L('isst mit den Kindern','eats with the children')};
  if(ph==='nap'){const q=(hr-12.75)/KGMS;if(q<10){const m=KGMAT[Math.min(9,Math.floor(q))],f=q%1,src=[8.0,5.2],u=f<.5?f*2:2-f*2;return{x:src[0]+(m[0]-src[0])*u,y:src[1]+(m[1]-src[1])*u,an:null,mv:true,ph:walk,txt:L('legt die Matten aus','lays out the mats')}}
   if(hr>=14.1)return{x:7.9,y:4.9+Math.sin(T*.8)*.6,an:null,mv:true,ph:walk,txt:L('räumt die Matten weg','puts the mats away')};
   return{x:1.25,y:3.95,an:'sit',txt:L('wacht über den Mittagsschlaf','watches over the nap')}}
- const seg=[];let tot=0;for(let i=0;i<KGW.length;i++){const a=KGW[i],b=KGW[(i+1)%KGW.length],tr=Math.hypot(b[0]-a[0],b[1]-a[1])/.9;seg.push([a,b,tot,a[3],tr]);tot+=a[3]+tr}
- const q=(T+gi*17)%tot;for(const[a,b,t0,dw,tr]of seg){if(q<t0+dw)return{x:a[0],y:a[1],an:a[2],txt:L(...a[4])};if(q<t0+dw+tr){const u=(q-t0-dw)/tr;return{x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,an:null,mv:true,ph:walk,txt:L('passt auf die Kinder auf','looks after the children')}}}
+ {const w=roundWalk(KGW.map(k=>[k[0],k[1],k[3]]),KGOBS,T+gi*17,.9),k=KGW[w.i];if(!w.mv)return{x:w.x,y:w.y,an:k[2],txt:L(...k[4])};return{x:w.x,y:w.y,an:null,mv:true,ph:walk,txt:L('passt auf die Kinder auf','looks after the children')}}
  return{x:1.3,y:3.9,an:'chat',txt:L('passt auf die Kinder auf','looks after the children')}}
 const KGACTS=[['draw',6],['blocks',4],['ring',6],['dolls',3],['roll',2]],KGTXT={draw:['malt im Kindergarten am Tisch','is drawing at the table at kindergarten'],blocks:['baut im Kindergarten mit Bauklötzen','builds with blocks at kindergarten'],ring:['spielt im Kindergarten Ringelreihen','plays ring-a-roses at kindergarten'],dolls:['spielt im Kindergarten mit Puppen','plays with dolls at kindergarten'],roll:['rollt im Kindergarten einen Ball hin und her','rolls a ball back and forth at kindergarten']};
 function kgAssign(kids,hr){const blk=Math.floor(hr*1.5),cnt={},out=new Map(),cap=n=>KGACTS.find(x=>x[0]===n)[1];
@@ -110,3 +109,10 @@ function kgAssign(kids,hr){const blk=Math.floor(hr*1.5),cnt={},out=new Map(),cap
  // Ringelreihen erst ab drei Kindern, Ball rollen genau zu zweit
  const fix=(n,min)=>{if(!cnt[n]||cnt[n]>=min)return;for(const[id,v]of[...out])if(v===n){const alt=['blocks','draw','dolls'].find(a=>(cnt[a]||0)<cap(a))||'draw';out.set(id,alt);cnt[alt]=(cnt[alt]||0)+1;cnt[n]--}};fix('ring',3);fix('roll',2);return out}
 function kgKidsHere(b,G){return G?G.kids.filter(p=>{const a=A.get(p.id);return a&&a.hide&&!a.path.length&&a.key==='kg'+b.id}):[]}
+function kgGroupOf(b,p){return careGroups(b).find(G=>G&&G.kids.includes(p))}
+{const o=doingOf;doingOf=function(p){const r=o(p);try{const a=A.get(p.id);if(!a)return r;const k=String(a.key||''),g=gNow(),hr=g%24,dow=Math.floor(g/24)%7,EN=LANG==='en';
+ if(k.startsWith('kg')){const b=byId(+k.slice(2));if(!b||b.type!=='kindergarten')return r;const ph=kgPhase(hr,dow),G=kgGroupOf(b,p),ks=kgKidsHere(b,G).sort((x,y)=>x.id-y.id);
+  if(ph==='meal')return EN?'is having lunch at kindergarten':'isst im Kindergarten zu Mittag';
+  if(ph==='nap'){const i=Math.max(0,ks.indexOf(p));return i<kgMatN(hr)?(EN?'is napping at kindergarten':'hält im Kindergarten Mittagsschlaf'):(EN?'waits for a mat at kindergarten':'wartet im Kindergarten auf eine Matte')}
+  const m=kgAssign(ks,hr).get(p.id);return m?KGTXT[m][EN?1:0]:r}
+ if(k[0]==='w'&&a.hide){const b=byId(+k.slice(1));if(b&&b.type==='kindergarten'){const gi=careGroups(b).findIndex(G=>G&&G.t===p);if(gi>=0)return kgTeacher(hr,dow,performance.now()/1000,gi).txt}}}catch(e){}return r}}

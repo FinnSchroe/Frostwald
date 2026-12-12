@@ -10,7 +10,7 @@ function roomPlaces(b,hr,it,shown,g){const pos=b[IK()[1]]||{},P=sl=>pos[sl]||DEF
  const rk=p=>(p.kid?(isTeen(p)?2:3):0)+(p.home===b.id?.5:0);for(const p of[...shown].sort((x,y)=>rk(x)-rk(y)||x.id-y.id)){const ac=homeAct(p,g).a;const s=take(L[ac]||L.stand,L.stand)||[2.5+out.size*.4,3.5,null];out.set(p.id,s)}
  // Abends Karten am Tisch: mit Besuch öfter, sonst manchmal mit Partner oder Familie
  if(hr>=19&&hr<21.7&&it.tisch){const sk=new Set(seats.map(q=>q[0].toFixed(2)+','+q[1].toFixed(2))),at=shown.filter(p=>!p.kid&&!isTeen(p)&&(()=>{const q=out.get(p.id);return q&&sk.has(q[0].toFixed(2)+','+q[1].toFixed(2))})());
-  const guest=shown.some(p=>p.home!==b.id),d=Math.floor((g==null?gNow():g)/24);if(at.length>=2&&hsh(b.id*7+3,d)<(guest?.6:.3))for(const p of at){const q=out.get(p.id);out.set(p.id,[q[0],q[1],'cards'])}}
+  const guest=shown.some(p=>p.home!==b.id),d=Math.floor((g==null?gNow():g)/24);if(at.length>=2&&hsh(b.id*7+3,d)<(guest?.6:.3))for(const p of at){const q=out.get(p.id);out.set(p.id,[q[0],q[1],q[2]==='sitb'?'cardsb':q[2]==='sitbx'?'cardsbx':'cards'])}}
  return out}
 
 // ---------- Wetter: Regen und Schneesturm treiben die Leute nach drinnen ----------

@@ -55,7 +55,7 @@ const animTypes=t=>Object.keys(ANIM).filter(a=>ANIM[a].at.includes(t));
 const pastures=b=>S.b.filter(k=>k.type==='koppel'&&built(k)&&Math.hypot(k.x+1.5-(b.x+DB(b).w/2),k.y+1-(b.y+DB(b).h/2))<=7);
 const stallCap=b=>4+2*spz(b,'stall');
 const animCap=b=>stallCap(b)+4*pastures(b).length;
-const animMul=b=>{const n=(b.animals||[]).filter(a=>a.t==='pferd').length-(b.type==='hof'&&typeof rentedFrom==='function'?rentedFrom(b):0);return 1+Math.min(.2,n*ANIM.pferd.boost)};
+const animMul=b=>{const n=(b.animals||[]).filter(a=>a.t==='pferd').length-(b.type==='hof'&&typeof rentedFrom==='function'?rentedFrom(b)*.5:0);return 1+Math.min(.2,n*ANIM.pferd.boost)};
 const onPasture=(b,g)=>{const h=(g==null?gNow():g)%24;return SEA!==0&&h>7&&h<18.5&&pastures(b).length>0};
 function animObj(t,age){const A0=ANIM[t],W=curW(),ag=age!=null?age:A0.good?1:3,born=W-Math.round(ag*52),life=A0.life[0]+rnd()*(A0.life[1]-A0.life[0]);
  const used=new Set(S.b.flatMap(b=>(b.animals||[]).map(a=>a.n)));const nm=A0.names?A0.names.filter(n=>!used.has(n)):[];
@@ -96,13 +96,15 @@ function govBonus(b){if(!S.mayor&&!(S.council||[]).length)return{v:0};let v=0,t=
 // Markttag
 const MKT_COOL=336;
 const mktCool=()=>Math.max(0,S.lastMkt+MKT_COOL-gNow());
-const mktStock=()=>S.b.reduce((s,b)=>s+(b.mkt||0),0);
-const mktStalls=()=>S.b.filter(b=>(b.mkt||0)>=1).length;
+// 6.06: Verkaufen dürfen nur Betriebe, die Ware zurückgelegt haben und Leute haben, die am Stand stehen können (höchstens 8 Stände)
+const mktSellers=()=>S.b.filter(b=>(b.mkt||0)>=1&&built(b)&&workers(b).some(p=>!p.sick)).sort((a,b)=>b.mkt-a.mkt||a.id-b.id).slice(0,8);
+const mktStock=()=>mktSellers().reduce((s,b)=>s+(b.mkt||0),0);
+const mktStalls=()=>mktSellers().length;
 const mktMul=()=>1.4+(typeof merchantHere==='function'&&merchantHere(gNow())?.3:0);
-function holdMarket(){const pz=plazaB(),st=mktStock(),fee=mktFee();if(!pz||mktCool()>0||plazaBusy()||S.pts<fee)return false;const n=mktStalls(),rev=Math.round(st*mktMul());
- for(const b of S.b)b.mkt=0;S.pts+=rev-fee;const mb=marketBuy();const g=gNow();S.lastMkt=g;S.fest={id:'markttag',until:g+4,n};const bon=Math.min(12,3+n*1.5)|0;
+function holdMarket(){const pz=plazaB(),sel=mktSellers(),st=mktStock(),fee=mktFee();if(!pz||mktCool()>0||plazaBusy()||!sel.length||S.pts<fee)return false;const n=sel.length,rev=Math.round(st*mktMul());
+ for(const b of sel)b.mkt=0;S.pts+=rev-fee;const mb=marketBuy();const g=gNow();S.lastMkt=g;S.fest={id:'markttag',until:g+4,n,sel:sel.map(b=>b.id)};const bon=Math.min(12,3+n*1.5)|0;
  for(const p of S.p){p.sat=clamp(p.sat+bon,0,100);p.fb=Math.max(p.fb||0,.25)}for(let k=0;k<3;k++)tryFriend(.5,'auf dem Markt');
- press('Markttag auf dem Dorfplatz',`${n} Stände boten ihre Waren an und nahmen ${rev} Punkte ein.`);news(`Markttag: ${n} Stände verkaufen Waren für ${rev} Punkte (Standgeld ${fee}). Die Gewerbe kaufen Rohstoffe: ${mb.local} Punkte im Dorf, ${mb.trade} Punkte bei fremden Händlern.${mb.miss?` Es fehlte noch Ware für ${mb.miss} Einheiten.`:''} Alle +${bon} Zufriedenheit.`);{const net=rev-fee+mb.local;toast(`Markttag! ${net>=0?'+':''}${net} Punkte, Zufriedenheit +${bon}`)};return{rev,bon,mb,fee}}
+ press('Markttag auf dem Dorfplatz',`${n} Stände boten ihre Waren an und nahmen ${rev} Punkte ein.`);news(`Markttag: ${n} Stände verkaufen Waren für ${rev} Punkte (Kosten für den Markt ${fee}). Die Gewerbe kaufen Rohstoffe: ${mb.local} Punkte im Dorf, ${mb.trade} Punkte bei fremden Händlern.${mb.miss?` Es fehlte noch Ware für ${mb.miss} Einheiten.`:''} Alle +${bon} Zufriedenheit.`);{const net=rev-fee+mb.local;toast(`Markttag! ${net>=0?'+':''}${net} Punkte, Zufriedenheit +${bon}`)};return{rev,bon,mb,fee}}
 
 // Affären (selten) und Drama (noch seltener)
 function affairs(){for(const p of S.p){if(p.kid||!p.partner)continue;
@@ -123,10 +125,11 @@ const inpF=b=>1-.15*spz(b,'inp');
 function inputAvail(b){const I=INPUT[b.type];if(!I)return 1;if(!b.inv)b.inv={};let a=1;for(const k in I)a=Math.min(a,(b.inv[k]||0)/(I[k]*inpF(b)));return clamp(a,0,1)}
 function consume(b){const I=INPUT[b.type],wh=b.wh||0;b.wh=0;if(!I||!wh)return;b.inv=b.inv||{};const fr=Math.min(1,wh/(9*DB(b).slots));for(const k in I)b.inv[k]=Math.max(0,(b.inv[k]||0)-I[k]*fr*inpF(b))}
 const fundTarget=b=>{const I=INPUT[b.type];if(!I)return 0;let s=0;for(const k in I)s+=invCap(b,k)*RES[k].v*1.25;return Math.round(s)};
-function marketBuy(){let local=0,trade=0,miss=0;const want={};
- for(const b of S.b){const I=INPUT[b.type];if(!I||!built(b)||b.dec)continue;b.inv=b.inv||{};b.fund=b.fund||0;
-  for(const k in I){let def=Math.max(0,invCap(b,k)-(b.inv[k]||0));if(def<.5)continue;want[k]=(want[k]||0)+def;
-   const loc=Math.min(def,S.res[k]||0,b.fund/RES[k].v);if(loc>0){b.inv[k]=(b.inv[k]||0)+loc;S.res[k]-=loc;const p=loc*RES[k].v;b.fund-=p;S.pts+=p;local+=p;def-=loc}
-   const tr=Math.min(def,b.fund/(RES[k].v*TRADER));if(tr>0){b.inv[k]=(b.inv[k]||0)+tr;const p=tr*RES[k].v*TRADER;b.fund-=p;trade+=p;def-=tr}
-   if(def>.5)miss+=def}}
- return{local:Math.round(local),trade:Math.round(trade),miss:Math.round(miss),want}}
+// 6.07: dry=true rechnet nur (für die Schätzung im Marktpanel); save = was die Betriebe gegenüber dem direkten Händlerkauf sparen
+function marketBuy(dry){let local=0,trade=0,miss=0,save=0;const want={},res={};
+ for(const b of S.b){const I=INPUT[b.type];if(!I||!built(b)||b.dec)continue;const inv=dry?{...(b.inv||{})}:(b.inv=b.inv||{});let fund=b.fund||0;
+  for(const k in I){let def=Math.max(0,invCap(b,k)-(inv[k]||0));if(def<.5)continue;want[k]=(want[k]||0)+def;const have=(res[k]??(S.res[k]||0));
+   const loc=Math.min(def,have,fund/RES[k].v);if(loc>0){inv[k]=(inv[k]||0)+loc;res[k]=have-loc;if(!dry)S.res[k]-=loc;const p=loc*RES[k].v;fund-=p;if(!dry)S.pts+=p;local+=p;save+=loc*RES[k].v*(TRADER_DIRECT-1);def-=loc}
+   const tr=Math.min(def,fund/(RES[k].v*TRADER));if(tr>0){inv[k]=(inv[k]||0)+tr;const p=tr*RES[k].v*TRADER;fund-=p;trade+=p;save+=tr*RES[k].v*(TRADER_DIRECT-TRADER);def-=tr}
+   if(def>.5)miss+=def}if(!dry)b.fund=fund}
+ return{local:Math.round(local),trade:Math.round(trade),miss:Math.round(miss),save:Math.round(save),want}}

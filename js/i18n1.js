@@ -1075,4 +1075,5 @@ Bessere Lager &amp; Regale bringen mehr Platz.|Better storage & shelves give mor
 Bessere Lager & Regale bringen mehr Platz.|Better storage & shelves give more space.
 Was zurückgelegt wird, kommt nicht in die Kasse, sondern wartet im Lager auf den nächsten Markttag am Dorfplatz. Dort bringt es 40 % mehr. Lager:|What is set aside doesn't go into the till but waits in storage for the next market day on the square. There it fetches 40 % more. Storage:
 Jede Stufe bringt +2 % Leistung. Lager & Regale schaffen außerdem mehr Platz für Markt­waren|Each level adds +2 % output. Storage & shelves also make room for market goods
-Rohstoffe: Holz, Bretter, Stein, Ziegel und Eisen kommen aus den passenden Gewerben. Größere Bauten brauchen sie.|Resources: wood, planks, stone, bricks and iron come from the matching trades. Larger buildings need them.`;
+Rohstoffe: Holz, Bretter, Stein, Ziegel und Eisen kommen aus den passenden Gewerben. Größere Bauten brauchen sie.|Resources: wood, planks, stone, bricks and iron come from the matching trades. Larger buildings need them.
+Holz|wood`;

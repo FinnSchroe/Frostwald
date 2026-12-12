@@ -1,5 +1,5 @@
 function dayPts(p,sat){const b=p.job&&byId(p.job);if(!b||!built(b))return 0;const d=DB(b);if(!d.rate)return 0;const pi=d.kind==='work'?prodInfo(b,null):{m:1};const e=(sat>=50?1+(sat-50)/250:.35+.65*sat/50)*(p.train?.8:1)*offMul(p);return d.rate*e*eduMul(p,b)*(pi.m||0)*9}
-function daily(day){unlockCheck();const dow=day%7,W=Math.floor(day/7),st=careStay2(dow),ar=arztOn(),gh=day*24+24;
+function daily(day){unlockCheck();try{traderRestock()}catch(e){}const dow=day%7,W=Math.floor(day/7),st=careStay2(dow),ar=arztOn(),gh=day*24+24;
  const MB=meetBonus()+.05*spzSum('dorf'),HDB={};for(const b of S.b)if(b.hd&&b.hd.length)HDB[b.id]=Math.min(.15,.04*HDECO.filter(x=>x.s===SEA&&b.hd.includes(x.id)).length);
  for(const p of S.p){if(p.kid){p.sat+=(75-p.sat)*.2;continue}
   const dlt=satDelta(p,dow,st,MB,HDB);if(p.fb)p.fb=Math.max(0,p.fb-1/28);
@@ -111,7 +111,7 @@ const stollP=(h,dow)=>h<9?(dow>=5?.07:.04):h<11?(dow>=5?.16:.11):h>=20?.2:.23;
 function targetOf(p,g){const h=g%24,day=Math.floor(g/24),dow=day%7,sl=hsh(p.id,3),home=byId(p.home),a=ageOf(p),bad=badWx(g);
  const homeT=home&&home.ent&&built(home)?{key:'h'+home.id,tile:home.ent,hide:true}:{key:'x',tile:ROADS.length?[tX(ROADS[p.id%ROADS.length]),tY(ROADS[p.id%ROADS.length])]:START,anim:'chat'};
  if(p.sick)return homeT;const pz=plazaB();
- if(festActive()&&pz&&h>7&&h<23.6){
+ if(festActive()&&S.fest.id!=='markttag'&&pz&&h>7&&h<23.6){
   // 5.92: Fest oder Wettkampf: Babys kommen mit (stehen dabei). Ist ein kleines Kind krank, bleibt ein Erwachsener des Haushalts bei ihm zu Hause.
   if(!p.kid&&home&&DB(home).kind==='house'){const m=aptMem(home,p.apt||0),sk=m.some(q=>q.kid&&q.sick&&ageOf(q)<CAREMAX);if(sk){const who=S.fest.who||[],ad=m.filter(q=>!q.kid&&!isTeen(q)&&!q.sick&&!who.includes(q.id)).sort((x,y)=>x.id-y.id);if(ad[0]===p)return homeT}}
   if(!p.kid&&typeof festSit==='function'&&festSit().sit.has(p.id))return homeT;

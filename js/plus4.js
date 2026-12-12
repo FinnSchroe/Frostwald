@@ -4,12 +4,12 @@ const PICKT=new Map(),PKW=.6;
 const pkDone=(id,day,h,dt)=>{const t=PICKT.get(id);return!!(t&&t.d===day&&h-t.t>=dt)};
 const atKey=(q,key)=>{const a=q&&A.get(q.id);return!!(a&&a.key===key&&!a.path.length)};
 function kidInst(p,g){const W=instWin(p,g);if(!W)return null;const h=g%24,day=Math.floor(g/24),i=W.inst,kin=i.type==='schule'?'s':'kg'+i.id,inside={key:kin,tile:i.ent,hide:true};
- if(W.early&&h>=W.early[0]&&h<W.early[1]){const jb=byId(W.bring.job);if(jb&&jb.ent)return{key:'kj'+jb.id,tile:jb.ent,hide:true}}
+ if(W.early&&h>=W.early[0]-1.5&&h<W.early[1]){const jb=byId(W.bring.job),ab=A.get(W.bring.id),ka=A.get(p.id),e0=PICKT.get('e'+p.id);if(jb&&jb.ent){if(e0&&e0.d===day||h>=W.early[0]+.3)return{key:'kj'+jb.id,tile:jb.ent,hide:true};if(ab&&ab.key==='w'+jb.id&&!ab.hide&&(!ka||Math.hypot(ab.x-ka.x,ab.y-ka.y)<4)){PICKT.set('e'+p.id,{d:day,t:h});return{key:'kj'+jb.id,tile:jb.ent,hide:true}}}}
  if(h>=W.s&&h<W.s+.4){if(!W.bring)return inside;const bk='br'+i.id;if(pkDone('b'+p.id,day,h,.06))return inside;
   if(atKey(W.bring,bk)&&atKey(p,bk)){const t=PICKT.get('b'+p.id);if(!t||t.d!==day)PICKT.set('b'+p.id,{d:day,t:h})}return{key:bk,tile:i.ent,hide:i.type==='kindergarten',anim:null}}
  if(h>=W.s+.4&&h<W.e)return inside;
  if(h>=W.e&&h<W.e+PKW){if(!W.pick)return null;const ak='ab'+i.id,t=PICKT.get('a'+p.id);
-  const kgI=i.type==='kindergarten';if(t&&t.d===day)return h-t.t<(kgI?.08:.05)?{key:ak,tile:i.ent,hide:kgI,anim:'chat'}:null;
+  const kgI=i.type==='kindergarten';if(t&&t.d===day){if(h-t.t<(kgI?.08:.05))return{key:ak,tile:i.ent,hide:kgI,anim:'chat'};if(W.late){const jb=byId(W.pick.job);if(jb&&jb.ent)return{key:'kj'+jb.id,tile:jb.ent,hide:true}}return null}
   if(atKey(W.pick,ak)){PICKT.set('a'+p.id,{d:day,t:h});return{key:ak,tile:i.ent,hide:kgI,anim:'chat'}}return inside}
  if(W.late&&h>=W.late[0]&&h<W.late[1]){const jb=byId(W.pick.job);if(jb&&jb.ent)return{key:'kj'+jb.id,tile:jb.ent,hide:true}}
  return null}

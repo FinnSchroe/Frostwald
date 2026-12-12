@@ -60,7 +60,7 @@ function mgEl(){let o=$('mg');if(o)return o;o=document.createElement('div');o.id
  $('mgX').onclick=()=>{const R=MGON;if(!R)return;if(R.counted&&!R.done)cfAsk(mgL('Runde abbrechen? Sie zählt trotzdem als gespielt und bringt nichts.','Stop this round? It still counts as played and earns nothing.'),mgClose);else mgClose()};
  $('mgA').onclick=()=>{if(MGON)mgNew(MGON.b)};$('mgQ').onclick=()=>{if(MGON&&!MGON.done)mgIntro(MGON.t)};$('mgIGo').onclick=()=>{$('mgI').hidden=true;mgSeen(MGON&&MGON.t,1)};$('mgB').onclick=mgClose;
  const cv=$('mgc'),xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
- cv.addEventListener('pointerdown',e=>{const R=MGON;if(!R||R.done||!MGV)return;const[x,y]=xy(e);if(R.G.down(R,x,y)){cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+ cv.addEventListener('pointerdown',e=>{const R=MGON;if(!R||R.done||!MGV&&!R.cw)return;const[x,y]=xy(e);if(R.G.down(R,x,y)){cv.setPointerCapture(e.pointerId);e.preventDefault()}});
  cv.addEventListener('pointermove',e=>{const R=MGON;if(R&&!R.done&&R.G.move){const[x,y]=xy(e);R.G.move(R,x,y)}});
  const up=e=>{const R=MGON;if(R&&!R.done&&R.G.up){const[x,y]=xy(e);R.G.up(R,x,y)}};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  return o}

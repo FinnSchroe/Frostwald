@@ -38,10 +38,9 @@ function careRoom(c,R,u,b,t,n,add,L,hr){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(
  // 6.01: Die Kraft war nie zu sehen, weil hereP nur Kinder-Schlüssel kennt; sie hat den Arbeitsschlüssel 'w'
  const tch=G&&G.t&&(()=>{const a=A.get(G.t.id);return a&&a.hide&&!a.path.length&&a.key==='w'+b.id})()?G.t:null;let cnt=0;
  if(kg)cnt=kgRoomDraw(c,R,u,b,t,add,hr,dow,seats,ppl,tch,gi,{x0:1.6,x1:7.6,y0:2,y1:3.1,h:.55});
- else{ppl.slice(0,seats.length).forEach((p,i)=>{const s=seats[i],q=R(s[0],s[1],0);RHIT.push({p,x:q[0],y:q[1]-u});add(s[3],()=>person(c,p,q[0],q[1],u/13*(p.kid?.85:1),'sit',t,false,0,true));cnt++});
+ else{ppl.slice(0,seats.length).forEach((p,i)=>{const s=seats[i],q=R(s[0],s[1],0);RHIT.push({p,x:q[0],y:q[1]-u});add(s[3],()=>person(c,p,q[0],q[1],u/13*(p.kid?.85:1),'sitb',t,false,0,true));cnt++});
   // Lehrkraft: an der Tafel, dann durch die Reihen
-  if(tch){const WP=[[5.2,1.3,8],[1.6,3.35,4],[4.4,3.35,4],[6.9,5.35,4],[3.2,5.35,4]],T=performance.now()/1000+gi*9;let tot=0;const sg=WP.map((a,i)=>{const nb=WP[(i+1)%WP.length],tr=Math.hypot(nb[0]-a[0],nb[1]-a[1])/.8,o={a,nb,t0:tot,tr};tot+=a[2]+tr;return o});const q0=T%tot;let x=5.2,y=1.3,mv=false;
-   for(const o of sg){if(q0<o.t0+o.a[2]){x=o.a[0];y=o.a[1];break}if(q0<o.t0+o.a[2]+o.tr){const w=(q0-o.t0-o.a[2])/o.tr;x=o.a[0]+(o.nb[0]-o.a[0])*w;y=o.a[1]+(o.nb[1]-o.a[1])*w;mv=true;break}}
+  if(tch){const T=performance.now()/1000+gi*9,w=schoolTeacher(T),x=w.x,y=w.y,mv=w.mv;
    const q=R(x,y,0);RHIT.push({p:tch,x:q[0],y:q[1]-u});add(x+y,()=>person(c,tch,q[0],q[1],u/13,mv?null:'chat',t,mv,T*9,true));cnt++}}
  // Raum ohne eigene Kraft oder mit kranker Kraft: dunkel, mit Hinweis (Finn, 5.80)
  if(!G||G.sick){const EN=LANG==='en',t1=!G&&gi===0?(kg?(EN?'No carer yet':'Noch keine Betreuungskraft'):(EN?'No teacher yet':'Noch keine Lehrkraft')):!G?(kg?(EN?'Room for a second group':'Raum für eine zweite Gruppe'):(EN?'Room for a second class':'Raum für eine zweite Klasse')):(EN?`Closed: ${G.t.first} is sick`:`Geschlossen: ${G.t.first} ist krank`),t2=!G&&gi===0?(EN?'The children stay at home':'Die Kinder bleiben zu Hause'):!G?(kg?(EN?'Hire another carer to open it':'Mit einer weiteren Betreuungskraft öffnet er'):(EN?'Hire another teacher to open it':'Mit einer weiteren Lehrkraft öffnet er')):(EN?'The children stay with their parents':'Die Kinder bleiben bei ihren Eltern');

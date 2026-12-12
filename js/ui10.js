@@ -38,3 +38,6 @@ function hsHtml(b){if(b.type!=='jaeger')return'';const n=(b.yard||[]).filter(y=>
 
 // Garten, Deko-Vorschau oder Hochsitz verlassen, ohne irgendwohin zurückzuspringen
 function quitMode(){BRP=null;document.body.classList.remove('gmap');YPL=null;HDPV=null;HSP=null;mode=null;ghost=null;$('mbar').classList.remove('on');$('mX').textContent='Abbrechen';document.body.classList.remove('gpan');if(panel==='garten'){panel=null;$('panel').hidden=true}}
+
+// 6.16: Wege-Stil im Menü umschalten (Vorschläge A–D)
+$('mC').addEventListener('click',e=>{const r=e.target.closest('[data-rst]');if(!r)return;ROADSTYLE=+r.dataset.rst;try{localStorage.setItem('fw_roadstyle',ROADSTYLE)}catch(_){}intro()});

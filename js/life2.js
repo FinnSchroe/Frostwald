@@ -61,11 +61,12 @@ function fieldWeek(W){for(const f of S.b){if(f.type!=='feld'||!built(f))continue
 // ---------- Wo sich Leute am Ziel bewegen ----------
 const SPOTC=new Map();
 function ringTiles(b,r){const d=DB(b),o=[];for(let y=b.y-r;y<b.y+d.h+r;y++)for(let x=b.x-r;x<b.x+d.w+r;x++){if(!inMap(x,y))continue;const i=ix(x,y);if(OCC[i]||ELEV[i]||WET(i)||TREE[i]===4)continue;o.push(i)}return o}
-function workSpots(b){const key=b.id+':'+netVer+':'+S.b.length+':'+(b.yard||[]).length;const c=SPOTC.get(b.id);if(c&&c.k===key)return c.s;let s=[];
+function workSpots(b){const key=b.id+':'+netVer+':'+S.b.length+':'+(b.yard||[]).length+':'+(typeof plotSet==='function'&&(b.type==='holzf'||b.type==='jaeger')?plotSet().size:0);const c=SPOTC.get(b.id);if(c&&c.k===key)return c.s;let s=[];
  if(b.type==='ackerhof')for(const f of fieldsOf(b))for(let j=0;j<3;j++)for(let i=0;i<3;i++)s.push([f.x+i+.5,f.y+j+.5]);
  if(animTypes(b.type).length)for(const k of pastures(b)){s.push([k.x+.6,k.y+2.2],[k.x+2.4,k.y+2.2],[k.x+3.2,k.y+1],[k.x+1.5,k.y+2.3])}
  if(b.type==='jaeger'){for(const y of b.yard||[])if(y.t==='hochsitz')for(const[a,c2]of[[0,1],[1,0],[0,-1],[-1,0]])s.push([y.x+a+.5,y.y+c2+.5])}
- if(b.type==='holzf'||b.type==='jaeger'){for(const i of ringTiles(b,4))if(NB.some(([a,c2])=>inMap(tX(i)+a,tY(i)+c2)&&TREE[ix(tX(i)+a,tY(i)+c2)]&&TREE[ix(tX(i)+a,tY(i)+c2)]!==4)&&!TREE[i])s.push([tX(i)+.5,tY(i)+.5])}
+ // 6.04 (Finn): Holzfäller und Jäger bleiben von fremden Gärten und Höfen weg (Häuser, Kindergarten, Schule, Gartendinge)
+ if(b.type==='holzf'||b.type==='jaeger'){const PS=typeof plotSet==='function'?plotSet():null,mine=i=>!PS||!PS.has(i)||PS.get(i)===b.id;for(const i of ringTiles(b,4))if(mine(i)&&NB.some(([a,c2])=>inMap(tX(i)+a,tY(i)+c2)&&TREE[ix(tX(i)+a,tY(i)+c2)]&&TREE[ix(tX(i)+a,tY(i)+c2)]!==4&&mine(ix(tX(i)+a,tY(i)+c2)))&&!TREE[i])s.push([tX(i)+.5,tY(i)+.5])}
  if(b.type==='fischer'){for(const i of ringTiles(b,3))if(NB.some(([a,c2])=>inMap(tX(i)+a,tY(i)+c2)&&WET(ix(tX(i)+a,tY(i)+c2)))&&!TREE[i])s.push([tX(i)+.5,tY(i)+.5])}
  if(s.length<3&&b.type!=='fischer')for(const i of ringTiles(b,1))if(!TREE[i]&&!ROAD[i]||s.length<2)s.push([tX(i)+.5,tY(i)+.5]);
  const open=new Set(S.b.filter(x=>x.type==='feld'||x.type==='koppel').map(x=>x.id));s=s.filter(([x,y])=>{const X=Math.floor(x),Y=Math.floor(y);if(!inMap(X,Y))return false;const i=ix(X,Y);return ELEV[i]===0&&!WET(i)&&!TREE[i]&&(!OCC[i]||open.has(OCC[i]))});
@@ -115,7 +116,3 @@ function rehouse(g,from){const need=g.length+g.filter(p=>p.preg).length;let s=nu
  if(!host){S.p=S.p.filter(p=>!g.includes(p));for(const p of g)A.delete(p.id);news(`${g[0].sur} ${g.length>1?'haben':'hat'} das Dorf verlassen. Es gab keinen Platz mehr.`);return false}
  const hp=S.p.find(q=>q.home===host.id);const W=curW();for(const p of g){p.home=host.id;p.apt=hp?hp.apt||0:0;p.shel={until:W+4,host:host.id}}
  news(`${g.length>1?'Familie '+g[0].sur:pName(g[0])} kommt vorübergehend bei ${hp?pName(hp):'Nachbarn'} unter. Ohne freie Wohnung ${g.length>1?'ziehen sie':'zieht '+(g[0].sex==='f'?'sie':'er')} in einer Woche weg (Leute → Gemeinde → Leerstand).`);toast('Abriss: Die Bewohner kommen eine Woche bei anderen unter.');ensureBeds();return true}
-function shelterWeek(W){const gs=new Map();for(const p of S.p)if(p.shel){const k=p.fam+':'+p.shel.host;if(!gs.has(k))gs.set(k,[]);gs.get(k).push(p)}
- for(const g of gs.values()){const need=g.length;let s=null;for(const b of S.b){if(DB(b).kind!=='house'||!built(b)||!b.moved)continue;aptCaps(b).forEach((c,i)=>{if(!s&&!aptMem(b,i).length&&c>=need)s={h:b,i}})}
-  if(s){for(const p of g){p.home=s.h.id;p.apt=s.i;p.shel=null}news(`${g[0].sur} ${g.length>1?'haben':'hat'} wieder ein eigenes Zuhause: ${DB(s.h).n}.`);ensureBeds();continue}
-  if(W>=g[0].shel.until){S.p=S.p.filter(p=>!g.includes(p));for(const p of g){A.delete(p.id);for(const q of S.p){q.friends=q.friends.filter(id=>id!==p.id);if(q.partner===p.id)q.partner=null}}news(`${g.length>1?'Familie '+g[0].sur+' hat':pName(g[0])+' hat'} keine Wohnung gefunden und das Dorf verlassen.`)}}ensureBeds()}

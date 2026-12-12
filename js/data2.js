@@ -86,7 +86,7 @@ const RCOST={villa:{holz:10,bretter:10},kindergarten:{holz:15},pfarrhaus:{stein:
 
 // Was Gewerbe für ihre Arbeit brauchen: Einheiten pro voll besetztem Arbeitstag
 const INPUT={raeucherei:{holz:1.5},bootsbauer:{bretter:2},baecker:{mehl:2},brauerei:{mehl:3,holz:2},schreiner:{bretter:1.5},saege:{holz:4},koehler:{holz:2},schmiede:{kohle:2},weberei:{wolle:4},toepfer:{holz:2},zeitung:{papier:1.5},papiermuehle:{holz:2},apotheke:{honig:2},kraemer:{mehl:1,honig:1},schule:{papier:1}};
-const TRADER=1.6;
+const TRADER=1.6,TRADER_DIRECT=2.1;
 
 // Feldfrüchte: Aussaat in welchen Jahreszeiten, Wachstumswochen (ohne Winter), Ertrag in Zentnern
 const CROPS={kartoffel:{n:'Kartoffeln',sow:[1],grow:14,y:60,leaf:'#5f9a46',ripe:'#c9b36a',d:'Im Frühling legen, im Spätsommer ernten. Viel Ertrag.'},

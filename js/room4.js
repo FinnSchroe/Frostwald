@@ -67,7 +67,7 @@ function drawHerd(c,Rs,B,u,t,L,lv,n,legs){const hr=gNow()%24,fire=hr>=5.5&&hr<8|
 // Mehrere Zimmer gleichzeitig: jedes Zimmer bekommt ein eigenes Feld, das aktive ist gelb umrandet
 let RPANELS=null,PLANO=null;
 // Mehrere Räume eines Stockwerks: nebeneinander wie im Grundriss, Zwischenwände halbhoch; Stockwerk über die Knöpfe am Rand
-const roomDim=(b,k)=>b&&b.type==='villa'&&(k==='stube'||k==='kammer'||k==='veranda')?{stube:[8,6.6],kammer:[7,6.6],veranda:[15,2.8]}[k]:k==='garderobe'?[3,7]:k==='flur'?[3,6]:k==='treppe'||k==='treppe2'?[3.4,6]:k==='biblio'||k==='gast'?[6,6]:k==='g1'||k==='g2'?[9,7]:isCare(b)&&k==='kueche'?[6,7]:k==='stube'?[7,6]:k==='kammer'?[7,6.6]:k==='kueche'?[6,5]:k==='oben'||k==='one'?[9,6.4]:[6,5];
+const roomDim=(b,k)=>b&&b.type==='rathaus'?({buero:[4.5,4],rat:[6,4],ball:[10.5,8]}[k]||[10.5,8]):b&&b.type==='gasthaus'?(k==='one'?[10.5,8]:[5.25,4]):b&&b.type==='villa'&&(k==='stube'||k==='kammer'||k==='veranda')?{stube:[8,6.6],kammer:[7,6.6],veranda:[15,2.8]}[k]:k==='garderobe'?[3,7]:k==='flur'?[3,6]:k==='treppe'||k==='treppe2'?[3.4,6]:k==='biblio'||k==='gast'?[6,6]:k==='g1'||k==='g2'?[9,7]:isCare(b)&&k==='kueche'?[6,7]:k==='stube'?[7,6]:k==='kammer'?[7,6.6]:k==='kueche'?[6,5]:k==='oben'||k==='one'?[9,6.4]:[6,5];
 const PSEUDO=new Set(['flur','treppe','treppe2','biblio','gast','garderobe','veranda']);
 // Was in einem Stockwerk nebeneinander liegt: Fachwerk mit Treppenhaus je Etage, geteiltes Gutshaus mit Flur zwischen den Wohnungen, ungeteiltes mit Bibliothek und Gästezimmer
 function planOf(b,rs,k){if(b.type==='fachwerk')return k==='oben'?[['treppe2','Treppenhaus'],...rs.filter(r=>r[0]==='oben')]:[['treppe','Treppenhaus'],...rs.filter(r=>r[0]!=='oben')];
@@ -75,7 +75,7 @@ function planOf(b,rs,k){if(b.type==='fachwerk')return k==='oben'?[['treppe2','Tr
  if(isCare(b)&&rs.length>2)return[...rs,['garderobe','Garderobe']];
  return k==='oben'?rs.filter(r=>r[0]==='oben'):rs.filter(r=>r[0]!=='oben')}
 let RTXT=null; // Texte im Grundriss erst nach allen Räumen zeichnen, sonst decken die Wände des Nachbarraums sie ab
-function drawRooms(c,w,h,b,t,mode){const rs=(DB(b).kind==='house'||isCare(b))&&typeof roomsOf==='function'&&roomsOf(b);PLANO=null;
+function drawRooms(c,w,h,b,t,mode){const rs=(DB(b).kind==='house'||isCare(b)||b.type==='gasthaus'||b.type==='rathaus')&&typeof roomsOf==='function'&&roomsOf(b);PLANO=null;
  if(!rs||rs.length<2){RPANELS=null;drawRoom(c,w,h,b,t,mode);return}
  if(!rs.some(r=>r[0]===RVIEW))RVIEW=rs[0][0];const act=RVIEW,fl=planOf(b,rs,act);RACT=act;
  if(fl.length<2){RPANELS=null;drawRoom(c,w,h,b,t,mode);return}
@@ -102,6 +102,9 @@ function drawRooms(c,w,h,b,t,mode){const rs=(DB(b).kind==='house'||isCare(b))&&t
  for(const f of T0)f();
  RVIEW=act;RHIT=RH;IHIT=keep.I||[];BHIT=keep.B||[];FLOORM=keep.F||null;if(keep.g)[RX,RY,BEDX,FURNMAX,RV]=keep.g}
 function planLayout(b,fl){const dm=fl.map(([k])=>roomDim(b,k)),n=fl.length,ent=fl.findIndex(r=>r[0]==='flur'||r[0]==='treppe'||r[0]==='treppe2');
+ // 6.04 (Finn): Gasthaus mit Gaststube vorn und den beiden Gästekammern dahinter
+ if(b.type==='rathaus'){const L=k=>(fl.find(r=>r[0]===k)||[k,k])[1];return{X:10.5,Y:12,items:[{k:'buero',l:L('buero'),x:0,y:0,w:4.5,d:4,door:false,edgeR:false,ri:0},{k:'rat',l:L('rat'),x:4.5,y:0,w:6,d:4,door:false,edgeR:true,ri:0},{k:'ball',l:L('ball'),x:0,y:4,w:10.5,d:8,door:true,edgeR:false,ri:1,gx:4.5}]}}
+ if(b.type==='gasthaus'){const L=k=>(fl.find(r=>r[0]===k)||[k,k])[1],items=[{k:'gk1',l:L('gk1'),x:0,y:0,w:5.25,d:4,door:false,edgeR:false,ri:0},{k:'gk2',l:L('gk2'),x:5.25,y:0,w:5.25,d:4,door:false,edgeR:true,ri:0},{k:'one',l:L('one'),x:0,y:4,w:10.5,d:8,door:true,edgeR:false,ri:1,gx:5.25}];return{X:10.5,Y:12,items}}
  const gi=fl.map(r=>r[0]),care=isCare(b)&&gi.includes('g1')&&gi.includes('g2')&&gi.includes('garderobe');
  if(care){const bi=[gi.indexOf('g1'),gi.indexOf('g2')],fi=[gi.indexOf('garderobe'),gi.indexOf('kueche')],X=dm[bi[0]][0]+dm[bi[1]][0],D=[7,7],items=[];let x=0;
   bi.forEach((j,q)=>{items.push({k:fl[j][0],l:fl[j][1],x,y:0,w:dm[j][0],d:D[0],door:false,edgeR:q===1,ri:0});x+=dm[j][0]});x=0;const kw=dm[fi[1]][0];

@@ -17,6 +17,7 @@ $('mC').addEventListener('click',e=>{if(e.target.closest('[data-close]'))$('moda
 function intro(){modal(`<h1>Frostwald</h1><div class="row" style="margin-top:0"><button class="btn" data-close>Zurück ins Dorf</button></div>
  <h3>Einstellungen</h3>
  <div class="row" style="align-items:center"><b style="min-width:6em">Sprache</b><button class="btn ${LANG==='de'?'':'light'}" data-lang="de">Deutsch</button><button class="btn ${LANG==='en'?'':'light'}" data-lang="en">English</button></div>
+ <div class="row" style="align-items:center"><b style="min-width:6em">Wege</b>${['Bisher','A','B','C','D','Neu'].map((n,i)=>`<button class="btn ${ROADSTYLE===i?'':'light'}" data-rst="${i}">${n}</button>`).join('')}</div>
  <div class="row" style="align-items:center"><b style="min-width:6em">Spielstand</b><button class="btn light" data-expf>Exportieren</button><button class="btn light" data-impf>Importieren</button><button class="btn light" data-newg>Neues Spiel</button></div>
  <div class="row" style="align-items:center"><b style="min-width:6em">Sicherung</b><button class="btn light" data-bkrem>${lsGet('fw_bkoff')?'Erinnerung aus':'Erinnerung jede Woche'}</button><span class="lt" id="persTxt"></span></div>
  <div class="row" style="align-items:center"><b style="min-width:6em">Version</b><span>${FWVER}</span><button class="btn light" data-upall>Update-Verlauf</button></div>

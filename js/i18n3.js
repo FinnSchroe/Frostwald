@@ -1,4 +1,5 @@
-const I18N_C=`hilft hier montags aus.|helps out here on Mondays.
+const I18N_C=`darf er|he may
+hilft hier montags aus.|helps out here on Mondays.
 Sortieren:|Sort:
 nach Haus|by house
 nach Laune|by mood

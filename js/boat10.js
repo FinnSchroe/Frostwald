@@ -30,7 +30,7 @@ function plazaLayout(pz){const g=gNow(),day=Math.floor(g/24),te=typeof tempActiv
  if(te&&te.id==='kasperle')take('temp',outer(false));
  if(vis.includes('tanne'))take('d:tanne',outer(true));
  for(const id of ord)if(id!=='tanne')take('d:'+id,outer(false));
- if(fa&&S.fest.id==='markttag'){const n=Math.max(2,Math.min(8,S.fest.n||3));for(let i=0;i<n;i++)take('st'+i,[...PLE,...ext,...PLK],0,1)}
+ if(fa&&S.fest.id==='markttag'){const n=Math.max(1,Math.min(8,S.fest.n||3));for(let i=0;i<n;i++)take('st'+i,[...PLE,...ext,...PLK],0,1)}
  const hidden=ord.filter(id=>!pos.has('d:'+id));PLC.k=k;PLC.v={pos,occ,hidden};return PLC.v}
 // PZOFF-Punkte (Maibaum, Johannisfeuer) folgen der Belegung
 {const o=pzPt;pzPt=function(pz,k){try{const q=plazaLayout(pz).pos.get(k);if(q)return[pz.x+1.5+q[0],pz.y+1.5+q[1]]}catch(e){}return o(pz,k)}}

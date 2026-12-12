@@ -33,7 +33,7 @@ function sideClick(e,where){if(bldAct(e))return;const G=sel=>e.target.closest(se
  const ar=G('[data-arem]');if(ar){const b=byId(roomB),a=(b.animals||[]).find(x=>x.id===+ar.dataset.arem);if(!a)return;const v=Math.round(animPrice(a.t)/3);b.animals=b.animals.filter(x=>x!==a);S.pts+=v;toast(`${ANIM[a.t].n}${a.n?' '+a.n:''} an einen Nachbarhof verkauft: +${v}`);updHud();rerender();save();return}
  const kp=G('[data-keep]');if(kp){const b=byId(roomB);b.keep=+kp.dataset.keep;rerender();save();return}
  const rv=G('[data-resv]');if(rv){const b=byId(roomB);b.resv=+rv.dataset.resv;rerender();save();return}
- if(G('[data-mkt]')){const r=holdMarket();if(!r)toast(mktCool()>0?'Der nächste Markttag ist noch nicht möglich.':S.pts<mktFee()?'Für das Standgeld fehlen noch Punkte.':plazaBusy()?plazaBusy():'Es gibt noch nicht genug Ware für den Markt.');rerender();updHud();save();return}
+ if(G('[data-mkt]')){const r=holdMarket();if(!r)toast(mktCool()>0?'Der nächste Markttag ist noch nicht möglich.':plazaBusy()?plazaBusy():!mktStalls()?(LANG==='en'?'No workshop has set goods aside for the market.':'Kein Betrieb hat Ware für den Markt zurückgelegt.'):(LANG==='en'?'Not enough points to hold the market.':'Für die Kosten des Markts fehlen noch Punkte.'));rerender();updHud();save();return}
  if(lateClick(G))return;if(lifeClick(G))return;
  const gm=G('[data-crem]');if(gm){S.council=S.council.filter(id=>id!==+gm.dataset.crem);rerender();save();return}
  if(G('[data-mrem]')){S.mayor=null;rerender();save();return}
@@ -80,10 +80,10 @@ function leutePanel(){$('pT').textContent='Leute';const ad=adults(),jl=ad.filter
 let PZTAB='fest';
 function festPanel(){$('pT').textContent='Feste & Dorfplatz';const pz=plazaB(),cool=festCool(),db=S.decor.reduce((s,id)=>s+(decorOn(id)?DECOR.find(d=>d.id===id).b:0),0),EN=LANG==='en';
  if(!pz){$('pB').innerHTML=`<p>Feste brauchen einen <b>Dorfplatz</b>. Du findest ihn unter Bauen → Treffpunkte${reqMsg('dorfplatz')?` (${esc(reqMsg('dorfplatz'))})`:''}.</p>`;return}
- const capP=plazaCap(),bz=plazaBusy(),T=EN?[['fest','Festivals'],['markt','Market'],['wett','Contests'],['platz','Square']]:[['fest','Feste'],['markt','Markt'],['wett','Wettkämpfe'],['platz','Platz']];
+ const capP=plazaCap(),bz=plazaBusy(),T=EN?[['fest','Festivals'],['markt','Market'],['lager','Stores'],['wett','Contests'],['platz','Square']]:[['fest','Feste'],['markt','Markt'],['lager','Lager'],['wett','Wettkämpfe'],['platz','Platz']];
  let h=`<div class="tabs">${T.map(([k,n])=>`<button data-pztab="${k}" class="${PZTAB===k?'on':''}">${n}</button>`).join('')}</div>`;
  h+=`<p class="lt">${EN?'Only one thing at a time can happen on the square: a festival, a market day, a contest or a holiday.':'Auf dem Platz geht immer nur eine Sache: ein Fest, ein Markttag, ein Wettkampf oder ein Feiertag.'}</p>`;
- if(festActive())h+=`<div class="kasse"><b>${esc(festById(S.fest.id).n)} läuft gerade</b><p>${EN?`About ${dur(realMin(S.fest.until-gNow()))} to go. Everyone is on the square, which is taken until then.`:`Noch etwa ${dur(realMin(S.fest.until-gNow()))}. Alle sind auf dem Platz. Bis dahin ist der Platz belegt.`}</p></div>`;
+ if(festActive())h+=`<div class="kasse"><b>${esc(festById(S.fest.id).n)} läuft gerade</b><p>${EN?`About ${dur(realMin(S.fest.until-gNow()))} to go. ${S.fest.id==='markttag'?'The workshops sell at their stalls, whoever has time comes shopping.':'Everyone is on the square.'} The square is taken until then.`:`Noch etwa ${dur(realMin(S.fest.until-gNow()))}. ${S.fest.id==='markttag'?'Die Betriebe verkaufen an ihren Ständen, wer Zeit hat, kauft ein.':'Alle sind auf dem Platz.'} Bis dahin ist der Platz belegt.`}</p></div>`;
  else if(bz)h+=`<div class="kasse"><b>${esc(bz)}</b><p>${EN?'Festivals, market and contests can start again tomorrow.':'Feste, Markt und Wettkämpfe gehen wieder ab morgen.'}</p></div>`;
  if(PZTAB==='fest'){
   h+=EN?`<p>Festivals make everyone happier, create friendships and give <b>festive spirit</b>: everyone copes with up to one more working day. The spirit fades a little every day; a whole day is completely gone after four weeks. A sixth working day is only possible with festivals. The bigger the village, the more a festival costs. Decorations make every festival grander (+${db}).</p>`:`<p>Feste machen alle zufriedener, stiften Freundschaften und geben <b>Festschwung</b>: Alle vertragen bis zu einen Arbeitstag mehr. Der Schwung lässt langsam nach, jeden Tag ein Stück, ein ganzer Tag ist nach vier Wochen ganz weg. Der sechste Arbeitstag ist nur mit Festen drin. Je größer das Dorf, desto teurer das Fest. Schmuck macht jedes Fest prächtiger (+${db}).</p>`;
@@ -93,6 +93,7 @@ function festPanel(){$('pT').textContent='Feste & Dorfplatz';const pz=plazaB(),c
   h+='<h3>Feste zwischendurch</h3>';for(const f of FESTS){const lock=pop()<f.u;h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${f.n}</b><span>${esc(f.d)} Alle +${festBonus(f)}.</span><span class="pr">${lock?`ab ${f.u} Einwohnern`:`${festPrice(f)} Punkte · Festschwung +${fmt(festSwing(f))} Tag`}</span></div><button class="btn" data-fest="${f.id}"${lock||cool>0||bz||S.pts<festPrice(f)?' disabled':''}>Feiern</button></div>`}
   if(cool>0)h+=`<p>Das nächste Fest zwischendurch geht in ${dur(realMin(cool))}.</p>`}
  else if(PZTAB==='markt')h+=marketHtml();
+ else if(PZTAB==='lager')h+=typeof lagerHtml==='function'?lagerHtml():'';
  else if(PZTAB==='wett')h+=compHtml();
  else{h+=`<div class="kasse"><b>Platz für ${capP} Leute</b> (${capP/3} Felder)<p>${pop()>capP?`Zu eng für ${pop()} Leute: Feste wirken nur zu ${Math.round(capP/pop()*100)} %.`:'Der Platz reicht für alle.'}</p><button class="btn light" data-plaza>Platz vergrößern · ${plazaExtCost(pz)} pro Feld</button></div>`;
   h+=tempHtml();

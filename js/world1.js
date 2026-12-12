@@ -115,8 +115,9 @@ function specOf(c,type,v,face,t,lit,L){const hv=HV[v%HV.length],dl=face!=='R';co
   post:(QL,QR,c,P)=>{box(c,P,.78,-.55,.98,-.05,0,12,'#fbfdff','#a0734a','#7a5232');box(c,P,-.62,.72,-.2,.8,4,6,'#fbfdff','#8a5236','#6a3a26')}};
  case'kate':return{f:[-.65,-.55,.65,.55],h:24,wl:'#a8784e',wr:'#835a38',pat:'log',pl:3,rh:30,rc:'#6b5040',sh:'#5a3424',cur:'#e8d9b8',
   wl2:dl?[[-.5,-.26,8,18,1],[.25,.48,8,18,1]]:[[-.4,-.12,8,18,1],[.15,.42,8,18,1]],dl:dl?[-.08,.12,18]:null,wr2:dl?[[-.15,.12,8,18]]:[],dr:dl?null:[-.1,.1,18],ch:[.25,-.35],
-  post:(QL,QR,c,P)=>{box(c,P,.68,-.5,.86,.1,0,10,'#fbfdff','#a0734a','#7a5232');// Hackklotz mit Axt neben dem Holzstapel (früher schwebte hier ein loser Stiel vor der Hausecke)
-   const s=P(.8,.34,0);cyl(c,s[0],s[1],3.6,5,'#8a5a36',SNO()?'#f6f9fe':'#c79a64');ln(c,[s[0]+.5,s[1]-6],[s[0]-3.5,s[1]-13],'#7a4b2e',LW*1.3);pf(c,[[s[0]-1,s[1]-6.5],[s[0]+3,s[1]-7.5],[s[0]+3,s[1]-4.8],[s[0]-.5,s[1]-4.6]],'#9aa2b0')}};
+  post:(QL,QR,c,P)=>{// 6.04: Liegt die Tür auf der Schmalseite, kommen Holzstapel und Hackklotz an die Längsseite, nicht vor die Tür
+   if(dl)box(c,P,.68,-.5,.86,.1,0,10,'#fbfdff','#a0734a','#7a5232');else box(c,P,-.55,.58,.05,.76,0,10,'#fbfdff','#a0734a','#7a5232');// Hackklotz mit Axt neben dem Holzstapel (früher schwebte hier ein loser Stiel vor der Hausecke)
+   const s=dl?P(.8,.34,0):P(.38,.8,0);cyl(c,s[0],s[1],3.6,5,'#8a5a36',SNO()?'#f6f9fe':'#c79a64');ln(c,[s[0]+.5,s[1]-6],[s[0]-3.5,s[1]-13],'#7a4b2e',LW*1.3);pf(c,[[s[0]-1,s[1]-6.5],[s[0]+3,s[1]-7.5],[s[0]+3,s[1]-4.8],[s[0]-.5,s[1]-4.6]],'#9aa2b0')}};
  case'villa':{// 5.83 Landvilla: breiter als das Bauernhaus, zwei volle Geschosse, vorn eine überdachte Veranda mit Geländer (Farben über sp.vw/sp.rc, Hausstile ändern sie)
   const sp={f:[-.85,-.75,.85,.28],h:42,wl:'#f1e4c8',wr:'#d3c09c',pat:'fach',pl:6,rh:34,rc:'#9a4a3a',sh:'#3e7a4f',cur:'#b8433a',vw:'#a8784e',
    wl2:[[-.66,-.42,8,19,1],[.38,.62,8,19,1],[-.66,-.42,27,37,1],[-.12,.12,27,37,1],[.38,.62,27,37,1]],dl:[-.12,.12,20],wr2:[[-.58,-.34,8,19,1],[-.06,.18,8,19,1],[-.58,-.34,27,37,1],[-.06,.18,27,37,1]],ch:[.45,-.55]};

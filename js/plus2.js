@@ -1,3 +1,7 @@
+// im Zimmer: Haustiere, die gerade drinnen sind, laufen langsam umher
+function petsRoom(c,R,u,b,t,add){const want=RV==='oben'?1:0;for(const x of petsOf(b,want).concat(aptCaps(b).length>1?[]:[])){if(!petTarget(b,x).in)continue;
+  const w=wanderPos(x.id*7,t*.6,1.2,RX-1.3,2.2,RY-.7),q=R(w[0],w[1],0);add(w[0]+w[1],()=>{const sc=u/14;if(x.t==='hund')drawDog(c,q[0],q[1],(RMIR?-w[2]:w[2]),w[3],t,x.col,sc);else drawCat(c,q[0],q[1],(RMIR?-w[2]:w[2]),w[3],t,x.col,sc)})}}
+
 // ---------- Tiere bewegen sich (Koppel, Stall) ----------
 // Weg von Ziel zu Ziel: 45 % der Zeit laufen, sonst stehen und grasen. Liefert [x, y, Blickrichtung, läuft]
 function wanderPos(seed,t,x0,x1,y0,y1){const T=7,o=hsh(seed,1)*T,i=Math.floor((t+o)/T),f=((t+o)/T)-i;const pt=k=>[x0+hsh(seed,k*3+2)*(x1-x0),y0+hsh(seed+5,k*3+1)*(y1-y0)];const a=pt(i),b=pt(i+1);
@@ -6,7 +10,7 @@ const animAsleep=()=>{const h=gNow()%24;return h<5.5||h>=21.5};
 
 // ---------- Zeichnen in der Dorfansicht: Hochsitze, Mietpferde, Haustiere, Vorschauen ----------
 function plusObs(ob,t,L,n,vis){petsUpd(t);fenceObs(ob,vis);
- for(const b of S.b){const cart=rentCart(b);if(cart&&vis(cart.x,cart.y,30)){const c=W2(cart.x+.4,cart.y+.3);ob.push([cart.x+cart.y,()=>horse(ctx,c[0],c[1],1,0,'#8a5a36',true)])}
+ if(typeof rentObs==='function')rentObs(ob,t,vis);else for(const b of S.b){const cart=rentCart(b);if(cart&&vis(cart.x,cart.y,30)){const c=W2(cart.x+.4,cart.y+.3);ob.push([cart.x+cart.y,()=>horse(ctx,c[0],c[1],1,0,'#8a5a36',true)])}
 }
  for(const x of S.pets||[]){const s=PA.get(x.id);if(!s||s.in||!vis(s.x,s.y,20))continue;const c=W2(s.x,s.y);ob.push([s.x+s.y-1,()=>x.t==='hund'?drawDog(ctx,c[0],c[1],s.f,s.mv,t,x.col,1,{hop:s.hop,bark:s.bark,ph:s.ph}):drawCat(ctx,c[0],c[1],s.f,s.mv,t,x.col,1,{hop:s.hop})])}
  if(mode==='yard'&&YPL&&YPL.t&&YPL.at){const[x,y]=YPL.at,c=W2(x+.5,y+.5);ob.push([x+y,()=>{ctx.save();ctx.globalAlpha=.55+.25*Math.sin(t*4);drawYard(ctx,YPL.t,c[0],c[1],t,0,null);ctx.restore()}])}
@@ -101,7 +105,7 @@ function homeAct(p,g){const h=g%24,a=A.get(p.id),k=a&&a.key||'';const home=byId(
 // 5.99: Plätze genau auf den gezeichneten Stühlen (gleiche Rechnung wie room.js chairs), abwechselnd hinten und vorn, dann die Stirnseiten
 function tableChairs(b,it){const pos=b[IK()[1]]||{},tp=pos.tisch||DEFPOS.tisch,dx=tp[0]-ORG.tisch[0],dy=tp[1]-ORG.tisch[1],s3=it.tisch&&ITEM[it.tisch]&&ITEM[it.tisch].s,TZ=tszOf(b),SX=[1,1.45,1.9][TZ];
  const E0=s3==='G'?[2.1,2.3,3.5,3.5]:s3==='H'?[2.15,2.35,3.45,3.45]:!s3?[2.35,2.45,3.35,3.45]:s3==='E'?[2.25,2.55,3.45,3.45]:[2.0,2.4,3.7,3.6],x0=2.85+(E0[0]-2.85)*SX,x1=2.85+(E0[2]-2.85)*SX,y0=E0[1],y1=E0[3],cy=(y0+y1)/2,n=1+TZ;
- const xs=[...Array(n)].map((_,i)=>x0+(x1-x0)*(i+.5)/n),o=[];for(const x of xs)o.push([x+dx,y0-.38+dy,'sit'],[x+dx,y1+.38+dy,'sit']);o.push([x0-.38+dx,cy+dy,'sit'],[x1+.38+dx,cy+dy,'sit']);
+ const xs=[...Array(n)].map((_,i)=>x0+(x1-x0)*(i+.5)/n),o=[];for(const x of xs)o.push([x+dx,y0-.38+dy,'sit'],[x+dx,y1+.38+dy,'sitb']);o.push([x0-.38+dx,cy+dy,'sit'],[x1+.38+dx,cy+dy,'sitbx']);
  // Wer keinen Stuhl mehr hat, steht mit dem Teller nah am Tisch
  const st=[[x1+1.05,y0+.1],[x0-1.0,y1+.15],[(x0+x1)/2-.35,y1+1.15],[(x0+x1)/2+.45,y1+1.1],[x1+1.0,y1+.5],[x0-1.0,y0-.15],[(x0+x1)/2,y0-1.1],[x1+1.6,cy]].map(q=>[q[0]+dx,q[1]+dy,'chat']).filter(q=>q[0]>.45&&q[1]>.45&&q[0]<(typeof RX!=='undefined'?RX:7)-.4&&q[1]<(typeof RY!=='undefined'?RY:6)-.35);
  return{seats:o,stand:st}}

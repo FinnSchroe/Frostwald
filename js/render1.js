@@ -58,6 +58,7 @@ function weatherFX(wx,t){const wx0=cam.x-W/2/zoom,wy0=cam.y-H/2/zoom,wx1=cam.x+W
   for(let cx=cx0;cx<=cx1;cx++)for(let cy=cy0;cy<=cy1;cy++){ctx.beginPath();for(let i=0;i<n;i++){const f=FLAKES[i],p=S2((cx+f.sx)*WXP,(cy+f.sy)*WXP);if(p[0]<-5||p[0]>W+5||p[1]<-5||p[1]>H+5)continue;const r=f.r*rs;ctx.moveTo(p[0]+r,p[1]);ctx.arc(p[0],p[1],r,0,6.283)}ctx.fill()}}}
 const bKey=b=>b.x+b.y+(DB(b).w+DB(b).h-2)/2;
 const bCenter=b=>W2(b.x+DB(b).w/2,b.y+DB(b).h/2);
+let ROADSTYLE=0;try{ROADSTYLE=+(localStorage.getItem('fw_roadstyle')||0)||0}catch(e){}
 const RW=[0,8,15,24],RC=[[0,0],['#cfc6b6','#e2dbd0'],['#b8a88e','#d2c4ac'],['#8f8478','#b8ae9e']];
 function render(t){
  const g=gNow(),h=g%24,day=daylight(h),n=1-day,wx=weather(g),det=zoom>1.25,lo=zoom<.75;
@@ -77,7 +78,8 @@ function render(t){
  const GB=[0,1,2,3,4,5,6,7].map(()=>new Path2D()),FL=[],NG=[],SANDP=new Path2D();
  for(let y=TY0;y<TY1;y++)for(let x=TX0;x<TX1;x++){const sx=(x-y)*HW*MIRV,sy=(x+y)*HH;if(sx<vx0||sx>vx1||sy<vy0-40||sy>vy1)continue;const i=ix(x,y);
   if(!TT[i]&&!PLZ[i]){const l=hsh(x,y),gp=S.seaDir&&isBeach(i)?SANDP:GB[(l*7.99)|0];gp.moveTo(sx,sy);gp.lineTo(sx+HW,sy+HH);gp.lineTo(sx,sy+2*HH);gp.lineTo(sx-HW,sy+HH);gp.closePath();if(hsh(y,x)>.88&&!ROAD[i])FL.push(W2(x+.5,y+.5),hsh(x,y)>.5)}else NG.push(i)}
- for(let q=0;q<8;q++){ctx.fillStyle=GPL[q];ctx.fill(GB[q])}ctx.fillStyle=SNOWV>.5?'#eef0ec':'#e6d4a4';ctx.fill(SANDP);
+ for(let q=0;q<8;q++){ctx.fillStyle=GPL[q];ctx.fill(GB[q])}
+ if(zoom>1.25&&typeof groundDetail==='function')groundDetail(ctx,GB);ctx.fillStyle=SNOWV>.5?'#eef0ec':'#e6d4a4';ctx.fill(SANDP);
  if(!lo&&FL.length){const fc=SN?['#fbfdff','#fbfdff']:SEA===2||SEA===1?['#f6f2f2','#f2e06a']:['#a8783a','#a8783a'];for(const k of[0,1]){ctx.fillStyle=fc[k];ctx.beginPath();for(let j=0;j<FL.length;j+=2){if(FL[j+1]!==!!k)continue;const p=FL[j];ctx.moveTo(p[0]-5+(SN?9:3),p[1]);ctx.ellipse(p[0]-5,p[1],SN?9:3,SN?3.2:2,0,0,6.283)}ctx.fill()}}
  for(const i of NG){const x=tX(i),y=tY(i),sx=(x-y)*HW*MIRV,sy=(x+y)*HH;
   ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+HW,sy+HH);ctx.lineTo(sx,sy+2*HH);ctx.lineTo(sx-HW,sy+HH);ctx.closePath();
@@ -90,20 +92,23 @@ function render(t){
     for(const[a,b]of NB){if(inMap(x+a,y+b)&&TT[ix(x+a,y+b)]!==4&&!WET(ix(x+a,y+b))){const c=W2(x+.5+a*.45,y+.5+b*.45);ctx.strokeStyle=`rgba(255,255,255,${.55+.3*Math.sin(t*2+x+y)})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(c[0],c[1],13,4,0,0,6.283);ctx.stroke()}}}}
   else if(TT[i]){if(pond(x,y)){ctx.fillStyle=TV[i]>.5?'#bfe0f2':'#c9e6f5';ctx.fill();if(!lo){ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(sx-12+TV[i]*8,sy+12);ctx.lineTo(sx+4+TV[i]*8,sy+20);ctx.stroke()}}
    else{ctx.fillStyle=TV[i]>.5?'#4f82b4':'#5a8cbd';ctx.fill();if(!lo){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.3;const o=((t*6+TV[i]*40)%40)-20;ctx.beginPath();ctx.moveTo(sx-10+o*.3,sy+14+o*.15);ctx.lineTo(sx+6+o*.3,sy+22+o*.15);ctx.stroke();
-    if(SNOWV>.3)for(const[a,b]of NB){if(inMap(x+a,y+b)&&!TT[ix(x+a,y+b)]){const c=W2(x+.5+a*.42,y+.5+b*.42);ctx.fillStyle='#e8f3fb';ctx.beginPath();ctx.ellipse(c[0],c[1],15,5,0,0,6.283);ctx.fill()}}
-    if(TV[i]>.8){const c=W2(x+.5+Math.sin(t*.2+i)*.15,y+.5);ctx.fillStyle='#eef6fc';ctx.beginPath();ctx.ellipse(c[0],c[1],7,3,0,0,6.283);ctx.fill()}}}}
+    // Eisrand am Ufer und treibende Schollen: werden mit der Schneeschmelze durchsichtiger und kleiner und sind weg, sobald der Schnee weg ist
+    if(SNOWV>.05){const ia=clamp((SNOWV-.05)/.6,0,1);ctx.fillStyle=`rgba(232,243,251,${ia})`;for(const[a,b]of NB){if(inMap(x+a,y+b)&&!TT[ix(x+a,y+b)]){const c=W2(x+.5+a*.42,y+.5+b*.42);ctx.beginPath();ctx.ellipse(c[0],c[1],15*(.5+.5*ia),5*(.5+.5*ia),0,0,6.283);ctx.fill()}}
+     if(TV[i]>.8){const c=W2(x+.5+Math.sin(t*.2+i)*.15,y+.5);ctx.fillStyle=`rgba(238,246,252,${ia})`;ctx.beginPath();ctx.ellipse(c[0],c[1],7*(.4+.6*ia),3*(.4+.6*ia),0,0,6.283);ctx.fill()}}
+    else if(TV[i]>.8){const c=W2(x+.5+Math.sin(t*.3+i)*.2,y+.5);ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.ellipse(c[0],c[1],6,1.6,0,0,6.283);ctx.fill()}}}}
   else if(PLZ[i]){ctx.fillStyle=(x+y)%2?'#cfcac2':'#c4beb6';ctx.fill();if(det){for(let k=0;k<4;k++){const p=W2(x+.25+(k%2)*.5,y+.25+(k>>1)*.5);ctx.fillStyle=(k+x)%2?'#d9d4cc':'#b8b2aa';ctx.beginPath();ctx.ellipse(p[0],p[1],8,3.6,0,0,6.283);ctx.fill()}}if(SN&&hsh(x,y)>.6){const p=W2(x+.5,y+.5);ctx.fillStyle='#f6f9fe';ctx.beginPath();ctx.ellipse(p[0],p[1],10,3.6,0,0,6.283);ctx.fill()}}
   else{const l=hsh(x,y);ctx.fillStyle=GPL[(l*7.99)|0];ctx.fill();if(hsh(y,x)>.88&&!ROAD[i]){const p=W2(x+.5,y+.5);ctx.fillStyle=SN?'#fbfdff':SEA===2||SEA===1?(hsh(x,y)>.5?'#f2e06a':'#f6f2f2'):'#a8783a';ctx.beginPath();ctx.ellipse(p[0]-5,p[1],SN?9:3,SN?3.2:2,0,0,6.283);ctx.fill()}}}
  if(mode==='yard'&&YPL){const h=byId(YPL.h);if(h){const d=DB(h);for(let y=h.y-2;y<h.y+d.h+2;y++)for(let x=h.x-2;x<h.x+d.w+2;x++){if(!inMap(x,y))continue;const ok=!yardOK(h,x,y),s=W2(x,y);ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(s[0]+HW*MIRV,s[1]+HH);ctx.lineTo(s[0],s[1]+2*HH);ctx.lineTo(s[0]-HW*MIRV,s[1]+HH);ctx.closePath();ctx.fillStyle=ok?'rgba(120,220,120,.35)':'rgba(0,0,0,0)';ctx.fill()}}}
  // Wege
- for(let L=1;L<=3;L++)for(const pass of[0,1]){ctx.lineCap='round';ctx.strokeStyle=RC[L][pass];ctx.lineWidth=RW[L]+(pass?0:4);ctx.beginPath();
-  for(const i of ROADS){if(ROAD[i]!==L)continue;const x=tX(i),y=tY(i);if(!vis(x+.5,y+.5,60))continue;const c=W2(x+.5,y+.5);ctx.moveTo(c[0],c[1]);ctx.lineTo(c[0]+.01,c[1]);
+ {const RP=[null,new Path2D(),new Path2D(),new Path2D()];for(let L=1;L<=3;L++){const P2=RP[L];
+  for(const i of ROADS){if(ROAD[i]!==L)continue;const x=tX(i),y=tY(i);if(!vis(x+.5,y+.5,60))continue;const c=W2(x+.5,y+.5);P2.moveTo(c[0],c[1]);P2.lineTo(c[0]+.01,c[1]);
    for(const[a,b]of[[1,0],[0,1],[-1,0],[0,-1]]){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const j=ix(nx,ny);let to=0;
-    if(ROAD[j]===L)to=(a>0||b>0)?1:0;else if(ROAD[j])to=.5;else if(PLZ[j]){const E=typeof plazaEnts==='function'?plazaEnts():null;if(!E||E.has(i*4+NB.findIndex(q=>q[0]===-a&&q[1]===-b)))to=.6}else if(OCC[j]){const bb=byId(OCC[j]);if(bb&&bb.ent&&bb.ent[0]===x&&bb.ent[1]===y){const dp=typeof doorPt==='function'&&doorPt(bb);if(dp){const d=W2(dp[0],dp[1]);ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1])}else to=.55}}
-    if(to){const d=W2(x+.5+a*to,y+.5+b*to);ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1])}}}ctx.stroke()}
+    if(ROAD[j]===L)to=(a>0||b>0)?1:0;else if(ROAD[j])to=.5;else if(PLZ[j]){const E=typeof plazaEnts==='function'?plazaEnts():null;if(!E||E.has(i*4+NB.findIndex(q=>q[0]===-a&&q[1]===-b)))to=.6}else if(OCC[j]){const bb=byId(OCC[j]);if(bb&&bb.ent&&bb.ent[0]===x&&bb.ent[1]===y){const dp=typeof doorPt==='function'&&doorPt(bb);if(dp){const d=W2(dp[0],dp[1]);P2.moveTo(c[0],c[1]);P2.lineTo(d[0],d[1])}else to=.55}}
+    if(to){const d=W2(x+.5+a*to,y+.5+b*to);P2.moveTo(c[0],c[1]);P2.lineTo(d[0],d[1])}}}}
+  ctx.lineCap='round';ctx.lineJoin='round';if(typeof roadStyled==='function'&&ROADSTYLE)roadStyled(ctx,RP,det,lo);else for(let L=1;L<=3;L++)for(const pass of[0,1]){ctx.strokeStyle=RC[L][pass];ctx.lineWidth=RW[L]+(pass?0:4);ctx.stroke(RP[L])}ctx.lineJoin='miter'}
  if(S.rs>.08&&typeof clrSet==='function'){const C=clrSet();ctx.lineCap='round';ctx.strokeStyle=`rgba(244,248,253,${Math.min(.88,.25+S.rs*.7).toFixed(2)})`;for(let L=1;L<=3;L++){ctx.lineWidth=RW[L];ctx.beginPath();for(const i of ROADS){if(ROAD[i]!==L||C.has(i))continue;const x=tX(i),y=tY(i);if(!vis(x+.5,y+.5,60))continue;const c=W2(x+.5,y+.5);ctx.moveTo(c[0],c[1]);ctx.lineTo(c[0]+.01,c[1]);for(const[a,b]of[[1,0],[0,1],[-1,0],[0,-1]]){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const j=ix(nx,ny);if(ROAD[j]&&!C.has(j)){const d=W2(x+.5+a*.5,y+.5+b*.5);ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1])}}}ctx.stroke()}}
  ctx.lineCap='butt';
- if(det){ctx.fillStyle='rgba(90,80,70,.35)';for(const i of ROADS){if(ROAD[i]<3)continue;const x=tX(i),y=tY(i);if(!vis(x+.5,y+.5))continue;for(let k=0;k<5;k++){const p=W2(x+hsh(i,k),y+hsh(k,i));ctx.beginPath();ctx.ellipse(p[0],p[1],3,1.4,0,0,6.283);ctx.fill()}}}
+ if(det&&!ROADSTYLE){ctx.fillStyle='rgba(90,80,70,.35)';for(const i of ROADS){if(ROAD[i]<3)continue;const x=tX(i),y=tY(i);if(!vis(x+.5,y+.5))continue;for(let k=0;k<5;k++){const p=W2(x+hsh(i,k),y+hsh(k,i));ctx.beginPath();ctx.ellipse(p[0],p[1],3,1.4,0,0,6.283);ctx.fill()}}}
  // Brücken: je zusammenhängendem Lauf gezeichnet
  {const BS=new Set();for(const i of ROADS){if(!BRIDGE[i]||BS.has(i))continue;const r=bridgeRun(i);for(const j of r.t)BS.add(j);if(r.t.some(j=>vis(tX(j)+.5,tY(j)+.5,60)))drawBridge(ctx,r,lo)}}
  if(selSeg){ctx.strokeStyle='#ffcf4a';ctx.lineWidth=3/zoom+2;for(const i of selSeg){const c=W2(tX(i)+.5,tY(i)+.5);ctx.beginPath();ctx.ellipse(c[0],c[1],18,9,0,0,6.283);ctx.stroke()}}
@@ -156,7 +161,7 @@ function render(t){
   if(!vis(fx,fy,30))continue;const c=W2(fx,fy);ob.push([fx+fy-1,()=>{person(ctx,p,c[0],c[1],1,anim,t,a.mv,a.ph,det);if(a.path.length&&typeof a.key==='string'&&a.key.startsWith('hc'))carryItem(ctx,c[0],c[1],a.key.slice(-1),p.kid);const s=w2s(c[0],c[1]);PHIT.push({p,x:s[0],y:s[1]})}])}
  if(S.guests&&S.guests.length&&festActive()&&S.fest.id==='regional'){const pz=plazaB();if(pz)S.guests.forEach((gp,i)=>{const sp=plazaSpot(pz,900+i,S.fest.until),fx=sp[0]+.3+hsh(i,7)*.4,fy=sp[1]+.3+hsh(7,i)*.4;if(!vis(fx,fy,30))return;const c=W2(fx,fy);
   ob.push([fx+fy-1,()=>{person(ctx,gp,c[0],c[1],1,'dance',t,false,i,det);const s=w2s(c[0],c[1]);PHIT.push({p:gp,x:s[0],y:s[1]})}])})}
- for(const v of TRAF){if(!vis(v.x,v.y,40))continue;const c=W2(v.x,v.y);ob.push([v.x+v.y-1,()=>horse(ctx,c[0],c[1],v.dir||0,t,v.c,v.lv===3)])}
+ for(const v of TRAF){if(!vis(v.x,v.y,40))continue;const c=W2(v.x,v.y);ob.push([v.x+v.y-1,()=>horse(ctx,c[0],c[1],v.dir||0,t,v.c,v.lv===3,true)])}
  for(const d of DEER){if(!vis(d.x,d.y,30))continue;const c=W2(d.x,d.y);ob.push([d.x+d.y-1,()=>deer(ctx,c[0],c[1],d.f||1,d.ph,d.w<=0,d.t)])}
  for(const[dir,vid]of Object.entries(S.nb||{})){const mx=GX0+GW/2|0,my=GY0+GH/2|0,tp={nw:[GX0+1,my],se:[GX0+GW-2,my],ne:[mx,GY0+1],sw:[mx,GY0+GH-2]}[dir];if(!tp)continue;
   const v=villages().find(x=>x.id===vid),nm=v?v.name:'?',c=W2(tp[0]+.5,tp[1]+.5);ob.push([tp[0]+tp[1],()=>{ln(ctx,c,[c[0],c[1]-52],OUT,LW*3.4);ln(ctx,c,[c[0],c[1]-52],'#8a5236',LW*1.8);

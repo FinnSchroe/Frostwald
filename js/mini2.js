@@ -32,7 +32,7 @@ const STRG={
    if(!G.over||G.won){const d=B.xd(G);G.tower.forEach((b,i)=>strBale(c,b,off,d[i],BH*(i+.5),G.th*.55,false))}else{const d=G.xdF;G.tower.slice(0,G.failAt).forEach((b,i)=>strBale(c,b,off,d[i],BH*(i+.5),0,false))}
    for(const f of G.fall)strBale(c,f.b,off,f.x,f.y,f.r,false)});
   const off=R.k*MGSEC;if(R.drop)strBale(c,R.drop.b,off,R.drop.x,R.drop.y,0,false);
-  if(R.held){const h=R.held,a=mgP(off+h.x*MGK,(h.y-BH/2)*MGK),b=mgP(off+h.x*MGK,g.tower.length?B.topY(g)*MGK:0);c.strokeStyle='rgba(255,240,200,.4)';c.setLineDash([4,6]);c.lineWidth=1.5;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.setLineDash([]);strBale(c,h.b,off,h.x,h.y,0,true)}
+  if(R.held){const h=R.held,a=mgP(off+h.x*MGK,(h.y-BH/2)*MGK),b=mgP(off+h.x*MGK,g.tower.length?B.topY(g)*MGK:0);strBale(c,h.b,off,h.x,h.y,0,true)}
   mgLight(c,opt.lamps)},
  // Stapel fertig (gehalten oder umgefallen): nächster Abschnitt oder Rundenende
  next(R){const g=R.gs[R.k];if(g.done)return;g.done=1;R.res.push(g.won?g.c.n:g.stacked);
@@ -65,7 +65,7 @@ const HZ={L:5,FELL:24,CUT:7,MIN:.12,KH:.42}; // 5.95 (Finn): jedes Stück brauch
 const hzRow=()=>MGV?Math.min(-.55,-(MGV.H-MGV.fy)/MGV.s*.45):-.55;
 const hzD=x=>.46-.16*Math.max(0,Math.min(1,x/HZ.L)); // Durchmesser am Stamm (verjüngt sich)
 function hzScore(P,L){const n=P.length;if(!n)return{f:0,u:0,rms:0,mx:0};const m=P.reduce((a,b)=>a+b,0)/n,dev=P.map(v=>Math.abs(v-m)/m),rms=Math.sqrt(dev.reduce((a,b)=>a+b*b,0)/n),mx=Math.max(...dev);
- const u=Math.exp(-(3.5*rms+1*mx)),f=(.08+.92*u)*(n>=10?1:.4+.6*Math.pow(n/10,1.5));return{f,u,rms,mx}}
+ const u=Math.exp(-(2.8*rms+.8*mx)),f=(.08+.92*u)*(n>=10?1:.4+.6*Math.pow(n/10,1.5));return{f,u,rms,mx}}
 // Tanne in Seitenansicht (Bildschirm-Pixel): Fuß x,yb, Höhe h, Breite w
 function mgFir(c,x,yb,h,w,col,dark,snow,tr){c.fillStyle=tr||'#5a3a22';c.fillRect(x-w*.06,yb-h*.18,w*.12,h*.18);const n=5;
  for(let i=0;i<n;i++){const y0=yb-h*.12-i*h*.17,ww=w*(1-i*.17)/2,hh=h*.34;c.fillStyle=i%2?col:dark;c.beginPath();c.moveTo(x-ww,y0);c.quadraticCurveTo(x,y0-hh*.18,x+ww,y0);c.lineTo(x,y0-hh);c.closePath();c.fill();
