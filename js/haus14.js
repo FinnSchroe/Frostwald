@@ -22,3 +22,29 @@ function fishSpots(b,g){const day=Math.floor(g/24),half=(g%24)<12.5?0:1,k=day+':
  if(C.length&&ws.length){v=[C[(hsh(b.id*3+half,day)*C.length)|0]];while(v.length<Math.min(C.length,ws.length)){let best=null,bd=-1;for(const o of C){if(v.includes(o))continue;const d=Math.min(...v.map(q=>Math.hypot(q[0]-o[0],q[1]-o[1])));if(d>bd){bd=d;best=o}}if(!best)break;v.push(best)}}
  FSPC.set(b.id,{k,v,ids:ws.map(p=>p.id)});return v}
 {const o=targetOf;targetOf=function(p,g){const t=o(p,g);try{if(SEA!==0&&t&&t.anim==='fish'&&typeof t.key==='string'&&/^w\d+$/.test(t.key)){const b=byId(+t.key.slice(1));if(b){const v=fishSpots(b,g),ids=FSPC.get(b.id).ids,i=ids.indexOf(p.id);if(v.length&&i>=0)return Object.assign({},t,{roam:[v[i%v.length]],exact:1})}}}catch(e){}return t}}
+// 6.19 (Finn): nachts nach dem Klo direkt zurück ins Bett, mit passendem Text
+{const o=doingOf;doingOf=function(p){const r=o.apply(this,arguments);try{const a=A.get(p.id),h=gNow()%24;if(a&&!a.hide&&p.home&&a.key==='h'+p.home&&h<5&&a.path&&a.path.length&&(r==='ist auf dem Heimweg'||r==='schläft'))return'tapst schlaftrunken zurück ins Bett'}catch(e){}return r}}
+// 6.21 (Finn): Wer irgendwo verweilt, steht nicht mit anderen auf demselben Feld. Wer zuerst da war, bleibt;
+// die anderen rücken auf ein freies Nachbarfeld (erst gerade, dann schräg) und gehen dort hin. Geht das nicht, verteilen sie sich innerhalb des Feldes.
+// Ausnahmen: feste Plätze (exact), Arbeits-/Sitz-/Tanzhaltungen, Verkäufer am Stand, Schlittschuh.
+const SPRD_OK=new Set([undefined,null,'chat','play']),SPRD_NB=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]],SPRD_IN=[[0,0],[.3,0],[-.3,0],[0,.3],[0,-.3],[.24,.24],[-.24,-.24],[.24,-.24],[-.24,.24]];
+let SPRDT=0;
+function sprdLand(k){return ELEV[k]===0&&!TT[k]&&!OCC[k]&&!TREE[k]&&!yardAt(k)}
+function spreadAgents(dt){SPRDT+=dt;const occ=new Map(),el=[];
+ for(const p of S.p){const a=A.get(p.id);if(!a||a.hide)continue;
+  if(a.path.length||a.rp){a.sp=null;a.st0=null;continue}
+  if(a.st0==null)a.st0=SPRDT;
+  const t=a.sp?a.sp[2]:ix(Math.floor(a.x),Math.floor(a.y)),gl=a.goal||{};
+  if(gl.exact||a.skate||!SPRD_OK.has(a.anim)||/^(ms|kl)/.test(a.key||'')){occ.set(t,(occ.get(t)||0)+1);continue}
+  el.push([a,t,p.id,gl])}
+ el.sort((x,y)=>x[0].st0-y[0].st0||x[2]-y[2]);
+ for(const[a,t,,gl]of el){
+  if(!occ.has(t)){occ.set(t,1);if(a.sp&&a.sp[3]!=null&&a.sp[2]===t){}continue}
+  const cx=tX(t),cy=tY(t),inB=OCC[t]&&!PLZ[t]?OCC[t]:0;let best=-1;
+  for(const[dx,dy]of SPRD_NB){const x=cx+dx,y=cy+dy;if(!inMap(x,y))continue;const k=ix(x,y);if(occ.has(k))continue;
+   if(inB?OCC[k]===inB:gl.yard?sprdLand(k)&&!(yardAt(k)):(walkable(k)||sprdLand(k))){best=k;break}}
+  if(best>=0){occ.set(best,1);a.sp=[tX(best)+.5+a.o*.6,tY(best)+.5-a.o*.6,best]}
+  else{const n=occ.get(t)||1;occ.set(t,n+1);const o=SPRD_IN[n%SPRD_IN.length];a.sp=[cx+.5+o[0],cy+.5+o[1],t,n]}}
+ for(const[a]of el){if(!a.sp)continue;const dx=a.sp[0]-a.x,dy=a.sp[1]-a.y,d=Math.hypot(dx,dy),st=1*dt;
+  if(d<.02)continue;if(d<=st||d>2.5){a.x=a.sp[0];a.y=a.sp[1];a.tx=Math.floor(a.x);a.ty=Math.floor(a.y)}else{a.x+=dx/d*st;a.y+=dy/d*st;a.mv=true;a.ph+=dt*10}}}
+{const o=updAgents;updAgents=function(dt,g){o.apply(this,arguments);try{spreadAgents(dt)}catch(e){}}}

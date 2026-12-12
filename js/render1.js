@@ -58,7 +58,7 @@ function weatherFX(wx,t){const wx0=cam.x-W/2/zoom,wy0=cam.y-H/2/zoom,wx1=cam.x+W
   for(let cx=cx0;cx<=cx1;cx++)for(let cy=cy0;cy<=cy1;cy++){ctx.beginPath();for(let i=0;i<n;i++){const f=FLAKES[i],p=S2((cx+f.sx)*WXP,(cy+f.sy)*WXP);if(p[0]<-5||p[0]>W+5||p[1]<-5||p[1]>H+5)continue;const r=f.r*rs;ctx.moveTo(p[0]+r,p[1]);ctx.arc(p[0],p[1],r,0,6.283)}ctx.fill()}}}
 const bKey=b=>b.x+b.y+(DB(b).w+DB(b).h-2)/2;
 const bCenter=b=>W2(b.x+DB(b).w/2,b.y+DB(b).h/2);
-let ROADC=null,ROADK='';let ROADSTYLE=5;try{const v=localStorage.getItem('fw_roadstyle');if(v!=null)ROADSTYLE=+v||0}catch(e){}
+let ROADOFF=0,ROADC=null,ROADK='';let ROADSTYLE=5;try{const v=localStorage.getItem('fw_roadstyle');if(v!=null)ROADSTYLE=+v||0}catch(e){}
 const RW=[0,8,15,24],RC=[[0,0],['#cfc6b6','#e2dbd0'],['#b8a88e','#d2c4ac'],['#8f8478','#b8ae9e']];
 function render(t){
  const g=gNow(),h=g%24,day=daylight(h),n=1-day,wx=weather(g),det=zoom>1.25,lo=zoom<.75;
@@ -79,7 +79,7 @@ function render(t){
  for(let y=TY0;y<TY1;y++)for(let x=TX0;x<TX1;x++){const sx=(x-y)*HW*MIRV,sy=(x+y)*HH;if(sx<vx0||sx>vx1||sy<vy0-40||sy>vy1)continue;const i=ix(x,y);
   if(!TT[i]&&!PLZ[i]){const l=hsh(x,y),gp=S.seaDir&&isBeach(i)?SANDP:GB[(l*7.99)|0];gp.moveTo(sx,sy);gp.lineTo(sx+HW,sy+HH);gp.lineTo(sx,sy+2*HH);gp.lineTo(sx-HW,sy+HH);gp.closePath();if(hsh(y,x)>.88&&!ROAD[i])FL.push(W2(x+.5,y+.5),hsh(x,y)>.5)}else NG.push(i)}
  for(let q=0;q<8;q++){ctx.fillStyle=GPL[q];ctx.fill(GB[q])}
- if(zoom>1.25&&typeof groundDetail==='function')groundDetail(ctx,GB);ctx.fillStyle=SNOWV>.5?'#eef0ec':'#e6d4a4';ctx.fill(SANDP);
+ if(zoom>1.25&&typeof groundDetail==='function')try{groundDetail(ctx,GB)}catch(e){};ctx.fillStyle=SNOWV>.5?'#eef0ec':'#e6d4a4';ctx.fill(SANDP);
  if(!lo&&FL.length){const fc=SN?['#fbfdff','#fbfdff']:SEA===2||SEA===1?['#f6f2f2','#f2e06a']:['#a8783a','#a8783a'];for(const k of[0,1]){ctx.fillStyle=fc[k];ctx.beginPath();for(let j=0;j<FL.length;j+=2){if(FL[j+1]!==!!k)continue;const p=FL[j];ctx.moveTo(p[0]-5+(SN?9:3),p[1]);ctx.ellipse(p[0]-5,p[1],SN?9:3,SN?3.2:2,0,0,6.283)}ctx.fill()}}
  for(const i of NG){const x=tX(i),y=tY(i),sx=(x-y)*HW*MIRV,sy=(x+y)*HH;
   ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+HW,sy+HH);ctx.lineTo(sx,sy+2*HH);ctx.lineTo(sx-HW,sy+HH);ctx.closePath();
@@ -100,8 +100,8 @@ function render(t){
   else{const l=hsh(x,y);ctx.fillStyle=GPL[(l*7.99)|0];ctx.fill();if(hsh(y,x)>.88&&!ROAD[i]){const p=W2(x+.5,y+.5);ctx.fillStyle=SN?'#fbfdff':SEA===2||SEA===1?(hsh(x,y)>.5?'#f2e06a':'#f6f2f2'):'#a8783a';ctx.beginPath();ctx.ellipse(p[0]-5,p[1],SN?9:3,SN?3.2:2,0,0,6.283);ctx.fill()}}}
  if(mode==='yard'&&YPL){const h=byId(YPL.h);if(h){const d=DB(h);for(let y=h.y-2;y<h.y+d.h+2;y++)for(let x=h.x-2;x<h.x+d.w+2;x++){if(!inMap(x,y))continue;const ok=!yardOK(h,x,y),s=W2(x,y);ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(s[0]+HW*MIRV,s[1]+HH);ctx.lineTo(s[0],s[1]+2*HH);ctx.lineTo(s[0]-HW*MIRV,s[1]+HH);ctx.closePath();ctx.fillStyle=ok?'rgba(120,220,120,.35)':'rgba(0,0,0,0)';ctx.fill()}}}
  // Wege
- {let rk='',rc=ctx;if(ROADSTYLE){let h=ROADS.length*7+S.b.length;for(const i of ROADS)h=(h*31+i*4+ROAD[i])|0;for(const b of S.b)h=(h*17+b.x*5+b.y*3+(b.done?1:0)+(b.rot||0))|0;rk=[cam.x,cam.y,zoom,MIRV,cv.width,cv.height,ROADSTYLE,SEA,SNOWV>.5,det,lo,h].join('|');if(!ROADC){ROADC=document.createElement('canvas')}if(ROADC.width!==cv.width||ROADC.height!==cv.height){ROADC.width=cv.width;ROADC.height=cv.height;ROADK=''}}
-  if(rk&&rk===ROADK){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(ROADC,0,0);ctx.restore()}else{if(rk){rc=ROADC.getContext('2d');rc.setTransform(1,0,0,1,0,0);rc.clearRect(0,0,ROADC.width,ROADC.height);rc.setTransform(ctx.getTransform())}
+ {let rk='',rc=ctx;if(ROADSTYLE&&!ROADOFF){let h=ROADS.length*7+S.b.length;for(const i of ROADS)h=(h*31+i*4+ROAD[i])|0;for(const b of S.b)h=(h*17+b.x*5+b.y*3+(b.done?1:0)+(b.rot||0))|0;rk=[cam.x,cam.y,zoom,MIRV,cv.width,cv.height,ROADSTYLE,SEA,SNOWV>.5,det,lo,h].join('|');if(!ROADC){ROADC=document.createElement('canvas')}if(ROADC.width!==cv.width||ROADC.height!==cv.height){ROADC.width=cv.width;ROADC.height=cv.height;ROADK=''}}
+  if(rk&&rk===ROADK){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(ROADC,0,0);ctx.restore()}else{if(rk){rc=ROADC.getContext('2d');if(!rc){ROADC.width=ROADC.height=0;ROADC=null;ROADOFF=1;rk='';rc=ctx}}if(rk){rc.setTransform(1,0,0,1,0,0);rc.clearRect(0,0,ROADC.width,ROADC.height);rc.setTransform(ctx.getTransform())}
   const RP=[null,new Path2D(),new Path2D(),new Path2D()];for(let L=1;L<=3;L++){const P2=RP[L];
   for(const i of ROADS){if(ROAD[i]!==L)continue;const x=tX(i),y=tY(i);if(!vis(x+.5,y+.5,60))continue;const c=W2(x+.5,y+.5);P2.moveTo(c[0],c[1]);P2.lineTo(c[0]+.01,c[1]);
    for(const[a,b]of[[1,0],[0,1],[-1,0],[0,-1]]){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const j=ix(nx,ny);let to=0;

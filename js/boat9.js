@@ -26,7 +26,8 @@ let SHVC=null;function shovelers(g){const k=Math.floor(g*6);if(SHVC&&SHVC.k===k)
 function shovelers0(g){const h=g%24,d=Math.floor(g/24);if(!(S.rs>.08)||h<8||h>=16||weather(g).snow>.3)return[];return S.p.filter(p=>hsh(p.id*3+1,d)<.6&&canShovel(p,g))}
 function shovelTile(p){const home=byId(p.home);if(!home)return null;const c=clrSet(),cur=SHASG.get(p.id);if(cur!=null&&!c.has(cur))return cur;
  const taken=new Set(SHASG.values());for(const i of roadOrder(home).slice(0,10))if(!c.has(i)&&!taken.has(i)){SHASG.set(p.id,i);SHPR.set(p.id,0);return i}SHASG.delete(p.id);return null}
-function snowTick(g){if(RSG==null||g<RSG||g-RSG>48){RSG=g;return}const dh=g-RSG;if(dh<.02)return;RSG=g;S.rs=S.rs||0;const r0=S.rs;
+function snowTick(g){// 6.22 (Finn): Ist der Schnee im Gelände weg, liegt auch auf den Wegen keiner mehr, auch direkt nach dem Öffnen
+ if(SNOWV<.5&&S.rs>0)S.rs=Math.min(S.rs,Math.max(0,(SNOWV-.15)*2.5));if(RSG==null||g<RSG||g-RSG>48){RSG=g;return}const dh=g-RSG;if(dh<.02)return;RSG=g;S.rs=S.rs||0;const r0=S.rs;
  if(SNOWV>.5){const w=weather(g);if(w.snow>.3){S.rs=Math.min(1,S.rs+w.snow*.15*dh);if(S.rs>.15&&(S.clr||[]).length)clrReset()}else S.rs=Math.max(0,S.rs-.01*dh);
   for(const p of shovelers(g)){const i=SHASG.get(p.id),a=A.get(p.id);if(i==null||!a||a.key!=='sn'+i||a.path.length||a.hide)continue;const v=(SHPR.get(p.id)||0)+dh;if(v>=.05){clrAdd(i);SHASG.delete(p.id);SHPR.delete(p.id)}else SHPR.set(p.id,v)}
   if(S.rs>.08&&ROADS.length&&clrSet().size>=ROADS.length)S.rs=0;else{const sv=shovelers(g);if(sv.length&&clrSet().size&&sv.every(p=>shovelTile(p)==null))S.rs=0}}else S.rs=Math.max(0,S.rs-.2*dh);
@@ -106,4 +107,3 @@ function iceObs(ob,t,vis){if(SEA!==0)return;const g=gNow(),h=g%24;for(const b of
 // Jahreszeiten-Schmuck: s = Jahreszeit (0 Winter … 3 Herbst, alt 'w' = Winter). per = gilt eine Saison und wird danach abgebaut, sonst eingelagert.
 const decS=d=>d.s==='w'?0:d.s,nextY=s=>yearOf(curW())+(SEA<=s?0:1),winterIdx=()=>nextY(0);
 function decorOn(id){if(!(S.decV>=1))decorMig();const d=DECOR.find(x=>x.id===id);if(!d||!S.decor.includes(id))return false;if(d.s==null)return true;if(SEA!==decS(d))return false;return!d.per||(S.decY||{})[id]===yearOf(curW())}
-function decorOwned(id){if(!(S.decV>=1))decorMig();const d=DECOR.find(x=>x.id===id);if(!d||!S.decor.includes(id))return false;return!d.per||(S.decY||{})[id]>=nextY(decS(d))}

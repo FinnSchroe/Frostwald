@@ -69,7 +69,10 @@ function eduWeek(){for(const p of S.p){const a=ageFr(p);if(a>=18||a<2.5)continue
 function comeOfAge(p){const e=p.edw||0;p.ql=e>=450?3:e>=250?2:e>=80?1:0;news(`${pName(p)} ist volljährig. ${['Ohne Schulbildung','Mit etwas Schulbildung','Mit solider Schulbildung','Mit sehr guter Bildung'][p.ql]} geht es ins Arbeitsleben.`)}
 const qualOf=p=>{if(p.ql==null){if(p.kid||ageOf(p)<18)return 0;p.ql=Math.floor(hsh(p.id||1,43)*2.6)}return p.ql};
 const QW=['keine','einfache','solide','sehr gute'];
-const aptOf=(p,t)=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))%997;return clamp(.2+.6*hsh(p.id||1,h)+(t===p.fav?.25:0),0,1)};
+// 6.20 (Finn): Wer für einen Beruf ausgebildet ist, ist dafür voll geeignet (3 von 3)
+const aptOf=(p,t)=>{if(p&&p.edu&&p.edu===t)return 1;let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))%997;return clamp(.2+.6*hsh(p.id||1,h)+(t===p.fav?.25:0),0,1)};
+// Mit Ausbildung ist der Beruf öfter auch der Traumberuf (muss aber nicht)
+function eduFav(p){if(p&&p.edu&&p.fav!==p.edu&&Math.random()<.4)p.fav=p.edu}
 const jobFit=(p,b)=>.82+.22*aptOf(p,b.type)+.06*qualOf(p);
 const dots3=v=>v>=.75?'●●●':v>=.5?'●●○':v>=.25?'●○○':'○○○';
 // Kindergruppen aufräumen, alte Gruppen (Familien-Rotation) übernehmen
@@ -101,10 +104,11 @@ function yardSuggest(h){const d=DB(h),F=h.fence&&typeof fenceTiles==='function'?
 function yardSpots(h,kid){const s=[];for(const y of h.yard||[])if(!YARD[y.t].hide&&!!YARD[y.t].kid===!!kid){s.push([y.x+.5,y.y+.65]);if(kid)s.push([y.x+.5,y.y+.65],[y.x+.5,y.y+.65])}if(kid||!s.length)for(const q of homeSpots(h))s.push(q);return s}
 function yardBonus(h){return Math.min(.12,.03*(h.yard||[]).filter(y=>!YARD[y.t].hide).length)+[0,.05,.12][h.klo||0]}
 const KLO=[{n:'Plumpsklo',d:'Ein Holzhäuschen mit Herz in der Tür.',p:0},{n:'Abort mit Kalkgrube',d:'Gemauerte Grube, sauberer und riecht weniger. Etwas seltener krank.',p:35},{n:'Torfstreuklosett',d:'Gemauertes Häuschen mit Ziegeldach. Statt in die Grube streut man trockenen Torf, Eimer und Klappe macht der Schmied. Riecht kaum noch, deutlich seltener krank.',p:110,req:'schmiede'}];
-function adultYard(p,g,home){const h=g%24;if(!home||!home.yard||!home.yard.length||h<18||h>=21||p.kid||badWx(g))return null;const ys=home.yard.filter(y=>!YARD[y.t].kid&&(y.t!=='sauna'||SEA===0||SEA===3)&&(y.t==='sauna'||SEA!==0));
- if(!ys.length||hsh(p.id,Math.floor(g/24)+5)>.45)return null;return{key:'y'+home.id,tile:home.ent,anim:'chat',roam:ys.map(y=>[y.x+.5,y.y+.75])}}
-// Kinder, deren Eltern gerade zu Besuch sind, spielen im Garten der Gastgeber
-function visitKid(p,g){if(p.kid&&ageFr(p,g)>=6&&ageFr(p,g)<12&&!badWx(g)){
-  // nachmittags zu Kindern befreundeter Familien mit Spielsachen
-  const h=g%24,day=Math.floor(g/24);if(h>=14&&h<16.5&&hsh(p.id,day*3)<.3){const par=S.p.find(q=>!q.kid&&q.home===p.home);if(par)for(const fid of par.friends||[]){const f=S.p.find(q=>q.id===fid),b=f&&byId(f.home);if(b&&b.ent&&b.id!==p.home&&(b.yard||[]).some(y=>YARD[y.t].kid)&&S.p.some(q=>q.kid&&q.home===b.id))return{key:'vk'+b.id,tile:b.ent,anim:'play',roam:b.yard.filter(y=>YARD[y.t].kid).map(y=>[y.x+.5,y.y+.65]),host:S.p.filter(q=>q.kid&&q.home===b.id).map(q=>q.id)}}}}
- return null}
+// 6.22 (Finn): Abends im Garten nur mit echten Gartensachen (nicht Klohäuschen/Hochsitz) und umso öfter, je mehr dort steht; im Herbst seltener.
+// Man steht neben den Sachen auf freiem Gartenboden, nie auf dem Weg, nicht auf dem Klohäuschen und nicht direkt davor.
+function yardStand(home,ys){const out=[],kl=(home.yard||[]).filter(y=>y.t==='klohaus').map(y=>[y.x,y.y]),bad=i=>ROAD[i]||PLZ[i]||OCC[i]||TT[i]||ELEV[i]||TREE[i]||yardAt(i);
+ for(const y of ys)for(const[dx,dy]of[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1]]){const x=y.x+dx,z=y.y+dy;if(!inMap(x,z)||bad(ix(x,z)))continue;if(kl.some(([a,b])=>Math.abs(a-x)+Math.abs(b-z)<=1))continue;out.push([x+.5,z+.55]);if(out.length>=6)break}
+ return out}
+function adultYard(p,g,home){const h=g%24;if(!home||!home.yard||!home.yard.length||h<18||h>=21||p.kid||badWx(g))return null;const ys=home.yard.filter(y=>!YARD[y.t].kid&&!YARD[y.t].hide&&(y.t!=='sauna'||SEA===0||SEA===3)&&(y.t==='sauna'||SEA!==0));
+ const pr=Math.min(.45,.12+.09*ys.length)*(SEA===3?.6:1);
+ if(!ys.length||hsh(p.id,Math.floor(g/24)+5)>pr)return null;const st=yardStand(home,ys);if(!st.length)return null;return{key:'y'+home.id,tile:home.ent,anim:'chat',roam:st,yard:1}}

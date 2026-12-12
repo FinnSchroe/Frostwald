@@ -1074,4 +1074,5 @@ Mutterschutz nach der Geburt|Maternity leave after the birth
 Wochen bis zur Geburt|weeks until the birth
 nur an einem Tag pro Woche arbeiten. Mit 18 ist|only work one day a week. At 18
 volljährig.|comes of age.
-darf sie|she may`;
+darf sie|she may
+darf er|he may`;

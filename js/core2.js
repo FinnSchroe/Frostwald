@@ -27,7 +27,7 @@ function mkP(o){const sex=o.sex||(rnd()<.5?'m':'f'),kid=!!o.kid,used=usedNames()
  const P0=Object.assign({id:S.nid++,first:pick(pool.length?pool:(sex==='m'?M_NAMES:F_NAMES)),sur:'Neu',sex,kid,born:curW()-age*52-(rnd()*51|0),fam:0,home:null,job:null,wd:[1,1,1,0,0,0,0],sat:72,
   style:pick(STYK),social:rnd()<.5?'Familie':'Freunde',fav:pick(WORKS),edu:null,train:null,sick:null,partner:null,friends:[],native:false,tal:mkTal(),sk:{holz:0,lauf:0,eis:0,sang:0,reit:0},spend:Math.round((.1+rnd()*.15)*100)/100,wins:0,look:{c:pick(COATS),h:pick(HATS),r:pick(HAIR),hs:rnd()*3|0}},o,{sex,kid});if(!P0.clans)P0.clans=[P0.fam];return P0}
 function freeSur(){const u=new Set(S.p.map(p=>p.sur));const f=SURN.filter(s=>!u.has(s));return pick(f.length?f:SURN)}
-function family(h,size){const sur=freeSur(),fam=S.nid++,a=mkP({sur,fam,home:h.id});if(rnd()<.25)a.edu=pick(QUALS);S.p.push(a);const out=[a];
+function family(h,size){const sur=freeSur(),fam=S.nid++,a=mkP({sur,fam,home:h.id});if(rnd()<.25){a.edu=pick(QUALS);eduFav(a)}S.p.push(a);const out=[a];
  if(size>=2){const b=mkP({sur,fam,home:h.id,sex:a.sex==='m'?'f':'m',age:clamp(ageOf(a)+(rnd()*10-5|0),19,60)});a.partner=b.id;b.partner=a.id;S.p.push(b);out.push(b)}
  for(let k=2;k<size;k++){const c=mkP({sur,fam,home:h.id,kid:true});S.p.push(c);out.push(c)}return out}
 function moveInFamily(h){if(pop()+1>vMax()){news(`${DB(h).n} ist fertig, aber das Dorf ist voll.`);return}news(`${DB(h).n} ist fertig und steht leer. Im Haus legst du fest, ob ein Single oder eine Familie gesucht wird.`);toast(`${DB(h).n} ist fertig: Wer soll einziehen? (im Haus)`)}

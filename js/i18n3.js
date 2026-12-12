@@ -1,5 +1,4 @@
-const I18N_C=`darf er|he may
-hilft hier montags aus.|helps out here on Mondays.
+const I18N_C=`hilft hier montags aus.|helps out here on Mondays.
 Sortieren:|Sort:
 nach Haus|by house
 nach Laune|by mood
@@ -1052,6 +1051,7 @@ Die Kasse fasst fünf Tage bei voller Belegschaft und wächst mit dem Ausbau.|Th
 Baumart wählen, dann freie Wiese antippen. Wald hilft Holzfällern.|Choose a tree type, then tap open meadow. Forest helps woodcutters.
 ist auf dem Plumpsklo|is in the privy
 geht zum Abort hinterm Haus|goes to the privy behind the house
+tapst schlaftrunken zurück ins Bett|is shuffling sleepily back to bed
 stolpert schlaftrunken zum Klo|stumbles sleepily to the privy
 Torfstreuklosett|Peat closet
 Gemauertes Häuschen mit Ziegeldach. Statt in die Grube streut man trockenen Torf, Eimer und Klappe macht der Schmied. Riecht kaum noch, deutlich seltener krank.|A brick hut with a tiled roof. Instead of a pit, dry peat is scattered; the smith makes the bucket and lid. Hardly smells any more, people fall ill much less often.

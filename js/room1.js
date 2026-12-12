@@ -57,18 +57,20 @@ function drawRoom(c,w,h,b,t,mode){vcx(c);
  // Im Grundriss: Zwischenwände zu Nachbarräumen nur halbhoch mit Türöffnung, damit man in beide Räume sieht
  const PT=!!(PLANO&&PLANO.part),PB=!!(PLANO&&PLANO.partB),WZ=PT?.55:RZ,BZ=PB?.55:RZ;
  const DY0=RY/2-.55,DY1=RY/2+.55,GC=PB?(PLANO.gx!=null?PLANO.gx:RX/2):0,DX0=GC-.55,DX1=GC+.55;
+ // 6.21 (Finn): mehrere Türen in der hinteren Zwischenwand (PLANO.gxs), linke Zwischenwand ohne Tür (PLANO.noDL)
+ const GCS=PB?(PLANO.gxs||[GC]):[],SEGB=(()=>{const q=[];let a=0;for(const g of GCS){q.push([a,g-.55]);a=g+.55}q.push([a,RX]);return q})(),PTD=PT&&!PLANO.noDL;
  const frame=(a0,a1,side)=>{const P2=side==='L'?(v,z)=>R(0,v,z):(v,z)=>R(v,0,z);const B2=side==='L'?(v0,v1,z0,z1,tp,l,r)=>box(c,R,-.14,v0,.06,v1,z0,z1,tp,l,r):(v0,v1,z0,z1,tp,l,r)=>box(c,R,v0,-.14,v1,.06,z0,z1,tp,l,r);
   pf(c,[P2(a0,.01),P2(a1,.01),side==='L'?R(.08,a1,.01):R(a1,.08,.01),side==='L'?R(.08,a0,.01):R(a0,.08,.01)],'#8a5a38');for(const v of[a0,a1])B2(v-.07,v+.07,0,2.15,'#8a5238','#8a5238','#6a3a24');B2(a0-.07,a1+.07,2.05,2.22,'#a86a48','#8a5238','#6a3a24')};
  VREC=k==='house'&&it.tapete?vpOf(it.tapete,'tapete'):null;const VER=RV==='veranda';if(VER){wl='#f1e4c8';wr='#e6d6b4'}
- if(VER){}else if(PT){pf(c,[R(0,0,0),R(0,DY0,0),R(0,DY0,WZ),R(0,0,WZ)],wl);pf(c,[R(0,DY1,0),R(0,RY,0),R(0,RY,WZ),R(0,DY1,WZ)],wl)}else pf(c,[R(0,0,0),R(0,RY,0),R(0,RY,WZ),R(0,0,WZ)],wl);
- if(PB){pf(c,[R(0,0,0),R(DX0,0,0),R(DX0,0,BZ),R(0,0,BZ)],wr);pf(c,[R(DX1,0,0),R(RX,0,0),R(RX,0,BZ),R(DX1,0,BZ)],wr)}else pf(c,[R(0,0,0),R(RX,0,0),R(RX,0,RZ),R(0,0,RZ)],wr);
+ if(VER){}else if(PT&&!PTD)pf(c,[R(0,0,0),R(0,RY,0),R(0,RY,WZ),R(0,0,WZ)],wl);else if(PT){pf(c,[R(0,0,0),R(0,DY0,0),R(0,DY0,WZ),R(0,0,WZ)],wl);pf(c,[R(0,DY1,0),R(0,RY,0),R(0,RY,WZ),R(0,DY1,WZ)],wl)}else pf(c,[R(0,0,0),R(0,RY,0),R(0,RY,WZ),R(0,0,WZ)],wl);
+ if(PB){for(const[a,e]of SEGB)pf(c,[R(a,0,0),R(e,0,0),R(e,0,BZ),R(a,0,BZ)],wr)}else pf(c,[R(0,0,0),R(RX,0,0),R(RX,0,RZ),R(0,0,RZ)],wr);
  if(!VER&&(tap||b.type==='tanzsaal')){if(!PT)wallPat(c,u,ox,oy,'L',tap||'K');if(!PB)wallPat(c,u,ox,oy,'R',tap||'K')}VREC=null;
  if(wallCol===WOOD||b.type==='gasthaus'){for(let z=.35;z<RZ;z+=.35){if(!PT)ln(c,R(0,0,z),R(0,RY,z),'rgba(50,25,10,.22)',LW*.6);if(!PB)ln(c,R(0,0,z),R(RX,0,z),'rgba(50,25,10,.22)',LW*.6)}}
  pf(c,[R(0,RY,0),R(0,0,0),R(RX,0,0),R(RX,0,.18),R(0,0,.18),R(0,RY,.18)],'#7a4b2e');
  // Wandkronen: halbhohe Wände bekommen eine schmale Abdeckung, volle Wände die dunkle Kante
- if(VER){}else if(PT){pf(c,[R(0,DY0,WZ),R(0,0,WZ),R(-.14,0,WZ+.06),R(-.14,DY0,WZ+.06)],'#7a4b2e');pf(c,[R(0,RY,WZ),R(0,DY1,WZ),R(-.14,DY1,WZ+.06),R(-.14,RY,WZ+.06)],'#7a4b2e');pf(c,[R(0,RY,0),R(0,RY,WZ),R(-.14,RY,WZ+.06),R(-.14,RY,-.03)],'#3a2f4c');frame(DY0,DY1,'L')}
+ if(VER){}else if(PT&&!PTD){pf(c,[R(0,RY,WZ),R(0,0,WZ),R(-.14,0,WZ+.06),R(-.14,RY,WZ+.06)],'#7a4b2e');pf(c,[R(0,RY,0),R(0,RY,WZ),R(-.14,RY,WZ+.06),R(-.14,RY,-.03)],'#3a2f4c')}else if(PT){pf(c,[R(0,DY0,WZ),R(0,0,WZ),R(-.14,0,WZ+.06),R(-.14,DY0,WZ+.06)],'#7a4b2e');pf(c,[R(0,RY,WZ),R(0,DY1,WZ),R(-.14,DY1,WZ+.06),R(-.14,RY,WZ+.06)],'#7a4b2e');pf(c,[R(0,RY,0),R(0,RY,WZ),R(-.14,RY,WZ+.06),R(-.14,RY,-.03)],'#3a2f4c');frame(DY0,DY1,'L')}
  else{pf(c,[R(0,RY,RZ),R(0,0,RZ),R(-.25,-.25,RZ+.25),R(-.25,RY,RZ+.25)],'#5a4a6a');pf(c,[R(0,RY,0),R(0,RY,RZ),R(-.25,RY,RZ+.25),R(-.25,RY,-.05)],'#3a2f4c')}
- if(PB){pf(c,[R(0,0,BZ),R(DX0,0,BZ),R(DX0,-.14,BZ+.06),R(0,-.14,BZ+.06)],'#7a4b2e');pf(c,[R(DX1,0,BZ),R(RX,0,BZ),R(RX,-.14,BZ+.06),R(DX1,-.14,BZ+.06)],'#7a4b2e');frame(DX0,DX1,'B')}
+ if(PB){for(const[a,e]of SEGB)pf(c,[R(a,0,BZ),R(e,0,BZ),R(e,-.14,BZ+.06),R(a,-.14,BZ+.06)],'#7a4b2e');for(const g of GCS)frame(g-.55,g+.55,'B')}
  else pf(c,[R(0,0,RZ),R(RX,0,RZ),R(RX,-.25,RZ+.25),R(PT?-.14:-.25,-.25,RZ+.25)],'#5a4a6a');
  if(!(PLANO&&!PLANO.edgeR))pf(c,[R(RX,0,0),R(RX,0,BZ),R(RX,-.25,BZ+.25),R(RX,-.25,-.05)],'#2e2540');
  if(!PB&&RV!=='treppe'&&RV!=='treppe2'){const W0=1.5,W1=3.0,Z0=1.2,Z1=2.6;const sky=c.createLinearGradient(0,R(W0,0,Z1)[1],0,R(W0,0,Z0)[1]);sky.addColorStop(0,mix('#8fb6e0','#08102a',n));sky.addColorStop(1,mix('#e6eef7','#1b2b52',n));

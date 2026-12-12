@@ -15,16 +15,16 @@ const wishN=()=>S.p.filter(p=>p.wish&&!p.preg).length,popRes=()=>pop()+pregCount
 function family3(h,i,o){o=o||{};const sur=o.sur||freeSur(),fam=S.nid++,out=[],r=o.kind!=null?o.kind:rnd();
  const P=q=>{const p=mkP(Object.assign({sur,fam,home:h.id},q));p.apt=i;p.arr=1;if(o.clans)p.clans=[...new Set([...(o.clans),fam])].slice(-6);S.p.push(p);out.push(p);return p};
  const kidAge=pa=>Math.max(0,Math.min(14,(rnd()*Math.max(1,pa-19))|0));
- if(o.single){const a=P({age:19+(rnd()*24|0)});if(rnd()<.2)a.edu=pick(QUALS);ensureBeds();return out}
+ if(o.single){const a=P({age:19+(rnd()*24|0)});if(rnd()<.2){a.edu=pick(QUALS);eduFav(a)}ensureBeds();return out}
  if(o.famOnly){const cap=o.cap||4,r2=rnd();if(cap>=4&&r2<.45){const a=P({age:24+(rnd()*14|0)}),b=P({sex:a.sex==='m'?'f':'m',age:clamp(ageOf(a)+(rnd()*8-4|0),21,45)});a.partner=b.id;b.partner=a.id;const m=Math.min(ageOf(a),ageOf(b));P({kid:true,age:kidAge(m)});P({kid:true,age:kidAge(m)})}
   else if(r2<.85){const a=P({age:22+(rnd()*16|0)}),b=P({sex:a.sex==='m'?'f':'m',age:clamp(ageOf(a)+(rnd()*8-4|0),20,45)});a.partner=b.id;b.partner=a.id;P({kid:true,age:kidAge(Math.min(ageOf(a),ageOf(b)))})}
   else{const a=P({age:26+(rnd()*14|0)});P({kid:true,age:kidAge(ageOf(a))});P({kid:true,age:kidAge(ageOf(a))})}
-  for(const p of out){if(!p.kid&&rnd()<.2)p.edu=pick(QUALS);if(p.kid&&ageOf(p)>=16)p.kid=false}ensureBeds();return out}
+  for(const p of out){if(!p.kid&&rnd()<.2){p.edu=pick(QUALS);eduFav(p)}if(p.kid&&ageOf(p)>=16)p.kid=false}ensureBeds();return out}
  if(r<.52){const a=P({age:22+(rnd()*16|0)}),b=P({sex:a.sex==='m'?'f':'m',age:clamp(ageOf(a)+(rnd()*8-4|0),20,45)});a.partner=b.id;b.partner=a.id;P({kid:true,age:kidAge(Math.min(ageOf(a),ageOf(b)))})}
  else if(r<.64){const a=P({age:27+(rnd()*13|0)});P({kid:true,age:kidAge(ageOf(a))});P({kid:true,age:kidAge(ageOf(a))})}
  else if(r<.82){const a=P({age:22+(rnd()*14|0)}),b=P({sex:a.sex==='m'?'f':'m',age:clamp(ageOf(a)+(rnd()*6-3|0),20,42)});a.partner=b.id;b.partner=a.id;const c=P({age:clamp(ageOf(a)+(rnd()*10-5|0),18,40)});c.rel={id:a.id,k:'bruder'};c.wantOwn=1}
  else{const a=P({age:48+(rnd()*14|0)}),b=P({sex:a.sex==='m'?'f':'m',age:clamp(ageOf(a)+(rnd()*6-3|0),45,70)});a.partner=b.id;b.partner=a.id;const c=P({age:clamp(Math.min(ageOf(a),ageOf(b))-(22+rnd()*8|0),18,40)});if(rnd()<.5)c.wantOwn=1}
- for(const p of out){if(!p.kid&&rnd()<.2)p.edu=pick(QUALS);if(p.kid&&ageOf(p)>=16)p.kid=false}
+ for(const p of out){if(!p.kid&&rnd()<.2){p.edu=pick(QUALS);eduFav(p)}if(p.kid&&ageOf(p)>=16)p.kid=false}
  if(!out.some(p=>!p.kid&&ageOf(p)>=18)){const e=out[0];e.kid=false;e.born=curW()-30*52}ensureBeds();return out}
 // Neue Familie mit kleinen Kindern: Hinweis auf Kindergruppen
 function kidNote(f){const ks=f.filter(p=>p.kid&&ageFr(p)<CAREMAX);if(!ks.length)return;const op=(S.kgroups||[]).filter(g=>g.fams.length<3).length;

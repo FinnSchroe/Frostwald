@@ -1,3 +1,5 @@
+$('mT').addEventListener('click',e=>{if(e.target.closest('[data-krot]')&&YPL&&YPL.kmv){YPL.kr=((YPL.kr||0)+1)%4;if(!YPL.at){const k=kloOf(byId(YPL.h));if(k)YPL.at=[k.x,k.y]}gardenBar()}});
+
 // ---------- Zur Person springen (Knopf in der Personenkarte) ----------
 // Sichtbar: Kamera hin, Pfeil über dem Kopf, kurz mitlaufen. Drinnen: zum Gebäude mit Hinweis. Auf dem Klo oder außerhalb der Karte: nur ein Hinweis.
 let MARKP=null;

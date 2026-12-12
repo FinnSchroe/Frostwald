@@ -10,9 +10,13 @@ function gpal(){if(!GBL)updSeason();const key=GBL[0].join()+GBL[1].join()+SNOWV.
  for(let q=0;q<8;q++){const l=q/7,g=GBL[0].map((v,i)=>v+(GBL[1][i]-v)*l),sn=[236-l*8,242-l*8,250-l*4],c=g.map((v,i)=>Math.round(v+(sn[i]-v)*SNOWV));GPAL.push(`rgb(${c.join(',')})`)}return GPAL}
 
 // Sprite-Cache: Bäume werden einmal pro Zoomstufe gezeichnet und dann nur noch kopiert
-const SPR=new Map();let SPRZ=0,SPRLW=0;
-function sprDraw(key,w,h,ax,ay,at,fn){const sc=Math.max(.5,Math.round(zoom*DPR*4)/4);if(sc!==SPRZ||LW!==SPRLW||SPR.size>400){SPR.clear();SPRZ=sc;SPRLW=LW}
- let cv=SPR.get(key);if(!cv){cv=document.createElement('canvas');cv.width=Math.ceil(w*sc);cv.height=Math.ceil(h*sc);const g=cv.getContext('2d');g.scale(sc,sc);g.translate(ax,ay);fn(g);SPR.set(key,cv)}
+const SPR=new Map();let SPRZ=0,SPRLW=0,SPRBAD=0;
+// 6.20 (Finn): Beim Reinzoomen am Handy wurden die Baum-Bilder riesig (Zoom × Pixeldichte) und sprengten den Leinwand-Speicher von iOS: Dann blieb nur der Boden stehen.
+// Jetzt: ab Faktor 5 werden Bäume direkt gezeichnet (nah sind es wenige), alte Bilder werden sofort freigegeben, und ohne Zeichenfläche wird direkt gezeichnet.
+function cvFree(m){for(const v of m.values()){const c=v&&v.cv||v;if(c&&c.width!=null){c.width=0;c.height=0}}m.clear()}
+function sprDraw(key,w,h,ax,ay,at,fn){const raw=zoom*DPR;if(raw>5||SPRBAD){ctx.save();ctx.translate(at[0],at[1]);fn(ctx);ctx.restore();return}
+ const sc=Math.max(.5,Math.round(raw*4)/4);if(sc!==SPRZ||LW!==SPRLW||SPR.size>300){cvFree(SPR);SPRZ=sc;SPRLW=LW}
+ let cv=SPR.get(key);if(!cv){cv=document.createElement('canvas');cv.width=Math.ceil(w*sc);cv.height=Math.ceil(h*sc);const g=cv.getContext('2d');if(!g){cv.width=cv.height=0;SPRBAD=1;cvFree(SPR);ctx.save();ctx.translate(at[0],at[1]);fn(ctx);ctx.restore();return}g.scale(sc,sc);g.translate(ax,ay);fn(g);SPR.set(key,cv)}
  ctx.drawImage(cv,at[0]-ax,at[1]-ay,w,h)}
 
 // ---------- Brücken: Holzsteg, Holzbrücke, Steinbrücke ----------
@@ -50,7 +54,7 @@ function drawBridge(c,r,lo){const{t,ax,sx,sy,lv}=r,n=t.length,SN=SNO(),hw=[0,.24
 // ===== 6.16 (Finn): Boden mit feinem Gras, wenn man nah dran ist; Wege in vier Gestaltungen =====
 // Muster werden einmal je Zoomstufe als kleine Kachel gezeichnet und dann nur noch als Füllmuster benutzt (kostet kaum Leistung).
 const PATC=new Map();
-function patOf(key,P,draw,iso){const sc=Math.min(4,Math.max(1,Math.round(zoom*DPR*2)/2)),k=key+'|'+sc+'|'+MIRV;let e=PATC.get(k);if(!e){if(PATC.size>40)PATC.clear();const cv=document.createElement('canvas'),n=Math.ceil(P*sc);cv.width=n;cv.height=iso?n:Math.ceil(P*sc/2);const g=cv.getContext('2d');g.scale(sc,sc);draw(g,P);const pt=ctx.createPattern(cv,'repeat');
+function patOf(key,P,draw,iso){const sc=Math.min(4,Math.max(1,Math.round(zoom*DPR*2)/2)),k=key+'|'+sc+'|'+MIRV;let e=PATC.get(k);if(!e){if(PATC.size>40)cvFree(PATC);const cv=document.createElement('canvas'),n=Math.ceil(P*sc);cv.width=n;cv.height=iso?n:Math.ceil(P*sc/2);const g=cv.getContext('2d');if(!g)return'#a09888';g.scale(sc,sc);draw(g,P);const pt=ctx.createPattern(cv,'repeat');
  if(iso)pt.setTransform(new DOMMatrix([HW*2*MIRV/(P*sc)*.5,HH*2/(P*sc)*.5,-HW*2*MIRV/(P*sc)*.5,HH*2/(P*sc)*.5,0,0]));else pt.setTransform(new DOMMatrix([1/sc,0,0,1/sc,0,0]));e=pt;PATC.set(k,e)}return e}
 const srnd=(a,b)=>{let h=Math.sin(a*127.1+b*311.7)*43758.5453;return h-Math.floor(h)};
 function groundDetail(ctx,GB){const al=clamp((zoom-1.25)/.6,0,1);if(al<=0)return;const key='g'+SEA+(SNOWV>.5?'s':'');

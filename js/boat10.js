@@ -1,3 +1,4 @@
+function decorOwned(id){if(!(S.decV>=1))decorMig();const d=DECOR.find(x=>x.id===id);if(!d||!S.decor.includes(id))return false;return!d.per||(S.decY||{})[id]>=nextY(decS(d))}
 function decorMig(){if(S.decV>=1)return;S.decY=S.decY||{};for(const id of S.decor||[]){const d=DECOR.find(x=>x.id===id);if(d&&d.per)S.decY[id]=winterIdx()}S.decV=1}
 function decorSeason(){if(!S.decor)return;const gone=[];S.decor=S.decor.filter(id=>{const d=DECOR.find(x=>x.id===id);if(d&&d.per&&SEA!==decS(d)&&((S.decY||{})[id]??-1)<nextY(decS(d))){gone.push(d);return false}return true});
  if(gone.length)news(LANG==='en'?`The season is over: decorations on the village square have been taken down (${gone.map(d=>tr(d.n)).join(', ')}). Next year you can put up new ones.`:`Die Saison ist vorbei: Schmuck auf dem Dorfplatz ist abgebaut (${gone.map(d=>d.n).join(', ')}). Im nächsten Jahr kannst du neuen aufstellen.`)}
@@ -122,5 +123,3 @@ function kloMoveOK(h,x,y){const k=kloOf(h);if(!k)return'Kein Klohäuschen da.';i
 function kloGhostMsg(g){const d=DB(g);if(d.kind!=='house'||!g.ent)return'';const self=g.mv?g.mv.id:0,block=new Set([...(g.path||[]),...(g.rr&&g.rr.add||[])]);const o={x:g.x,y:g.y,w:d.w,h:d.h,ent:g.ent,self,block};
  if(kloFind(o))return'';const EN=LANG==='en';return kloFind(Object.assign({},o,{tree:true}))?(EN?'No room for the privy hut next to the house. Clear a tree next to it first.':'Kein Platz fürs Klohäuschen am Haus. Erst einen Baum direkt daneben roden.'):(EN?'No room for the privy hut next to the house: everything around is taken.':'Kein Platz fürs Klohäuschen am Haus: rundherum ist alles belegt.')}
 {const o=evalGhost;evalGhost=function(){o();const g=ghost;if(!g||!g.ok)return;let m='';try{m=kloGhostMsg(g)}catch(e){}if(m){g.ok=false;const d=DB(g);showBar(`<b>${g.mv?`${d.n} versetzen`:d.n}:</b> ${esc(m)} Zum Verschieben ziehen.`,null,null)}}}
-
-$('mT').addEventListener('click',e=>{if(e.target.closest('[data-krot]')&&YPL&&YPL.kmv){YPL.kr=((YPL.kr||0)+1)%4;if(!YPL.at){const k=kloOf(byId(YPL.h));if(k)YPL.at=[k.x,k.y]}gardenBar()}});

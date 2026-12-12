@@ -84,7 +84,7 @@ function drawRooms(c,w,h,b,t,mode){const rs=(DB(b).kind==='house'||isCare(b)||b.
  const wq=w-58,u0=Math.min(wq/(X+Y+.6),h/((X+Y)/2+RZ+1.4)),u=u0*zf,oy0=RZ*u0+(h-((X+Y)/2+RZ)*u0)/2+u0*.1;
  const ox=wq/2+(RMIR?(X-Y):(Y-X))*u/2+(zf>1?RPAN[0]:0),oy=h/2+(oy0+(X+Y)*u0/4-RZ*u0/2-h/2)*zf-(X+Y)*u/4+RZ*u/2+(zf>1?RPAN[1]:0)+u0*.25;
  const RH=[],keep={},Ls=[],labs=[];RPANELS=[];let nn=0;RTXT=[];
- L.items.forEach((it,j)=>{const k=it.k,l=it.l;PLANO={u,u0,ox,oy,xoff:it.x,yoff:it.y,RX:it.w,RY:it.d,part:it.x>0,partB:it.y>0,gx:it.gx,door:it.door,edgeR:it.edgeR,first:j===0,L:[]};RVIEW=k;drawRoom(c,w,h,b,t,mode);nn=PLANO.n||0;Ls.push(...PLANO.L);
+ L.items.forEach((it,j)=>{const k=it.k,l=it.l;PLANO={u,u0,ox,oy,xoff:it.x,yoff:it.y,RX:it.w,RY:it.d,part:it.x>0,partB:it.y>0,gx:it.gx,gxs:it.gxs,noDL:it.noDL,door:it.door,edgeR:it.edgeR,first:j===0,L:[]};RVIEW=k;drawRoom(c,w,h,b,t,mode);nn=PLANO.n||0;Ls.push(...PLANO.L);
   const P=(x,y,z)=>{const xx=x+it.x,yy=y+it.y,a=RMIR?[yy,xx]:[xx,yy];return[ox+(a[0]-a[1])*u,oy+(a[0]+a[1])*u/2-(z||0)*u]};
   const poly=[P(0,0),P(it.w,0),P(it.w,it.d),P(0,it.d)],xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);
   if(!PSEUDO.has(k)&&!isCare(b))RPANELS.push({k,poly,x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)});
@@ -104,7 +104,7 @@ function drawRooms(c,w,h,b,t,mode){const rs=(DB(b).kind==='house'||isCare(b)||b.
 function planLayout(b,fl){const dm=fl.map(([k])=>roomDim(b,k)),n=fl.length,ent=fl.findIndex(r=>r[0]==='flur'||r[0]==='treppe'||r[0]==='treppe2');
  // 6.04 (Finn): Gasthaus mit Gaststube vorn und den beiden Gästekammern dahinter
  if(b.type==='rathaus'){const L=k=>(fl.find(r=>r[0]===k)||[k,k])[1];return{X:10.5,Y:12,items:[{k:'buero',l:L('buero'),x:0,y:0,w:4.5,d:4,door:false,edgeR:false,ri:0},{k:'rat',l:L('rat'),x:4.5,y:0,w:6,d:4,door:false,edgeR:true,ri:0},{k:'ball',l:L('ball'),x:0,y:4,w:10.5,d:8,door:true,edgeR:false,ri:1,gx:4.5}]}}
- if(b.type==='gasthaus'){const L=k=>(fl.find(r=>r[0]===k)||[k,k])[1],items=[{k:'gk1',l:L('gk1'),x:0,y:0,w:5.25,d:4,door:false,edgeR:false,ri:0},{k:'gk2',l:L('gk2'),x:5.25,y:0,w:5.25,d:4,door:false,edgeR:true,ri:0},{k:'one',l:L('one'),x:0,y:4,w:10.5,d:8,door:true,edgeR:false,ri:1,gx:5.25}];return{X:10.5,Y:12,items}}
+ if(b.type==='gasthaus'){const L=k=>(fl.find(r=>r[0]===k)||[k,k])[1],items=[{k:'gk1',l:L('gk1'),x:0,y:0,w:5.25,d:4,door:false,edgeR:false,ri:0},{k:'gk2',l:L('gk2'),x:5.25,y:0,w:5.25,d:4,door:false,edgeR:true,ri:0,noDL:true},{k:'one',l:L('one'),x:0,y:4,w:10.5,d:8,door:true,edgeR:false,ri:1,gx:5.25,gxs:[2.9,8.1]}];return{X:10.5,Y:12,items}}
  const gi=fl.map(r=>r[0]),care=isCare(b)&&gi.includes('g1')&&gi.includes('g2')&&gi.includes('garderobe');
  if(care){const bi=[gi.indexOf('g1'),gi.indexOf('g2')],fi=[gi.indexOf('garderobe'),gi.indexOf('kueche')],X=dm[bi[0]][0]+dm[bi[1]][0],D=[7,7],items=[];let x=0;
   bi.forEach((j,q)=>{items.push({k:fl[j][0],l:fl[j][1],x,y:0,w:dm[j][0],d:D[0],door:false,edgeR:q===1,ri:0});x+=dm[j][0]});x=0;const kw=dm[fi[1]][0];

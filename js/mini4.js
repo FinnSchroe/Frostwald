@@ -72,17 +72,18 @@ $('rB').addEventListener('click',e=>{if(!e.target.closest('[data-mg]'))return;e.
  const ln=(c,a,b,col,w)=>{c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.stroke()};
  const pf=(c,pts,f,lw=2.2)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(f){c.fillStyle=f;c.fill()}if(lw){c.strokeStyle=OUT;c.lineWidth=lw;c.stroke()}};
  const MUEHLEG={
- new(R){rs=1+Math.floor(Math.random()*1e6);Object.assign(R,{time:0,g:.3,w:0,wa:0,hop:.5,left:BUND-1,heat:0,hot:0,stop:0,fill:0,qs:0,sacks:[],spill:0,drag:null,parts:[],hint:'',ht:0,flash:0,done:false,wp:rnd()*6,fl:0,am:{fein:0,grob:0,heiss:0},fall:null})},
+ new(R){rs=1+Math.floor(Math.random()*1e6);Object.assign(R,{time:0,g:.3,w:0,wa:0,hop:.5,left:BUND-1,heat:0,hot:0,stop:0,fill:0,qs:0,sacks:[],spill:0,drag:null,parts:[],hint:'',ht:0,flash:0,done:false,wp:rnd()*6,fl:0,am:{fein:0,grob:0,heiss:0},fall:null,bp:0,sg:(()=>{const a=[];let t=8+rnd()*5,up=rnd()<.6;while(t<300){const d=4+rnd()*3;a.push([t,d,up?.55+rnd()*.2:-(.38+rnd()*.12)]);t+=d+9+rnd()*9;up=rnd()<.6?!up:up}return a})()})},
  lay(R,W,H){const P=H>W*1.05,S=Math.min(W,H);
   if(!P)return{P,S,W,H,brook:[0,H*.72,W*.36,H*.18],wheel:[W*.2,H*.62,Math.min(H*.2,W*.11)],gate:[W*.33,H*.3,H*.4],mill:[W*.56,H*.44,Math.min(W*.13,H*.22)],hop:[W*.56,H*.15,Math.min(W*.11,H*.19)],pile:[W*.86,H*.26],sack:[W*.56,H*.82],cart:[W*.86,H*.8],mB:[W*.03,H*.05,W*.2,S*.045],mR:[W*.26,H*.05,W*.2,S*.045],hy0:H*.12,ga:[W*.73,H*.56,Math.min(W*.07,H*.12)]};
   return{P,S,W,H,brook:[0,H*.3,W,H*.07],wheel:[W*.42,H*.24,Math.min(W*.17,H*.1)],gate:[W*.12,H*.12,H*.17],mill:[W*.52,H*.6,Math.min(W*.2,H*.11)],hop:[W*.52,H*.46,Math.min(W*.17,H*.09)],pile:[W*.18,H*.55],sack:[W*.5,H*.82],cart:[W*.82,H*.83],mB:[W*.04,H*.045,W*.42,S*.06],mR:[W*.54,H*.045,W*.42,S*.06],hy0:H*.09,ga:[W*.84,H*.7,Math.min(W*.13,H*.07)]}},
  say(R,t){if(!R.onEnd&&typeof mgHint==='function'){if(R.msg!==t||!(R.hint>0)){R.msg=t;mgHint(t,2.4)}else R.hint=Math.max(R.hint,1.2);return}if(R.msg!==t){R.msg=t;R.mt=2.4}else R.mt=Math.max(R.mt,1.2)},
- water(R){const t=R.time,p=R.wp;return clamp(.78+.26*Math.sin(t*TAU/9+p)+.17*Math.sin(t*TAU/5.6+p*2.3)+.1*Math.sin(t*TAU/14+p*.7),.32,1.35)},
+ // 6.19 (Finn): Der Bach schwankt wieder deutlich: stärkere Wellen plus Schwall und Flaute, die vorher angesagt werden
+ water(R){const t=R.time,p=R.wp;let v=.78+.3*Math.sin(t*TAU/8+p)+.2*Math.sin(t*TAU/4.7+p*2.3)+.12*Math.sin(t*TAU/13+p*.7);for(const[t0,d,a]of R.sg||[]){if(t>t0&&t<t0+d){const u=(t-t0)/d;v+=a*Math.min(1,u*4,(1-u)*4)}}return clamp(v,.25,1.55)},
  frame(R,c,dt,t0,W0,H0){if(W0){R.cw=W0;R.ch=H0}const W=R.cw,H=R.ch,L=this.lay(R,W,H);if(!R.fin)R.time+=dt;R.mt=Math.max(0,(R.mt||0)-dt);R.flash=Math.max(0,R.flash-dt);
   if(!R.fin&&R.time>=300)this.finish(R,ML('Feierabend','Closing time'));
   if(!R.fin&&dt>0){
    // Wasser und Rad
-   const wt=R.stop>0?0:clamp(R.g*this.water(R)*1.15,0,1.2);R.w+=(wt-R.w)*Math.min(1,dt/1.1);R.wa+=R.w*dt*4;R.stop=Math.max(0,R.stop-dt);
+   const wt=R.stop>0?0:clamp(R.g*this.water(R)*1.15,0,1.2);R.w+=(wt-R.w)*Math.min(1,dt/.8);R.bp+=dt*(.25+this.water(R)*.9);for(const g of R.sg||[]){if(!g[3]&&R.time>g[0]-1.8&&R.time<g[0]){g[3]=1;this.say(R,g[2]>0?ML('Ein Schwall kommt den Bach herunter! Schütz runter.','A surge is coming down the brook! Lower the sluice.'):ML('Der Bach wird schwächer. Schütz hoch.','The brook is getting weaker. Raise the sluice.'))}}R.wa+=R.w*dt*4;R.stop=Math.max(0,R.stop-dt);
    const w=R.w,grind=w>.18&&R.hop>0;let q=1,cat='fein';
    if(w<.3){q=.45;cat='grob'}else if(w<GREEN[0]){q=.7;cat='grob'}else if(w>.9){q=.55;cat='heiss'}else if(w>GREEN[1]){q=.75;cat='heiss'}
    // Hitze: zu schnell oder trocken laufend
@@ -99,7 +100,7 @@ $('rB').addEventListener('click',e=>{if(!e.target.closest('[data-mg]'))return;e.
   this.draw(R,c,L)},
  finish(R,title){if(R.fin)return;R.fin=1;const A=R.am;
   // Lohn: feines Mehl voll, grobes und heiß gemahlenes zu 40 %; jedes Glühen schadet den Steinen (je 10 %, höchstens 50 %)
-  const dmg=Math.min(.5,.1*R.hot),f=clamp((A.fein+.4*(A.grob+A.heiss))/GOAL*(1-dmg),0,1),fein=Math.round(A.fein/GOAL*100);
+  const dmg=Math.min(.5,.08*R.hot),f=clamp((A.fein+.5*(A.grob+A.heiss))/(GOAL*.88)*(1-dmg),0,1),fein=Math.round(A.fein/GOAL*100);
   if(f>=.95)title=ML('Feines Mehl, volle Runde!','Fine flour, a perfect round!');
   const det=ML(`${fein} % fein gemahlen · ${R.hot?`Steine ${R.hot}× zu heiß`:'Steine heil'}`,`${fein} % ground fine · ${R.hot?`stones overheated ${R.hot}×`:'stones unharmed'}`);
   if(R.onEnd)R.onEnd(title,f,det);else mgEnd(title,f,det)},
@@ -121,7 +122,7 @@ $('rB').addEventListener('click',e=>{if(!e.target.closest('[data-mg]'))return;e.
   for(let x=0;x<W;x+=S*.09){c.fillStyle=(Math.floor(x/(S*.09))%2)?'#cdb48a':'#d6bf96';c.fillRect(x,0,S*.09,H)}
   c.fillStyle='#a8784e';c.fillRect(0,H*.9,W,H*.1);ln(c,[0,H*.9],[W,H*.9],OUT,2);
   // Bach mit Rad (draußen, durch eine Öffnung)
-  const[bx,by,bw,bh]=L.brook;rr(c,bx,by-bh*.2,bw,bh*1.4,0,'#3f6596',2);for(let i=0;i<6;i++){const x=bx+((t*60*(.4+R.g)+i*bw/6)%bw),y=by+bh*(.2+(i%3)*.25);ln(c,[x,y],[x+S*.04,y],'rgba(255,255,255,.55)',2)}
+  const[bx,by,bw,bh]=L.brook;const wv=this.water(R),bk=bh*(.15+.22*(wv-.8));rr(c,bx,by-bk,bw,bh*1.2+bk*2,0,wv>1.1?'#4a72a6':wv<.55?'#3a5a84':'#3f6596',2);const nw=4+Math.round(wv*4);for(let i=0;i<nw;i++){const x=bx+((R.bp*60+i*bw/nw)%bw),y=by+bh*(.2+(i%3)*.25);ln(c,[x,y],[x+S*(.025+.03*wv),y],`rgba(255,255,255,${(.3+.35*Math.min(1,wv)).toFixed(2)})`,wv>1.1?3:2)}
   this.wheel(c,L,R);this.gate(c,L,R);
   // Mahlwerk: Trichter, Steine, Auslauf
   const[mx,my,mr]=L.mill,[hx,hy,hr]=L.hop;
