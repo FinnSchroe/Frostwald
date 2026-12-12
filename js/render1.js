@@ -58,7 +58,7 @@ function weatherFX(wx,t){const wx0=cam.x-W/2/zoom,wy0=cam.y-H/2/zoom,wx1=cam.x+W
   for(let cx=cx0;cx<=cx1;cx++)for(let cy=cy0;cy<=cy1;cy++){ctx.beginPath();for(let i=0;i<n;i++){const f=FLAKES[i],p=S2((cx+f.sx)*WXP,(cy+f.sy)*WXP);if(p[0]<-5||p[0]>W+5||p[1]<-5||p[1]>H+5)continue;const r=f.r*rs;ctx.moveTo(p[0]+r,p[1]);ctx.arc(p[0],p[1],r,0,6.283)}ctx.fill()}}}
 const bKey=b=>b.x+b.y+(DB(b).w+DB(b).h-2)/2;
 const bCenter=b=>W2(b.x+DB(b).w/2,b.y+DB(b).h/2);
-let ROADSTYLE=0;try{ROADSTYLE=+(localStorage.getItem('fw_roadstyle')||0)||0}catch(e){}
+let ROADC=null,ROADK='';let ROADSTYLE=5;try{const v=localStorage.getItem('fw_roadstyle');if(v!=null)ROADSTYLE=+v||0}catch(e){}
 const RW=[0,8,15,24],RC=[[0,0],['#cfc6b6','#e2dbd0'],['#b8a88e','#d2c4ac'],['#8f8478','#b8ae9e']];
 function render(t){
  const g=gNow(),h=g%24,day=daylight(h),n=1-day,wx=weather(g),det=zoom>1.25,lo=zoom<.75;
@@ -100,12 +100,15 @@ function render(t){
   else{const l=hsh(x,y);ctx.fillStyle=GPL[(l*7.99)|0];ctx.fill();if(hsh(y,x)>.88&&!ROAD[i]){const p=W2(x+.5,y+.5);ctx.fillStyle=SN?'#fbfdff':SEA===2||SEA===1?(hsh(x,y)>.5?'#f2e06a':'#f6f2f2'):'#a8783a';ctx.beginPath();ctx.ellipse(p[0]-5,p[1],SN?9:3,SN?3.2:2,0,0,6.283);ctx.fill()}}}
  if(mode==='yard'&&YPL){const h=byId(YPL.h);if(h){const d=DB(h);for(let y=h.y-2;y<h.y+d.h+2;y++)for(let x=h.x-2;x<h.x+d.w+2;x++){if(!inMap(x,y))continue;const ok=!yardOK(h,x,y),s=W2(x,y);ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(s[0]+HW*MIRV,s[1]+HH);ctx.lineTo(s[0],s[1]+2*HH);ctx.lineTo(s[0]-HW*MIRV,s[1]+HH);ctx.closePath();ctx.fillStyle=ok?'rgba(120,220,120,.35)':'rgba(0,0,0,0)';ctx.fill()}}}
  // Wege
- {const RP=[null,new Path2D(),new Path2D(),new Path2D()];for(let L=1;L<=3;L++){const P2=RP[L];
+ {let rk='',rc=ctx;if(ROADSTYLE){let h=ROADS.length*7+S.b.length;for(const i of ROADS)h=(h*31+i*4+ROAD[i])|0;for(const b of S.b)h=(h*17+b.x*5+b.y*3+(b.done?1:0)+(b.rot||0))|0;rk=[cam.x,cam.y,zoom,MIRV,cv.width,cv.height,ROADSTYLE,SEA,SNOWV>.5,det,lo,h].join('|');if(!ROADC){ROADC=document.createElement('canvas')}if(ROADC.width!==cv.width||ROADC.height!==cv.height){ROADC.width=cv.width;ROADC.height=cv.height;ROADK=''}}
+  if(rk&&rk===ROADK){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(ROADC,0,0);ctx.restore()}else{if(rk){rc=ROADC.getContext('2d');rc.setTransform(1,0,0,1,0,0);rc.clearRect(0,0,ROADC.width,ROADC.height);rc.setTransform(ctx.getTransform())}
+  const RP=[null,new Path2D(),new Path2D(),new Path2D()];for(let L=1;L<=3;L++){const P2=RP[L];
   for(const i of ROADS){if(ROAD[i]!==L)continue;const x=tX(i),y=tY(i);if(!vis(x+.5,y+.5,60))continue;const c=W2(x+.5,y+.5);P2.moveTo(c[0],c[1]);P2.lineTo(c[0]+.01,c[1]);
    for(const[a,b]of[[1,0],[0,1],[-1,0],[0,-1]]){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const j=ix(nx,ny);let to=0;
     if(ROAD[j]===L)to=(a>0||b>0)?1:0;else if(ROAD[j])to=.5;else if(PLZ[j]){const E=typeof plazaEnts==='function'?plazaEnts():null;if(!E||E.has(i*4+NB.findIndex(q=>q[0]===-a&&q[1]===-b)))to=.6}else if(OCC[j]){const bb=byId(OCC[j]);if(bb&&bb.ent&&bb.ent[0]===x&&bb.ent[1]===y){const dp=typeof doorPt==='function'&&doorPt(bb);if(dp){const d=W2(dp[0],dp[1]);P2.moveTo(c[0],c[1]);P2.lineTo(d[0],d[1])}else to=.55}}
     if(to){const d=W2(x+.5+a*to,y+.5+b*to);P2.moveTo(c[0],c[1]);P2.lineTo(d[0],d[1])}}}}
-  ctx.lineCap='round';ctx.lineJoin='round';if(typeof roadStyled==='function'&&ROADSTYLE)roadStyled(ctx,RP,det,lo);else for(let L=1;L<=3;L++)for(const pass of[0,1]){ctx.strokeStyle=RC[L][pass];ctx.lineWidth=RW[L]+(pass?0:4);ctx.stroke(RP[L])}ctx.lineJoin='miter'}
+  rc.lineCap='round';rc.lineJoin='round';if(typeof roadStyled==='function'&&ROADSTYLE)roadStyled(rc,RP,det,lo);else for(let L=1;L<=3;L++)for(const pass of[0,1]){rc.strokeStyle=RC[L][pass];rc.lineWidth=RW[L]+(pass?0:4);rc.stroke(RP[L])}rc.lineJoin='miter';
+  if(rk){ROADK=rk;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(ROADC,0,0);ctx.restore()}}}
  if(S.rs>.08&&typeof clrSet==='function'){const C=clrSet();ctx.lineCap='round';ctx.strokeStyle=`rgba(244,248,253,${Math.min(.88,.25+S.rs*.7).toFixed(2)})`;for(let L=1;L<=3;L++){ctx.lineWidth=RW[L];ctx.beginPath();for(const i of ROADS){if(ROAD[i]!==L||C.has(i))continue;const x=tX(i),y=tY(i);if(!vis(x+.5,y+.5,60))continue;const c=W2(x+.5,y+.5);ctx.moveTo(c[0],c[1]);ctx.lineTo(c[0]+.01,c[1]);for(const[a,b]of[[1,0],[0,1],[-1,0],[0,-1]]){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const j=ix(nx,ny);if(ROAD[j]&&!C.has(j)){const d=W2(x+.5+a*.5,y+.5+b*.5);ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1])}}}ctx.stroke()}}
  ctx.lineCap='butt';
  if(det&&!ROADSTYLE){ctx.fillStyle='rgba(90,80,70,.35)';for(const i of ROADS){if(ROAD[i]<3)continue;const x=tX(i),y=tY(i);if(!vis(x+.5,y+.5))continue;for(let k=0;k<5;k++){const p=W2(x+hsh(i,k),y+hsh(k,i));ctx.beginPath();ctx.ellipse(p[0],p[1],3,1.4,0,0,6.283);ctx.fill()}}}

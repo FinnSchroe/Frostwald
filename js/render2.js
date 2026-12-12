@@ -61,6 +61,7 @@ function groundDetail(ctx,GB){const al=clamp((zoom-1.25)/.6,0,1);if(al<=0)return
  ctx.save();ctx.globalAlpha=al;ctx.fillStyle=pt;for(const p of GB)ctx.fill(p);ctx.restore()}
 // Wege: 1 Trampelpfad, 2 Weg, 3 Straße. ROADSTYLE 1–4 sind die vier Vorschläge, 0 der alte Stand.
 function cobblePat(c1,c2,gap,n){return patOf('cob'+c1+c2+n,64,(g,P)=>{g.fillStyle=gap;g.fillRect(0,0,P,P);const s=P/n;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const o=j%2?s/2:0,x=i*s+o,y=j*s,r=s*.42;for(const dx of[0,-P]){g.fillStyle=srnd(i,j)>.5?c1:c2;g.beginPath();g.ellipse(x+s/2+dx,y+s/2,r,r*.9,0,0,6.283);g.fill();g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.ellipse(x+s/2-r*.25+dx,y+s/2-r*.25,r*.45,r*.35,0,0,6.283);g.fill()}}},true)}
+function walkPat(){return patOf('walk',32,(g,P)=>{g.fillStyle='#aaa397';g.fillRect(0,0,P,P);const n=4,q=P/n;for(let j=0;j<n;j++)for(let i=0;i<n;i++){g.fillStyle=['#dcd6ca','#d2ccbf','#e2dcd0','#cfc8bb'][(i*3+j*5+i*j)%4];g.fillRect(i*q+.7,j*q+.7,q-1.4,q-1.4);g.fillStyle='rgba(255,255,255,.22)';g.fillRect(i*q+.7,j*q+.7,q-1.4,1)}},true)}
 function flagPat(){return patOf('flag',64,(g,P)=>{g.fillStyle='#b9b0a2';g.fillRect(0,0,P,P);const R=[[0,0,.55,.45],[.55,0,.45,.6],[0,.45,.35,.55],[.35,.45,.2,.3],[.55,.6,.45,.4],[.35,.75,.2,.25]];R.forEach((q,k)=>{g.fillStyle=['#e2d9cb','#d8cfc0','#ddd4c6','#cfc6b8'][k%4];g.fillRect(q[0]*P+1.2,q[1]*P+1.2,q[2]*P-2.4,q[3]*P-2.4)})},true)}
 function brickPat(){return patOf('brick',64,(g,P)=>{g.fillStyle='#8a5a42';g.fillRect(0,0,P,P);const s=P/4;for(let j=0;j<4;j++)for(let i=0;i<4;i++){const col=['#b0603e','#a4583a','#bb6c48','#9e5236'][(i+j*3)%4];g.fillStyle=col;if((i+j)%2)g.fillRect(i*s+1,j*s+1,s-2,s*2-2>s?s-2:s-2);else g.fillRect(i*s+1,j*s+1,s-2,s-2);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(i*s+1,j*s+1,s-2,2)}},true)}
 function gravelPat(base,dots){return patOf('grav'+base,48,(g,P)=>{g.fillStyle=base;g.fillRect(0,0,P,P/2);for(let k=0;k<60;k++){g.fillStyle=dots[k%dots.length];g.beginPath();g.ellipse(srnd(k,21)*P,srnd(k,22)*P/2,.8+srnd(k,23)*1.3,.5+srnd(k,24)*.8,0,0,6.283);g.fill()}},false)}
@@ -73,12 +74,13 @@ function roadStyled(ctx,RP,det,lo){const S2=(L,col,w)=>{ctx.strokeStyle=col;ctx.
  const halo=(L,w)=>{S2(L,'rgba(70,60,35,.07)',w+10);S2(L,'rgba(70,60,35,.09)',w+4)},soft=(L,w)=>{halo(L,w);if(!lo)S2(L,clumpPat(),w+5)},
   // Kante: Grasbüschel wachsen etwas über den Rand, die Mitte bleibt frei und der Rand ausgefranst
   edge=(L,body,w)=>{if(lo)return;S2(L,clumpPat(),w+3);S2(L,body,w-4.5);ctx.setLineDash(RAGD);S2(L,body,w-1);ctx.setLineDash([])};
- if(st===5){// Vorschlag Stufen: 1 Trampelpfad (Erde), 2 Schotterweg mit Fahrspuren, 3 Pflasterstraße mit Bordstein
-  const GV=lo?'#c8bead':gravelPat('#c8bead',['#ada392','#e0d9cb','#9c9282','#d4c4a6']);
-  halo(1,W[1]);halo(2,W[2]);halo(3,W[3]+6);if(!lo)S2(3,clumpPat(),W[3]+12);
-  S2(1,'#c4a87c',W[1]);edge(1,'#c4a87c',W[1]);if(!lo)S2(1,'rgba(232,214,180,.55)',W[1]*.36);
-  S2(2,GV,W[2]);edge(2,GV,W[2]);if(!lo){S2(2,'rgba(125,105,78,.26)',W[2]*.62);S2(2,GV,W[2]*.36)}
-  S2(3,'#6f6a62',W[3]+6);S2(3,'#cfcac0',W[3]+3);S2(3,lo?'#9c978e':cobblePat('#a8a49c','#928e86','#5e5a54',6),W[3]);return}
+ if(st===5){// Vorschlag Stufen: 1 Trampelpfad (Erde), 2 Schotterweg mit Fahrspuren, 3 Pflasterstraße mit Bürgersteig (6.18). Feine Details nur nah (det), sonst wenige Striche.
+  const GV=det?gravelPat('#c8bead',['#ada392','#e0d9cb','#9c9282','#d4c4a6']):'#c8bead',hl=(L,w)=>S2(L,'rgba(70,60,35,.1)',w+6);
+  hl(1,W[1]);hl(2,W[2]);hl(3,28.6);if(det)S2(3,clumpPat(),31);
+  S2(1,'#c4a87c',W[1]);if(det){edge(1,'#c4a87c',W[1]);S2(1,'rgba(232,214,180,.55)',W[1]*.36)}
+  S2(2,GV,W[2]);if(det){edge(2,GV,W[2]);S2(2,'rgba(125,105,78,.26)',W[2]*.62);S2(2,GV,W[2]*.36)}
+  // 6.18 (Finn): Bürgersteig und breiter Bordstein, alles innerhalb der Kachel (Kante 14,3 px von der Mitte)
+  S2(3,'#8a847a',28.6);S2(3,det?walkPat():'#d6d0c4',27.6);S2(3,'#ece8e0',19.8);if(det)S2(3,'#b0aa9f',17.2);S2(3,'#4a4642',16.4);S2(3,lo?'#9c978e':cobblePat('#a8a49c','#928e86','#5e5a54',8),15.8);return}
  for(let L=1;L<=3;L++)soft(L,W[L]+(L===3?6:3));
  if(st===1){// Erdwege mit Fahrspuren, Kopfsteinpflaster
   S2(1,'rgba(90,70,45,.3)',W[1]+3);S2(1,'#c9b28a',W[1]);
