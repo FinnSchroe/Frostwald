@@ -1,139 +1,117 @@
-function vilSeasonTxt(){const g=gNow(),d=doyOf(g),left=91-d%91,hol=holiOf(d);const nx=SEASONS[(SEA+1)%4];return LANG==='en'?`${tr(dateOf(g))}${hol?' · '+tr(hol.n):''}. It is ${tr(SEASONS[SEA]).toLowerCase()}, ${left===1?'one day':left+' days'} until ${tr(nx).toLowerCase()}.`:`${dateOf(g)}${hol?' · '+hol.n:''}. Es ist ${SEASONS[SEA]}, noch ${left===1?'ein Tag':left+' Tage'} bis zum ${nx}.`}
-function vilModal(){try{histRec(Math.floor(gNow()/24))}catch(e){}const A0=(S.hist||[]).map((x,i,a)=>{const w=a.slice(Math.max(0,i-6),i+1);return Object.assign({},x,{m7:Math.round(w.reduce((s,y)=>s+y.m,0)/w.length*10)/10})}),L=CHR?A0.slice(-CHR):A0;
- modal(`<h1>${esc(S.vname)}</h1><div class="row" style="margin-top:0">${window.VISIT?'':'<button class="btn light mini" data-vren>Umbenennen</button>'}<span class="lt">${stage()} um 1900 · ${pop()} Einwohner</span></div><p>${vilSeasonTxt()}</p>
- <div class="row sortr">${[[30,'30 Tage'],[365,'1 Jahr'],[0,'Alles']].map(([v,l])=>`<button class="btn ${CHR===v?'':'light'} mini" data-chr="${v}">${l}</button>`).join('')}</div>
- <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 14px"><div><h3>Einwohner</h3>${chartSvg(L,'p','#3f6fb5','',false)}</div><div><h3>Geld pro Tag</h3>${chartSvg(L,'m7','#c98a12','',true)}</div><div><h3>Zufriedenheit im Schnitt</h3>${chartSvg(L,'s','#3e7a52',' %',false)}</div></div>
- <p class="lt">Geld pro Tag: was nach Feierabend übrig bleibt, nach Löhnen und Unterhalt, gemittelt über 7 Tage. Aufgezeichnet wird ab Version 5.37, ein Punkt pro Tag.</p><div class="row"><button class="btn" data-close>Zurück ins Dorf</button></div>`)}
-{const ch=$('hTime').closest('.chip');if(ch){ch.style.cursor='pointer';ch.style.pointerEvents='auto';ch.setAttribute('role','button');ch.title='';ch.addEventListener('click',()=>{if(mode||!$('room').hidden)return;vilModal()})}}
-$('mC').addEventListener('click',e=>{const x=e.target.closest('[data-chr]');if(x){CHR=+x.dataset.chr;vilModal();return}if(e.target.closest('#mC [data-vren]')&&!window.VISIT)vnRename()});
+function kloIn(a){const r=a&&a.goal&&a.goal.roam&&a.goal.roam[0];return!!(r&&a.key&&String(a.key).startsWith('kl')&&!a.path.length&&!(a.rp&&a.rp.length)&&Math.hypot(a.x-r[0],a.y-r[1])<.12)}
 
-// ===================== Besorgungen: Bäcker, Krämer, Apotheke, Post, Räucherei =====================
-// Pro Haushalt geht einer, verteilt über den Tag. Höchstens drei Kunden gleichzeitig im Laden, zwei, drei warten sonst vor der Tür.
-// Nur sichtbar: Einnahmen und Laune ändern sich dadurch nicht.
-const ERRS=[['baecker','b'],['kraemer','k'],['apotheke','m'],['post','p'],['raeucherei','f']];
-let ERP={k:''};
-function errPlan(day){const k=day+':'+S.p.length+':'+S.b.length+':'+netVer;if(ERP.k===k)return ERP;const dow=day%7,sat=dow===5,sun=dow===6,map=new Map();
- // Ein Laden hat nur offen, solange jemand drin arbeitet
- const cst=careStay(dow),OH=new Map(),hrs=b=>{if(OH.has(b.id))return OH.get(b.id);let s0=99,e0=-1;for(const w of workers(b)){if(w.sick||!worksOn(w,dow,cst))continue;const H=jobHrs(w);s0=Math.min(s0,H[0]);e0=Math.max(e0,H[1])}let v=e0>s0?[s0,e0]:null;
-  // Kurz zu, wenn die einzige Person im Laden ein Kind bringt oder abholt
-  if(v){const ws=workers(b).filter(w=>!w.sick&&worksOn(w,dow,cst)),aw=new Map(ws.map(w=>[w,awayOf(w,day)])),at=(w,t)=>{const H=jobHrs(w);return t>=H[0]&&t<H[1]&&!aw.get(w).some(x=>t>=x[0]&&t<x[1])};
-   v=[...v];v.cl=[];for(const w of ws)for(const x of aw.get(w)){const m=(x[0]+x[1])/2;if(!ws.some(o=>at(o,m)))v.cl.push(x)}}
-  OH.set(b.id,v);return v};
- const open=t=>S.b.filter(b=>b.type===t&&built(b)&&!b.dec&&b.ent&&hrs(b));const SH={};for(const[t]of ERRS)SH[t]=open(t);
- const near=(t,h)=>{const L=SH[t];if(!L.length)return null;let best=L[0],bd=1e9;for(const b of L){const d=Math.hypot(b.x-h.x,b.y-h.y);if(d<bd){bd=d;best=b}}return best};
- const want=new Map();const add=(b,win0,p,kind)=>{const oh=hrs(b);if(!oh)return;let win=[Math.max(win0[0],oh[0]+.1),Math.min(win0[1],oh[1]-.3)];
-  for(const c of oh.cl||[]){if(c[1]<=win[0]||c[0]>=win[1])continue;const a=[win[0],c[0]],z=[c[1],win[1]];win=a[1]-a[0]>=z[1]-z[0]?a:z}
-  if(win[1]-win[0]<.4)return;const key=b.id+':'+win[0];if(!want.has(key))want.set(key,{b,win,ps:[],kind:new Map()});const w=want.get(key);w.ps.push(p);w.kind.set(p.id,kind)};
- const EVE=[17.25,19],MORN=[6.4,7.7],SATM=[8.5,12.5],DAY=[9.5,16.5];
- for(const h of S.b){if(DB(h).kind!=='house'||!built(h)||!h.ent)continue;for(let ai=0;ai<aptCaps(h).length;ai++){const m=aptMem(h,ai);if(!m.length)continue;const ad=m.filter(p=>!p.kid&&!p.sick),fr=ad.filter(p=>!jobDay(p,dow)||p.retired),kids=m.filter(p=>p.kid&&!p.sick&&ageOf(p)>=8&&ageOf(p)<=13);
-  if(!ad.length)continue;const r=x=>hsh(h.id*7+ai*131+day,x),who=(free,salt)=>{const L=free&&fr.length?fr:ad;return L[(r(salt)*L.length)|0]};
-  if(!sun){const b=near('baecker',h);if(b&&r(1)<.65){if(sat&&kids.length&&r(2)<.35)add(b,SATM,kids[(r(3)*kids.length)|0],'b');else add(b,sat?SATM:MORN,who(false,4),'b')}}
-  if(!sun){const b=near('kraemer',h);if(b&&r(5)<(sat?.55:.28))add(b,sat?SATM:(fr.length&&r(6)<.5?DAY:EVE),who(!sat,7),'k')}
-  if(!sun){const b=near('apotheke',h);if(b&&r(8)<(m.some(p=>p.sick)?.6:.02))add(b,fr.length?DAY:EVE,who(true,9),'m')}
-  if(!sun){const b=near('post',h);if(b&&r(10)<.05)add(b,fr.length?DAY:EVE,who(true,11),'p')}
-  if(!sun){const b=near('raeucherei',h);if(b&&r(12)<(sat?.12:.04))add(b,sat?SATM:EVE,who(false,13),'f')}}}
- for(const w of want.values()){const pl=slotPlan(w.ps,3,w.win[0],w.win[1],.17,.3,day*11+w.b.id);for(const[id,v]of pl)if(!map.has(id))map.set(id,Object.assign({b:w.b,kind:w.kind.get(id)},v))}
- ERP={k,map};return ERP}
-{const o=targetOf;targetOf=function(p,g){const r=o(p,g);const k=r&&typeof r.key==='string'?r.key:'';if(!/^(h\d|y\d)/.test(k))return r;const day=Math.floor(g/24),h=g%24;let P;try{P=errPlan(day)}catch(e){return r}
- const e=P.map.get(p.id);if(!e||h<(e.ws!=null?e.ws:e.s)||h>=e.e+.35)return r;const b=e.b;
- if(h>=e.s&&h<e.e)return{key:'sh'+b.id,tile:b.ent,hide:true};if(e.ws!=null&&h<e.s)return{key:'sw'+b.id,tile:b.ent,anim:'chat',roam:qSpots(b)};
- if(h<e.e+.35&&k.startsWith('h'))return Object.assign({},r,{key:'hc'+k.slice(1)+'_'+e.kind});return r}}
-// Was man nach Hause trägt: Brot, Korb, Päckchen, Arzneifläschchen, Fisch
-function carryItem(c,x,y,kd,kid){const s=kid?.95:1.3;c.save();c.translate(x+7*s,y-11*s);c.scale(s,s);c.lineWidth=1.4;c.strokeStyle='#2b2238';
- if(kd==='b'){c.fillStyle='#c98a4a';c.beginPath();c.ellipse(0,0,5,2.6,-.3,0,6.283);c.fill();c.stroke();c.strokeStyle='#8a5a2a';for(const d of[-2,0,2]){c.beginPath();c.moveTo(d-1,-1.6);c.lineTo(d+1,1.2);c.stroke()}}
- else if(kd==='k'||kd==='f'){c.fillStyle='#b07a4e';c.beginPath();c.moveTo(-5,-2);c.lineTo(5,-2);c.lineTo(4,4);c.lineTo(-4,4);c.closePath();c.fill();c.stroke();c.beginPath();c.arc(0,-2,4,Math.PI,0);c.stroke();if(kd==='f'){c.fillStyle='#9aa7b4';c.beginPath();c.ellipse(1,-3,3.2,1.3,.2,0,6.283);c.fill();c.stroke()}else{c.fillStyle='#e8d3a0';c.fillRect(-3.5,-3.6,3,2);c.fillStyle='#7fae5a';c.fillRect(.5,-3.8,2.6,2.2)}}
- else if(kd==='p'){c.fillStyle='#d8b27a';c.fillRect(-4,-3,8,6);c.strokeRect(-4,-3,8,6);c.beginPath();c.moveTo(0,-3);c.lineTo(0,3);c.moveTo(-4,0);c.lineTo(4,0);c.stroke()}
- else{c.fillStyle='#fff';c.fillRect(-3,-3,6,6);c.strokeRect(-3,-3,6,6);c.fillStyle='#d9473e';c.fillRect(-.7,-2,1.4,4);c.fillRect(-2,-.7,4,1.4)}
- c.restore()}
+// Klohäuschen im Garten verschieben (kostenlos): Feld am Haus, mit Zaun nur im Garten, nicht vor die Haustür
+function kloMoveOK(h,x,y){const k=kloOf(h);if(!k)return'Kein Klohäuschen da.';if(k.x===x&&k.y===y)return'Da steht es schon.';if(inMap(x,y)&&hofTaken(ix(x,y),0,true))return LANG==='en'?'That belongs to the yard of the kindergarten or school.':'Das gehört zum Hof von Kindergarten oder Schule.';const e=yardOK(h,x,y);if(e)return e;if(h.ent&&Math.abs(h.ent[0]-x)+Math.abs(h.ent[1]-y)<=1)return LANG==='en'?'Not right in front of the front door.':'Nicht direkt vor die Haustür.';
+ if(h.fence&&typeof fenceTiles==='function'&&!fenceTiles(h).tiles.has(ix(x,y)))return LANG==='en'?'Only inside the garden fence.':'Nur innerhalb des Gartenzauns.';return''}
+{const o=yardTap;yardTap=function(sx,sy){if(YPL&&YPL.kmv){const h=byId(YPL.h);if(!h)return;const[x,y]=w2t(...s2w(sx,sy)),k=kloOf(h),e=k&&k.x===x&&k.y===y?'':kloMoveOK(h,x,y);if(e){toast(e);return}YPL.at=[x,y];gardenBar();return}return o(sx,sy)}}
+{const o=gardenBar;gardenBar=function(){if(YPL&&YPL.kmv){const b=byId(YPL.h);document.body.classList.add('gmap');$('mX').textContent='Abbrechen';const EN=LANG==='en';
+  const k=b&&kloOf(b),same=k&&YPL.at&&k.x===YPL.at[0]&&k.y===YPL.at[1]&&(k.r||0)===(YPL.kr||0),rb=`<button class="btn light" data-krot>${EN?'⟳ Turn':'⟳ Drehen'}</button> `;
+  if(YPL.at){showBar(rb+(EN?'<b>Privy hut</b> · Tap another tile to move it, ⟳ turns the door. Free.':'<b>Klohäuschen</b> · Anderes Feld antippen zum Verschieben, ⟳ dreht die Tür. Kostet nichts.'),false,EN?'Done':'Übernehmen');if(same)$('mOK').hidden=true}
+  else{showBar(EN?'<b>Privy hut</b> · Tap a free tile next to the house.':'<b>Klohäuschen</b> · Tippe ein freies Feld am Haus an.',false,null);$('mOK').hidden=true}return}return o()}}
+{const o=gardenBuy;gardenBuy=function(){if(YPL&&YPL.kmv){const h=byId(YPL.h),k=h&&kloOf(h);if(h&&k&&YPL.at){const[x,y]=YPL.at,e=k.x===x&&k.y===y?'':kloMoveOK(h,x,y);if(e){toast(e);return}k.x=x;k.y=y;k.r=YPL.kr||0;k.man=1;YVER='';TREE[ix(x,y)]=0;const c=W2(x+.5,y+.5);puff(c[0],c[1]-6,8);toast(LANG==='en'?'The privy hut has moved.':'Das Klohäuschen steht jetzt hier.')}
+  YPL.kmv=false;YPL.t=null;YPL.at=null;save();gardenBar();renderPanel();return}return o()}}
 
-// „Gerade:“ in der Personenkarte für die neueren Wege
-{const o=doingOf;doingOf=function(p){const a=A.get(p.id),k=a&&typeof a.key==='string'?a.key:'',nb=n=>{const b=byId(+n);return b?DB(b).n:''};
- if(/^sh\d/.test(k))return`kauft ein: ${nb(k.slice(2))}`;if(/^sw\d/.test(k))return`wartet vor dem Laden: ${nb(k.slice(2))}`;if(/^hc\d/.test(k))return'bringt die Einkäufe nach Hause';
- if(/^wk\d/.test(k))return'geht mit Freunden spazieren';if(/^kv\d/.test(k))return'spielt bei Freunden';if(/^pt\d/.test(k))return'feiert bei Freunden';
- if(/^f[rg]\d/.test(k))return'feiert beim Dorffest mit';if(/^mw\d/.test(k))return`wartet auf Einlass: ${nb(k.slice(2))}`;if(/^kw\d/.test(k))return'wartet auf den Gottesdienst';
- if(/^kj\d/.test(k))return`ist mit im Betrieb (${nb(k.slice(2))}), bis Kindergarten oder Schule aufmacht oder die Arbeit vorbei ist`;if(/^h[wn]\d/.test(k))return'hütet die Herde im Wald';if(/^hr\d/.test(k))return'bringt die Herde zurück';return o(p)}}
+// Neue Häuser nur, wenn am Haus Platz fürs Klohäuschen ist (Bäume zählen nicht als frei: erst roden)
+function kloGhostMsg(g){const d=DB(g);if(d.kind!=='house'||!g.ent)return'';const self=g.mv?g.mv.id:0,block=new Set([...(g.path||[]),...(g.rr&&g.rr.add||[])]);const o={x:g.x,y:g.y,w:d.w,h:d.h,ent:g.ent,self,block};
+ if(kloFind(o))return'';const EN=LANG==='en';return kloFind(Object.assign({},o,{tree:true}))?(EN?'No room for the privy hut next to the house. Clear a tree next to it first.':'Kein Platz fürs Klohäuschen am Haus. Erst einen Baum direkt daneben roden.'):(EN?'No room for the privy hut next to the house: everything around is taken.':'Kein Platz fürs Klohäuschen am Haus: rundherum ist alles belegt.')}
+{const o=evalGhost;evalGhost=function(){o();const g=ghost;if(!g||!g.ok)return;let m='';try{m=kloGhostMsg(g)}catch(e){}if(m){g.ok=false;const d=DB(g);showBar(`<b>${g.mv?`${d.n} versetzen`:d.n}:</b> ${esc(m)} Zum Verschieben ziehen.`,null,null)}}}
 
-// ---------- Unwetter: Schneesturm und Starkregen treiben alle ins Haus ----------
-let HWB=-1,HWV=false;
-function harshWx(g){const blk=Math.floor(g/3);if(blk===HWB)return HWV;HWB=blk;const w=weather(blk*3+1.5);HWV=w.storm>.3||w.rain>.9;return HWV}
-function harshKind(g){const w=weather(Math.floor(g/3)*3+1.5);return w.storm>.3?'Schneesturm':'Starkregen'}
-const OUTW=new Set(['ackerhof','holzf','fischer','koehler','schaefer','steinbruch','jaeger','abriss','imker','fischerei','flusshafen']);
-const OPENM=b=>{const d=DB(b);return d.open||d.plaza||['eislauf','biergarten','rennbahn','bootsverleih'].includes(b.type)};
-{const o=targetOf;targetOf=function(p,g){const r=o(p,g);if(!r||r.hide||!harshWx(g)||S.fire&&S.fire.on)return r;const k=typeof r.key==='string'?r.key:'';
- if(/^h[wnr]\d/.test(k))return r;
- const job=p.job!=null?byId(p.job):null;if(job&&(job.type==='fischerei'||job.type==='flusshafen')&&k!=='w'+job.id)return r;
- const m=/^[wmtv](\d+)$/.exec(k);if(m){const b=byId(+m[1]);if(b&&b.ent&&built(b)&&!(DB(b).kind==='meet'&&OPENM(b)))return{key:k,tile:b.ent,hide:true}}
- const home=byId(p.home);if(home&&home.ent&&built(home))return{key:'h'+home.id,tile:home.ent,hide:true};return r}}
-// Gasthaus und andere Freizeitgebäude mit Ausschank verdienen Geld, solange jemand bedient
-{const o=earn;earn=function(dow,dt,st){const r=o(dow,dt,st);try{const dg=S.dg||(S.dg={gross:0,food:0}),P=pop();for(const b of S.b){const d=DB(b);if(!d.staff||!d.rate||!built(b))continue;
- const f=(d.sea||[1,1,1,1])[SEA]*Math.min(1.3,.35+P/55)*(b.type==='bootsverleih'?Math.min(1,meetW(b)):1)*(1+.5*guestsAt(b));let w=0;
- for(const p of workers(b))if(!p.sick&&worksOn(p,dow,st)){const v=d.rate*eff(p)*jobFit(p,b)*f*dt,fd=v*(p.spend||.17)*FOODF();w+=v-fd;dg.gross+=v;dg.food+=fd;b.dg=b.dg||{g:0,f:0};b.dg.g+=v;b.dg.f+=fd}b.wip=(b.wip||0)+w}}catch(e){}return r}}
-// Arbeit im Freien geht im Unwetter langsamer
-let WXG=null;
-{const o=earn;earn=function(dow,dt,st){WXG=S.simGh;try{return o(dow,dt,st)}finally{WXG=null}}}
-{const o=prodInfo;prodInfo=function(b,dow,st){const r=o(b,dow,st);if(!r.m||!OUTW.has(b.type))return r;const g=WXG!=null?WXG:dow==null?gNow():null;if(g==null)return r;const h=g%24;
- if(h>=7&&h<18&&harshWx(g)){r.m*=.75;r.f.push(`${harshKind(g)}: Arbeit im Freien ruht, −25 %`)}return r}}
-// Hinweis, wenn ein Unwetter aufzieht
-{let last=-1;setInterval(()=>{try{if(!S||window.VISIT||document.hidden)return;const g=gNow(),blk=Math.floor(g/3);if(!harshWx(g)){last=-1;return}if(last===blk-1||last===blk){last=blk;return}last=blk;
- toast(`${harshKind(g)}! Alle gehen ins Haus. Arbeit im Freien läuft langsamer.`)}catch(e){}},2500)}
+$('mT').addEventListener('click',e=>{if(e.target.closest('[data-krot]')&&YPL&&YPL.kmv){YPL.kr=((YPL.kr||0)+1)%4;if(!YPL.at){const k=kloOf(byId(YPL.h));if(k)YPL.at=[k.x,k.y]}gardenBar()}});
 
-// Kindergruppen: Familien ohne Bedarf treten von selbst aus
-{const o=daily;daily=function(...a){const r=o.apply(this,a);try{kgPrune()}catch(e){}try{careSync()}catch(e){console.error(e)}return r}}
+// ---------- Zur Person springen (Knopf in der Personenkarte) ----------
+// Sichtbar: Kamera hin, Pfeil über dem Kopf, kurz mitlaufen. Drinnen: zum Gebäude mit Hinweis. Auf dem Klo oder außerhalb der Karte: nur ein Hinweis.
+let MARKP=null;
+function gotoPerson(p,keepCard){const a=A.get(p.id),EN=LANG==='en',dg=tr(doingOf(p)||'');
+ if(!a){toast(EN?`${p.first} is not out in the village right now.`:`${p.first} ist gerade nicht im Dorf zu sehen.`);return false}
+ if(typeof kloIn==='function'&&kloIn(a)){toast(EN?`${p.first} is on the privy right now. Back in a moment.`:`${p.first} sitzt gerade auf dem Klo. Gleich wieder da.`);return false}
+ const ax=a.hide&&a.goal&&a.goal.tile?a.goal.tile[0]+.5:a.x,ay=a.hide&&a.goal&&a.goal.tile?a.goal.tile[1]+.5:a.y;
+ if(!inMap(Math.floor(ax),Math.floor(ay))){toast(EN?`${p.first} is outside the village right now${dg?': '+dg:''}.`:`${p.first} ist gerade außerhalb des Dorfes${dg?': '+dg:''}.`);return false}
+ // 5.83 (Finn): Ist die Person drinnen, springt „Auf der Karte zeigen“ direkt in die Innenansicht des Gebäudes und zeigt mit dem Pfeil auf sie.
+ if(a.hide&&gotoInside(p,a,dg))return true;
+ if(!keepCard)closeCard();if(roomB!=null&&!keepCard){cancelPreview();roomB=null;$('room').hidden=true;roomViews()}closePanel();$('modal').hidden=true;
+ const c=W2(ax,ay);cam.x=c[0];cam.y=c[1]-14;zoom=Math.max(zoom,2);clampCam();MARKP={id:p.id,until:performance.now()+6000,hide:!!a.hide};
+ if(a.hide)toast(`${p.first} ${dg||(EN?'is inside':'ist drinnen')}.`);return true}
+let RMARK=null;
+function gotoInside(p,a,dg){const m=/^(rat|kj|kg|sh|h|w|m|v|k)(\d+)$/.exec(a.key||''),b=m&&byId(+m[2]),EN=LANG==='en';if(!b||!built(b)||b.dec)return false;const d=DB(b);if(d.plaza||d.kind==='deco'||d.ground||d.open)return false;
+ closeCard();closePanel();$('modal').hidden=true;openRoom(b);if(roomB!==b.id)return false;
+ if(d.kind==='house'&&typeof roomsOf==='function'){const rs=roomsOf(b),ks=rs?rs.map(r=>r[0]):[];if(ks.length){const act=typeof homeAct==='function'&&p.home===b.id?homeAct(p,gNow()).a:'',bed=act==='sleep'||act==='sick';
+  RVIEW=(p.apt||0)===1&&p.home===b.id&&ks.includes('oben')?'oben':bed&&ks.includes('kammer')?'kammer':ks.includes('stube')?'stube':ks[0];if(typeof roomViews==='function')roomViews();renderRoomSide()}}
+ RMARK={id:p.id,until:performance.now()+6000};toast(`${p.first}: ${dg||(EN?'inside':'drinnen')}`);return true}
+{const o=drawRooms;drawRooms=function(c,w,h,b,t,mode){o.apply(this,arguments);try{if(!RMARK)return;if(performance.now()>RMARK.until){RMARK=null;return}let pt=null;const r=(RHIT||[]).find(x=>x.p&&x.p.id===RMARK.id);if(r)pt=[r.x,r.y-6];else{const q=(BHIT||[]).find(x=>x.bd&&x.bd.o.includes(RMARK.id));if(q)pt=[q.x,q.y-18]}if(!pt)return;
+  const y=pt[1]-22-Math.abs(Math.sin(t*4))*6,x=pt[0];c.save();c.fillStyle='#ffcf3a';c.strokeStyle=OUT;c.lineWidth=2;c.beginPath();c.moveTo(x,y+14);c.lineTo(x-8,y);c.lineTo(x-3,y);c.lineTo(x-3,y-9);c.lineTo(x+3,y-9);c.lineTo(x+3,y);c.lineTo(x+8,y);c.closePath();c.fill();c.stroke();c.restore()}catch(e){}}}
+{const o=showPerson;showPerson=function(p){const a=A.get(p.id);if(a&&typeof kloIn==='function'&&kloIn(a))toast(LANG==='en'?`${p.first} is on the privy right now.`:`${p.first} sitzt gerade auf dem Klo.`);o(p);const b=A.get(p.id);if(b&&!b.hide)MARKP={id:p.id,until:performance.now()+6000}}}
+{const o=renderCard;renderCard=function(){o();try{const p=S.p.find(q=>q.id===cardP);if(!p)return;const B=$('pcB');if(!B||B.querySelector('[data-gotop]'))return;const d=document.createElement('div');d.className='row';d.style.margin='0 0 8px';d.innerHTML=`<button class="btn light" data-gotop="${p.id}">📍 ${LANG==='en'?'Show on the map':'Auf der Karte zeigen'}</button>`;B.prepend(d)}catch(e){}}}
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-gotop]');if(!x)return;const p=S.p.find(q=>q.id===+x.dataset.gotop);if(p)gotoPerson(p)});
+// Pfeil über der gesuchten Person, die Kamera läuft ein paar Sekunden mit
+{const o=plusObs;plusObs=function(ob,t,L,n,vis){o(ob,t,L,n,vis);try{if(!MARKP)return;if(performance.now()>MARKP.until){MARKP=null;return}const a=A.get(MARKP.id);if(!a||a.hide||typeof kloIn==='function'&&kloIn(a))return;
+ const c=W2(a.x,a.y);if(performance.now()<MARKP.until-1500){cam.x+=(c[0]-cam.x)*.08;cam.y+=(c[1]-14-cam.y)*.08}
+ ob.push([1e9,()=>{const y=c[1]-62-Math.abs(Math.sin(t*4))*6;ctx.save();ctx.fillStyle='#ffcf3a';ctx.strokeStyle=OUT;ctx.lineWidth=LW*1.2;ctx.beginPath();ctx.moveTo(c[0],y+14);ctx.lineTo(c[0]-8,y);ctx.lineTo(c[0]-3,y);ctx.lineTo(c[0]-3,y-9);ctx.lineTo(c[0]+3,y-9);ctx.lineTo(c[0]+3,y);ctx.lineTo(c[0]+8,y);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}])}catch(e){}}}
+// Wer im Dorf unterwegs ist, spaziert über ein paar nahe Wege und bleibt nur ab und zu kurz stehen
+const STROLLC=new Map();
+function strollPts(p,r,day,blk){const k=p.id+':'+day+':'+blk+':'+netVer;const c=STROLLC.get(k);if(c)return c;if(STROLLC.size>400)STROLLC.clear();const x0=tX(r),y0=tY(r),near=[];
+ for(const i of ROADS){const d=Math.abs(tX(i)-x0)+Math.abs(tY(i)-y0);if(d>=2&&d<=7&&!PLZ[i])near.push(i)}const out=[[x0+.5,y0+.5]];for(let j=0;j<5&&near.length;j++){const i=near.splice((hsh(p.id*7+j,day*31+blk)*near.length)|0,1)[0];out.push([tX(i)+.5,tY(i)+.5])}
+ // Ab und zu ein Stück übers Gras neben dem Weg
+ for(let j=0;j<2;j++){if(hsh(p.id*11+j,day*7+blk)>=.55)continue;const q=out[1+((hsh(p.id+j,blk+day)*(out.length-1))|0)]||out[0],X=Math.floor(q[0]),Y=Math.floor(q[1]);for(const[a,b]of[[1,0],[0,1],[-1,0],[0,-1],[2,0],[0,2]]){const x=X+a,y=Y+b;if(!inMap(x,y))continue;const i=ix(x,y);if(!ROAD[i]&&!TREE[i]&&!OCC[i]&&!TT[i]&&!ELEV[i]&&!(typeof yardAt==='function'&&yardAt(i))){out.push([x+.3+hsh(i,3)*.4,y+.3+hsh(i,4)*.4]);break}}}
+ STROLLC.set(k,out);return out}
+{const o=targetOf;targetOf=function(p,g){const t=o.apply(this,arguments);try{if(t&&typeof t.key==='string'&&/^st\d+$/.test(t.key)&&!t.roam&&t.tile&&!PLZ[ix(t.tile[0],t.tile[1])]){const day=Math.floor(g/24),r=ix(t.tile[0],t.tile[1]);return Object.assign({},t,{roam:strollPts(p,r,day,+t.key.slice(2)),anim:null,stroll:1})}}catch(e){}return t}}
 
-// Bestehende Freizeitgebäude: vier Wochen Schonfrist, um Personal zu finden
-function staffMig(){if(!S||S.stfV)return;S.stfV=1;const W=curW();for(const b of S.b)if(DB(b).staff&&built(b))b.sg=W+4}
-try{staffMig()}catch(e){}
-{const o=daily;daily=function(...a){const r=o.apply(this,a);try{staffMig()}catch(e){}return r}}
+// ---------- Gemeinsame Unternehmungen (Finn: nicht nur Besuche zu Hause) ----------
+// Zwei Freunde verabreden sich: gemeinsam spazieren (auch mal übers Gras), zusammen in eine Freizeitstätte, zusammen über den Markt oder zum Laden.
+// Selten geht es in den Wald, allein oder zu zweit. Beide müssen dann frei haben; sonst fällt es aus.
+let OUTP={k:''};
+function forestPts(c,seed){const pts=[];for(let r=3;r<16&&pts.length<6;r++)for(let k=0;k<24&&pts.length<6;k++){const an=k/24*6.283+seed*6.283,x=Math.round(c[0]+Math.cos(an)*r),y=Math.round(c[1]+Math.sin(an)*r);if(!inMap(x,y))continue;const i=ix(x,y);if(TREE[i]||OCC[i]||TT[i]||ELEV[i]||ROAD[i])continue;let n=0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]])if(inMap(x+a,y+b)&&TREE[ix(x+a,y+b)]&&TREE[ix(x+a,y+b)]!==4)n++;if(n>=4&&hsh(i,seed*97|0)<.5)pts.push([x+.5,y+.5])}return pts}
+function outPlan(day){const k=day+':'+S.p.length+':'+netVer+':'+SEA;if(OUTP.k===k)return OUTP;const dow=day%7,we=dow>=5,m=new Map(),used=new Set();
+ const meets=S.b.filter(b=>DB(b).kind==='meet'&&built(b)&&b.ent&&meetW(b)>0&&!DB(b).plaza),shops=S.b.filter(b=>['kraemer','baecker','metzger'].includes(b.type)&&built(b)&&b.ent&&staffed(b));
+ for(const p of [...S.p].sort((a,b)=>hsh(a.id,day*3+1)-hsh(b.id,day*3+1))){if(used.has(p.id)||p.kid||isTeen(p)||p.sick||ageOf(p)<16)continue;
+  const fr=(p.friends||[]).concat(p.partner&&hsh(p.id,day+5)<.4?[p.partner]:[]).map(id=>S.p.find(q=>q.id===id)).filter(q=>q&&!used.has(q.id)&&!q.kid&&!isTeen(q)&&!q.sick);
+  const hm=byId(p.home);if(!hm||!hm.ent)continue;const r=hsh(p.id*5+day,61);
+  // seltener Waldspaziergang (auch allein)
+  if(r<(we?.035:.015)){const pts=forestPts(hm.ent,hsh(p.id,day+62));if(pts.length>=3){pts.unshift([hm.ent[0]+.5,hm.ent[1]+.5]);const f=fr.length&&hsh(p.id,day+63)<.5?fr[0]:null,t0=we?10+hsh(p.id,day+64)*5:(SEA===0?15.2:17.6),o={t:'wald',t0,t1:t0+(we?1.6:1.1),pts,ids:f?[p.id,f.id]:[p.id]};m.set(p.id,o);used.add(p.id);if(f){m.set(f.id,o);used.add(f.id)}continue}}
+  if(!fr.length||r>=(we?.2:.11))continue;const f=fr[(hsh(p.id,day+65)*fr.length)|0],t0=we?10.2+hsh(p.id,day+66)*5.5:(SEA===0?15.6:17.6)+hsh(p.id,day+67)*.6,t1=t0+(we?1.75:1.2);let o=null;
+  const pz0=plazaB(),opts=['walk',...(meets.length?['meet','meet']:[]),...(pz0&&S.fest&&S.fest.id==='markttag'?['markt','markt']:[]),...(shops.length?['laden']:[])],ch=opts[(hsh(p.id,day+68)*opts.length)|0];
+  if(ch==='walk'){const R=ROADS.filter(i=>Math.hypot(tX(i)-hm.x,tY(i)-hm.y)<9&&!PLZ[i]);if(R.length>=4){const pts=[];for(let j=0;j<5;j++){const i=R[(hsh(p.id*13+j,day)*R.length)|0];pts.push([tX(i)+.5,tY(i)+.5])}
+    for(let j=0;j<2;j++){const q=pts[j*2],X=Math.floor(q[0]),Y=Math.floor(q[1]);for(const[a,b]of NB){const x=X+a,y=Y+b;if(!inMap(x,y))continue;const i=ix(x,y);if(!ROAD[i]&&!TREE[i]&&!OCC[i]&&!TT[i]&&!ELEV[i]&&!(typeof yardAt==='function'&&yardAt(i))){pts.splice(j*2+1,0,[x+.5,y+.5]);break}}}pts.unshift([hm.ent[0]+.5,hm.ent[1]+.5]);o={t:'walk',t0,t1,pts}}}
+  if(ch==='meet'){const b=meets[(hsh(p.id,day+69)*meets.length)|0];o={t:'meet',t0,t1,b:b.id}}
+  else if(ch==='markt')o={t:'markt',t0,t1,b:pz0.id};else if(ch==='laden'){const b=shops[(hsh(p.id,day+70)*shops.length)|0];o={t:'laden',t0,t1:t0+.6,b:b.id}}
+  if(!o)continue;o.ids=[p.id,f.id];m.set(p.id,o);m.set(f.id,o);used.add(p.id);used.add(f.id)}
+ OUTP={k,m};return OUTP}
+const LEIS=/^(h\d|m\d|y\d|st\d|play|v\d|wk)/;
+const NRC=new Map();function nearRoadT(t){const k=Math.floor(t[0])+','+Math.floor(t[1])+':'+netVer;let r=NRC.get(k);if(r)return r;if(NRC.size>500)NRC.clear();let bd=1e9;r=[Math.floor(t[0]),Math.floor(t[1])];for(const i of ROADS){if(PLZ[i])continue;const d=Math.abs(tX(i)-t[0])+Math.abs(tY(i)-t[1]);if(d<bd){bd=d;r=[tX(i),tY(i)]}}NRC.set(k,r);return r}
+function outTarget(p,g,o,base){const h=g%24,i=Math.floor((h-o.t0)*3),who=o.ids.filter(id=>id!==p.id),side=o.ids.indexOf(p.id)?.35:0;
+ if(o.t==='wald'||o.t==='walk'){const t=o.pts[i%o.pts.length];return{key:'ou'+o.t+o.ids[0]+'_'+i,tile:nearRoadT(t),roam:[[t[0]+side,t[1]+side*.4]],exact:1,anim:'chat',out:o}}
+ const b=byId(o.b);if(!b||!b.ent)return base;
+ if(o.t==='meet'){const d=DB(b);if(d.open)return{key:'m'+b.id,tile:b.ent,skate:b,anim:'chat',out:o};if(b.type==='eislauf')return{key:'m'+b.id,tile:b.ent,skate:SEA===0||SEA===2?b:null,anim:SEA===0||SEA===2?null:'chat',out:o};return{key:'m'+b.id,tile:b.ent,hide:true,out:o}}
+ if(o.t==='markt'){const sp=plazaSpot(b,o.ids[0],Math.floor(h/.5));return{key:'ou'+o.t+o.ids[0]+'_'+Math.floor(h/.5),tile:sp,anim:'chat',out:o}}
+ return{key:'oul'+b.id,tile:b.ent,hide:true,out:o}}
+{const o=targetOf;targetOf=function(p,g){const r=o(p,g);try{if(!r||typeof r.key!=='string'||p.kid||p.sick||!LEIS.test(r.key))return r;const h=g%24,day=Math.floor(g/24);const P=outPlan(day),u=P.m.get(p.id);
+  if(u&&h>=u.t0&&h<u.t1&&!(badWx(g)&&(u.t==='wald'||u.t==='walk'||u.t==='markt'))){
+   // Alle müssen gerade frei haben, sonst fällt es aus
+   for(const id of u.ids){if(id===p.id)continue;const q=S.p.find(x=>x.id===id);if(!q||q.sick)return r;const t=o(q,g);if(!t||typeof t.key!=='string'||!LEIS.test(t.key))return r}
+   return outTarget(p,g,u,r)}}catch(e){}return r}}
+// Wer Besuch hat, bleibt zu Hause, solange der Besuch da ist (und geht nicht selbst spazieren)
+let HOSTS={t:0,s:new Set()};
+function hostsNow(){const n=performance.now();if(n-HOSTS.t<700)return HOSTS.s;const s=new Set();for(const[id,a]of A){if(!a||typeof a.key!=='string'||!/^(v|kv)\d/.test(a.key))continue;for(const h of(a.goal&&a.goal.host)||[])s.add(h)}HOSTS={t:n,s};return s}
+{const o=targetOf;targetOf=function(p,g){const r=o(p,g);try{if(r&&typeof r.key==='string'&&LEIS.test(r.key)&&!/^h\d/.test(r.key)&&hostsNow().has(p.id)){const hm=byId(p.home);if(hm&&hm.ent&&built(hm))return{key:'h'+hm.id,tile:hm.ent,hide:true}}}catch(e){}return r}}
+{const o=doingOf;doingOf=function(p){const a=A.get(p.id);try{const u=a&&a.goal&&a.goal.out;if(u){const ot=u.ids.filter(id=>id!==p.id).map(id=>(S.p.find(q=>q.id===id)||{}).first).filter(Boolean),EN=LANG==='en',w=ot.length?(EN?' with '+ot.join(', '):' mit '+ot.join(', ')):'',b=u.b?byId(u.b):null,bn=b?tr(DB(b).n):'';
+  if(u.t==='wald')return EN?`is walking in the forest${w}`:`geht${w} im Wald spazieren`;if(u.t==='walk')return EN?`is out for a walk${w}`:`geht${w} spazieren`;if(u.t==='markt')return EN?`is strolling across the market${w}`:`schlendert${w} über den Markt`;if(u.t==='laden')return EN?`is shopping${w}: ${bn}`:`kauft${w} ein: ${bn}`;if(u.t==='meet')return EN?`is${w} at the ${bn}`:`ist${w} hier: ${bn}`}}catch(e){}return o(p)}}
+// ===================== 5.80 Kindergarten und Schule (Finn) =====================
+// Kräfte in Kindergarten und Schule arbeiten fest Montag bis Freitag. Werktags keine Kindergruppen-Dienste und keine Betreuungstage für sie.
+function careStaffFix(){const msg=[],EN=LANG==='en';let ch=0;for(const p of S.p){if(!careWorker(p))continue;if(!p.wd||p.wd.join('')!=='1111100'||p.wdc){p.wd=[1,1,1,1,1,0,0];p.wdc=0;ch=1}
+  for(const gr of S.kgroups||[])for(let d=0;d<5;d++)if(gr.duty&&gr.duty[d]===p.id){gr.duty[d]=null;ch=1;msg.push(EN?`${p.first} works at the ${tr(DB(byId(p.job)).n)} and no longer has childcare group duty on ${tr(WD[d])}.`:`${p.first} arbeitet im ${DB(byId(p.job)).n} und hat am ${WD[d]} keinen Kindergruppen-Dienst mehr.`)}
+  for(const f in S.ic||{}){const pl=S.ic[f];for(let d=0;d<5;d++){if(pl.m&&pl.m[d]===p.id){pl.m[d]=0;ch=1}if(pl.a&&pl.a[d]===p.id){pl.a[d]=0;ch=1}}}}
+ if(ch)kgBump();return msg}
+// Sofort statt erst am nächsten Tag: Bekommen Kinder einen Platz, tritt ihre Familie aus der Kindergruppe aus; frei gewordene Arbeitstage kommen zurück
+let CTSIG='';
+function careTick(){if(typeof S==='undefined'||!S||!S.p||!S.b)return;try{careSets(0);const sig=()=>[...CKG].join(',')+'|'+[...CSC].join(',')+'|'+S.p.filter(careWorker).map(p=>p.id+':'+(p.wd||[]).join('')).join(',')+'|'+(S.kgroups||[]).map(g=>g.fams.join('.')+'/'+(g.duty||[]).join('.')).join(';');
+ if(sig()===CTSIG)return;const m=careStaffFix();kgPrune();kgBump();m.push(...careSync());for(const x of m)news(x);careSets(0);CTSIG=sig()}catch(e){console.error(e)}}
+setInterval(careTick,1500);
+// Einmalig: Kindergärten haben jetzt beide Räume von Anfang an; ein schon gekaufter zweiter Raum wird erstattet
+function kgRoomMig(){if(!S||(S.kgRoomV||0)>=2)return;const v=S.kgRoomV||0;S.kgRoomV=2;for(const b of S.b)if((v<1&&b.type==='kindergarten'||b.type==='schule')&&(b.cl||0)>0){const r=Math.round((b.type==='schule'?200:140)*priceI());S.pts+=r;b.cl=0;{const sc=b.type==='schule';news(LANG==='en'?`${sc?'School: both classrooms':'Kindergarten: both group rooms'} are now there from the start. ${r} points for the second room came back.`:`${sc?'Schule: Beide Klassenräume':'Kindergarten: Beide Gruppenräume'} gibt es jetzt von Anfang an. ${r} Punkte für den zweiten Raum kamen zurück.`)}}}
+{const o=initAdvance;initAdvance=function(...a){try{kgRoomMig()}catch(e){console.error(e)}return o.apply(this,a)}}
+{const o=restore;restore=function(...a){const r=o.apply(this,a);try{kgRoomMig();CTSIG=''}catch(e){}return r}}
+// Kinder, die mit einer Kraft aus Kindergarten oder Schule zur Arbeit kommen
+{const o=kidTarget;kidTarget=function(p,g,home){try{const dow=Math.floor(g/24)%7,h=g%24;if(dow<5&&ageFr(p,g)<CAREMAX&&!p.sick){const c=careCalcC(dow).by.get(p.id);if(c&&c.how==='mit'&&c.p&&!c.p.sick){const jb=byId(c.p.job),[a,e]=jobHrs(c.p);if(jb&&jb.ent&&h>=a&&h<e)return{key:'kj'+jb.id,tile:jb.ent,hide:true}}}}catch(e){}return o(p,g,home)}}
 
-// ===================== Wanderer und Kaufleute =====================
-// Kommen erst, wenn ein Gasthaus mit Personal steht. Jedes Gasthaus hat zwei Gästekammern.
-// Wenige über Land, mehr mit Steg am Meer (Gästeanleger), noch mehr mit Flusshafen samt Gästeschuppen (nicht im Winter).
-const gshedPrice=()=>Math.round(120*priceI());
-const gshedOf=b=>(b.yard||[]).find(y=>y.t==='gshed');
-const WROOMS=2;
-const innsAll=()=>S.b.filter(b=>b.type==='gasthaus'&&built(b)&&b.ent&&!b.dec&&staffed(b));
-const wandIn=(w,g)=>g>=w.arr&&g<w.dep;
-function guestsAt(b){const g=S.simGh!=null?S.simGh:gNow();return(S.wand||[]).filter(w=>w.inn===b.id&&wandIn(w,g)).length}
-const merchantHere=g=>(S.wand||[]).some(w=>w.m&&wandIn(w,g));
-const guestBerthK=st=>2*((st.lev||0)+1);
-function wandRates(){const inns=innsAll();if(!inns.length)return null;const st=stegsAll().filter(x=>x.ent||true),hb=S.b.filter(b=>b.type==='flusshafen'&&built(b)&&gshedOf(b));
- return{land:inns.some(b=>landRoute(b))?.07:0,steg:st.length?.07:0,hafen:hb.length&&!iced()?.1:0,st,hb}}
-function wandSpawn(day){if(window.TUT)return;S.wand=(S.wand||[]).filter(w=>w.d1>day*24-48);const R=wandRates();if(!R)return;const inns=innsAll(),g0=(day+1)*24;
- const used=b=>S.wand.filter(w=>w.inn===b.id&&w.dep>g0+8).length,inn=inns.find(b=>used(b)<WROOMS);if(!inn)return;
- const tot=R.land+R.steg+R.hafen;if(rnd()>=tot)return;let r=rnd()*tot,via='land';if((r-=R.land)>0){via=(r-=R.steg)<=0?'steg':'hafen'}
- const boat=via!=='land',m=rnd()<(boat?.4:.2),sex=rnd()<(m?.75:.6)?'m':'f',id=(S.wandN=(S.wandN||0)+1);
- const arr=g0+10+rnd()*5,stay=2+Math.floor(rnd()*3),dep=Math.floor(arr/24+stay)*24+9+rnd()*2;
- const dock=via==='steg'?R.st[Math.floor(rnd()*R.st.length)].id:via==='hafen'?R.hb[0].id:null;
- S.wand.push({id,via,dock,inn:inn.id,m,arr,dep,a0:arr-(boat?1.6:.9),d1:dep+(boat?1.6:.9),p:{id:-5000-id,first:pick(sex==='m'?M_NAMES:F_NAMES),sur:pick(SURN),sex,kid:false,look:{c:pick(COATS),h:pick(HATS),r:pick(HAIR),hs:rnd()*3|0}},from:vnRandom(),ann:0})}
-// Ankunft melden: Neuigkeiten und Titelseite des Dorfboten
-function wandAnnounce(g){for(const w of S.wand||[]){if(w.ann||g<w.arr)continue;w.ann=1;const nm=`${w.p.first} ${w.p.sur} (${w.from})`,how=w.via==='land'?'zu Fuß angereist':w.via==='steg'?'mit dem Boot übers Meer gekommen':'mit dem Boot den Fluss heraufgekommen',nd=Math.max(1,Math.round((w.dep-w.arr)/24));
- if(w.m){news(`Kaufmann zu Gast: ${nm}, ${how}. Bleibt etwa ${nd} Tage. Solange verkaufen die Gewerbe mehr, und ein Markttag lohnt sich besonders.`);press('Kaufmann zu Gast',`${nm}, ${how}, sucht gute Ware. Wer jetzt einen Markttag abhält, macht ein besonders gutes Geschäft.`);const a=(S.paper||[])[0];if(a&&a.h==='Kaufmann zu Gast')a.top=w.dep}
- else{news(`Wanderer zu Gast: ${nm}, ${how}. Bleibt etwa ${nd} Tage im Gasthaus.`);press('Besuch im Gasthaus',`${nm}, ${how}, macht einige Tage Rast im Dorf.`)}
- if(!window.NOSAVE&&Math.abs(gNow()-g)<3)toast(w.m?`Ein Kaufmann ist angekommen: ${w.p.first} ${w.p.sur}.`:`Ein Wanderer ist angekommen: ${w.p.first} ${w.p.sur}.`)}}
-{const o=daily;daily=function(...a){const r=o.apply(this,a);try{wandSpawn(a[0]);wandAnnounce((a[0]+1)*24)}catch(e){}return r}}
-setInterval(()=>{try{if(S&&!window.VISIT)wandAnnounce(gNow())}catch(e){}},5000);
-// Kaufleute: Gewerbe, die verkaufen, machen mehr
-{const o=prodInfo;prodInfo=function(b,dow,st){const r=o(b,dow,st);if(!r.m||!hbSells(b))return r;const g=WXG!=null?WXG:S.simGh!=null&&dow!=null?S.simGh:gNow();if(merchantHere(g)){r.m*=1.15;r.f.push('Kaufmann zu Gast: +15 %')}return r}}
-// ---------- Wege der Gäste ----------
-const WRC=new Map();
-const edgeD=(x,y)=>Math.min(x-GX0,y-GY0,GX0+GW-1-x,GY0+GH-1-y);
-// Über Land: vom Gasthaus zum Kartenrand, nur über Land (Wasser nur über Brücken, keine Felswände, keine Gebäude).
-// Wege sind am billigsten, Gelände geht auch (der Wanderer kommt aus dem Wald). Fehlt die Brücke, kommt er von einer anderen Seite.
-function landRoute(inn){const k='L'+inn.id+':'+netVer+':'+GX0+','+GY0+','+GW+','+GH;if(WRC.has(k))return WRC.get(k);if(WRC.size>80)WRC.clear();const s=ix(inn.ent[0],inn.ent[1]);
- const dist=new Map([[s,0]]),prev=new Map([[s,-1]]),H=[[0,s]];let end=null,it=0;
- while(H.length&&it++<20000){let bi=0;for(let q=1;q<H.length;q++)if(H[q][0]<H[bi][0])bi=q;const[d,c]=H[bi];H[bi]=H[H.length-1];H.pop();if(d>dist.get(c))continue;const x=tX(c),y=tY(c);if(edgeD(x,y)===0){end=c;break}
-  for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!walkable(n)&&!passable(nx,ny))continue;const w=walkable(n)?1:TREE[n]?5:3;if(d+w<(dist.has(n)?dist.get(n):1e9)){dist.set(n,d+w);prev.set(n,c);H.push([d+w,n])}}}
- if(end==null){WRC.set(k,null);return null}const p=[];for(let c=end;c!==-1;c=prev.get(c))p.push([tX(c)+.5,tY(c)+.5]);
- const ex=tX(end),ey=tY(end),dx=ex===GX0?-1:ex===GX0+GW-1?1:0,dy=dx?0:ey===GY0?-1:1;p.unshift([ex+.5+dx*1.5,ey+.5+dy*1.5]);WRC.set(k,p);return p}
-// Übers Wasser: vom Anleger bis zum Kartenrand (beim Steg aufs Meer, beim Flusshafen den Fluss hinab)
-function waterRoute(dock,pt){const k='W'+dock.id+':'+GX0+','+GY0+','+GW+','+GH;if(WRC.has(k))return WRC.get(k);let s=null;for(let r=0;r<=2&&s==null;r++)for(let j=-r;j<=r&&s==null;j++)for(let i=-r;i<=r;i++){const x=Math.floor(pt[0])+i,y=Math.floor(pt[1])+j;if(inMap(x,y)&&WET(ix(x,y))){s=ix(x,y);break}}
- if(s==null){WRC.set(k,null);return null}const prev=new Map([[s,-1]]),q=[s];let best=null,bs=-1;
- for(let i=0;i<q.length&&prev.size<7000;i++){const c=q[i];if(edgeD(tX(c),tY(c))===0){const sc=TT[c]===4?2:1;if(sc>bs){bs=sc;best=c;if(sc===2)break}}const x=tX(c),y=tY(c);for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(prev.has(n)||!WET(n))continue;prev.set(n,c);q.push(n)}}
- if(best==null){WRC.set(k,null);return null}const p=[];for(let c=best;c!==-1;c=prev.get(c))p.push([tX(c)+.5,tY(c)+.5]);const ex=tX(best),ey=tY(best),dx=ex===GX0?-1:ex===GX0+GW-1?1:0,dy=dx?0:ey===GY0?-1:1;for(let m=1;m<=4;m++)p.unshift([ex+.5+dx*m,ey+.5+dy*m]);p.push(pt);WRC.set(k,p);return p}
-function dockPt(w){const d=byId(w.dock);if(!d)return null;if(w.via==='steg')return berthPos(d,guestBerthK(d));const gs=gshedOf(d);return gs?[gs.x+.5,gs.y+.5]:hbCenter(d)}
-function tilesPath(a,b){const p=bfs([Math.floor(a[0]),Math.floor(a[1])],[Math.floor(b[0]),Math.floor(b[1])]);return[a,...p.map(q=>[q[0]+.5,q[1]+.5])]}
-// Ausflüge tagsüber: zum Dorfplatz, zur Kirche, zu einem Laden oder ans Wasser; Kaufleute stehen am Dorfplatz
-function wandSights(w,inn){const out=[],pz=plazaB();if(pz)out.push(plazaSpot(pz,w.id+50,3));for(const b of S.b){if(!built(b)||!b.ent||b===inn)continue;if(b.type==='kirche'||hbSells(b)||b.type==='steg'||b.type==='leuchtturm'||b.type==='friedhof')out.push(b.ent)}return out}
-function wandDayPath(w,inn,day,k){const key='D'+w.id+':'+day+':'+k+':'+netVer;if(WRC.has(key))return WRC.get(key);const pz=plazaB();let tgt;
- if(w.m&&pz)tgt=plazaSpot(pz,w.id+9,day);else{const sl=wandSights(w,inn);if(!sl.length){WRC.set(key,null);return null}tgt=sl[Math.floor(hsh(w.id*7+k,day)*sl.length)]}
- const p=tilesPath([inn.ent[0]+.5,inn.ent[1]+.5],[tgt[0]+.5,tgt[1]+.5]);WRC.set(key,p);return p}
+// 5.83 (Finn): Beim Besuch in fremden Dörfern stehen keine Kauf-, Verkaufs-, Ausbau- oder Stilknöpfe (body.visit, CSS aus CF_BUY/CF_SELL)
+{const st=document.createElement('style');st.textContent=(CF_BUY+','+CF_SELL+',[data-hupg],[data-hsty],[data-wander],[data-wish]').split(',').map(x=>'body.visit '+x).join(',')+'{display:none!important}';document.head.appendChild(st);
+ setInterval(()=>{const v=!!window.VISIT;if(document.body.classList.contains('visit')!==v)document.body.classList.toggle('visit',v)},500)}

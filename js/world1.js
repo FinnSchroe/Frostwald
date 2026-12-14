@@ -52,10 +52,34 @@ function roof(c,P,f,z,rh,ridge,col,mid,det,dec){const[x0,y0,x1,y1]=f,o=.12,sw=ri
  pf(c,[Q(A1+o,bm,z+rh),Q(A1+o,B1+o,z-3),Q(A1+o,B1+o,z),Q(A1+o,bm,z+rh+3)],bw);
  if(!dec&&SN){c.fillStyle='#d6eefb';c.strokeStyle=OUT;c.lineWidth=LW*.6;for(let i=0;i<9;i++){const t=(i+.5)/9,a=lerp(E0,E1,t),l=3+((i*7)%4)*1.4;c.beginPath();c.moveTo(a[0]-1.5,a[1]+.5);c.lineTo(a[0]+1.5,a[1]+.5);c.lineTo(a[0],a[1]+l);c.closePath();c.fill();if(det)c.stroke()}}}
 function chimney(c,P,a,b,z0,z1,smoke){box(c,P,a,b,a+.14,b+.14,z0,z1,'#2b2238','#b45a42','#8a3f2e');pf(c,[P(a-.02,b-.02,z1),P(a+.16,b-.02,z1),P(a+.16,b+.16,z1),P(a-.02,b+.16,z1)],SNO()?'#fbfdff':'#3a3436');if(smoke)smoke(P(a+.07,b+.07,z1+3))}
-function sign(c,P,f,side,u,z,txt,bg,fg){if(BACK)return;const Q=face(P,f,side),q=Q(u[0],u[1],z,z+7);pf(c,q,bg);c.save();const a=q[3],b=q[2];c.translate((a[0]+b[0])/2,(a[1]+b[1])/2+4.5);c.transform(1,(side==='L'?.5:-.5)*MIRV,0,1,0,0);
- c.font='600 6px Fredoka,sans-serif';c.textAlign='center';c.fillStyle=fg;c.fillText(txt,0,0);c.restore()}
+// 6.27 (Finn): Schilder ohne Schrift, nur mit Zunftzeichen (Schrift ist keine Sprache für alle)
+const SIGNICO={'Bäckerei':'brezel','Apotheke':'moerser','Brauerei':'krug','Kontor':'muenze','Kramladen':'waage','Post':'horn','Rathaus':'wappen','Schule':'tafel','Tanzsaal':'note','Lieder':'note','Anker':'anker','Hafen':'anker','Arzt':'kreuz','Boote':'boot','Bote':'brief','Feuerwehr':'flamme','Fisch':'fisch','Gasthaus':'krug','Papier':'blatt','Schmied':'hufeisen','Schreiner':'saege'};
+function signIcon(c,k,col,s){c.save();c.scale(s,s);c.lineCap='round';c.lineJoin='round';c.strokeStyle=col;c.fillStyle=col;c.lineWidth=.55;const P=()=>{c.beginPath()};
+ switch(k){
+ case'brezel':P();c.moveTo(-.5,1.2);c.bezierCurveTo(-3,1,-2.8,-2,-.8,-1.6);c.bezierCurveTo(.4,-1.2,.6,.4,1.2,1);c.moveTo(.5,1.2);c.bezierCurveTo(3,1,2.8,-2,.8,-1.6);c.bezierCurveTo(-.4,-1.2,-.6,.4,-1.2,1);c.lineWidth=.8;c.stroke();break;
+ case'moerser':P();c.moveTo(-2,-.6);c.lineTo(2,-.6);c.quadraticCurveTo(1.8,1.8,0,1.8);c.quadraticCurveTo(-1.8,1.8,-2,-.6);c.fill();P();c.moveTo(.4,-.4);c.lineTo(1.8,-2.6);c.lineWidth=.7;c.stroke();break;
+ case'krug':c.fillRect(-1.6,-1.8,2.6,3.6);P();c.arc(1.4,0,1,-1.3,1.3);c.lineWidth=.6;c.stroke();c.globalAlpha=.6;c.fillRect(-1.8,-2.4,3,.8);break;
+ case'muenze':for(const[x,y]of[[-1,.6],[1,.6],[0,-.8]]){P();c.ellipse(x,y,1.2,.6,0,0,6.283);c.fill()}break;
+ case'waage':P();c.moveTo(0,-2.2);c.lineTo(0,1.8);c.moveTo(-2.2,-1.4);c.lineTo(2.2,-1.4);c.moveTo(-1.2,1.8);c.lineTo(1.2,1.8);c.stroke();for(const x of[-1.8,1.8]){P();c.moveTo(x-1,.2);c.lineTo(x+1,.2);c.lineTo(x,-1.4);c.closePath();c.stroke()}break;
+ case'horn':P();c.arc(0,0,1.6,.3,5.8);c.lineWidth=.6;c.stroke();P();c.moveTo(1.5,-.6);c.lineTo(2.6,-1.4);c.lineTo(2.6,.2);c.closePath();c.fill();break;
+ case'wappen':P();c.moveTo(-1.8,-2);c.lineTo(1.8,-2);c.lineTo(1.8,0);c.quadraticCurveTo(1.6,1.8,0,2.4);c.quadraticCurveTo(-1.6,1.8,-1.8,0);c.closePath();c.fill();break;
+ case'tafel':c.fillRect(-2.2,-1.6,4.4,3);c.globalAlpha=.35;c.fillStyle='#000';c.fillRect(-1.6,-1,3.2,1.8);break;
+ case'note':P();c.ellipse(-.8,1.4,1,.7,-.4,0,6.283);c.fill();P();c.moveTo(.1,1.2);c.lineTo(.1,-2.2);c.quadraticCurveTo(1.4,-1.6,1.6,-.4);c.lineWidth=.6;c.stroke();break;
+ case'anker':P();c.moveTo(0,-2.2);c.lineTo(0,2);c.moveTo(-1,-1.2);c.lineTo(1,-1.2);c.moveTo(-1.8,.6);c.quadraticCurveTo(-1.4,2.2,0,2);c.quadraticCurveTo(1.4,2.2,1.8,.6);c.stroke();P();c.arc(0,-2.2,.5,0,6.283);c.stroke();break;
+ case'kreuz':c.fillRect(-.7,-2,1.4,4);c.fillRect(-2,-.7,4,1.4);break;
+ case'boot':P();c.moveTo(-2.4,.4);c.lineTo(2.4,.4);c.lineTo(1.6,1.6);c.lineTo(-1.6,1.6);c.closePath();c.fill();P();c.moveTo(0,.4);c.lineTo(0,-2.2);c.lineTo(1.6,0);c.closePath();c.fill();break;
+ case'brief':c.lineWidth=.5;c.strokeRect(-2,-1.3,4,2.6);P();c.moveTo(-2,-1.3);c.lineTo(0,.2);c.lineTo(2,-1.3);c.stroke();break;
+ case'flamme':P();c.moveTo(0,-2.4);c.quadraticCurveTo(2,0,1.2,1.6);c.quadraticCurveTo(0,2.4,-1.2,1.6);c.quadraticCurveTo(-2,0,0,-2.4);c.fill();break;
+ case'fisch':P();c.ellipse(-.3,0,1.8,1,0,0,6.283);c.fill();P();c.moveTo(1.2,0);c.lineTo(2.4,-1);c.lineTo(2.4,1);c.closePath();c.fill();break;
+ case'blatt':c.fillRect(-1.5,-2,3,4);c.globalAlpha=.4;c.fillStyle='#000';for(let i=0;i<3;i++)c.fillRect(-1,-1.2+i*1,2,.3);break;
+ case'hufeisen':P();c.arc(0,-.2,1.6,Math.PI*.15,Math.PI*.85,true);c.lineWidth=.9;c.stroke();break;
+ case'saege':P();c.moveTo(-2.2,-.4);c.lineTo(2,-.4);c.lineTo(2,.6);for(let x=2;x>-2.2;x-=.6)c.lineTo(x-.3,1.1),c.lineTo(x-.6,.6);c.closePath();c.fill();c.fillRect(-3,-.9,1,1.6);break;
+ default:P();c.arc(0,0,1.4,0,6.283);c.fill()}
+ c.restore()}
+function sign(c,P,f,side,u,z,txt,bg,fg){if(BACK)return;const Q=face(P,f,side),q=Q(u[0],u[1],z,z+7);pf(c,q,bg);c.save();const a=q[3],b=q[2];c.translate((a[0]+b[0])/2,(a[1]+b[1])/2+3.4);c.transform(1,(side==='L'?.5:-.5)*MIRV,0,1,0,0);
+ signIcon(c,SIGNICO[txt],fg,1.05);c.restore()}
 function hangSign(c,p,txt,col){if(BACK)return;ln(c,p,[p[0]-9,p[1]+4.5],OUT,LW*1.4);const q=[[p[0]-15,p[1]+5],[p[0]-3,p[1]+11],[p[0]-3,p[1]+19],[p[0]-15,p[1]+13]];pf(c,q,col||'#8a5236');
- c.save();c.translate(p[0]-9,p[1]+13);c.transform(1,.5,0,1,0,0);c.font='600 3.4px Fredoka';c.fillStyle='#ffe7a0';c.textAlign='center';c.fillText(txt,0,0);c.restore()}
+ c.save();c.translate(p[0]-9,p[1]+11.5);c.transform(1,.5,0,1,0,0);signIcon(c,SIGNICO[txt],'#ffe7a0',1);c.restore()}
 function bodyB(c,P,s,lit,L,det,smoke,dec){const f=s.f,[x0,y0,x1,y1]=f;let h=s.h;c._wl=s.wl;c._wr=s.wr;if(dec)lit=0;
  pf(c,[P(x0,y0,0),P(x1+.45,y0,0),P(x1+.45,y1+.2,0),P(x0,y1+.2,0)],'rgba(70,95,150,.2)',false);
  if(s.pre)s.pre();
@@ -228,3 +252,13 @@ function specOf(c,type,v,face,t,lit,L){const hv=HV[v%HV.length],dl=face!=='R';co
    const tp=P(0,.95,112);ln(c,tp,[tp[0],tp[1]-10],OUT,LW*1.6);ln(c,[tp[0]-3,tp[1]-7],[tp[0]+3,tp[1]-7],OUT,LW*1.6);
    const wl=QL(-.1,.1,48,58);pf(c,wl,lit>.05?mix('#41507a','#ffd57e',lit):'#8fb6dd');if(L&&lit>.05)L.push([(wl[0][0]+wl[2][0])/2,(wl[0][1]+wl[2][1])/2,60,lit])}};
  }return null}
+function drawBldg(c,type,v,cx,cy,lit,L,t,det,smoke,face,dec,rot){dec=dec||0;rot=rot||0;const P=isoP(cx,cy);c._smk=smoke&&!dec?smoke:null;
+ if(type==='dorfplatz'){drawPlaza(c,P,t,lit,L,det);return}
+ if(type==='eislauf'){drawRink(c,P,t,lit,L);return}
+ if(type==='laterne'){lantern(c,cx,cy,lit,L);return}
+ if(type==='koppel'){drawKoppel(c,null,cx,cy,t);return}if(type==='unterstand'){drawShelter(c,null,cx,cy,t);return}if(type==='feld'){drawField(c,null,cx,cy,t);return}
+ if(type==='rennbahn'){drawTrack(c,null,cx,cy,t);return}
+ if(type==='friedhof'){drawFriedhof(c,null,cx,cy,t);return}
+ if(type==='biergarten'){drawBier(c,P,t,lit,L);return}if(type==='steg'){drawSteg(c,null,cx,cy,t);return}if(type==='leuchtturm'){drawLighthouse(c,cx,cy,t,lit,L);return}if(type==='spielplatz'){drawPlay(c,P,t);return}if(type==='hackplatz'){drawHack(c,P,t);return}if(type==='rodelhang'){drawRodel(c,P,t);return}if(type==='stockbahn'){drawStock(c,P,t);return}
+ withRot(rot,face==='B',()=>{const P=isoP(cx,cy),fc=rot&1?(face==='R'?'L':'R'):face;const s=specOf(c,type,v,fc,t,lit,L);if(!s)return;if(type==='muehle'||type==='papiermuehle')millSetup(s,c,P,t,rot,face);const post=s.post;if(post)s.post=(QL,QR)=>post(QL,QR,c,P);
+ bodyB(c,P,s,lit,L,det,smoke,dec)})}

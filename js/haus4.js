@@ -1,74 +1,273 @@
-function gDrawWall(c,R,u,b,x,side,pos,z){gWall(c,R,u,side,pos,z,(c,lw)=>{const p=x.pr,q=x.par;
- if(p==='bild')gPicture(c,q,lw);
- else if(p==='zunft'){gL(c,[[-.25,-.42],[-.25,-.3]],OUT,lw);gL(c,[[.25,-.42],[.25,-.3]],OUT,lw);gP(c,[[-.32,-.3],[.32,-.3],[.32,.15],[0,.36],[-.32,.15]],'#f2ead8',lw);gP(c,[[-.27,-.25],[.27,-.25],[.27,.12],[0,.3],[-.27,.12]],null,lw*.5);gEmblem(c,q,lw,.85)}
- else if(p==='kalender'){gR(c,-.2,-.3,.4,.55,'#fbfdff',lw);gR(c,-.2,-.3,.4,.12,'#b8433a',lw*.6);for(let r=0;r<4;r++)for(let k=0;k<5;k++)gR(c,-.16+k*.065,-.12+r*.08,.04,.05,'#c9ccd6')}
- else if(p==='uhr'){gE(c,0,0,.24,.24,'#8a5a36',lw);gE(c,0,0,.19,.19,'#fbfdff',lw*.6);for(let i=0;i<12;i++){const a=i*Math.PI/6;gL(c,[[Math.cos(a)*.15,Math.sin(a)*.15],[Math.cos(a)*.17,Math.sin(a)*.17]],OUT,lw*.5)}const hr=gNow()%12,mn=(gNow()%1)*60;const ha=hr/12*6.283-Math.PI/2,ma=mn/60*6.283-Math.PI/2;gL(c,[[0,0],[Math.cos(ha)*.09,Math.sin(ha)*.09]],OUT,lw*1.2);gL(c,[[0,0],[Math.cos(ma)*.14,Math.sin(ma)*.14]],OUT,lw*.8)}
- else if(p==='kranz'){c.beginPath();c.arc(0,0,.2,0,6.283);c.strokeStyle=OUT;c.lineWidth=lw*3.6;c.stroke();c.strokeStyle=q==='aehre'?'#d8b048':'#3e6a3a';c.lineWidth=lw*2.4;c.stroke();for(let i=0;i<10;i++){const a=i*.628;gE(c,Math.cos(a)*.2,Math.sin(a)*.2,.03,.03,q==='aehre'?'#b8843a':'#5a8a4a')}gP(c,[[0,.18],[-.1,.32],[-.03,.3],[0,.2],[.03,.3],[.1,.32]],'#b8433a',lw*.6)}
- else if(p==='glocke'){gL(c,[[0,-.35],[0,-.22]],OUT,lw*1.2);gP(c,[[-.1,-.22],[.1,-.22],[.16,.08],[-.16,.08]],'#c9a84a',lw);gE(c,0,.1,.04,.04,'#5a5662',lw*.5)}
- else if(p==='hufeisen'){c.beginPath();c.arc(0,0,.18,Math.PI*.15,Math.PI*.85,true);c.strokeStyle=OUT;c.lineWidth=lw*3;c.stroke();c.strokeStyle='#8a8e9a';c.lineWidth=lw*1.9;c.stroke()}
- else if(p==='geweih'){gP(c,[[-.14,0],[.14,0],[.11,.24],[-.11,.24]],'#7a4b2e',lw);c.strokeStyle='#e8dcc0';c.lineWidth=lw*1.8;for(const s of[-1,1]){c.beginPath();c.moveTo(s*.06,0);c.quadraticCurveTo(s*.3,-.15,s*.26,-.45);c.moveTo(s*.2,-.15);c.lineTo(s*.35,-.2);c.moveTo(s*.25,-.32);c.lineTo(s*.37,-.38);c.stroke()}}
- else if(p==='ring'){c.beginPath();c.arc(0,0,.2,0,6.283);c.strokeStyle=OUT;c.lineWidth=lw*4;c.stroke();for(let i=0;i<8;i++){c.beginPath();c.arc(0,0,.2,i*.785,(i+1)*.785);c.strokeStyle=i%2?'#fbfdff':'#c4442e';c.lineWidth=lw*2.8;c.stroke()}}
- else if(p==='anker'){c.strokeStyle=OUT;c.lineWidth=lw*2.2;const d=()=>{c.beginPath();c.moveTo(0,-.3);c.lineTo(0,.25);c.moveTo(-.14,-.18);c.lineTo(.14,-.18);c.moveTo(-.22,.08);c.quadraticCurveTo(-.18,.3,0,.27);c.quadraticCurveTo(.18,.3,.22,.08);c.stroke()};d();c.strokeStyle='#5a5662';c.lineWidth=lw*1.3;d();gE(c,0,-.34,.05,.05,null,lw*1.4)}
- else if(p==='regal'){gR(c,-.42,.12,.84,.06,'#8a5a36',lw);gL(c,[[-.35,.18],[-.35,.3]],OUT,lw);gL(c,[[.35,.18],[.35,.3]],OUT,lw);const col={honig:['#e3a32b'],dosen:['#b8433a','#3f6596','#c98f2b'],kruege:['#c9a84a','#8a8e9a'],garn:['#b8433a','#3f6596','#c98f2b','#3e7a52'],kraeuter:['#e8e0d0']}[q]||['#c98f2b'];
-  for(let i=0;i<5;i++){const x0=-.32+i*.16,cl=col[i%col.length];if(q==='garn')gE(c,x0,.04,.06,.08,cl,lw*.6);else if(q==='kraeuter'){gR(c,x0-.05,-.02,.1,.14,cl,lw*.6);gE(c,x0,-.06,.06,.05,'#5a8a3a',lw*.4)}else{gR(c,x0-.05,-.06,.1,.18,cl,lw*.6);gR(c,x0-.05,-.08,.1,.03,q==='honig'?'#f2ead8':'#5a5662',lw*.4)}}}
- else if(p==='sieb'){gE(c,0,0,.24,.24,'#c9a46a',lw);gE(c,0,0,.19,.19,'#e8e0d0',lw*.6);for(let i=-3;i<=3;i++){gL(c,[[i*.05,-.18],[i*.05,.18]],'rgba(80,60,40,.4)',lw*.4);gL(c,[[-.18,i*.05],[.18,i*.05]],'rgba(80,60,40,.4)',lw*.4)}}
- else if(p==='brett'){gR(c,-.4,-.25,.8,.5,'#a8784e',lw);for(let i=0;i<4;i++){const x0=-.28+i*.19;gL(c,[[x0,-.18],[x0,.12]],'#7a4b2e',lw*1.6);[()=>gR(c,x0-.06,.08,.12,.07,'#5a5662',lw*.5),()=>gP(c,[[x0,.06],[x0+.07,.14],[x0-.07,.14]],'#9aa0ad',lw*.5),()=>gE(c,x0,.12,.05,.05,'#5a5662',lw*.5),()=>gR(c,x0-.02,.05,.04,.12,'#9aa0ad',lw*.5)][i]()}}
- else if(p==='teller'){for(let i=0;i<3;i++){const x0=-.3+i*.3;gE(c,x0,0,.13,.13,'#fbfdff',lw);gE(c,x0,0,.08,.08,null,lw*.4);gE(c,x0,0,.04,.04,['#3f6596','#b8433a','#3e7a52'][i])}}
- else if(p==='spiegel'){gE(c,0,0,.2,.28,'#c9a84a',lw);gE(c,0,0,.16,.24,'#d6e6f2',lw*.5);gL(c,[[-.06,-.12],[.04,-.18]],'rgba(255,255,255,.9)',lw*1.4)}
- else if(p==='urkunde'){gR(c,-.26,-.32,.52,.64,'#5a3424',lw);gR(c,-.21,-.27,.42,.54,'#f6f0dc',lw*.5);for(let i=0;i<5;i++)gL(c,[[-.15,-.16+i*.07],[.15,-.16+i*.07]],'#8a8494',lw*.6);gE(c,.1,.17,.05,.05,'#b8433a',lw*.5)}
- else if(p==='karte'){gR(c,-.42,-.3,.84,.6,q==='plan'?'#dfe8f4':'#efe2c0',lw);if(q==='plan'){for(let i=-3;i<=3;i++)gL(c,[[i*.12,-.28],[i*.12,.28]],'rgba(60,90,150,.25)',lw*.4);gR(c,-.25,-.15,.3,.25,null,lw*.6);gL(c,[[-.25,-.15],[-.1,-.25],[.05,-.15]],OUT,lw*.6);gP(c,[[-.2,.18],[.2,.18],[.3,.06],[-.3,.06]],null,lw*.5)}else{gL(c,[[-.42,-.05],[-.2,.02],[0,-.1],[.2,.05],[.42,0]],'#4a7ab0',lw*2);gP(c,[[-.3,-.25],[-.1,-.2],[-.15,-.1],[-.35,-.15]],'#9ab07a',lw*.4);gP(c,[[.1,.1],[.3,.12],[.28,.25],[.05,.22]],'#9ab07a',lw*.4);gE(c,.2,-.15,.03,.03,'#b8433a')}}
- else if(p==='sehtafel'){gR(c,-.2,-.38,.4,.76,'#fbfdff',lw);[.1,.08,.06,.045,.035,.025].forEach((s,i)=>{const y=-.28+i*.11;for(let k=0;k<i+1;k++){const x0=-(i*s*1.4)/2+k*s*1.4;gR(c,x0-s/2,y,s,s,OUT)}})}
- else if(p==='zeitung'){gR(c,-.28,-.36,.56,.72,'#5a3424',lw);gR(c,-.23,-.31,.46,.62,'#f6f0e6',lw*.5);gR(c,-.18,-.26,.36,.07,'#2b2238');gR(c,-.18,-.14,.16,.14,'#c9ccd6');for(let i=0;i<7;i++)gL(c,[[.02,-.13+i*.03],[.18,-.13+i*.03]],'#8a8494',lw*.5);for(let i=0;i<5;i++)gL(c,[[-.18,.06+i*.04],[.18,.06+i*.04]],'#8a8494',lw*.5)}
-})}
-const GKORB={kartoffel:['#c9a46a'],heu:['#d8c070'],wolle:['#f6f0e6'],holz:['#a0703e','#8a5a36'],fisch:['#9aa8b8'],honig:['#e3a32b'],korn:['#e0b040'],brot:['#c98a4a'],kohle:['#2b2238'],apfel:['#c8402e','#d86a3a'],eier:['#f6f0dc'],garn:['#b8433a','#3f6596','#c98f2b','#3e7a52'],kraeuter:['#5a8a3a','#7aa85a'],briefe:['#fbfdff','#e8dcc0'],zeitung:['#f2ead8'],waesche:['#fbfdff'],lumpen:['#b8433a','#3f6596','#e8dcc0','#8a8494'],spaene:['#e0b57c']};
-function gDrawFloor(c,R,u,b,x,X,Y,L){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R,x0,y0,x1,y1,z0,z1,tp,l,r),p=x.pr,q=x.par,P=R(X,Y,0);
- if(p==='korb'){const cl=GKORB[q]||['#c9a46a'];cyl(c,P[0],P[1],u*.32,u*.3,'#b08050','#8a6038');for(let i=0;i<7;i++){const a=i*.9,rr=i?u*.15:0;el(c,P[0]+Math.cos(a)*rr,P[1]-u*.34+Math.sin(a)*rr*.5,u*.09,u*.06,cl[i%cl.length],true)}c.strokeStyle='#8a6038';c.lineWidth=LW*1.4;c.beginPath();c.ellipse(P[0],P[1]-u*.32,u*.32,u*.45,0,Math.PI,0);c.stroke()}
- else if(p==='kiste'){B(X-.32,Y-.26,X+.32,Y+.26,0,.48,q==='zu'?'#c9a46a':'#8a6038','#b08050','#9a6a40');ln(c,R(X-.32,Y+.26,.24),R(X+.32,Y+.26,.24),'rgba(0,0,0,.25)',LW*.6);if(q!=='zu'){const col={korn:'#e0b040',werkzeug:'#8a8e9a',netz:'#6a6a7a',wachs:'#f2d47a',mehl:'#f6f0e6',ton:'#b45a42',papier:'#fbfdff'}[q]||'#c9a46a';const t=R(X,Y,.48);el(c,t[0],t[1],u*.3,u*.14,col,false);if(q==='werkzeug'){ln(c,R(X-.2,Y,.5),R(X+.15,Y-.1,.62),'#a8784e',LW*1.6);ln(c,R(X-.1,Y+.1,.5),R(X+.2,Y,.6),'#5a5662',LW*1.6)}}else{ln(c,R(X-.32,Y+.26,0),R(X+.32,Y+.26,.48),'rgba(0,0,0,.25)',LW*.6)}}
- else if(p==='sack'){const col={mehl:'#f2ead8',wolle:'#f6f0e6',kohle:'#4a4652',kartoffel:'#c9b083',hopfen:'#9ab07a',post:'#6a7a9a',spaene:'#e0c89a'}[q]||'#d8c49a';c.fillStyle=col;c.beginPath();c.moveTo(P[0]-u*.28,P[1]);c.quadraticCurveTo(P[0]-u*.36,P[1]-u*.5,P[0]-u*.12,P[1]-u*.72);c.lineTo(P[0]+u*.12,P[1]-u*.72);c.quadraticCurveTo(P[0]+u*.36,P[1]-u*.5,P[0]+u*.28,P[1]);c.quadraticCurveTo(P[0],P[1]+u*.12,P[0]-u*.28,P[1]);c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke();ln(c,[P[0]-u*.12,P[1]-u*.66],[P[0]+u*.12,P[1]-u*.66],OUT,LW);if(q==='post'){el(c,P[0],P[1]-u*.3,u*.08,u*.06,'#e0b040')}}
- else if(p==='hocker'){B(X-.22,Y-.22,X+.22,Y+.22,.48,.56,'#b07a4e','#9a6a40','#7a4b2e');for(const[a,b2]of[[-.17,.17],[.17,.17],[.17,-.17]])ln(c,R(X+a,Y+b2,0),R(X+a,Y+b2,.48),OUT,LW*1.8)}
- else if(p==='kanne'){cyl(c,P[0],P[1],u*.2,u*.55,'#c9ccd6','#e8ecf2');const t=[P[0],P[1]-u*.55];cyl(c,t[0],t[1],u*.11,u*.15,'#b6bac6','#8a8e9a')}
- else if(p==='eimer'){cyl(c,P[0],P[1],u*.2,u*.32,q==='kalk'?'#c9ccd6':'#a8784e',q==='kalk'?'#fbfdff':'#6a9ad0');c.strokeStyle=OUT;c.lineWidth=LW;c.beginPath();c.ellipse(P[0],P[1]-u*.32,u*.2,u*.32,0,Math.PI,0);c.stroke()}
- else if(p==='ballen'){B(X-.4,Y-.25,X+.4,Y+.25,0,.45,'#e0c860','#d8b848','#b89838');for(const z of[.15,.3])ln(c,R(X-.4,Y+.25,z),R(X+.4,Y+.25,z),'rgba(120,90,20,.5)',LW*.6)}
- else if(p==='ofen'){cyl(c,P[0],P[1],u*.28,u*.75,'#3a3640','#4a4652');const f=[P[0]-u*.05,P[1]-u*.25];el(c,f[0],f[1],u*.1,u*.08,'#ff9a3a',false);L.push([f[0],f[1],50,.7,'#ff9a50']);ln(c,[P[0],P[1]-u*.75],R(X,Y,RZ),OUT,LW*3.2);ln(c,[P[0],P[1]-u*.75],R(X,Y,RZ),'#4a4652',LW*2)}
- else if(p==='blume'){cyl(c,P[0],P[1],u*.17,u*.28,q==='tanne'?'#b45a42':'#c87a4a','#6a4126');const top=[P[0],P[1]-u*.3];if(q==='tanne'){for(let i=0;i<5;i++){const a=-1.2+i*.6;ln(c,top,[top[0]+Math.sin(a)*u*.35,top[1]-Math.cos(a)*u*.4],'#3e6a3a',LW*2.4)}}else{for(let i=0;i<5;i++){const a=-1+i*.5,e=[top[0]+Math.sin(a)*u*.25,top[1]-Math.cos(a)*u*.35];ln(c,top,e,'#4a7a3a',LW*1.2);el(c,e[0],e[1],u*.07,u*.07,{rot:'#d8404a',gelb:'#f0c830',weiss:'#fbfdff'}[q]||'#d8404a')}}}
- else if(p==='pflanze'){cyl(c,P[0],P[1],u*.2,u*.32,'#c87a4a','#6a4126');const top=[P[0],P[1]-u*.32];ln(c,top,[top[0],top[1]-u*.6],'#5a4a2a',LW*1.4);for(let i=0;i<6;i++){const a=-1.3+i*.52;el(c,top[0]+Math.sin(a)*u*.22,top[1]-u*.4-Math.cos(a)*u*.25,u*.14,u*.08,'#3e7a3a')}}
- else if(p==='staender'||p==='schirm'){if(p==='schirm'){cyl(c,P[0],P[1],u*.16,u*.5,'#5a5662','#3a3640');for(const[a,col]of[[-.06,'#2b2238'],[.07,'#7a2420']])ln(c,[P[0]+a*u,P[1]-u*.45],[P[0]+a*u*1.6,P[1]-u*1.05],col,LW*2.2);el(c,P[0]+.11*u,P[1]-u*1.08,u*.05,u*.05,'#a8784e')}else{ln(c,P,[P[0],P[1]-u*1.7],OUT,LW*2.4);ln(c,P,[P[0],P[1]-u*1.7],'#7a4b2e',LW*1.4);for(const s of[-1,1])ln(c,P,[P[0]+s*u*.22,P[1]+u*.08],'#7a4b2e',LW*1.6);c.fillStyle='#e0b040';c.beginPath();c.moveTo(P[0]-u*.05,P[1]-u*1.6);c.lineTo(P[0]+u*.25,P[1]-u*1.45);c.lineTo(P[0]+u*.22,P[1]-u*.8);c.lineTo(P[0]-u*.12,P[1]-u*.85);c.closePath();c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke()}}
- else if(p==='fass'){cyl(c,P[0],P[1],u*.3,u*.62,q==='teer'?'#4a4652':'#9a6a40',q==='teer'?'#2b2238':'#8a5a36');for(const z of[.16,.46])c.strokeStyle=OUT,c.lineWidth=LW*.8,c.beginPath(),c.ellipse(P[0],P[1]-u*z,u*.3,u*.15,0,0,Math.PI),c.stroke()}
- else if(p==='besen'){ln(c,[P[0]+u*.05,P[1]-u*.1],[P[0]+u*.3,P[1]-u*1.5],OUT,LW*2.2);ln(c,[P[0]+u*.05,P[1]-u*.1],[P[0]+u*.3,P[1]-u*1.5],'#a8784e',LW*1.3);c.fillStyle='#d8b060';c.beginPath();c.moveTo(P[0]-u*.14,P[1]);c.lineTo(P[0]+u*.2,P[1]);c.lineTo(P[0]+u*.1,P[1]-u*.32);c.lineTo(P[0]-u*.02,P[1]-u*.32);c.closePath();c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke()}
- else if(p==='giess'){cyl(c,P[0],P[1],u*.16,u*.3,'#7a9a6a','#5a7a4a');ln(c,[P[0]+u*.14,P[1]-u*.12],[P[0]+u*.42,P[1]-u*.36],OUT,LW*2);ln(c,[P[0]+u*.14,P[1]-u*.12],[P[0]+u*.42,P[1]-u*.36],'#7a9a6a',LW*1.2);el(c,P[0]+u*.44,P[1]-u*.38,u*.06,u*.04,'#5a7a4a')}
- else if(p==='globus'){ln(c,P,[P[0],P[1]-u*.7],OUT,LW*2);el(c,P[0],P[1],u*.18,u*.08,'#7a4b2e');el(c,P[0],P[1]-u*.95,u*.27,u*.27,'#6a9ad0');el(c,P[0]-u*.06,P[1]-u*1.0,u*.1,u*.13,'#9ab07a',false);el(c,P[0]+u*.12,P[1]-u*.86,u*.06,u*.05,'#9ab07a',false);c.strokeStyle='#c9a84a';c.lineWidth=LW*1.2;c.beginPath();c.arc(P[0],P[1]-u*.95,u*.32,Math.PI*.6,Math.PI*1.9);c.stroke()}
- else if(p==='truhe'){B(X-.4,Y-.25,X+.4,Y+.25,0,.42,'#8a5a36','#7a4b2e','#5a3424');B(X-.42,Y-.27,X+.42,Y+.27,.42,.56,'#9a6a40','#8a5a36','#6a4126');for(const xx of[-.25,.25])ln(c,R(X+xx,Y+.27,0),R(X+xx,Y+.27,.56),'#c9a84a',LW*1.4);const k=R(X,Y+.27,.36);el(c,k[0],k[1],u*.05,u*.05,'#c9a84a')}
- else if(p==='bank'){B(X-.18,Y-.55,X+.18,Y+.55,.4,.48,'#a8784e','#8a5a36','#6a4126');B(X-.2,Y-.55,X-.12,Y+.55,.48,.95,'#a8784e','#8a5a36','#6a4126');for(const yy of[-.48,.48])ln(c,R(X+.12,Y+yy,0),R(X+.12,Y+yy,.4),OUT,LW*1.8)}
- else if(p==='stapel'){const col={ziegel:['#b8533a','#a8443a','#8a3a2e'],papier:['#fbfdff','#f2ead8','#d8d0c0'],stoff:['#b8433a','#3f6596','#c98f2b']}[q];for(let i=0;i<4;i++){const z=i*(q==='papier'?.08:.15),cl=q==='stoff'?[col[i%3],mix(col[i%3],'#000000',.15),mix(col[i%3],'#000000',.3)]:col;B(X-.35+i*.02,Y-.25,X+.35+i*.02,Y+.25,z,z+(q==='papier'?.07:.14),cl[0],cl[1],cl[2])}}
- else if(p==='rolle'){for(let i=0;i<3;i++){const t=R(X,Y,.06+i*.1);c.strokeStyle=OUT;c.lineWidth=LW*3.2;c.beginPath();c.ellipse(t[0],t[1],u*(.32-i*.04),u*(.16-i*.02),0,0,6.283);c.stroke();c.strokeStyle='#c9a46a';c.lineWidth=LW*2;c.stroke()}}
- else if(p==='napf'){el(c,P[0],P[1],u*.2,u*.09,'#b8433a');el(c,P[0],P[1]-u*.04,u*.15,u*.06,'#7a5a3a',false)}}
-function gDraw(c,R,u,b,t,add,L){GHIT=[];if(!GCAT[b.type])return;const W=Object.assign({},gOwn(b));if(GPREV&&GPREV.b===b.id)W[GPREV.id]=GPREV.pos;
- for(const[id,pos]of Object.entries(W)){const x=gItem(id);if(!x||!pos)continue;const act=GPREV&&GPREV.b===b.id&&GPREV.id===id||GDRAG&&GDRAG.id===id;
-  if(gIsWall(x)){const side=pos[0]===0?'L':'R',along=side==='L'?pos[1]:pos[0],z=gZ(x),hp=side==='L'?R(.02,along,z):R(along,.02,z);GHIT.push({id,x:hp[0],y:hp[1],w:1});
-   add(.25,()=>{if(act){c.save();c.globalAlpha=.3;el(c,hp[0],hp[1],u*.55,u*.55,'#ffffff',false);c.restore()}gDrawWall(c,R,u,b,x,side,along,z)})}
-  else{const hp=R(pos[0],pos[1],.4);GHIT.push({id,x:hp[0],y:hp[1]});add(pos[0]+pos[1],()=>{if(act){const fp=R(pos[0],pos[1],0);c.save();c.globalAlpha=.35;el(c,fp[0],fp[1],u*.55,u*.28,'#ffffff',false);c.restore()}gDrawFloor(c,R,u,b,x,pos[0],pos[1],L)})}}}
-{const o=workExtras;workExtras=function(c,R,u,b,t,add,L){o(c,R,u,b,t,add,L);try{gDraw(c,R,u,b,t,add,L)}catch(e){console.error(e)}}}
-function workFurnHtml(b){const C=GCAT[b.type];if(!C)return'';const EN=LANG==='en',W=gOwn(b),n=gCount(b);
- let h=`<p>${EN?`Pieces made for the ${tr(DB(b).n)}. Each one +1 % output, at most +4 % in all (${n} in place). Tap one for a preview and drag it where you like; pieces you own can be moved with your finger any time while this tab is open.`:`Stücke, die ${zuB(b)} passen. Jedes Stück +1 % Leistung, zusammen höchstens +4 % (${n} ${n===1?'steht':'stehen'} hier). Antippen zeigt eine Vorschau, die du im Bild hinschieben kannst, wo du willst. Gekaufte Stücke kannst du jederzeit mit dem Finger verschieben, solange dieser Reiter offen ist.`}</p><div class="ch3">`;
- for(const g of C)for(const x of g){const on=!!W[x.id],pv=GPREV&&GPREV.id===x.id;h+=`<button data-gitem="${x.id}" class="${on||pv?'own':''}"><b>${esc(tr(x.n))}</b><span>${gIsWall(x)?(EN?'for the wall':'für die Wand'):(EN?'for the floor':'für den Boden')}</span><span>${on?(EN?'in place':'steht hier'):pv?(EN?'preview':'Vorschau'):gPrice(x)+(EN?' points':' Punkte')}</span></button>`}
- h+='</div>';const own=Object.keys(W).map(gItem).filter(Boolean);if(own.length)h+=`<div class="row" style="flex-wrap:wrap">${own.map(x=>`<button class="btn light mini" data-grem="${x.id}">${esc(tr(x.n))} ${EN?'remove':'entfernen'} · +${Math.round(gPrice(x)*.25)}</button>`).join('')}</div>`;return h}
-function gCancel(){if(!GPREV)return false;GPREV=null;$('rbuy').hidden=true;return true}
-{const o=cancelPreview;cancelPreview=function(){gCancel();return o()}}
-{const ok=$('rbuyOK').onclick,x=$('rbuyX').onclick;
- $('rbuyOK').onclick=()=>{if(!GPREV)return ok();const b=byId(GPREV.b),it=gItem(GPREV.id);if(!b||!it){gCancel();rerender();return}if(!pay(gPrice(it)))return;b.wf=b.wf||{};b.wf[it.id]=GPREV.pos;GPREV=null;$('rbuy').hidden=true;toast(LANG==='en'?`${tr(it.n)} is now in the ${tr(DB(b).n)}.`:`${it.n} steht jetzt im Gewerbe.`);rerender();save()};
- $('rbuyX').onclick=()=>{if(gCancel()){rerender();return}x()}}
-document.addEventListener('click',e=>{const g=e.target.closest('[data-gitem],[data-grem]');if(!g||window.VISIT)return;e.stopPropagation();const b=byId(roomB);if(!b)return;const EN=LANG==='en';
- if(g.dataset.gitem){const it=gItem(g.dataset.gitem);if(!it||gOwn(b)[it.id])return;if(S.pts<gPrice(it)){toast(EN?`You need ${Math.ceil(gPrice(it)-S.pts)} more points.`:`Dafür fehlen noch ${Math.ceil(gPrice(it)-S.pts)} Punkte.`);return}
-  cancelPreview();GPREV={b:b.id,id:it.id,pos:gAuto(b,it)};$('rbuyT').innerHTML=`<b>${esc(tr(it.n))}</b><br><span>${EN?'Drag it in the picture, then':'Im Bild verschieben, dann'} ${gPrice(it)} ${EN?'points':'Punkte'}</span>`;$('rbuyOK').textContent=EN?'Buy':'Kaufen';$('rbuy').hidden=false;rerender();return}
- const id=g.dataset.grem,it=gItem(id);if(!it||!gOwn(b)[id])return;const v=Math.round(gPrice(it)*.25);cfAsk(EN?`Remove <b>${tr(it.n)}</b>? You get ${v} points back.`:`<b>${it.n}</b> wirklich entfernen? Du bekommst ${v} Punkte zurück.`,()=>{delete b.wf[id];S.pts+=v;updHud();save();rerender()})},true);
-// Verschieben im Bild (Gewerbe, Reiter Einrichten oder Vorschau)
-{const rc=$('rc');
- rc.addEventListener('pointerdown',e=>{const b=byId(roomB);if(!b||DB(b).kind!=='work'||!FLOORM||window.VISIT)return;if(!(GPREV&&GPREV.b===b.id)&&roomTab!=='wi')return;const r=rc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  let best=null,bd=1e9;for(const h of GHIT){if(GPREV&&GPREV.b===b.id&&h.id!==GPREV.id)continue;const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h}}
-  if(!best||bd>Math.max(40,FLOORM.u*1.2))return;GDRAG={id:best.id,x,y,ox:best.x-x,oy:best.y-y,m:false};e.stopImmediatePropagation();try{rc.setPointerCapture(e.pointerId)}catch(_){}},true);
- rc.addEventListener('pointermove',e=>{if(!GDRAG)return;const b=byId(roomB);if(!b)return;const r=rc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(!GDRAG.m&&Math.hypot(x-GDRAG.x,y-GDRAG.y)<8)return;GDRAG.m=true;e.stopImmediatePropagation();
-  const it=gItem(GDRAG.id);if(!it)return;const{u}=FLOORM;let pos;
-  if(gIsWall(it)){const ff=flo(x+GDRAG.ox,y+GDRAG.oy+u*gZ(it)),wx=clamp(ff[0],0,RX),wy=clamp(ff[1],0,RY);pos=wx<wy?[0,clamp(wy,.45,RY-.5)]:[clamp(wx,.45,RX-.5),0]}
-  else{const ff=flo(x+GDRAG.ox,y+GDRAG.oy+u*.4);pos=[clamp(ff[0],.4,RX-.4),clamp(ff[1],.4,RY-.4)]}
-  if(GPREV&&GPREV.id===GDRAG.id)GPREV.pos=pos;else if(b.wf&&b.wf[GDRAG.id])b.wf[GDRAG.id]=pos},true);
- const up=e=>{if(!GDRAG)return;if(GDRAG.m){rcDragged=true;if(!(GPREV&&GPREV.id===GDRAG.id))save()}GDRAG=null;e.stopImmediatePropagation()};rc.addEventListener('pointerup',up,true);rc.addEventListener('pointercancel',up,true)}
+// ===== 5.94: Fokus-Reiter unter Leute: je Fokusbewohner ein Kasten mit offenen Fragen, Plänen und Einstellungen, ausklappbar =====
+const FOKX=new Set();// zugeklappt
+fokHtml=function(){const F=fokS(),EN=fokEN(),n=fokSlots(),W=curW(),V=!!window.VISIT;
+ let h=`<p>${EN?'Optional: pick a few people to follow more closely. They come to you with small decisions. Unanswered questions decide themselves after four game weeks (about two real days).':'Freiwillig: Nimm ein paar Leute in den Fokus. Sie fragen dich bei kleinen Dingen. Was du nicht beantwortest, entscheidet sich nach vier Spielwochen (etwa zwei echten Tagen) von selbst.'}</p>`;
+ h+=`<h3>${EN?'Focus residents':'Fokusbewohner'} · ${F.sl.length}/${n}</h3>`;
+ for(const x of F.sl){const p=fokP(x.pid);if(!p)continue;const lock=x.since+FOKQ-W,q=F.q.filter(d=>d.pid===p.id),shut=FOKX.has(p.id);
+  h+=`<div class="kasse" style="background:#fffdf7;border:2.5px solid #2b2238;border-radius:16px;padding:10px 12px;margin:0 0 10px">
+   <button data-fokx="${p.id}" style="all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%"><b style="flex:1">★ ${esc(pName(p))}${q.length?` <span style="background:#c4442e;color:#fff;border-radius:9px;padding:0 7px;font-size:.85em">${q.length}</span>`:''}</b><span>${shut?'▸':'▾'}</span></button>
+   <span class="lt">${ageOf(p)} ${EN?'years':'Jahre'} · ${esc(jobName(p))}${lock>0?' · '+(EN?`can be released in ${lock} ${lock===1?'week':'weeks'}`:`abgeben möglich in ${lock} ${lock===1?'Woche':'Wochen'}`):''}</span>`;
+  if(!shut){h+=fokPlanHtml(p.id);h+=q.length?q.map(fokQHtml).join(''):`<p class="lt">${EN?'No open questions.':'Keine offenen Fragen.'}</p>`;
+   h+=(typeof actHtml==='function'?actHtml(p):'');
+   h+=`<div class="row" style="flex-wrap:wrap;margin-top:6px"><button class="btn light mini" data-pcard="${p.id}">${EN?'Card, friends and history':'Karte, Freunde und Verlauf'}</button>${V?'':`<button class="btn light mini" data-fokrem="${p.id}"${lock>0?' disabled':''}>${EN?'Release':'Abgeben'}</button>`}</div>`}
+  h+='</div>'}
+ h+=fokPickHtml();const nx=n<2?25:n<3?50:0;if(nx)h+=`<p class="lt">${EN?`Another place from ${nx} residents.`:`Ein weiterer Platz ab ${nx} Einwohnern.`}</p>`;
+ if(F.log.length)h+=`<h3>${EN?'What happened':'Was passiert ist'}</h3>`+fokLogHtml(null,15);return h};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fokx]');if(!t)return;e.stopPropagation();const id=+t.dataset.fokx;if(FOKX.has(id))FOKX.delete(id);else FOKX.add(id);rerender()},true);
+
+// Suche filtert das Ausklappmenü (nur die Suche öffnet die Tastatur)
+document.addEventListener('input',e=>{if(e.target.id!=='fokQ')return;const q=e.target.value.trim().toLowerCase(),dd=e.target.closest('.dd');if(!dd)return;for(const b of dd.querySelectorAll('[data-fokselv]'))b.style.display=!q||b.textContent.toLowerCase().includes(q)?'':'none'});
+// Spielstil-Auswahl: auf- und zuklappen, wählen (Fokusperson und „mit wem“)
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fokdd],[data-fokselv],[data-fokwhov]');if(!t)return;e.stopPropagation();
+ if(t.dataset.fokdd!=null){FOKDD=FOKDD===t.dataset.fokdd?'':t.dataset.fokdd;rerender();if(FOKDD==='pick')setTimeout(()=>{const b=document.querySelector('[data-fokselv].on');if(b)b.scrollIntoView({block:'nearest'})},0);return}
+ if(t.dataset.fokselv){FOKSELV=+t.dataset.fokselv;FOKDD='';rerender();return}
+ if(t.dataset.fokwhov){const[id,v]=t.dataset.fokwhov.split(':');FWHO[+id]=v;FOKDD='';rerender()}},true);
+// ===== 5.95 (Finn): Besuch, Schlaf und Kinder am Abend =====
+// Wo gerade Besuch ist (Haus-ID → Gäste), aus den Zielen der Leute
+let VISH={t:0,m:new Map()};
+function visHouses(){const n=performance.now();if(n-VISH.t<700)return VISH.m;const m=new Map();for(const[id,a]of A){if(!a||typeof a.key!=='string')continue;const r=/^(?:v|kv)(\d+)/.exec(a.key);if(!r)continue;const hid=+r[1];if(!m.has(hid))m.set(hid,[]);m.get(hid).push(id)}VISH={t:n,m};return m}
+// Solange Besuch da ist, gehen die Erwachsenen im Haus nicht schlafen (z. B. bei einer Geburtstagsfeier)
+{const o=sleepSt;sleepSt=function(p,g){const r=o(p,g);try{if(r&&!p.kid&&!isTeen(p)&&Math.abs(g-gNow())<1){const h=g%24;if(h>=16&&h<23.6){const v=visHouses().get(p.home);if(v&&v.some(id=>{const q=S.p.find(x=>x.id===id);return q&&q.home!==p.home}))return null}}}catch(e){}return r}}
+// Schläft schon ein Erwachsener im Haus, kommt kein Besuch mehr
+const VPRE=/^(?:v|kv)(\d+)/;
+function houseAsleep(hid,g){const ad=S.p.filter(q=>q.home===hid&&!q.kid&&!isTeen(q));if(!ad.length)return false;return ad.some(q=>{const a=A.get(q.id);if(a&&typeof a.key==='string'&&a.key!=='h'+hid)return false;const s=sleepSt(q,g);return s==='sleep'||s==='tobed'})}
+{const o=targetOf;targetOf=function(p,g){let r=o(p,g);try{
+ if(r&&typeof r.key==='string'){const m=VPRE.exec(r.key);if(m&&+m[1]!==p.home){const hid=+m[1],v=visHouses().get(hid),there=v&&v.includes(p.id);const a=A.get(p.id);const arrived=a&&a.key===r.key;if(!arrived&&houseAsleep(hid,g)){const hm=byId(p.home);if(hm&&hm.ent&&built(hm))r={key:'h'+hm.id,tile:hm.ent,hide:true}}}}
+ // Kleine Kinder bleiben abends nicht allein zu Hause: Sind alle Erwachsenen des Haushalts woanders, kommt das Kind mit
+ const h=g%24;if(p.kid&&ageFr(p,g)<CAREMAX&&!p.sick&&h>=16&&h<23.6&&r&&r.key==='h'+p.home){const hm=byId(p.home);if(hm&&DB(hm).kind==='house'){const ad=aptMem(hm,p.apt||0).filter(q=>!q.kid&&!isTeen(q)&&!q.sick);
+  if(ad.length&&!ad.some(q=>{const aq=A.get(q.id);return!aq||aq.key==='h'+hm.id})){const ts=ad.map(q=>o(q,g));if(ts.every(t=>t&&t.key!=='h'+hm.id)){const t=ts.find(t=>t&&VPRE.test(t.key))||ts.find(t=>t&&t.hide)||ts[0];if(t)return t.hide?{key:t.key,tile:t.tile,hide:true,host:t.host}:{key:t.key,tile:t.tile,anim:'play',roam:t.roam||null,host:t.host}}}}}}catch(e){}return r}}
+// Gastgeber kümmern sich um den Besuch: sitzen mit am Tisch oder in der Stube, manchmal kochen sie etwas
+{const o=homeAct;homeAct=function(p,g){const r=o(p,g);try{if(p.kid||isTeen(p)||!r||['sleep','tobed','sick','klo','eat','cook'].includes(r.a))return r;const a=A.get(p.id);if(!a||a.key!=='h'+p.home)return r;
+ const v=(visHouses().get(p.home)||[]).map(id=>S.p.find(q=>q.id===id)).filter(q=>q&&q.home!==p.home);if(!v.length)return r;const EN=LANG==='en',h=g%24;
+ if(h<18&&hsh(p.id*3+Math.floor(h*2),Math.floor(g/24))<.2)return{a:'cook',t:EN?'is cooking something for the guests':'kocht etwas für den Besuch'};
+ const nm=[...new Set(v.filter(q=>!q.kid).map(q=>q.first))].slice(0,2);return{a:'sit',t:EN?`is chatting with ${nm.length?nm.join(' and '):'the visitors'}`:`unterhält sich mit ${nm.length?nm.join(' und '):'dem Besuch'}`}}catch(e){}return r}}
+// ===== 5.95 (Finn): Feste Gewohnheiten für Fokusbewohner (dauerhaft eingestellt, ohne Frage) =====
+// Jeden Tag macht die Person höchstens eine davon, wenn sie frei hat: mit den Kindern spielen, spazieren gehen, Freunde besuchen, Zeit zu zweit.
+const HABS=[['kind','Mit den Kindern spielen','Play with the children'],['spazier','Spazieren gehen','Go for walks'],['freunde','Freunde besuchen','Visit friends'],['partner','Zeit zu zweit','Time as a couple']];
+const habOK=(p,k)=>k==='kind'?fokHH(p).some(q=>q.kid&&ageOf(q)>=2&&q.fam===p.fam):k==='freunde'?p.friends.length>0:k==='partner'?!!p.partner:true;
+const habOf=p=>{const F=fokS();F.hab=F.hab||{};return F.hab[p.id]||(F.hab[p.id]={})};
+function habHtml(p){if(window.VISIT)return'';const H=habOf(p),EN=fokEN(),L=HABS.filter(([k])=>habOK(p,k));if(!L.length)return'';
+ return`<p class="lt" style="margin:6px 0 2px">${EN?'Habits (whenever there is free time, no question needed):':'Gewohnheiten (wenn frei ist, ohne Nachfrage):'}</p><div class="row" style="flex-wrap:wrap;margin-top:2px">${L.map(([k,de,en])=>`<button class="btn ${H[k]?'':'light'} mini" data-fokhab="${p.id}:${k}">${H[k]?'✓ ':''}${EN?en:de}</button>`).join('')}</div>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fokhab]');if(!t||window.VISIT)return;e.stopPropagation();const[id,k]=t.dataset.fokhab.split(':'),p=fokP(+id);if(!p)return;const H=habOf(p);H[k]=H[k]?0:1;save();rerender()},true);
+function habPlan(){const F=fokS(),EN=fokEN();for(const x of F.sl){const p=fokP(x.pid);if(!p||p.kid||p.sick)continue;const H=habOf(p),L=HABS.map(h=>h[0]).filter(k=>H[k]&&habOK(p,k));if(!L.length||F.out.some(O=>O.pids.includes(p.id))||rnd()>.65)continue;
+  const k=L[(rnd()*L.length)|0];let pids=[p.id],loc=null,mode='free',act={t:'habit',k,pid:p.id};
+  if(k==='kind'){const ks=fokHH(p).filter(q=>q.kid&&ageOf(q)>=2&&q.fam===p.fam&&!q.sick);if(!ks.length)continue;pids=[p.id,...ks.map(q=>q.id)];loc=fokYard(p)||(fokShop('spielplatz',p)?{b:fokShop('spielplatz',p).id}:null);mode='kid'}
+  else if(k==='spazier')loc=rnd()<.5&&fokForest(p)||fokWalk(p);
+  else if(k==='freunde'){const fr=p.friends.map(fokP).filter(q=>q&&!q.sick&&q.home);if(!fr.length)continue;fr.sort((a,b)=>fsOf(p,b)-fsOf(p,a));const q=fr[Math.min(fr.length-1,(rnd()*Math.min(3,fr.length))|0)],hb=byId(q.home);if(!hb)continue;loc={home:hb.id,host:[q.id]};act.rid=q.id;mode=true}
+  else if(k==='partner'){const q=fokP(p.partner);if(!q||q.sick)continue;pids=[p.id,q.id];loc=rnd()<.5&&fokLake(p)||fokWalk(p);act.rid=q.id}
+  if(!loc)continue;fokOuting(pids,loc,act,mode)}}
+{const o=fokRun;fokRun=function(a){if(a.t!=='habit')return o(a);const p=fokP(a.pid);if(!p)return;const r=a.rid&&fokP(a.rid);p.sat=clamp(p.sat+3,0,100);if(r){r.sat=clamp(r.sat+3,0,100);if(a.k==='freunde')fokBump(p,r,6)}
+ if(a.k==='kind')for(const q of fokHH(p))if(q.kid)q.sat=clamp(q.sat+3,0,100);
+ const F=fokS(),EN=fokEN(),T={kind:EN?'played with the children':'hat mit den Kindern gespielt',spazier:EN?'went for a walk':'war spazieren',freunde:EN?`visited ${r?r.first:'friends'}`:`hat ${r?r.first:'Freunde'} besucht`,partner:EN?`spent time with ${r?r.first:'the partner'}`:`hat Zeit mit ${r?r.first:'dem Partner'} verbracht`}[a.k];
+ F.log.unshift({g:fokGh(),s:`${p.first} ${T}.`,pid:p.id,o:r?[r.id]:[],q:1});if(F.log.length>60)F.log.length=60}}
+{const o=fokDaily;fokDaily=function(){o();try{if(S.fok)habPlan()}catch(e){console.error(e)}}}
+{const o=fokPersonHtml;fokPersonHtml=function(p){const h=o(p);if(!isFok(p))return h;const i=h.indexOf(`<h3>${fokEN()?'Friends':'Freunde'}</h3>`);const hb=habHtml(p);return i>=0?h.slice(0,i)+hb+h.slice(i):h+hb}}
+// ===== 5.97 (Finn): Direkt etwas unternehmen, ohne Frage =====
+// Mit wem (allein, Partner, Kind, Freund) und was. Haben alle gerade frei, geht es sofort los: Die Person holt ihre Begleitung ab und sie gehen zusammen hin.
+// Sonst beim nächsten Zeitpunkt, an dem alle frei sind (heute oder morgen). Jede Unternehmung bringt etwas Zufriedenheit, mit Freunden auch Freundschaft. Höchstens 3 am Tag je Person.
+habPlan=function(){};habHtml=function(){return''};
+const FACT=[['spazier','Spaziergang','A walk','apf'],['wald','Waldspaziergang','A walk in the woods','apfk'],['see','An den See','To the lake','apfk'],['karten','Karten spielen (zu Hause)','Play cards (at home)','pf'],['abend','Gemütlicher Abend zu Hause','A cosy evening at home','p'],
+ ['besuch','Besuchen','Visit','f'],['gasthaus','Ins Gasthaus','To the inn','pf'],['biergarten','In den Biergarten','To the beer garden','pf'],['tanz','Tanzen gehen','Go dancing','pf'],
+ ['draussen','Draußen spielen','Play outside','k'],['drinnen','Drinnen spielen','Play indoors','k'],['spielplatz','Auf den Spielplatz','To the playground','k']];
+const FWHO={};
+function factLoc(k,p,q){const ho=byId(p.home);switch(k){case'spazier':return fokWalk(p);case'wald':return fokForest(p);case'see':return fokLake(p);case'draussen':return fokYard(p);
+ case'karten':case'abend':case'drinnen':return ho?{home:ho.id,host:[p.id]}:null;case'besuch':{const hb=q&&byId(q.home);return hb?{home:hb.id,host:[q.id]}:null}
+ case'gasthaus':{const b=fokShop('gasthaus',p)||fokShop('hafenschenke',p);return b?{b:b.id,hide:true}:null}case'biergarten':{if(SEA===0||SEA===3)return null;const b=fokShop('biergarten',p);return b?{b:b.id}:null}
+ case'tanz':{const b=fokShop('tanzsaal',p);return b?{b:b.id,hide:true}:null}case'spielplatz':{const b=fokShop('spielplatz',p);return b?{b:b.id}:null}}return null}
+function fokWhoList(p){const EN=fokEN(),L=[['a',EN?'Alone':'Allein']];const pt=p.partner&&fokP(p.partner);if(pt)L.push(['p'+pt.id,(EN?'Partner: ':'Partner: ')+pt.first]);
+ for(const k of fokHH(p).filter(q=>q.kid&&ageOf(q)>=2&&q.fam===p.fam))L.push(['k'+k.id,(EN?'Child: ':'Kind: ')+k.first+' ('+ageOf(k)+')']);
+ for(const q of p.friends.map(fokP).filter(Boolean).sort((a,b)=>fsOf(p,b)-fsOf(p,a)))L.push(['f'+q.id,(EN?'Friend: ':'Freund: ')+q.first+' · '+fsName(fsOf(p,q),q)]);return L}
+const factN=p=>{const F=fokS(),D=fokDay();F.actN=F.actN||{};return F.actN[p.id+':'+D]||0};
+function actHtml(p){if(window.VISIT||p.kid)return'';const EN=fokEN(),W=fokWhoList(p);let w=FWHO[p.id];if(!W.some(x=>x[0]===w))w=FWHO[p.id]=W.length>1?W[1][0]:'a';const t=w[0],q=t==='a'?null:fokP(+w.slice(1));
+ const busy=fokS().out.find(O=>O.pids.includes(p.id)),n=factN(p),A=FACT.filter(a=>a[3].includes(t==='a'?'a':t)&&factLoc(a[0],p,q));
+ let h=`<p class="lt" style="margin:8px 0 2px">${EN?'Do something now':'Jetzt etwas unternehmen'}${n>=3?(EN?' (enough for today)':' (für heute genug)'):''}:</p><div class="row" style="flex-wrap:wrap;margin-top:2px;align-items:center"><button class="btn light" data-fokdd="w${p.id}" style="min-width:170px;display:flex;justify-content:space-between;align-items:center;gap:10px"><span>${esc((W.find(x=>x[0]===w)||W[0])[1])}</span><span>${FOKDD==='w'+p.id?'▴':'▾'}</span></button></div>`+
+  (FOKDD==='w'+p.id?`<div class="dd"><div class="ddh">${EN?'With whom?':'Mit wem?'}</div>${W.map(([v,l])=>`<button data-fokwhov="${p.id}:${v}" class="${v===w?'on':''}"><b>${esc(l)}</b></button>`).join('')}</div>`:'');
+ if(busy)return h+`<p class="lt">${EN?'Already has something planned:':'Hat schon etwas vor:'} ${esc(fokPlanHtml(p.id).replace(/<[^>]+>/g,'').replace(/^[^:]*:\s*/,''))}</p>`;
+ return h+`<div class="row" style="flex-wrap:wrap;margin-top:4px">${A.map(a=>`<button class="btn light mini" data-fokact="${p.id}:${a[0]}"${n>=3?' disabled':''}>${EN?a[2]:a[1]}</button>`).join('')||`<span class="lt">${EN?'Nothing possible right now.':'Gerade nichts möglich.'}</span>`}</div>`}
+function fokActDo(p,k){const F=fokS(),EN=fokEN(),w=FWHO[p.id]||'a',t=w[0],q=t==='a'?null:fokP(+w.slice(1));if(factN(p)>=3)return;const loc=factLoc(k,p,q);if(!loc){toast(EN?'That is not possible here.':'Das geht hier gerade nicht.');return}
+ const pids=[p.id,...(q?[q.id]:[])],len=['abend','karten','gasthaus','tanz'].includes(k)?2:1.6,g=fokGh();
+ // sofort, wenn alle frei sind, sonst der nächste gemeinsame freie Zeitpunkt in den nächsten 36 Stunden
+ let st=null;for(let dt=0;dt<=36;dt+=.5){if(fokFreeNow(pids,g+dt,len)){st=g+dt;break}}
+ if(st==null){toast(EN?`${q?q.first+' and '+p.first+' have':p.first+' has'} no free time together in the next day and a half.`:`${q?p.first+' und '+q.first+' haben':p.first+' hat'} in den nächsten anderthalb Tagen keine gemeinsame freie Zeit.`);return}
+ const s0=st===g?(g%24)+.02:st%24,day=Math.floor(st/24),A=FACT.find(a=>a[0]===k);F.out.push({pids:fokCareAt(pids,day*24+s0),loc,act:{t:'act',k,pid:p.id,rid:q?q.id:null,with:q&&t==='f'?q.id:null},day,s:s0,e:Math.min(23,s0+len)});
+ F.actN=F.actN||{};F.actN[p.id+':'+fokDay()]=factN(p)+1;
+ const when=st===g?(EN?'right now':'jetzt gleich'):fokWhen();toast(EN?`${p.first}${q?' and '+q.first:''}: ${A[2].toLowerCase()} (${when}).`:`${p.first}${q?' und '+q.first:''}: ${A[1]} (${when}).`);save();rerender()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fokact]');if(!t||window.VISIT)return;e.stopPropagation();const[id,k]=t.dataset.fokact.split(':'),p=fokP(+id);if(p)fokActDo(p,k)},true);
+{const o=fokRun;fokRun=function(a){if(a.t!=='act')return o(a);const p=fokP(a.pid);if(!p)return;const q=a.rid&&fokP(a.rid),A=FACT.find(x=>x[0]===a.k),EN=fokEN(),v=['gasthaus','tanz','biergarten'].includes(a.k)?5:4;
+ p.sat=clamp(p.sat+v,0,100);if(q){q.sat=clamp(q.sat+v+(q.kid?1:0),0,100);if(p.friends.includes(q.id))fokBump(p,q,8)}
+ const F=fokS();F.log.unshift({g:fokGh(),s:`${A?(EN?A[2]:A[1]):''}: ${p.first}${q?(EN?' and ':' und ')+q.first:''} (+${v}).`,pid:p.id,o:q?[q.id]:[],q:1});if(F.log.length>60)F.log.length=60}}
+// Im Fokus-Kasten und im Reiter auf der Karte anzeigen
+{const o=fokPersonHtml;fokPersonHtml=function(p){const h=o(p);if(!isFok(p))return h;const i=h.indexOf(`<h3>${fokEN()?'Friends':'Freunde'}</h3>`),ah=actHtml(p);return i>=0?h.slice(0,i)+ah+h.slice(i):h+ah}}
+// ===== 5.99 (Finn): Erst treffen, dann zusammen los =====
+// Geht es zu mehreren aus dem Haus (Spaziergang, Wald, See, Spielplatz, Gasthaus …), holt die Person ihre Begleitung zuerst dort ab, wo diese gerade ist,
+// etwa an der Haustür oder vor dem Haus des Freundes. Erst wenn alle beisammen sind, gehen sie gemeinsam los. Kommt nach gut einer Stunde niemand, geht es trotzdem los.
+function fokMeetLoc(O){const lead=O.act&&O.act.pid&&O.pids.includes(O.act.pid)?O.act.pid:O.pids[0],tid=O.act&&O.act.rid&&O.pids.includes(O.act.rid)?O.act.rid:O.pids.find(id=>id!==lead);
+ const a=tid!=null&&A.get(tid);if(!a||!a.goal||!a.goal.tile)return null;const t=a.goal.tile,c=[t[0]+.5,t[1]+.5];let pt=c;
+ if(!a.hide&&!a.path.length&&Math.hypot(a.x-c[0],a.y-c[1])<4){const X=Math.floor(a.x),Y=Math.floor(a.y);if(inMap(X,Y)&&!(typeof yardAt==='function'&&yardAt(ix(X,Y)))&&!OCC[ix(X,Y)])pt=[a.x,a.y]}
+ return{tile:[t[0],t[1]],pt,lead,tid}}
+const fokMeetOK=(O,M)=>O.pids.every(id=>{const q=fokP(id);if(!q||q.sick)return true;const a=A.get(id);return a&&!a.hide&&!a.path.length&&Math.hypot(a.x-M.pt[0],a.y-M.pt[1])<1.7});
+{const o=targetOf;targetOf=function(p,g){const r=o(p,g);try{if(!S.fok||!S.fok.out.length||!r||typeof r.key!=='string'||!/^f[ow]\d/.test(r.key))return r;const day=Math.floor(g/24),h=g%24;
+ const O=S.fok.out.find(O=>O.day===day&&h>=O.s&&h<O.e&&O.pids.includes(p.id));if(!O||O.met||O.pids.length<2||!O.loc||!(O.loc.b||O.loc.tile))return r;
+ if(h>=O.s+1.2){O.met=1;return r}if(Math.abs(g-fokGh())>.05||!A.size)return r;
+ if(!O.mt){O.mt=fokMeetLoc(O);if(!O.mt){O.met=1;return r}}const M=O.mt;
+ if(fokMeetOK(O,M)){O.met=1;O.e=Math.min(21.4,O.e+Math.max(0,h-O.s));return r}
+ const k=O.pids.indexOf(p.id),wait=p.id===M.tid;let off=wait?[0,0]:[Math.cos(k*2.1)*.5,Math.sin(k*2.1)*.35];{const X=Math.floor(M.pt[0]+off[0]),Y=Math.floor(M.pt[1]+off[1]),i=inMap(X,Y)?ix(X,Y):-1;if(i<0||OCC[i]&&!PLZ[i]||TREE[i]||TT[i]&&!BRIDGE[i]||ELEV[i]||typeof yardAt==='function'&&yardAt(i))off=[0,0]}
+ return{key:'fm'+Math.round(O.s*100)+'_'+M.tile[0]+'_'+M.tile[1],tile:M.tile,anim:'chat',roam:[[M.pt[0]+off[0],M.pt[1]+off[1]]],exact:1,meet:1}}catch(e){}return r}}
+// Unterwegs beieinander bleiben (Finn): Die Begleitung geht neben der Person her, nicht auf demselben Fleck. Fällt jemand zurück, wartet die Person kurz.
+function fokGroups(g){const day=Math.floor(g/24),h=g%24,G=[];if(!S.fok||!S.fok.out.length)return G;for(const O of S.fok.out){if(O.day!==day||h<O.s||h>=O.e||O.pids.length<2||!O.loc||!(O.loc.b||O.loc.tile))continue;if(!O.met&&h<O.s+1.2)continue;
+  const lead=O.act&&O.act.pid&&O.pids.includes(O.act.pid)?O.act.pid:O.pids[0];G.push([lead,O.pids.filter(id=>id!==lead)])}return G}
+const fokTileOK=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y);if(!inMap(X,Y))return false;const i=ix(X,Y);return!(OCC[i]&&!PLZ[i])&&!TREE[i]&&!(TT[i]&&!BRIDGE[i])&&!ELEV[i]&&!(typeof yardAt==='function'&&yardAt(i))};
+const FOKGO=new Set();
+{const o=updAgents;updAgents=function(dt,g){const G=fokGroups(g),keep=[];{const ids=new Set(G.flatMap(x=>x[1]));for(const a of[...FOKGO])if(![...ids].some(id=>A.get(id)===a)){if(a.o0!=null){a.o=a.o0;a.o0=null}FOKGO.delete(a)}}for(const[l]of G){const L=A.get(l);if(L)keep.push([L,L.x,L.y])}o(dt,g);
+ try{for(const[l,fs]of G){const L=A.get(l);if(!L||L.hide)continue;const pv=keep.find(k=>k[0]===L);let far=false;
+   const mx=pv?L.x-pv[1]:0,my=pv?L.y-pv[2]:0,mv=Math.hypot(mx,my);if(mv>1e-4){L.fdx=mx/mv;L.fdy=my/mv}const dx=L.fdx||1,dy=L.fdy||0;
+   fs.forEach((id,k)=>{const a=A.get(id);if(!a||a.hide||a.key!==L.key)return;const d=Math.hypot(a.x-L.x,a.y-L.y);if(d>1.5)far=true;
+    // Auf dem Weg: eine eigene Spur neben der Person statt genau dahinter
+    if(a.o0==null)a.o0=a.o;a.o=clamp((L.o||0)+(k%2?-.6:.6)*(1+Math.floor(k/2)*.5),-.9,.9);FOKGO.add(a);if(a.path.length)return;
+    // seitlich neben der Person, ein Stück dahinter; abwechselnd links und rechts
+    const sd=k%2?-1:1,r=.42+.18*Math.floor(k/2);let tx=L.x-dy*sd*r-dx*.15,ty=L.y+dx*sd*r-dy*.15;if(!fokTileOK(tx,ty)){tx=L.x-dx*.45;ty=L.y-dy*.45;if(!fokTileOK(tx,ty)){tx=L.x;ty=L.y}}
+    const dd=Math.hypot(tx-a.x,ty-a.y);a.rt=Math.max(a.rt||0,.4);
+    if(d>2.6){if(!a.rp||!a.fpT||performance.now()-a.fpT>700){a.fpT=performance.now();const pp=roamPath([Math.floor(a.x),Math.floor(a.y)],[Math.floor(L.x),Math.floor(L.y)]);if(pp)a.rp=[...pp.map(q=>[q[0]+.5,q[1]+.5]),[tx,ty]]}}
+    else if(dd>.25)a.rp=[[tx,ty]];else if(a.rp&&a.rp.length===1)a.rp=null;
+    if(!a.rp&&L.anim)a.anim=L.anim});
+   // Fällt jemand zurück, bleibt die Person stehen, bis alle wieder da sind
+   if(far&&pv&&!L.path.length){L.x=pv[1];L.y=pv[2];L.mv=false}}}catch(e){}}
+// 6.00 (Finn): Kinder, die mit einem Erwachsenen aus dem Haushalt unterwegs sind, bleiben in seiner Nähe (etwas Abstand ist in Ordnung)
+{const o=updAgents;updAgents=function(dt,g){o(dt,g);try{const now=performance.now();for(const p of S.p){if(!p.kid||ageOf(p)>=12)continue;const a=A.get(p.id);if(!a||a.hide||a.path.length||!a.key||/^(h|play|y|pl|hp|kg|s$|eg)/.test(String(a.key)))continue;
+  let G=null,bd=1e9;for(const q of S.p){if(q.kid||q.home!==p.home)continue;const b=A.get(q.id);if(!b||b.hide||b.key!==a.key)continue;const d=Math.hypot(b.x-a.x,b.y-a.y);if(d<bd){bd=d;G=b}}if(!G)continue;
+  const fin=a.rp&&a.rp.length?a.rp[a.rp.length-1]:[a.x,a.y];if(Math.hypot(fin[0]-G.x,fin[1]-G.y)<=1.6)continue;if(a.kpT&&now-a.kpT<600)continue;a.kpT=now;
+  let tx=G.x+(hsh(p.id,Math.floor(now/4000))-.5)*1.4,ty=G.y+(hsh(p.id+7,Math.floor(now/4000))-.5)*1.4;if(!fokTileOK(tx,ty)){tx=G.x;ty=G.y}
+  if(bd>2.4){const pp=roamPath([Math.floor(a.x),Math.floor(a.y)],[Math.floor(tx),Math.floor(ty)]);a.rp=pp?[...pp.map(q=>[q[0]+.5,q[1]+.5]),[tx,ty]]:[[tx,ty]]}else a.rp=[[tx,ty]];a.anim=null}}catch(e){}}}}
+// ===== 6.01 (Finn): Leben im Kindergarten =====
+// Die Kinder teilen sich auf (malen, Bauklötze, Ringelreihen, Puppen, Ball rollen), essen mittags am Tisch und schlafen danach auf Matten aus dem Schrank.
+// Die Kindergärtnerin ist sichtbar unterwegs: kocht (in der Küche), deckt den Tisch, liest vor, räumt auf, legt die Matten aus und wacht über den Schlaf.
+const KGW=[[1.15,4.2,'chat',8,['liest den Kindern vor','reads to the children']],[3.6,4.4,'chat',6,['schaut beim Bauen zu','watches the block building']],[.85,1.4,'serve',5,['räumt das Regal auf','tidies the shelf']],[5.9,4.3,'chat',6,['spielt Ringelreihen mit','joins the ring game']],[8.6,4.7,'chat',5,['hilft beim Puppenspiel','helps with the dolls']],[4.6,1.0,'serve',5,['räumt den Tisch auf','clears the table']]];
+const KGMAT=[...Array(10)].map((_,k)=>[2.75+(k%5)*.95,4.8+Math.floor(k/5)*1.15]),KGMS=.016;
+function kgPhase(hr,dow){if(dow>=5)return'play';if(hr>=12&&hr<12.75)return'meal';if(hr>=12.75&&hr<14.25)return'nap';if(hr>=11.8&&hr<12)return'set';if(hr>=10.6&&hr<11.8)return'cook';return'play'}
+function kgMatN(hr){return hr<12.75||hr>=14.25?0:Math.min(10,Math.floor((hr-12.75)/KGMS)+1)}
+function kgTeacher(hr,dow,T,gi){const ph=kgPhase(hr,dow),EN=LANG==='en',L=(d,e)=>EN?e:d,walk=T*9;
+ if(ph==='cook')return gi?{x:4.0,y:1.05,an:'serve',txt:L('räumt den Tisch auf','clears the table')}:{kit:true,txt:L('kocht das Mittagessen','cooks lunch')};
+ if(ph==='set'){const f=(T/7)%2,u=f<1?f:2-f;return{x:2+u*5,y:1.0,an:null,mv:true,ph:walk,txt:L('deckt den Tisch','sets the table')}}
+ if(ph==='meal')return{x:1.15,y:2.55,an:'sit',txt:L('isst mit den Kindern','eats with the children')};
+ if(ph==='nap'){const q=(hr-12.75)/KGMS;if(q<10){const m=KGMAT[Math.min(9,Math.floor(q))],f=q%1,src=[8.0,5.2],u=f<.5?f*2:2-f*2;return{x:src[0]+(m[0]-src[0])*u,y:src[1]+(m[1]-src[1])*u,an:null,mv:true,ph:walk,txt:L('legt die Matten aus','lays out the mats')}}
+  if(hr>=14.1)return{x:7.9,y:4.9+Math.sin(T*.8)*.6,an:null,mv:true,ph:walk,txt:L('räumt die Matten weg','puts the mats away')};
+  return{x:1.25,y:3.95,an:'sit',txt:L('wacht über den Mittagsschlaf','watches over the nap')}}
+ {const w=roundWalk(KGW.map(k=>[k[0],k[1],k[3]]),KGOBS,T+gi*17,.9),k=KGW[w.i];if(!w.mv)return{x:w.x,y:w.y,an:k[2],txt:L(...k[4])};return{x:w.x,y:w.y,an:null,mv:true,ph:walk,txt:L('passt auf die Kinder auf','looks after the children')}}
+ return{x:1.3,y:3.9,an:'chat',txt:L('passt auf die Kinder auf','looks after the children')}}
+const KGACTS=[['draw',6],['blocks',4],['ring',6],['dolls',3],['roll',2]],KGTXT={draw:['malt im Kindergarten am Tisch','is drawing at the table at kindergarten'],blocks:['baut im Kindergarten mit Bauklötzen','builds with blocks at kindergarten'],ring:['spielt im Kindergarten Ringelreihen','plays ring-a-roses at kindergarten'],dolls:['spielt im Kindergarten mit Puppen','plays with dolls at kindergarten'],roll:['rollt im Kindergarten einen Ball hin und her','rolls a ball back and forth at kindergarten']};
+function kgAssign(kids,hr){const blk=Math.floor(hr*1.5),cnt={},out=new Map(),cap=n=>KGACTS.find(x=>x[0]===n)[1];
+ for(const p of[...kids].sort((a,b)=>a.id-b.id)){const ord=KGACTS.map((a,k)=>[a[0],hsh(p.id*13+blk,k+1)]).sort((x,y)=>x[1]-y[1]);for(const[n]of ord)if((cnt[n]||0)<cap(n)){cnt[n]=(cnt[n]||0)+1;out.set(p.id,n);break}}
+ // Ringelreihen erst ab drei Kindern, Ball rollen genau zu zweit
+ const fix=(n,min)=>{if(!cnt[n]||cnt[n]>=min)return;for(const[id,v]of[...out])if(v===n){const alt=['blocks','draw','dolls'].find(a=>(cnt[a]||0)<cap(a))||'draw';out.set(id,alt);cnt[alt]=(cnt[alt]||0)+1;cnt[n]--}};fix('ring',3);fix('roll',2);return out}
+function kgKidsHere(b,G){return G?G.kids.filter(p=>{const a=A.get(p.id);return a&&a.hide&&!a.path.length&&a.key==='kg'+b.id}):[]}
+function kgGroupOf(b,p){return careGroups(b).find(G=>G&&G.kids.includes(p))}
+{const o=doingOf;doingOf=function(p){const r=o(p);try{const a=A.get(p.id);if(!a)return r;const k=String(a.key||''),g=gNow(),hr=g%24,dow=Math.floor(g/24)%7,EN=LANG==='en';
+ if(k.startsWith('kg')){const b=byId(+k.slice(2));if(!b||b.type!=='kindergarten')return r;const ph=kgPhase(hr,dow),G=kgGroupOf(b,p),ks=kgKidsHere(b,G).sort((x,y)=>x.id-y.id);
+  if(ph==='meal')return EN?'is having lunch at kindergarten':'isst im Kindergarten zu Mittag';
+  if(ph==='nap'){const i=Math.max(0,ks.indexOf(p));return i<kgMatN(hr)?(EN?'is napping at kindergarten':'hält im Kindergarten Mittagsschlaf'):(EN?'waits for a mat at kindergarten':'wartet im Kindergarten auf eine Matte')}
+  const m=kgAssign(ks,hr).get(p.id);return m?KGTXT[m][EN?1:0]:r}
+ if(k[0]==='w'&&a.hide){const b=byId(+k.slice(1));if(b&&b.type==='kindergarten'){const gi=careGroups(b).findIndex(G=>G&&G.t===p);if(gi>=0)return kgTeacher(hr,dow,performance.now()/1000,gi).txt}}}catch(e){}return r}}
+function kgRoomDraw(c,R,u,b,t,add,hr,dow,seats,ppl,tch,gi,Tb){const ph=kgPhase(hr,dow),T=performance.now()/1000,TAU=6.2832;let cnt=0;
+ const put=(p,x,y,an,mv,pph,hint,dz)=>{const q=R(x,y,0);RHIT.push({p,x:q[0],y:q[1]-u});add(dz!=null?dz:x+y,()=>{PLAYHINT.v=hint||null;try{person(c,p,q[0],q[1],u/13*(p.kid?.85:1),an,t,!!mv,pph||0,true)}finally{PLAYHINT.v=null}});cnt++};
+ const kids=[...ppl].sort((a,b2)=>a.id-b2.id);
+ if(ph==='meal')kids.slice(0,seats.length).forEach((p,i)=>{const s=seats[i];put(p,s[0],s[1],s[2]?'sitb':'sit',0,0,null,s[3])});
+ else if(ph==='nap'){const mn=kgMatN(hr);
+  for(let k=0;k<mn;k++){const m=KGMAT[k];add(1.05+k*.001,()=>pf(c,[R(m[0]-.4,m[1]-.27,.03),R(m[0]+.4,m[1]-.27,.03),R(m[0]+.4,m[1]+.27,.03),R(m[0]-.4,m[1]+.27,.03)],['#9ec3d8','#b8d4a0','#e8c9a8'][k%3]))}
+  kids.forEach((p,i)=>{if(i<mn&&i<KGMAT.length){const m=KGMAT[i],hq=R(m[0]-.24,m[1],.12);RHIT.push({p,x:hq[0],y:hq[1]-u*.2});cnt++;
+    add(1.1+i*.001,()=>{box(c,R,m[0]-.12,m[1]-.2,m[0]+.36,m[1]+.2,.03,.13,mix(p.look.c,'#ffffff',.35),mix(p.look.c,'#ffffff',.2),mix(p.look.c,'#000000',.15));const hd=R(m[0]-.24,m[1],.16);el(c,hd[0],hd[1],u*.12,u*.11,'#f2c9a5');c.beginPath();c.ellipse(hd[0],hd[1]-u*.04,u*.13,u*.07,0,Math.PI,0);c.fillStyle=p.look.h;c.fill();
+     c.font=`600 ${u*.28}px Fredoka`;c.fillStyle='rgba(255,255,255,.85)';const f=(t*.35+i*.23)%1;c.globalAlpha=1-f;c.fillText('z',hd[0]+u*.2+f*u*.3,hd[1]-u*.3-f*u*.6);c.globalAlpha=1})}
+   else{const s=seats[i%seats.length];put(p,s[0],s[1],s[2]?'sitb':'sit',0,0,null,s[3])}})}
+ else{const as=kgAssign(kids,hr),grp={};for(const p of kids){const n=as.get(p.id)||'draw';(grp[n]=grp[n]||[]).push(p)}
+  (grp.draw||[]).forEach((p,j)=>{const s=seats[j%seats.length];put(p,s[0],s[1],s[2]?'sitb':'sit',0,0,null,s[3]);const py=s[2]?Tb.y1-.28:Tb.y0+.28,col=['#d9473e','#3f6596','#5f9f46','#e8b84a'][(p.id+j)%4];
+   add(Tb.x1+Tb.y1+.01,()=>{pf(c,[R(s[0]-.2,py-.13,Tb.h+.11),R(s[0]+.2,py-.13,Tb.h+.11),R(s[0]+.2,py+.13,Tb.h+.11),R(s[0]-.2,py+.13,Tb.h+.11)],'#fbfdff');const a0=R(s[0]-.1,py,Tb.h+.12),a1=R(s[0]+.08+Math.sin(T*3+j)*.05,py+Math.cos(T*2.3+j)*.06,Tb.h+.12);ln(c,a0,a1,col,LW*1.2)})});
+  const bl=grp.blocks||[];if(bl.length){const cx=3.6,cy=5.4,n=1+Math.floor((T%27)/3);add(cx+cy,()=>{for(let k=0;k<n;k++){const z=k*.12,dx=(k%2)*.04;{const cl=['#d9473e','#3f6596','#e8b84a','#5f9f46'][k%4];box(c,R,cx-.1+dx,cy-.1,cx+.1+dx,cy+.1,z,z+.12,cl,mix(cl,'#000000',.15),mix(cl,'#000000',.3))}}});bl.forEach((p,j)=>{const a=j*TAU/bl.length+.6;put(p,cx+Math.cos(a)*.62,cy+Math.sin(a)*.52,'play',0,0,'kg:blocks')})}
+  const rg=grp.ring||[];rg.forEach((p,j)=>{const a=T*.45+j*TAU/rg.length;put(p,5.9+Math.cos(a)*.8,5.35+Math.sin(a)*.65,'play',1,T*7+j,'kg:ring')});
+  (grp.dolls||[]).forEach((p,j)=>put(p,[7.5,8.3,7.95][j%3],[4.3,4.05,4.85][j%3],'play',0,0,'toy:B'));
+  const rl=grp.roll||[];if(rl.length===2){const A0=[1.15,5.0],A1=[1.85,6.4];put(rl[0],A0[0],A0[1],'play',0,0,'kg:roll');put(rl[1],A1[0],A1[1],'play',0,0,'kg:roll');const f=(T/1.8)%2,w=f<1?f:2-f,bx=A0[0]+.15+(A1[0]-A0[0]-.3)*w,by=A0[1]+.25+(A1[1]-A0[1]-.5)*w;add(bx+by,()=>{const q=R(bx,by,.1);el(c,q[0],q[1],u*.1,u*.1,'#d9473e')})}}
+ if(tch){const tp=kgTeacher(hr,dow,T,gi);if(!tp.kit)put(tch,tp.x,tp.y,tp.an,tp.mv,tp.ph)}
+ return cnt}
+// Wer in einer Werkstatt arbeitet, wechselt zwischen zwei Arbeitsplätzen hin und her, statt nur auf der Stelle zu stehen
+function workerWalk(i,t,spots,id){if(!spots||spots.length<2)return null;const a=spots[i%spots.length],b=spots[(i+1+id%3)%spots.length];if(a===b)return null;const P=16+(id%5)*2,f=((t+id*3.7)%P)/P;
+ if(f<.42)return[a[0],a[1],false];if(f<.5){const u=(f-.42)/.08;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,true]}if(f<.92)return[b[0],b[1],false];const u=(f-.92)/.08;return[b[0]+(a[0]-b[0])*u,b[1]+(a[1]-b[1])*u,true]}
+// ===== 6.04: Grundstücke =====
+// Welche Felder zu einem Garten oder Hof gehören (Hausgarten, Hof von Kindergarten und Schule, Gartendinge); andere Betriebe arbeiten dort nicht
+let PLOTC={k:'',s:new Map()};
+function plotSet(){const k=netVer+':'+S.b.length+':'+(typeof YVER!=='undefined'?YVER:'');if(PLOTC.k===k)return PLOTC.s;const s=new Map();
+ for(const o of S.b){try{const d=DB(o);if(d.kind==='house'&&o.ent){for(const i of fenceTiles(o).tiles)s.set(i,o.id)}else if(isCare(o)){for(const i of hofTiles(o))s.set(i,o.id)}for(const y of o.yard||[])if(inMap(y.x,y.y))s.set(ix(y.x,y.y),o.id)}catch(e){}}PLOTC={k,s};return s}
+// ===== 6.04 (Finn): Gasthaus innen =====
+// Gäste holen sich ab und zu an der Theke etwas zu trinken; die Wirtin geht hinter der Theke dorthin; in den beiden Gästekammern sieht man die Wanderer.
+const INNP=38,INNSLOT=[1.8,3.0];
+function innBar(p,t,seat){if(hsh(p.id,3)>.6)return null;const f=((t+hsh(p.id,7)*INNP)%INNP)/INNP,sl=[2.05,INNSLOT[p.id%2]];
+ const P=typeof roomRoute==='function'?roomRoute([seat[0],seat[1]],sl,INNOBS):[seat,sl],L=polyLen(P);
+ if(f<.1){const q=polyAt(P,L*f/.1);return[q[0],q[1],true]}if(f<.22)return[sl[0],sl[1],false];if(f<.32){const q=polyAt(P,L*(1-(f-.22)/.1));return[q[0],q[1],true]}return null}
+const INNOBS=GT.map(([x,y])=>[x-.45,y-.36,x+.45,y+.5]);
+const INNK=new Map();
+function innKeeper(b,t,guests){let ty=null;for(const p of guests){if(hsh(p.id,3)>.6)continue;const f=((t+hsh(p.id,7)*INNP)%INNP)/INNP;if(f>=.06&&f<.24){ty=INNSLOT[p.id%2];break}}
+ if(ty==null)ty=2.4+Math.sin(t*.13)*1.3;const st=INNK.get(b.id)||{y:ty,t};const dt=Math.min(.2,Math.max(0,t-st.t)),d=ty-st.y,stp=Math.min(Math.abs(d),dt*.9);st.y+=Math.sign(d)*stp;st.t=t;INNK.set(b.id,st);return[.78,st.y,stp>1e-4]}
+function innGuests(b,g){return(S.wand||[]).filter(w=>w.inn===b.id&&g>=w.arr&&g<w.dep).sort((a,c)=>a.id-c.id)}
+function innStube(b,g){return innGuests(b,g).filter(w=>{const s=wandState(w,g);return s&&s.in==='inn'&&s.where==='stube'})}
+// In der Gaststube sitzen Wanderer beim Frühstück, mittags, bei schlechtem Wetter und abends
+function innEvening(c,R,u,b,t,add,hr,SEATS,used){if(!SEATS)return;const ws=innStube(b,gNow());ws.forEach((w,k)=>{const s2=SEATS[(used+k)%20];if(!s2)return;const q=R(s2[0],s2[1],0);RHIT.push({p:w.p,x:q[0],y:q[1]-u});add(s2[0]+s2[1],()=>person(c,w.p,q[0],q[1],u/13,'sit',t,false,0,true))})}
+// Gästekammer: Bett, Waschtisch mit Krug, Stuhl, Kleiderhaken
+function innRoom(c,R,u,b,t,add,L,k,hr){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R,x0,y0,x1,y1,z0,z1,tp,l,r),w=innGuests(b,gNow())[k]||null,ws=w&&wandState(w,gNow()),wh=ws&&ws.in==='inn'?ws.where:'out',sleep=w&&wh==='bed',away=w&&wh!=='room'&&wh!=='bed',P=w&&w.p;
+ add(.5,()=>pf(c,[R(1.7,1.5,.01),R(3.7,1.5,.01),R(3.7,3.2,.01),R(1.7,3.2,.01)],'#9a3e3a'));
+ // Kleiderhaken an der Rückwand, mit Mantel wenn jemand da ist
+ if(!(PLANO&&PLANO.partB))add(0,()=>{ln(c,R(3.7,0,1.75),R(4.6,0,1.75),'#6a4126',LW*1.6);for(let j=0;j<3;j++){const q=R(3.85+j*.3,0,1.75);el(c,q[0],q[1]+u*.04,u*.04,u*.04,'#3a3640',false)}if(w&&!away){const q=R(3.85,0,1.65);el(c,q[0],q[1]+u*.25,u*.12,u*.28,P.look.c)}});
+ // Bett an der linken Wand, Kopfende hinten
+ add(1.2,()=>{B(.2,.3,1.25,2.4,0,.38,'#a87a4e','#8a5a36','#6a4126');B(.2,.3,1.25,.4,.38,.95,'#8a5a36','#8a5a36','#6a4126');B(.28,.4,1.18,2.35,.38,.5,'#f4ecd8','#e2d6bc','#c9bca0');const pw=R(.72,.68,.55);el(c,pw[0],pw[1],u*.26,u*.12,'#fbfdff');
+  if(sleep){const hd=R(.72,.74,.64);el(c,hd[0],hd[1],u*.19,u*.17,'#f2c9a5');c.beginPath();c.ellipse(hd[0],hd[1]-u*.06,u*.2,u*.11,0,Math.PI,0);c.fillStyle=P.look.r||P.look.h||'#5a3424';c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke();B(.3,1.0,1.16,2.3,.5,.64,mix(P.look.c,'#ffffff',.4),mix(P.look.c,'#ffffff',.25),mix(P.look.c,'#000000',.1));
+   c.font=`600 ${u*.34}px Fredoka`;c.fillStyle='rgba(255,255,255,.9)';const f=(t*.35)%1;c.globalAlpha=1-f;c.fillText('z',hd[0]+u*.25+f*u*.3,hd[1]-u*.35-f*u*.6);c.globalAlpha=1}
+  else B(.3,1.0,1.16,2.3,.5,.6,'#b8433a','#a83a32','#8a2a26')});
+ // Waschtisch mit Schüssel und Krug
+ add(4.2,()=>{for(const[a,bb]of[[3.6,.85],[4.5,.85],[4.5,.4]])ln(c,R(a,bb,0),R(a,bb,.8),OUT,LW*1.6);B(3.5,.35,4.6,.9,.8,.88,'#a87a4e','#8a5a36','#6a4126');const bw=R(3.85,.6,.88);el(c,bw[0],bw[1],u*.22,u*.09,'#fbfdff');const j=R(4.3,.6,.88);cyl(c,j[0],j[1],u*.08,u*.22,'#fbfdff','#e2e8f0')});
+ // Tischchen mit Kerze, davor ein Hocker
+ const tx=3.1,ty=1.75,cx=3.1,cy=2.35;add(tx+ty,()=>{for(const[a,bb]of[[tx-.3,ty+.25],[tx+.3,ty+.25],[tx+.3,ty-.25]])ln(c,R(a,bb,0),R(a,bb,.72),OUT,LW*1.6);B(tx-.35,ty-.3,tx+.35,ty+.3,.72,.8,'#a87a4e','#8a5a36','#6a4126');const q=R(tx+.12,ty-.08,.8);cyl(c,q[0],q[1],u*.05,u*.16,'#fbf3dc','#e8dcc0');el(c,q[0],q[1]-u*.22,u*.04,u*.06,'#ffd27a',false);if(w){const bk=R(tx-.12,ty+.05,.8);pf(c,[R(tx-.28,ty-.05,.81),R(tx+.02,ty-.05,.81),R(tx+.02,ty+.17,.81),R(tx-.28,ty+.17,.81)],'#6a4a8a')}});
+ L.push([...R(tx+.12,ty-.08,1.05),45,.6]);
+ add(cx+cy,()=>{B(cx-.18,cy-.18,cx+.18,cy+.18,.4,.47,'#8a5a36','#7a4b2e','#5a3424');for(const[a,bb]of[[cx-.15,cy+.15],[cx+.15,cy+.15],[cx+.15,cy-.15]])ln(c,R(a,bb,0),R(a,bb,.4),OUT,LW*1.4)});
+ // Reisesack am Fußende
+ if(w)add(1.6+2.6,()=>{const q=R(1.55,2.55,0);c.beginPath();c.moveTo(q[0]-u*.22,q[1]);c.quadraticCurveTo(q[0]-u*.28,q[1]-u*.4,q[0]-u*.06,q[1]-u*.5);c.lineTo(q[0]+u*.06,q[1]-u*.5);c.quadraticCurveTo(q[0]+u*.28,q[1]-u*.4,q[0]+u*.22,q[1]);c.closePath();c.fillStyle=w.m?'#8a6440':'#7a8a5a';c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke()});
+ if(w&&!sleep&&!away){const q=R(cx,cy+.02,0);RHIT.push({p:P,x:q[0],y:q[1]-u});add(cx+cy+.01,()=>person(c,P,q[0],q[1],u/13,'sit',t,false,0,true))}
+ if(!w)add(1e5,()=>{const q=R(2.6,2.4,0);c.font=`500 ${Math.max(10,u*.24)}px Fredoka`;c.fillStyle='rgba(255,255,255,.75)';c.textAlign='center';c.fillText(LANG==='en'?'Free':'Frei',q[0],q[1]);c.textAlign='left'})}
+// ===== 6.04 (Finn): In den Werkstätten arbeiten die Leute an ihren Geräten =====
+// Je Gewerbe Arbeitsplätze vor den Möbeln aus room.js workRoom, mit passender Bewegung; die Leute wechseln nach einer Weile den Platz. Kundschaft steht vor der Theke.
+const WST={arzt:[[4.2,2.6,'work'],[.9,1.05,'work'],[1.6,4.65,'chat']],papiermuehle:[[1.4,2.6,'fork'],[3,2.6,'fork'],[4.5,2.45,'work']],zeitung:[[2.5,2.75,'work'],[3.85,1.75,'work'],[1.5,4.75,'work']],
+ hof:[[1.3,1.8,'fork'],[2.8,1.9,'fork'],[7,1.7,'work']],schaefer:[[1,1.45,'work'],[3.4,2.2,'fork']],holzf:[[2.55,2.55,'chop'],[4.45,3.35,'chop'],[1.3,1.65,'work']],koehler:[[1.2,1.8,'shovel'],[4.2,2.1,'work'],[2.7,2.4,'shovel']],
+ fischer:[[3.1,3.75,'work'],[4.9,2.4,'work']],imker:[[4.2,3.75,'work'],[4.6,.95,'work'],[2.1,2.1,'chat']],muehle:[[2.8,2.9,'shovel'],[4.1,1.95,'carry'],[2.2,2.75,'work'],[1.55,3.35,'carry']],
+ baecker:[[2.2,2.35,'peelL',4.6],[3.15,2.0,'work',5.0],[4.4,2.9,'work',5.4]],schmiede:[[1.95,.85,'work'],[3,2.95,'chop'],[3.65,2.4,'chop']],saege:[[3,2.85,'work'],[4.9,2,'work'],[.9,2.9,'work']],
+ ackerhof:[[1.3,1.1,'fork'],[4.7,4.05,'work'],[2.7,4.25,'fork']],kontor:[[1.6,3.35,'work'],[4.4,3.35,'work'],[1.05,1.5,'work']],pfarrhaus:[[2.1,3.0,'work'],[1.05,1.5,'work'],[5,4.4,'chat']],
+ fischerei:[[1.3,2.85,'work'],[4.5,2.5,'work'],[2,1.25,'work']],flusshafen:[[1.3,2.85,'work'],[4.5,1.4,'work'],[2.3,1.2,'work',3.5]],raeucherei:[[4.5,1.85,'work'],[4.3,3.85,'chop'],[.9,1.6,'work']],
+ bootsbauer:[[2,3.95,'chop',8.5],[3.8,3.95,'chop',8.5],[3,1.75,'work']],jaeger:[[4,3.75,'work'],[.55,1.6,'work']],schreiner:[[2.4,3.05,'chop'],[3.5,3.05,'work'],[4.9,4.25,'work']],
+ toepfer:[[3.2,2.95,'work'],[1.95,1.6,'work'],[4.6,.95,'work']],kraemer:[[2.6,2.55,'work',5.5],[3.9,2.55,'work',5.5],[4.6,.95,'work']],apotheke:[[2.6,2.55,'work',5.5],[3.9,2.55,'work',5.5],[4.6,.95,'work']],
+ steinbruch:[[1.4,1.85,'chop'],[4.5,3.3,'chop'],[3,3.7,'work']],abriss:[[1.4,1.85,'chop'],[4.5,3.3,'chop'],[3,3.7,'work']],brauerei:[[1.8,2.95,'shovel'],[3.1,1.6,'work'],[4.9,2.65,'work']],
+ weberei:[[2.15,3.1,'work'],[4.35,3.1,'work'],[1.8,4.4,'work']],post:[[2.4,2.6,'work'],[3.8,2.6,'work'],[1.05,1.5,'work']]};
+const CUST={kraemer:[[2.4,4.25],[3.4,4.3],[4.3,4.2]],apotheke:[[2.4,4.25],[3.4,4.3],[4.3,4.2]],baecker:[[3.4,4.35],[4.3,4.4],[5.1,4.3]],post:[[2,4.2],[3,4.25],[4,4.2]]};
+function stationWalk(i,t,ST,id){const n=ST.length;if(!n)return null;if(n===1)return[ST[0][0],ST[0][1],false,ST[0][2]];const D=ST.D||10,seg=[];let tot=0;for(let k=0;k<n;k++){const a=ST[k],b=ST[(k+1)%n],tr=Math.hypot(b[0]-a[0],b[1]-a[1])/.8;seg.push([a,b,tot,tr]);tot+=D+tr}
+ const off=seg[i%n][2],q=(t+off+(Math.floor(i/n))*D*.5)%tot;for(const[a,b,t0,tr]of seg){if(q<t0+D)return[a[0],a[1],false,a[2],a[3]];if(q<t0+D+tr){const u=(q-t0-D)/tr;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,true,b[2]==='carry'?'carry':null,a[3]!=null&&b[3]!=null?Math.min(a[3],b[3]):null]}}return[ST[0][0],ST[0][1],false,ST[0][2]]}
+// ===== 6.04 (Finn): Kinder im Kindergarten- oder Schulhof =====
+{const o=doingOf;doingOf=function(p){const a=A.get(p.id);try{const k=a&&typeof a.key==='string'?a.key:'';if(k.startsWith('hp')){const b=byId(+k.slice(2)),kg=b&&b.type==='kindergarten',EN=LANG==='en',mv=a.path&&a.path.length>1;
+  if(p.kid)return mv?(EN?(kg?'is going out into the kindergarten yard':'is going out into the school yard'):(kg?'geht raus in den Kindergartenhof':'geht raus auf den Schulhof')):(EN?(kg?'is playing in the kindergarten yard':'is playing in the school yard at break'):(kg?'spielt draußen im Kindergartenhof':'spielt in der Pause auf dem Schulhof'));
+  return EN?(kg?'is watching the children in the kindergarten yard':'is on break duty in the school yard'):(kg?'passt draußen im Kindergartenhof auf die Kinder auf':'hat Pausenaufsicht auf dem Schulhof')}}catch(e){}return o(p)}}
+// ===== 6.04 (Finn): Geliehene Pferde stehen angebunden am Gewerbe oder fahren mit zur Kundschaft =====
+// Zweimal am Tag fährt jemand vom Gewerbe mit Pferd und Wagen zu den Abnehmern (Mühle → Bäcker, Krämer usw.), lädt ab und kommt zurück.
+// Sonst steht das Pferd während der Arbeitszeit am Pfosten neben dem Eingang. Abends und an freien Tagen ist es auf dem Hof, deshalb behält der Hof die Hälfte seines Pferde-Vorteils.
+const RENTDEST={muehle:['baecker','kraemer'],holzf:['saege','koehler','schreiner'],koehler:['schmiede','kraemer'],saege:['schreiner','bootsbauer','kraemer'],steinbruch:['schmiede','kraemer'],brauerei:['gasthaus','hafenschenke','biergarten'],kraemer:['muehle','baecker','hof'],abriss:['saege','kraemer'],schreiner:['kraemer'],ackerhof:['muehle','kraemer']};
+const RTW=[[9.5,11],[14,15.5]],RPC=new Map();
+function rentDests(b){const r=[];for(const ty of RENTDEST[b.type]||[]){let best=null,bd=1e9;for(const o of S.b)if(o.type===ty&&o!==b&&o.ent&&built(o)){const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<bd){bd=d;best=o}}if(best)r.push(best)}return r}
+function rentPath(b,o){const k=b.id+':'+o.id+':'+netVer;if(RPC.has(k))return RPC.get(k);let p=null;try{p=tilesPath([b.ent[0]+.5,b.ent[1]+.5],[o.ent[0]+.5,o.ent[1]+.5]);const e=p[p.length-1];if(p.length<3||Math.hypot(e[0]-o.ent[0]-.5,e[1]-o.ent[1]-.5)>.6)p=null}catch(e){p=null}if(RPC.size>200)RPC.clear();RPC.set(k,p);return p}
+function rentWorkers(b,g){const dow=Math.floor(g/24)%7;return workers(b).filter(p=>{if(!worksOn(p,dow,CARE))return false;const a=A.get(p.id);return a&&a.key==='w'+b.id&&a.hide&&!(a.path&&a.path.length)}).sort((x,y)=>x.id-y.id)}
+function rentTrip(b,g,k){if(!b.rent||k>=b.rent||!b.ent||!built(b))return null;const h=g%24,day=Math.floor(g/24);
+ for(let w=0;w<RTW.length;w++){const a=RTW[w][0]+k*.75,e=RTW[w][1]+k*.75;if(h<a||h>=e)continue;const ds=rentDests(b);if(!ds.length)return null;const o=ds[(day+w+k)%ds.length],P=rentPath(b,o);if(!P)return null;
+  const ws=rentWorkers(b,g);if(!ws.length)return null;const pr=ws[(day+w+k)%ws.length];const f=(h-a)/(e-a);let q,ph,mv=true;
+  if(f<.4)q=alongPath(P,f/.4),ph=0;else if(f<.6){q=P[P.length-1];ph=1;mv=false}else q=alongPath(P,1-(f-.6)/.4),ph=2;
+  const q2=ph===1?(f<.5?P[P.length-2]:P[P.length-1]):ph===0?alongPath(P,Math.min(1,f/.4+.02)):alongPath(P,Math.max(0,1-(f-.6)/.4-.02));const sx=(q2[0]-q[0])-(q2[1]-q[1]);
+  return{pos:q,v:[q2[0]-q[0],q2[1]-q[1]],mv,ph,dest:o,p:pr,dir:ph===1?(f<.5?1:2):(sx>=0?0:2)}}return null}
+function rentAt(b,g){const h=g%24;return b.rent&&b.ent&&built(b)&&h>=7&&h<17.5&&rentWorkers(b,g).length>0||b.rent&&b.ent&&built(b)&&h>=7&&h<17.5&&workers(b).some(p=>worksOn(p,Math.floor(g/24)%7,CARE))}
+function rentTie(b,k){const d=DB(b),cx=b.x+d.w/2,cy=b.y+d.h/2,ex=b.ent[0]+.5,ey=b.ent[1]+.5;let dx=ex-cx,dy=ey-cy;const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const px=-dy,py=dx,s=k?-1:1;return[ex+px*.42*s-dx*.05,ey+py*.42*s-dy*.05]}
+function rentOnTrip(p){const a=A.get(p.id);if(!a||typeof a.key!=='string'||a.key[0]!=='w')return null;const b=byId(+a.key.slice(1));if(!b||!b.rent)return null;const g=gNow();for(let k=0;k<b.rent;k++){const r=rentTrip(b,g,k);if(r&&r.p===p)return r}return null}
+function rentObs(ob,t,vis){const g=gNow();for(const b of S.b){if(!b.rent||!rentAt(b,g))continue;for(let k=0;k<Math.min(2,b.rent);k++){const r=rentTrip(b,g,k);
+  if(r){const[x,y]=r.pos;if(!vis(x,y,40))continue;const c=W2(x,y),P=r.p,fx=r.dir===0||r.dir===1?1:-1;ob.push([x+y+.05,()=>{horse(ctx,c[0],c[1],r.dir,r.mv?t:0,'#8a5a36',true);if(r.ph===1){ctx.fillStyle='#e8dcc0';ctx.strokeStyle=OUT;ctx.lineWidth=LW;ctx.beginPath();ctx.ellipse(c[0]-fx*MIRV*44,c[1]-2,5,6,0,0,7);ctx.fill();ctx.stroke()}}]);
+   let vx=r.v[0],vy=r.v[1];const vl=Math.hypot(vx,vy)||1;vx/=vl;vy/=vl;let ox=-vy,oy=vx;if(ox+oy<0){ox=-ox;oy=-oy}if(ox+oy<.2){ox=.7;oy=.7}const pc=W2(x+ox*.36,y+oy*.36);ob.push([x+y+.6,()=>{person(ctx,P,pc[0],pc[1],1,r.ph===1?'carry':null,t,r.mv,P.id,true);const s2=w2s(pc[0],pc[1]);PHIT.push({p:P,x:s2[0],y:s2[1]})}]);continue}
+  const tp=rentTie(b,k);if(!vis(tp[0],tp[1],30))continue;const c=W2(tp[0],tp[1]),dir=k?2:1;ob.push([tp[0]+tp[1],()=>{const fx=(dir===1?1:-1)*MIRV;ln(ctx,[c[0]+fx*24,c[1]+2],[c[0]+fx*24,c[1]-16],OUT,LW*2.4);ln(ctx,[c[0]+fx*24,c[1]+2],[c[0]+fx*24,c[1]-16],'#8a5236',LW*1.2);
+   horse(ctx,c[0],c[1],dir,0,'#8a5a36',false);ctx.strokeStyle='#5a3424';ctx.lineWidth=LW*.8;ctx.beginPath();ctx.moveTo(c[0]+fx*24,c[1]-12);ctx.quadraticCurveTo(c[0]+fx*22,c[1]-8,c[0]+fx*18.5,c[1]-18.5);ctx.stroke()}])}}}
+const RDF={schmiede:1,hafenschenke:1,saege:1,muehle:1,koehler:1,schreiner:1,baecker:1};
+{const o=doingOf;doingOf=function(p){try{const r=rentOnTrip(p);if(r){const n=DB(r.dest).n,EN=LANG==='en',fem=RDF[r.dest.type]||/(ei|ung|e)$/.test(n);return r.ph===0?(EN?`drives the horse cart to the ${tr(n)}`:`fährt mit dem Pferdewagen ${fem?'zur':'zum'} ${n}`):r.ph===1?(EN?`unloads goods at the ${tr(n)}`:`lädt ${fem?'bei der':'beim'} ${n} ab`):(EN?'drives the horse cart back':'fährt mit dem Pferdewagen zurück')}}catch(e){}return o(p)}}
