@@ -1,0 +1,108 @@
+// Eingabe Karte
+const pts=new Map();let drag=null,pinch=null,moved=false,gdrag=null;
+function ghostHit(sx,sy){if(!ghost)return false;const d=DB(ghost),c=w2s(...W2(ghost.x+d.w/2,ghost.y+d.h/2));return Math.abs(sx-c[0])<(d.w+d.h)*HW*zoom*.55&&sy>c[1]-80*zoom&&sy<c[1]+(d.w+d.h)*HH*zoom*.6}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size===1){moved=false;drag={p:[e.clientX,e.clientY],c:[cam.x,cam.y]};gdrag=null;
+  if(mode==='place'&&ghostHit(e.clientX,e.clientY)){const[tx,ty]=w2t(...s2w(e.clientX,e.clientY));gdrag={ox:ghost.x-tx,oy:ghost.y-ty};drag=null}
+}
+ else if(pts.size===2){const[a,b]=[...pts.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:zoom,w:s2w(...m)};moved=true;drag=null;gdrag=null}});
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pinch&&pts.size>=2){const[a,b]=[...pts.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];zoom=clamp(pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d,.42,4.5);cam.x=pinch.w[0]-(m[0]-W/2)/zoom;cam.y=pinch.w[1]-(m[1]-H/2)/zoom;clampCam();return}
+ if(gdrag){moved=true;const[tx,ty]=w2t(...s2w(e.clientX,e.clientY)),d=DB(ghost),nx=clamp(tx+gdrag.ox,0,N-d.w),ny=clamp(ty+gdrag.oy,0,N-d.h);if(nx!==ghost.x||ny!==ghost.y){ghost.x=nx;ghost.y=ny;evalGhost()}return}
+ if(drag){const dx=e.clientX-drag.p[0],dy=e.clientY-drag.p[1];if(Math.hypot(dx,dy)>8)moved=true;if(moved){cam.x=drag.c[0]-dx/zoom;cam.y=drag.c[1]-dy/zoom;clampCam()}}});
+function up(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(!pts.size){if(!moved&&e.type==='pointerup')tap(e.clientX,e.clientY);if(mode==='roden'&&moved)save();drag=null;pinch=null;gdrag=null}
+ else if(pts.size===1){pinch=null;drag={p:[...pts.values()][0],c:[cam.x,cam.y]};moved=true}}
+cv.addEventListener('pointerup',up);
+// Geisterklick verhindern: Öffnet ein Tipp auf die Karte ein Fenster, darf der nachfolgende Klick keinen Knopf darin auslösen (z. B. „Single suchen“)
+{let MAPUP=0;cv.addEventListener('pointerup',()=>{MAPUP=performance.now()},true);document.addEventListener('click',e=>{if(performance.now()-MAPUP<450&&e.target!==cv&&e.target.closest&&e.target.closest('#room,#panel,#pc,#modal')){e.stopPropagation();e.preventDefault()}},true)}cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();const w=s2w(e.clientX,e.clientY);zoom=clamp(zoom*Math.exp(-e.deltaY*.0015),.42,4.5);cam.x=w[0]-(e.clientX-W/2)/zoom;cam.y=w[1]-(e.clientY-H/2)/zoom;clampCam()},{passive:false});
+function tap(sx,sy){if(typeof tutTap==='function'&&tutTap(sx,sy))return;
+ if(panel==='weg'&&segPart&&selSeg){const[tx,ty]=w2t(...s2w(sx,sy)),i=ix(tx,ty);if(inMap(tx,ty)&&ROAD[i]){if(ROAD[i]!==ROAD[selSeg[0]]){toast('Nur Felder mit gleichem Ausbau.');return}if(selSeg.includes(i)){if(selSeg.length>1)selSeg=selSeg.filter(x=>x!==i)}else selSeg=[...selSeg,i];wegPanel();return}}
+ if(mode==='place'){const[tx,ty]=w2t(...s2w(sx,sy)),d=DB(ghost);ghost.x=clamp(tx-Math.floor(d.w/2),GX0,GX0+GW-d.w);ghost.y=clamp(ty-Math.floor(d.h/2),GY0,GY0+GH-d.h);evalGhost();return}
+ if(mode==='bridge'){bridgeTap(sx,sy);return}if(mode==='roden'){landAt(sx,sy);return}if(mode==='yard'){if(YPL&&YPL.fence){fenceTap(sx,sy);return}if(YPL&&YPL.t){yardTap(sx,sy);return}quitMode()}if(mode==='hsitz'){hsTap(sx,sy);return}if(mode==='hdprev')return;
+ if(!mode){for(const h of SIGNHIT)if(Math.hypot(sx-h.x,sy-h.y)<h.r){signModal(h.vid);return}}
+ if(mode==='plaza'){plxTap(sx,sy);return}
+ for(const B of BUBBLES)if(B.k==='coin'&&Math.abs(sx-B.x)<B.w/2+8&&sy>B.y-22&&sy<B.y+18){if(B.all)collectAll(B.x,B.y);else collect(B.b,B.x,B.y);return}
+ let bp=null,bd=1e9;for(const h of PHIT){if(Math.abs(sx-h.x)<12*zoom+6&&sy<h.y+6&&sy>h.y-36*zoom){const d=Math.abs(sx-h.x)+Math.abs(sy-(h.y-18*zoom));if(d<bd){bd=d;bp=h.p}}}
+ if(bp){openCard(bp);return}
+ let best=null,bk=-1;for(const b of S.b){const d=DB(b);if(d.plaza)continue;const sp=w2s(...bCenter(b)),hw=(d.w+d.h)/2*HW*zoom*.85,top=(d.kind==='deco'?40:50+22*Math.max(d.w,d.h))*zoom;
+  if(Math.abs(sx-sp[0])<hw&&sy>sp[1]-top&&sy<sp[1]+(d.w+d.h)/2*HH*zoom&&bKey(b)>bk){bk=bKey(b);best=b}}
+ // Der Dorfplatz ist flach: Er zählt nur, wenn direkt auf eins seiner Felder getippt wird und kein Gebäude davor steht
+ if(!best){const[tx,ty]=w2t(...s2w(sx,sy));if(inMap(tx,ty)&&PLZ[ix(tx,ty)]){const pb=byId(OCC[ix(tx,ty)]);if(pb)best=pb}}
+ if(best){if(best.burn){closeCard();roomB=best.id;openPanel('bld')}else if(!built(best))toast(`${DB(best).n} wird noch gebaut.`);else{closeCard();openRoom(best)}return}
+ const[tx,ty]=w2t(...s2w(sx,sy));if(inMap(tx,ty)&&ROAD[ix(tx,ty)]){segTap=ix(tx,ty);selSeg=segment(segTap);segPart=false;panel='weg';railOn(null);$('panel').hidden=false;wegPanel();return}
+ if(cardP)closeCard();else if(panel)closePanel()}
+
+// Querformat-Hinweis
+let rotOK=false;try{rotOK=!!sessionStorage.getItem('fwrot')}catch(e){}
+function rotCheck(){$('rot').hidden=rotOK||innerWidth>=innerHeight}
+addEventListener('resize',rotCheck);$('rotX').onclick=()=>{rotOK=true;try{sessionStorage.setItem('fwrot','1')}catch(e){}rotCheck()};rotCheck();
+function centerCam(){const b=S.b.find(x=>x.type==='bauernhaus')||S.b[0];const c=b?bCenter(b):W2(START[0],START[1]);cam.x=c[0]-40;cam.y=c[1]-30}
+
+// Start
+const ld=load();let first=!ld;if(first)newGame();updSeason();if(ld==='mig')setTimeout(()=>modal(`<h1>Neue Version</h1><p>Dein Dorf ist übernommen. Neu sind Jahreszeiten, Betten, Kinder, die erwachsen werden, Geburten, Krankheit und Ärzte, Ausbildung, Koppeln mit Tieren, Ausstattung für Gewerbe, Möbel zum Verschieben, ein größerer Dorfplatz und mehr Land zum Erschließen.</p><p>Die Zeit läuft jetzt doppelt so schnell: <b>1 echter Tag sind 2 Spielwochen</b>. Arbeitstage stellst du jetzt pro Wochentag ein.</p><div class="row"><button class="btn" data-close>Ins Dorf</button></div>`),400);
+// Nachholen der verpassten Zeit erst, wenn alle Skripte geladen sind (sonst fehlen Kontor, Meilensteine usw. beim Nachrechnen): Aufruf am Ende von tut.js
+function initAdvance(){const g0=gNow(),old=S.simGh,A0=awaySnap();advance(g0);
+ const elp=g0-old;if(S.noWelcome){delete S.noWelcome}else if(!first&&elp>1&&$('modal').hidden)modal(awayHtml(A0,elp))}
+let seen=false,hasLang=true;try{seen=!!localStorage.getItem(KEY+'i');hasLang=!!localStorage.getItem('frostwald_lang')}catch(e){}
+if(!hasLang)modal(`<h1>Frostwald</h1><p>Sprache wählen · Choose your language</p><div class="row"><button class="btn" data-lang1="de">Deutsch</button><button class="btn" data-lang1="en">English</button></div><p style="font-size:13px;opacity:.7">Später änderbar im Menü · You can change this later in the menu.</p>`);else if(!seen)intro();
+centerCam();updHud();save();
+let last=performance.now(),hudT=0,saveT=5,sideT=1,skip=0;
+let LASTG=null;
+// 6.24 (Finn): Ein Fehler beim Zeichnen darf das Spiel nicht einfrieren (sonst bleibt nur der halb gemalte Boden stehen). Der nächste Frame ist immer schon bestellt; Fehler werden gemerkt (fwErr).
+function frame(ms){requestAnimationFrame(frame);try{frame0(ms)}catch(e){fwErr(e,'frame')}}
+function frame0(ms){const dt=Math.min(.1,(ms-last)/1000);last=ms;FDT=dt;const t=ms/1000,g=gNow();
+ // Nach einer Pause (App im Hintergrund, Bildschirm aus) nicht alle von ihren alten Plätzen nach Hause laufen lassen: alle stehen gleich dort, wo sie jetzt sein sollten.
+ if(LASTG!=null&&g-LASTG>.5&&!window.TUT){A.clear();TRAF.length=0}LASTG=g;
+ advance(g);updSeason();
+ for(const b of S.b)if(!b.ann&&built(b)){b.ann=1;if(DB(b).kind==='house'&&!b.moved){b.moved=true;moveInFamily(b);save()}else if(b.dur&&DB(b).kind!=='deco'){toast(`${DB(b).n} ist fertig!`);if(b.dur>10000)press(`Neu im Dorf: ${DB(b).n}`,DB(b).d)}}
+ updAgents(dt,g);updTraffic(dt);updDeer(dt);updParts(dt);
+ if(roomB&&!$('room').hidden){const r=$('rc').getBoundingClientRect(),c=$('rc');if(c.width!==Math.round(r.width*DPR)||c.height!==Math.round(r.height*DPR)){c.width=Math.round(r.width*DPR);c.height=Math.round(r.height*DPR)}const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);const b=byId(roomB);if(b)drawRooms(x,r.width,r.height,b,t,roomTab==='b'&&DB(b).kind==='house'?'kammer':'');
+  sideT-=dt;if(sideT<0){sideT=1;const pe=$('rPend');if(b&&pe){pe.textContent=fmtP(b.pend||0);const wi=$('rWip');if(wi)wi.textContent=fmtP(b.wip||0);const ee=$('rEst');if(ee)ee.textContent=fmtP(tillEst(b).pend);$('rBar').style.width=(b.pend||0)/cap(b)*100+'%'}}}
+ else if(zoom>=.7||(skip=1-skip))render(t);
+ hudT-=dt;if(hudT<0){hudT=.5;updHud()}saveT-=dt;if(saveT<0){saveT=5;save()}}
+// 6.00: Erst zeichnen, wenn alle Skripte geladen sind und die verpasste Zeit nachgerechnet ist (Aufruf am Ende von tut.js). Vorher sah man kurz ein halbes Dorf ohne Bäume.
+let FWRUN=false;function fwStart(){if(FWRUN)return;FWRUN=true;last=performance.now();requestAnimationFrame(ms=>{frame(ms);const b=document.getElementById('boot');if(b){b.classList.add('off');setTimeout(()=>b.remove(),450)}})}
+setTimeout(fwStart,15000);
+addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);
+
+let moveSel=null;
+const bedCost=bd=>Math.round(BEDL[Math.min(3,bd.lvl+1)][1]*(bd.o.length>1?1.5:1)*priceI());
+function bedUp(i){const b=byId(roomB),bd=b.beds[i];if(!bd||bd.lvl>=3)return;if(S.pts<bedCost(bd)){toast(`Dafür fehlen noch ${Math.ceil(bedCost(bd)-S.pts)} Punkte.`);return}cancelPreview();const n=BEDL[bd.lvl+1][0];UPREV={b:b.id,k:'bed',bd,v:bd.lvl+1,p:bedCost(bd),n};$('rbuyT').innerHTML=`<b>${esc(n)}</b><br><span>Vorschau im Bild · ${UPREV.p} Punkte</span>`;$('rbuyOK').textContent='Kaufen';$('rbuy').hidden=false;rerender()}
+function bedMarry(i){const b=byId(roomB),bd=b.beds[i];const p=S.p.find(q=>q.id===bd.o[0]),o=p&&b.beds.find(x=>x!==bd&&x.o.includes(p.partner));if(!o){toast('Der Partner wohnt nicht hier.');return}if(!pay(20))return;bd.o=[...bd.o,...o.o];bd.lvl=Math.max(bd.lvl,o.lvl);b.beds=b.beds.filter(x=>x!==o);toast('Ehebett gebaut. Beide schlafen jetzt zufriedener.');rerender();save()}
+function bedCard(i){const b=byId(roomB),bd=b.beds[i];if(!bd)return;roomTab='b';const own=bd.o.map(id=>S.p.find(p=>p.id===id)).filter(Boolean);
+ cardP=null;$('pc').hidden=false;$('pcA').textContent='';$('pcA').style.background='#8a5a36';$('pcT').textContent=BEDL[bd.lvl][0]+(bd.o.length>1?' (Ehebett)':'');
+ let h=`<p>Hier schläft ${own.map(p=>esc(p.first)).join(' und ')}. Ein besseres Bett schenkt jede Nacht etwas Zufriedenheit${bd.o.length>1?', das Ehebett noch ein wenig mehr':''}.</p><div class="row">`;
+ if(bd.lvl<3)h+=`<button class="btn" data-bedup="${i}">${BEDL[bd.lvl+1][0]} · ${bedCost(bd)}</button>`;
+ const p=own[0];if(bd.o.length===1&&p&&p.partner&&b.beds.some(x=>x!==bd&&x.o.includes(p.partner)))h+=`<button class="btn light" data-bedmar="${i}">Zum Ehebett zusammenstellen · 20</button>`;
+ $('pcB').innerHTML=h+'</div>'}
+
+// Gemeinde, Markt, Möbel ziehen
+const offName=p=>S.mayor===p.id?(p.sex==='f'?'Bürgermeisterin':'Bürgermeister'):(S.council||[]).includes(p.id)?'Gemeinderat':'';
+function govHtml(){const n=pop(),cm=councilMax(),ad=adults().filter(p=>!p.kid);let h=`<p>Ab 20 Einwohnern wählt das Dorf eine Bürgermeisterin oder einen Bürgermeister, ab 50 kommen 4 Leute in den Gemeinderat, ab 100 sind es 9. Du bestimmst, wer. Der Berufszweig eines Amtsträgers arbeitet im ganzen Dorf etwas besser (Bürgermeister +8 %, jedes Ratsmitglied +3 %, zusammen höchstens +20 %). Die Ämter kosten aber Zeit: Wer eines hat, arbeitet selbst etwas weniger (Bürgermeister −15 %, Rat −8 %).</p>`;
+ if(n<20)return h+`<div class="kasse"><b>Noch ${20-n} Einwohner bis zur ersten Wahl.</b></div>`;
+ const m=S.p.find(p=>p.id===S.mayor),opt=(sel,ex)=>`<option value="">${sel}</option>`+ad.filter(p=>!ex.includes(p.id)).map(p=>`<option value="${p.id}">${esc(pName(p))} · ${esc(jobName(p))}</option>`).join('');
+ h+=`<h3>${m&&m.sex==='f'?'Bürgermeisterin':'Bürgermeister'}</h3>`;
+ if(m)h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(pName(m))}</b><span>${esc(jobName(m))}${m.job?` · stärkt ${esc(DB(byId(m.job)).n)} um 8 %`:' · ohne Beruf kein Bonus'}</span></div><button class="btn light" data-mrem>Abberufen</button></div>`;
+ h+=govPick('m',m?'Jemand anderes wählen …':'Jemanden wählen …',ad.filter(p=>p.id!==S.mayor));
+ h+=`<h3>Gemeinderat (${S.council.length} von ${cm})</h3>`;if(!cm)return h+`<p>Ab 50 Einwohnern gibt es einen Gemeinderat.</p>`;
+ for(const id of S.council){const p=S.p.find(q=>q.id===id);if(!p)continue;h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(pName(p))}</b><span>${esc(jobName(p))}</span></div><button class="btn light" data-crem="${p.id}">Entlassen</button></div>`}
+ if(S.council.length<cm)h+=govPick('c','Jemanden in den Rat holen …',ad.filter(p=>p.id!==S.mayor&&!S.council.includes(p.id)));
+ return h}
+function marketHtml(){const st=mktStock(),cool=mktCool(),fee=mktFee(),n=mktStalls(),si=supplyInfo();
+ let h=`<h3>Markttag</h3><p>${LANG==='en'?'On market day the workshops fill up their raw material stores, for example flour for the bakery. What the village makes itself is cheap here, the rest comes from traders on the market. Without a market, workshops order directly from traders when their store is nearly empty, which costs them a good deal more and eats into their profit. Goods set aside sell for 40 % more here. One market day per day.':'Am Markttag füllen die Gewerbe ihre Rohstofflager auf, etwa Mehl für die Bäckerei. Was das Dorf selbst herstellt, gibt es hier billig, den Rest bei Händlern auf dem Markt. Ohne Markt bestellen die Betriebe bei fast leerem Lager direkt bei fremden Händlern, das kostet sie deutlich mehr und schmälert ihren Gewinn. Zurückgelegte Ware bringt hier 40 % mehr. Ein Markttag pro Tag.'}</p>`;
+ const nk=Object.keys(si.need).filter(k=>si.need[k]>=1);
+ h+=`<div class="kasse"><b>${si.low?`${si.low} ${si.low===1?'Betrieb hat':'Betriebe haben'} fast leere Lager`:'Die Lager der Betriebe sind gut gefüllt'}</b><p>${nk.length?'Gebraucht wird: '+nk.map(k=>`${Math.ceil(si.need[k])} ${RES[k].n} (im Dorf ${Math.floor(S.res[k]||0)})`).join(', ')+`. Rücklagen der Betriebe: ${si.fund} Punkte.`:'Gerade braucht niemand etwas.'}</p>
+  ${(()=>{const EN=LANG==='en',sel=mktSellers(),rv=Math.round(st*mktMul()),ok=n>0&&S.pts>=fee;return`<p>${n?(EN?`${n} ${n===1?'stall':'stalls'}: ${sel.map(b=>tr(DB(b).n)).join(', ')}. Goods worth ${Math.floor(st)} points sell for ${rv} on the market.`:`${n} ${n===1?'Stand':'Stände'}: ${sel.map(b=>DB(b).n).join(', ')}. Ware für ${Math.floor(st)} Punkte bringt auf dem Markt ${rv}.`):(EN?'<b>No workshop has goods set aside for the market right now.</b> Without stalls there is no market day.':'<b>Gerade hat kein Betrieb Ware für den Markt zurückgelegt.</b> Ohne Stände gibt es keinen Markttag.')}${mktMul()>1.5?(EN?' <b>A merchant is visiting: goods bring 70 % more instead of 40 %.</b>':' <b>Ein Kaufmann ist zu Gast: Die Ware bringt gerade 70 % mehr statt 40 %.</b>'):''}</p>
+  ${(()=>{const mb=marketBuy(true),est=rv+mb.local-fee;return`<div class="kasse" style="margin:.4em 0"><b>${EN?`Estimated profit for the village: ${est>=0?'+':''}${est} points`:`Geschätzter Gewinn fürs Dorf: ${est>=0?'+':''}${est} Punkte`}</b><p>${EN?`Sales at the stalls ${rv}, raw materials from the village store ${mb.local}, minus ${fee} for holding the market.${mb.save>0?` The workshops also save about ${mb.save} points on supplies compared with ordering from traders.`:''}`:`Verkauf an den Ständen ${rv}, Rohstoffe aus dem Dorflager ${mb.local}, minus ${fee} Kosten für den Markt.${mb.save>0?` Die Betriebe sparen außerdem etwa ${mb.save} Punkte beim Einkauf gegenüber der Bestellung bei Händlern.`:''}`}</p></div>`})()}
+  <p>${EN?`Holding the market costs the village ${fee} points (grows with the village).`:`Den Markt auszurichten kostet das Dorf ${fee} Punkte (steigt mit der Größe des Dorfs).`} ${EN?'Whoever has time comes to shop, the others keep working.':'Wer Zeit hat, kommt zum Einkaufen, die anderen arbeiten weiter.'}${cool>0?(EN?` Next market day in ${dur(realMin(cool))}.`:` Nächster Markttag in ${dur(realMin(cool))}.`):''}</p><button class="btn" data-mkt${cool>0||!ok||plazaBusy()?' disabled':''}>${EN?'Hold market day':'Markttag abhalten'}</button></div>`})()}`;
+ return h}
+const MOVABLE=['herd','ofen','sitz','sitz2','tisch','musik','schrank','spiel'];const MULTI=['sitz','tisch','schrank','musik','spiel'];let GTAB='rat',KGPICK=null,FAMPICK=null;const KGMAX=3;
+const loadTxt=(f,now)=>LANG==='en'?(f>=.05?`${now?'':'then '}${fmt(f)} ${Math.abs(f-1)<.05?'day':'days'} to spare`:f<=-.05?`${now?'':'then '}${fmt(-f)} ${Math.abs(f+1)<.05?'day':'days'} too many`:`${now?'':'then '}fully booked`):f>=.05?`${now?'':'danach '}noch ${fmt(f)} ${Math.abs(f-1)<.05?'Tag':'Tage'} Luft`:f<=-.05?`${now?'':'danach '}${fmt(-f)} ${Math.abs(f+1)<.05?'Tag':'Tage'} zu viel`:`${now?'':'danach '}genau ausgelastet`;
+const IKU=b=>{const k=RVIEW==='oben'&&b&&roomsOf(b)&&roomsOf(b).some(r=>r[0]==='oben')?['items2','pos2']:['items','pos'];if(b){b[k[0]]=b[k[0]]||{};b[k[1]]=b[k[1]]||{}}return k};
+const bIt=b=>b[IKU(b)[0]],bPos=b=>b[IKU(b)[1]];
+function previewItem(b,x,key){cancelPreview();key=key||x.slot;const P=bPos(b);RPREV={b:b.id,sl:key,id:x.id,pk:IKU(b)[1],ik:IKU(b)[0],old:P[key]?[...P[key]]:null};if(key.includes('#')&&!P[key])P[key]=autoPos(b,key);const mv=MOVABLE.includes(x.slot)||x.id==='licht_M';
+ $('rbuyT').innerHTML=`<b>${esc(x.n)}</b><br><span>${mv?'Im Bild verschieben, dann':'Vorschau,'} ${itemPrice(x)} Punkte</span>`;$('rbuyOK').textContent='Kaufen';$('rbuy').hidden=false}
+function cancelPreview(){if(UPREV||RREM){UPREV=null;RREM=null;$('rbuy').hidden=true;$('rbuyOK').textContent='Kaufen'}if(!RPREV)return;const b=byId(RPREV.b),P=b&&b[RPREV.pk];if(P){if(RPREV.old)P[RPREV.sl]=RPREV.old;else delete P[RPREV.sl]}RPREV=null;$('rbuy').hidden=true}
+$('rbuyX').onclick=()=>{if(RREM){RREM=null;$('rbuy').hidden=true;return}if(UPREV){UPREV=null;$('rbuy').hidden=true;rerender();return}cancelPreview();rerender()};
+$('rbuyOK').onclick=()=>{if(RREM){doRemove();return}if(UPREV){buyUp();return}if(!RPREV)return;const b=byId(RPREV.b),x=ITEM[RPREV.id];if(!b){cancelPreview();return}if(!pay(itemPrice(x)))return;(b[RPREV.ik]=b[RPREV.ik]||{})[RPREV.sl]=x.id;if(RPREV.sl==='tisch'&&b.tdef)delete b.tdef[RPREV.ik];RPREV=null;$('rbuy').hidden=true;toast(`${x.n} steht jetzt im Haus.`);rerender();save()};

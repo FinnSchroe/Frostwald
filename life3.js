@@ -1,0 +1,4 @@
+function shelterWeek(W){const gs=new Map();for(const p of S.p)if(p.shel){const k=p.fam+':'+p.shel.host;if(!gs.has(k))gs.set(k,[]);gs.get(k).push(p)}
+ for(const g of gs.values()){const need=g.length;let s=null;for(const b of S.b){if(DB(b).kind!=='house'||!built(b)||!b.moved)continue;aptCaps(b).forEach((c,i)=>{if(!s&&!aptMem(b,i).length&&c>=need)s={h:b,i}})}
+  if(s){for(const p of g){p.home=s.h.id;p.apt=s.i;p.shel=null}news(`${g[0].sur} ${g.length>1?'haben':'hat'} wieder ein eigenes Zuhause: ${DB(s.h).n}.`);ensureBeds();continue}
+  if(W>=g[0].shel.until){S.p=S.p.filter(p=>!g.includes(p));for(const p of g){A.delete(p.id);for(const q of S.p){q.friends=q.friends.filter(id=>id!==p.id);if(q.partner===p.id)q.partner=null}}news(`${g.length>1?'Familie '+g[0].sur+' hat':pName(g[0])+' hat'} keine Wohnung gefunden und das Dorf verlassen.`)}}ensureBeds()}
