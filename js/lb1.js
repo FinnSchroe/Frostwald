@@ -145,7 +145,9 @@ setInterval(()=>{try{const c=lbCfg();if(c&&c.joined&&c.conflict&&!window.NOSAVE)
 
 // ---------- Update-Hinweis: einmal nach jedem Update, alle Neuerungen seit der zuletzt gesehenen Version ----------
 const UPNOTES=[
- {v:'6.38',de:["Technik: Updates kommen zuverlässiger an. Das Spiel besteht aus weniger Dateien, und der Browser hält keine alten Stände mehr fest."],
+ {v:'6.39',de:["Koppelzaun: Gebäude vor der Koppel stehen jetzt sauber vor dem Zaun, auch an den Ecken. Leute direkt am Zaun werden richtig verdeckt oder davor gezeichnet.","Kühe und andere Tiere, die auf die Koppel gebracht werden, setzen die Beine passend zum Weg und rutschen nicht mehr.","Kindergarten: Wer vor dem langen Tisch steht, wird nicht mehr vom Tisch überdeckt."],
+ en:["Paddock fence: buildings in front of a paddock now stand cleanly in front of the fence, corners included. People right at the fence are hidden or drawn in front correctly.","Cows and other animals being taken to the paddock now step in time with their movement instead of sliding.","Kindergarten: anyone standing in front of the long table is no longer covered by it."]},
+{v:'6.38',de:["Technik: Updates kommen zuverlässiger an. Das Spiel besteht aus weniger Dateien, und der Browser hält keine alten Stände mehr fest."],
   en:["Technical: updates arrive more reliably. The game consists of fewer files, and the browser no longer holds on to old versions."]},
  {v:'6.37',de:["Kinder, die mit Vater oder Mutter zur Arbeit kommen, arbeiten nicht mehr mit. Im Gasthaus, in der Kirche, im Tanzsaal und in den anderen Treffpunkten sitzen sie vorn auf Hockern, in Werkstätten wie bisher auch. Draußen spielen sie in der Nähe."],
   en:["Children who come along to work with their father or mother no longer work too. At the inn, the church, the dance hall and other meeting places they sit on stools at the front, as they already do in workshops. Outdoors they play nearby."]},

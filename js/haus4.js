@@ -168,7 +168,8 @@ function kgGroupOf(b,p){return careGroups(b).find(G=>G&&G.kids.includes(p))}
   const m=kgAssign(ks,hr).get(p.id);return m?KGTXT[m][EN?1:0]:r}
  if(k[0]==='w'&&a.hide){const b=byId(+k.slice(1));if(b&&b.type==='kindergarten'){const gi=careGroups(b).findIndex(G=>G&&G.t===p);if(gi>=0)return kgTeacher(hr,dow,performance.now()/1000,gi).txt}}}catch(e){}return r}}
 function kgRoomDraw(c,R,u,b,t,add,hr,dow,seats,ppl,tch,gi,Tb){const ph=kgPhase(hr,dow),T=performance.now()/1000,TAU=6.2832;let cnt=0;
- const put=(p,x,y,an,mv,pph,hint,dz)=>{const q=R(x,y,0);RHIT.push({p,x:q[0],y:q[1]-u});add(dz!=null?dz:x+y,()=>{PLAYHINT.v=hint||null;try{person(c,p,q[0],q[1],u/13*(p.kid?.85:1),an,t,!!mv,pph||0,true)}finally{PLAYHINT.v=null}});cnt++};
+ // 6.39 (Finn): Wer vor dem langen Tisch steht (vor der Längsseite oder rechts neben der Stirnseite), wird nach dem Tisch gezeichnet; der Tisch hat die Tiefe x1+y1
+ const put=(p,x,y,an,mv,pph,hint,dz)=>{const q=R(x,y,0);RHIT.push({p,x:q[0],y:q[1]-u});if(dz==null&&Tb&&((y>Tb.y1-.05&&x>Tb.x0-.6&&x<Tb.x1+.6)||(x>Tb.x1-.05&&y>Tb.y0-.6&&y<Tb.y1+.6)))dz=Tb.x1+Tb.y1+.2+x*.001;add(dz!=null?dz:x+y,()=>{PLAYHINT.v=hint||null;try{person(c,p,q[0],q[1],u/13*(p.kid?.85:1),an,t,!!mv,pph||0,true)}finally{PLAYHINT.v=null}});cnt++};
  const kids=[...ppl].sort((a,b2)=>a.id-b2.id);
  if(ph==='meal')kids.slice(0,seats.length).forEach((p,i)=>{const s=seats[i];put(p,s[0],s[1],s[2]?'sitb':'sit',0,0,null,s[3])});
  else if(ph==='nap'){const mn=kgMatN(hr);
@@ -269,5 +270,3 @@ function rentObs(ob,t,vis){const g=gNow();for(const b of S.b){if(!b.rent||!rentA
    let vx=r.v[0],vy=r.v[1];const vl=Math.hypot(vx,vy)||1;vx/=vl;vy/=vl;let ox=-vy,oy=vx;if(ox+oy<0){ox=-ox;oy=-oy}if(ox+oy<.2){ox=.7;oy=.7}const pc=W2(x+ox*.36,y+oy*.36);ob.push([x+y+.6,()=>{person(ctx,P,pc[0],pc[1],1,r.ph===1?'carry':null,t,r.mv,P.id,true);const s2=w2s(pc[0],pc[1]);PHIT.push({p:P,x:s2[0],y:s2[1]})}]);continue}
   const tp=rentTie(b,k);if(!vis(tp[0],tp[1],30))continue;const c=W2(tp[0],tp[1]),dir=k?2:1;ob.push([tp[0]+tp[1],()=>{const fx=(dir===1?1:-1)*MIRV;ln(ctx,[c[0]+fx*24,c[1]+2],[c[0]+fx*24,c[1]-16],OUT,LW*2.4);ln(ctx,[c[0]+fx*24,c[1]+2],[c[0]+fx*24,c[1]-16],'#8a5236',LW*1.2);
    horse(ctx,c[0],c[1],dir,0,'#8a5a36',false);ctx.strokeStyle='#5a3424';ctx.lineWidth=LW*.8;ctx.beginPath();ctx.moveTo(c[0]+fx*24,c[1]-12);ctx.quadraticCurveTo(c[0]+fx*22,c[1]-8,c[0]+fx*18.5,c[1]-18.5);ctx.stroke()}])}}}
-const RDF={schmiede:1,hafenschenke:1,saege:1,muehle:1,koehler:1,schreiner:1,baecker:1};
-{const o=doingOf;doingOf=function(p){try{const r=rentOnTrip(p);if(r){const n=DB(r.dest).n,EN=LANG==='en',fem=RDF[r.dest.type]||/(ei|ung|e)$/.test(n);return r.ph===0?(EN?`drives the horse cart to the ${tr(n)}`:`fährt mit dem Pferdewagen ${fem?'zur':'zum'} ${n}`):r.ph===1?(EN?`unloads goods at the ${tr(n)}`:`lädt ${fem?'bei der':'beim'} ${n} ab`):(EN?'drives the horse cart back':'fährt mit dem Pferdewagen zurück')}}catch(e){}return o(p)}}
