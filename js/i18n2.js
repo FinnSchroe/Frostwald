@@ -1,4 +1,99 @@
-const I18N_B=`Bretter|planks
+const I18N_B=`kannst du eine Expedition ausrüsten:|you can equip an expedition:
+Schließt in|Closes in
+Tagen und beginnt zu verfallen.|days and starts to decay.
+Tag und beginnt zu verfallen.|day and starts to decay.
+Nach vier Wochen ohne genug Leute schließt es und beginnt zu verfallen.|After four weeks without enough people it closes and starts to decay.
+auf dem Friedhof|at the cemetery
+an der Rennbahn|at the racetrack
+Das Dorf wächst: Ab jetzt kannst du bauen:|The village is growing. You can now build:
+Neu baubar:|Now buildable:
+Was vier Wochen leer steht, beginnt zu verfallen: Dann kannst du es abreißen oder renovieren.|Whatever stands empty for four weeks starts to decay: then you can tear it down or renovate it.
+verfällt in|decays in
+geschlossen,|closed,
+Mit weniger steht es still, nach vier Wochen schließt es und beginnt zu verfallen.|With fewer it stands still; after four weeks it closes and starts to decay.
+Ab|From
+verfällt stark|badly decayed
+verfällt|decaying
+steht seit vier Wochen ohne Leute da und hat geschlossen. Es beginnt zu verfallen: abreißen oder wieder eröffnen?|has had no staff for four weeks and has closed. It is starting to decay: demolish or reopen?
+steht seit vier Wochen leer und beginnt zu verfallen: abreißen oder renovieren?|has stood empty for four weeks and is starting to decay: demolish or renovate?
+hat geschlossen und verfällt.|has closed and is decaying.
+steht leer und verfällt.|stands empty and is decaying.
+ist nur noch eine Ruine|is nothing but a ruin
+verfällt weiter|keeps decaying
+Das Haus ist eine Ruine|The house is a ruin
+Das Haus verfällt|The house is decaying
+Es stand zu lange leer. Renoviere es (|It stood empty for too long. Renovate it (
+Punkte) oder reiß es ab. Erst danach kann jemand einziehen.| points) or tear it down. Only then can someone move in.
+Wieder aufbauen|Rebuild
+Renovieren|Renovate
+ist renoviert.|is renovated.
+wurde renoviert und kann wieder bezogen werden.|has been renovated and can be lived in again.
+Geschlossen · |Closed · 
+Punkte), oder reiß das Gebäude ab. Je länger es leer steht, desto teurer wird es.| points), or tear the building down. The longer it stands empty, the more expensive it gets.
+⟳ Drehen|⟳ Rotate
+Eingang:|Entrance:
+vorne links|front left
+vorne rechts|front right
+hinten rechts|back right
+hinten links|back left
+% Kraft|% strength
+Papiermühle|Paper mill
+Papiermacherin|Papermaker
+Papiermacher|Papermaker
+Schöpft Papier aus Holzbrei. Muss am Wasser stehen.|Makes paper from wood pulp. Must be by the water.
+Kohle|charcoal
+Mehl|flour
+Honig|honey
+Papier|paper
+Rohstoffe für die Arbeit|Materials for work
+pro Arbeitstag|per workday
+Nachschub gibt es nur am Markttag: erst aus dem Lager des Dorfs, sonst teurer bei fremden Händlern. Dafür legt der Betrieb automatisch einen Teil seines Lohns zurück:|Supplies only come on market day: first from the village stores, otherwise at a higher price from outside traders. For this the business automatically sets aside part of its earnings:
+Lager leer|Storage empty
+Lager fast leer|Storage almost empty
+nur|only
+% Leistung|% output
+Rohstoffe fehlen|Materials missing
+Rohstoffe knapp|Materials running low
+Am Markttag füllen die Gewerbe ihre Rohstofflager auf, etwa Mehl für die Bäckerei. Was das Dorf selbst herstellt, gibt es hier billig, den Rest teurer bei fremden Händlern. Ohne Markttag werden die Lager leer, dann arbeiten die Betriebe nur mit halber Kraft. Zurückgelegte Ware bringt hier 40 % mehr. Ein Markttag pro Tag.|On market day the businesses refill their stores, for example flour for the bakery. Whatever the village makes itself is cheap here, the rest costs more from outside traders. Without a market day the stores run empty and businesses work at half strength. Goods set aside sell for 40 % more here. One market day per day.
+Betrieb hat|business has
+Betriebe haben|businesses have
+fast leere Lager|almost empty stores
+Die Lager der Betriebe sind gut gefüllt|The businesses' stores are well stocked
+Gebraucht wird:|Needed:
+im Dorf|in the village
+Rücklagen der Betriebe:|Businesses' reserves:
+Gerade braucht niemand etwas.|Nobody needs anything right now.
+Verkauf bringt|sales bring
+Standgeld:|Stall fee:
+Die Gewerbe kaufen Rohstoffe:|The trades buy materials:
+Punkte im Dorf,|points in the village,
+Punkte bei fremden Händlern.|points from outside traders.
+Es fehlte noch Ware für|Goods were still missing for
+Einheiten.|units.
+Punkte für das Dorf, Zufriedenheit +|points for the village, happiness +
+Drei Arbeitstage verträgt jede und jeder. Ein gutes Leben bringt bis zu +2 (jetzt|Everyone copes with three workdays. A good life adds up to +2 (now
+), Feste bis zu +1 (jetzt|), festivals up to +1 (now
+) · Ausbildung passt (|) · matching training (
+Noch zu jung für Wettkämpfe.|Too young for contests.
+Übt gerade nirgends.|Not training anywhere right now.
+Übt am|Trains at the
+Wichtig ist ihr|What matters to her
+Wichtig ist ihm|What matters to him
+noch keine|none yet
+Im Ruhestand.|Retired.
+Beruf|Job
+Soziales|Social
+zurückhalten|keep back
+Ein Teil der Arbeit kann als|Part of the work can go into storage as
+ins Lager gehen statt als Punkte in die Kasse.|instead of points into the till.
+braucht das Dorf für größere Bauten. Lager im Dorf:|is needed for larger buildings. Village storage:
+Bessere Lager &amp; Regale bringen mehr Platz.|Better storage & shelves give more space.
+Bessere Lager & Regale bringen mehr Platz.|Better storage & shelves give more space.
+Was zurückgelegt wird, kommt nicht in die Kasse, sondern wartet im Lager auf den nächsten Markttag am Dorfplatz. Dort bringt es 40 % mehr. Lager:|What is set aside doesn't go into the till but waits in storage for the next market day on the square. There it fetches 40 % more. Storage:
+Jede Stufe bringt +2 % Leistung. Lager & Regale schaffen außerdem mehr Platz für Markt­waren|Each level adds +2 % output. Storage & shelves also make room for market goods
+Rohstoffe: Holz, Bretter, Stein, Ziegel und Eisen kommen aus den passenden Gewerben. Größere Bauten brauchen sie.|Resources: wood, planks, stone, bricks and iron come from the matching trades. Larger buildings need them.
+Holz|wood
+Bretter|planks
 Stein|stone
 Ziegel|bricks
 Eisen|iron
@@ -67,7 +162,7 @@ Exportieren|Export
 Importieren|Import
 Falls das Speichern als Datei nicht klappt: Text kopieren und zum Beispiel in einer Notiz oder E-Mail an dich selbst ablegen|If saving as a file doesn't work: copy the text and keep it in a note or an email to yourself
 Für ein paar Wochen vertragen alle bis zu einen Arbeitstag mehr. Der sechste Arbeitstag ist nur mit Festen drin. Je größer das Dorf, desto teurer das Fest. Schmuck macht jedes Fest prächtiger|for a few weeks everyone copes with up to one more workday. The sixth workday only comes from festivals. The bigger the village, the more expensive the festival. Decorations make every festival grander
-Gebäude wählen und an eine freie Stelle ziehen. Bäume vorher roden (antippen). Ein Pfad entsteht von selbst. Unter Gelände legst du Wege selbst an oder nimmst sie weg. Wege und Brücken antippen, um sie auszubauen. Mehr Land gibt es unter Bauen → Sonstiges.|Choose a building and drag it to a free spot. Clear trees first (tap them). A path appears by itself. Under Terrain you can lay paths yourself or remove them. Tap paths and bridges to upgrade them. More land is under Build → Other.
+Gebäude wählen und an eine freie Stelle ziehen. Bäume vorher roden (antippen). Ein Pfad entsteht von selbst. Unter Gelände legst du Wege selbst an oder nimmst sie weg. Wege und Brücken antippen, um sie auszubauen. Mehr Land gibt es unter Bauen → Land & Wege.|Choose a building and drag it to a free spot. Clear trees first (tap them). A path appears by itself. Under Terrain you can lay paths yourself or remove them. Tap paths and bridges to upgrade them. More land is under Build → Land & paths.
 Gefunden|Found
 Import fehlgeschlagen: zu wenig Speicher|Import failed: not enough storage
 Ist das Dorf voll|Once the village is full
@@ -77,7 +172,7 @@ KB). Auf dem neuen Handy im Menü unter Importieren wieder laden.|KB). Load it o
 in einer Datei|in one file
 Kopieren ging nicht|Copying didn't work
 Lädt einen exportierten Spielstand.|Loads an exported save game.
-Noch keine Koppel in der Nähe (Bauen → Sonstiges).|No paddock nearby yet (Build → Other).
+Noch keine Koppel in der Nähe (Bauen → Rohstoffe).|No paddock nearby yet (Build → Raw materials).
 Oder den kopierten Text hier einfügen:|Or paste the copied text here:
 Plätze|Places
 Punkte täglich von den Tieren|points a day from the animals
@@ -88,7 +183,7 @@ Schließen|Close
 Tiere liefern jeden Tag Waren, die abends in die Kasse kommen. Im Stall ist Platz für 3, jede Koppel in der Nähe für 4 weitere. Auf der Koppel geben sie außerhalb des Winters 25 % mehr, im Winter stehen alle im Stall und geben 20 % weniger. Ein Pferd hilft bei der Arbeit (+5 %, höchstens +20 %). Tiere werden alt und sterben irgendwann, bis dahin haben sie ihren Preis aber mehrfach eingebracht.|Animals deliver goods every day, which go into the till in the evening. The stable holds 3, each paddock nearby 4 more. On the paddock they give 25 % more outside winter; in winter they all stay in the stable and give 20 % less. A horse helps with the work (+5 %, at most +20 %). Animals grow old and eventually die, but by then they have earned their price several times over.
 Tiere|Animals
 Ursprungsdorf|founding village
-Vier Disziplinen. Die acht Besten des Dorfs treten an, aber auch die Tagesform zählt: Nicht immer gewinnt die oder der Stärkste. Jeder Mensch hat eigene Talente, das Alter spielt mit, und auf den Trainingsplätzen (Bauen → Treffpunkte) werden die Leute besser. Startgeld|Four disciplines. The village's best eight compete, but form on the day counts: the strongest doesn't always win. Everyone has their own talents, age plays a part, and people improve at the training grounds (Build → Meeting places). Entry fee
+Vier Disziplinen. Die acht Besten des Dorfs treten an, aber auch die Tagesform zählt: Nicht immer gewinnt die oder der Stärkste. Jeder Mensch hat eigene Talente, das Alter spielt mit, und auf den Trainingsplätzen (Bauen → Freizeit) werden die Leute besser. Startgeld|Four disciplines. The village's best eight compete, but form on the day counts: the strongest doesn't always win. Everyone has their own talents, age plays a part, and people improve at the training grounds (Build → Leisure). Entry fee
 Wirklich importieren?|Really import?
 am besten|ideally
 beginnt die Ausbildung|starts training
@@ -192,7 +287,7 @@ Bücherregal|Bookshelf
 Bürgerlich|Bourgeois
 Bürgermeisterin|Mayor
 Bürgermeister|Mayor
-Chaiselongue|Chaise longue
+Jugendstil-Sofa|Art Nouveau sofa
 Christbaum mit Kerzen|Christmas tree with candles
 Christbaum, Krippenspiel und Lebkuchen|Christmas tree, nativity play and gingerbread
 Dafür braucht es eine Ausbildung|This requires training
@@ -235,7 +330,7 @@ Dorfwettkampf austragen|Hold village contest
 Dorfwettkampf|Village contest
 Dort ist kein Platz mehr frei|There is no free position there
 Drehorgel-Karussell|Barrel-organ carousel
-Du findest ihn unter Bauen → Treffpunkte|You'll find it under Build → Meeting places
+Du findest ihn unter Bauen → Freizeit|You'll find it under Build → Leisure
 Dunkles Winterbier. Braucht einen Reitweg, mit Mühle besser|Dark winter beer. Needs a bridle path, better with a mill
 Dörfer der Region|Villages of the region
 Dörfern feiern zusammen. +16 Zufriedenheit und voller Festschwung|villages celebrate together. +16 happiness and full festive spirit
@@ -268,7 +363,7 @@ Erst mindestens|First hire at least
 Erwachsene|adults
 Es gewinnt|The winner is
 Es gibt noch nicht genug Ware für den Markt|There aren't enough goods for the market yet
-Es zieht niemand mehr zu. Unter Bauen → Sonstiges können bis zu 5 Leute ein neues Dorf gründen|Nobody moves in any more. Under Build → Other, up to 5 people can found a new village
+Es zieht niemand mehr zu. Unter Bauen → Land & Wege können bis zu 5 Leute ein neues Dorf gründen|Nobody moves in any more. Under Build → Land & paths, up to 5 people can found a new village
 Essen für Kinder, Alte und Leute ohne Arbeit: −|Food for children, elderly and unemployed: −
 Essen und Alltag der Arbeitenden: −|Food and daily needs of workers: −
 Expedition nach|Expedition to the
@@ -1028,51 +1123,4 @@ Man hofft auf baldige Versöhnung.|Everyone hopes they make up soon.
 haben sich wieder vertragen.|have made up again.
 Eisbahn auf dem Dorfplatz|Ice rink on the square
 Wanderzirkus|Travelling circus
-Kegelbahn im Freien|Outdoor skittle alley
-Kasperletheater|Punch and Judy show
-Der Platz wird geflutet und friert zu. Zwei Wochen Schlittschuhlaufen bei Laternenlicht.|The square is flooded and freezes over. Two weeks of skating by lantern light.
-Ein bunter Zirkus schlägt sein Zelt auf: Gaukler, Pferde und ein Tanzbär.|A colourful circus pitches its tent: jugglers, horses and a dancing bear.
-Eine Holzbahn mit Kegeln am Rand des Platzes. Für Jung und Alt.|A wooden lane with skittles at the edge of the square. For young and old.
-Ein reisender Puppenspieler bringt die Kinder zum Lachen.|A travelling puppeteer makes the children laugh.
-für zwei Wochen.|for two weeks.
-öffnet!|opens!
-ist im Mutterschutz und schont sich|is on maternity leave and resting
-ist im Mutterschutz beim Baby|is on maternity leave with the baby
-ist auf dem Weg zur Arbeit|is on the way to work
-ist auf dem Heimweg|is heading home
-ist unterwegs|is out and about
-liegt krank im Bett|is sick in bed
-feiert auf dem Dorfplatz|is celebrating on the square
-arbeitet:|working:
-ist in der Schule|is at school
-lernt in der Schule|is training at the school
-vergnügt sich auf dem Dorfplatz|is having fun on the square
-trainiert:|training:
-besucht|is visiting
-läuft Schlittschuh|is skating
-badet im Weiher|is swimming in the pond
-sitzt im Biergarten|is sitting in the beer garden
-trifft Leute:|meeting people:
-spielt draußen|is playing outside
-ist im Dorf unterwegs|is strolling through the village
-schläft|is asleep
-passt auf die Kinder auf|is looking after the children
-isst zu Abend|is having dinner
-kocht das Abendessen|is cooking dinner
-hilft in der Küche|is helping in the kitchen
-spielt auf dem Teppich|is playing on the rug
-sitzt in der Stube|is sitting in the parlour
-spielt zu Hause|is playing at home
-ist zu Hause|is at home
-Gerade:|Right now:
-ist jetzt 16 und darf einen Tag pro Woche arbeiten.|is now 16 and may work one day a week.
-ist jetzt volljährig.|is now of age.
-Jugendliche|Teenager
-Jugendlicher|Teenager
-Mutterschutz vor der Geburt|Maternity leave before the birth
-Mutterschutz nach der Geburt|Maternity leave after the birth
-Wochen bis zur Geburt|weeks until the birth
-nur an einem Tag pro Woche arbeiten. Mit 18 ist|only work one day a week. At 18
-volljährig.|comes of age.
-darf sie|she may
-darf er|he may`;
+Kegelbahn im Freien|Outdoor skittle alley`;

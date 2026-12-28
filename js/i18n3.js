@@ -1,4 +1,51 @@
-const I18N_C=`hilft hier montags aus.|helps out here on Mondays.
+const I18N_C=`Kasperletheater|Punch and Judy show
+Der Platz wird geflutet und friert zu. Zwei Wochen Schlittschuhlaufen bei Laternenlicht.|The square is flooded and freezes over. Two weeks of skating by lantern light.
+Ein bunter Zirkus schlägt sein Zelt auf: Gaukler, Pferde und ein Tanzbär.|A colourful circus pitches its tent: jugglers, horses and a dancing bear.
+Eine Holzbahn mit Kegeln am Rand des Platzes. Für Jung und Alt.|A wooden lane with skittles at the edge of the square. For young and old.
+Ein reisender Puppenspieler bringt die Kinder zum Lachen.|A travelling puppeteer makes the children laugh.
+für zwei Wochen.|for two weeks.
+öffnet!|opens!
+ist im Mutterschutz und schont sich|is on maternity leave and resting
+ist im Mutterschutz beim Baby|is on maternity leave with the baby
+ist auf dem Weg zur Arbeit|is on the way to work
+ist auf dem Heimweg|is heading home
+ist unterwegs|is out and about
+liegt krank im Bett|is sick in bed
+feiert auf dem Dorfplatz|is celebrating on the square
+arbeitet:|working:
+ist in der Schule|is at school
+lernt in der Schule|is training at the school
+vergnügt sich auf dem Dorfplatz|is having fun on the square
+trainiert:|training:
+besucht|is visiting
+läuft Schlittschuh|is skating
+badet im Weiher|is swimming in the pond
+sitzt im Biergarten|is sitting in the beer garden
+trifft Leute:|meeting people:
+spielt draußen|is playing outside
+ist im Dorf unterwegs|is strolling through the village
+schläft|is asleep
+passt auf die Kinder auf|is looking after the children
+isst zu Abend|is having dinner
+kocht das Abendessen|is cooking dinner
+hilft in der Küche|is helping in the kitchen
+spielt auf dem Teppich|is playing on the rug
+sitzt in der Stube|is sitting in the parlour
+spielt zu Hause|is playing at home
+ist zu Hause|is at home
+Gerade:|Right now:
+ist jetzt 16 und darf einen Tag pro Woche arbeiten.|is now 16 and may work one day a week.
+ist jetzt volljährig.|is now of age.
+Jugendliche|Teenager
+Jugendlicher|Teenager
+Mutterschutz vor der Geburt|Maternity leave before the birth
+Mutterschutz nach der Geburt|Maternity leave after the birth
+Wochen bis zur Geburt|weeks until the birth
+nur an einem Tag pro Woche arbeiten. Mit 18 ist|only work one day a week. At 18
+volljährig.|comes of age.
+darf sie|she may
+darf er|he may
+hilft hier montags aus.|helps out here on Mondays.
 Sortieren:|Sort:
 nach Haus|by house
 nach Laune|by mood
@@ -192,6 +239,7 @@ Ausbau|Upgrades
 Ausbauen|Upgrade
 Jede Stufe Ausstattung bringt +2 % Leistung.|Every equipment level adds +2 % output.
 schafft außerdem mehr Platz für Marktwaren|also makes room for market goods
+schafft außerdem mehr Platz für|also makes room for
 und Rohstoffe|and materials
 +2 % Leistung|+2 % output
 +3 % Leistung je Stufe|+3 % output per level
@@ -304,7 +352,7 @@ Ackerhof|Arable farm
 Ackerbauer|Farmer
 Ackerbäuerin|Farmer
 Bestellt die Felder ringsum und lagert die Ernte im Kornspeicher. Solange der Speicher gefüllt ist, kostet das Essen im Dorf weniger.|Works the fields around it and stores the harvest in the granary. As long as the granary has food, eating costs the village less.
-Ein Acker beim Ackerhof. Wähle, was angebaut wird. Die Leute vom Ackerhof pflügen, säen und ernten.|A field by the arable farm. Choose what to grow. The farm's workers plough, sow and harvest.
+Ein Acker für einen Ackerhof in der Nähe, höchstens 4 je Hof. Wähle, was angebaut wird. Die Leute vom Ackerhof pflügen, säen und ernten.|A field for a nearby arable farm, at most 4 per farm. Choose what to grow. The farm's workers plough, sow and harvest.
 Kartoffeln|Potatoes
 Roggen|Rye
 Kohl|Cabbage
@@ -350,7 +398,7 @@ Brach, wird gepflügt|Fallow, being ploughed
 Gepflügt, wartet auf Aussaat|Ploughed, waiting for sowing
 Wächst|Growing
 Reif, wird geerntet|Ripe, being harvested
-Noch keine Felder. Baue welche unter Bauen → Sonstiges in die Nähe (bis 8 Felder entfernt).|No fields yet. Build some nearby under Build → Other (up to 8 tiles away).
+Noch keine Felder. Baue welche unter Bauen → Rohstoffe in die Nähe (bis 8 Felder entfernt).|No fields yet. Build some nearby under Build → Raw materials (up to 8 tiles away).
 gehört zum Ackerhof|belongs to the arable farm
 kein Ackerhof in der Nähe|no arable farm nearby
 kein Hof in der Nähe|no farm nearby
@@ -443,7 +491,7 @@ Koppeln|pastures
 in|in
 Unterständen|shelters
 Im Sommer reicht die Koppel. Im Winter müssen alle unter Dach: in den Stall|In summer the pasture is enough. In winter all animals need a roof: in the stable
-schafft Platz) oder in einen Unterstand direkt an der Koppel (4 Tiere, unter Bauen → Sonstiges).|makes room) or in a shelter right by the pasture (4 animals, under Build → Other).
+schafft Platz) oder in einen Unterstand direkt an der Koppel (4 Tiere, unter Bauen → Rohstoffe).|makes room) or in a shelter right by the pasture (4 animals, under Build → Raw materials).
 Für den Winter fehlen|For the winter there are missing
 Plätze.|places.
 Tiere ohne Dach überleben nur vier Winterwochen.|Animals without a roof only survive four winter weeks.
@@ -545,7 +593,7 @@ ist jetzt 16 und darf am Wochenende aushelfen.|is now 16 and may help out at wee
 Kinder bis 6 brauchen tagsüber Aufsicht. Ohne Kindergarten oder Schule bleibt an Arbeitstagen ein Elternteil zu Hause, wenn sonst alle arbeiten würden. Großeltern im Haushalt passen auch auf. Bis zu drei Familien können sich zu einer Kindergruppe zusammentun: Dann passt immer nur eine Familie auf, die anderen können arbeiten. Daraus entstehen Freundschaften, manchmal auch Streit.|Children up to 6 need supervision during the day. Without a kindergarten or school, one parent stays at home on workdays if everyone else would be working. Grandparents in the household can also watch them. Up to three families can form a childcare group: then only one family watches the children while the others can work. This creates friendships, and sometimes quarrels.
 Kindergarten:|Kindergarten:
 Kindern (0 bis 6) haben einen Platz|children (0 to 6) have a place
-Noch kein Kindergarten (Bauen → Gewerbe).|No kindergarten yet (Build → Businesses).
+Noch kein Kindergarten (Bauen → Gemeinde).|No kindergarten yet (Build → Community).
 Jede Betreuungskraft schafft 8 Plätze.|Each carer provides 8 places.
 Schule:|School:
 Kindern (7 bis 18) haben einen Platz|children (7 to 18) have a place
@@ -675,7 +723,7 @@ Spielecke|Play corner
 Lehnstuhl|Armchair
 Biedermeier-Sessel|Biedermeier armchair
 Knopfpolster-Sessel|Button-tufted armchair
-Récamiere|Récamier
+Jugendstil-Sessel|Art Nouveau armchair
 Holzkreuz|Wooden cross
 Herrgottswinkel|Holy corner
 Heiligenbild|Holy picture
@@ -1052,6 +1100,7 @@ Baumart wählen, dann freie Wiese antippen. Wald hilft Holzfällern.|Choose a tr
 ist auf dem Plumpsklo|is in the privy
 geht zum Abort hinterm Haus|goes to the privy behind the house
 tapst schlaftrunken zurück ins Bett|is shuffling sleepily back to bed
+benutzt den Nachttopf|is using the chamber pot
 stolpert schlaftrunken zum Klo|stumbles sleepily to the privy
 Torfstreuklosett|Peat closet
 Gemauertes Häuschen mit Ziegeldach. Statt in die Grube streut man trockenen Torf, Eimer und Klappe macht der Schmied. Riecht kaum noch, deutlich seltener krank.|A brick hut with a tiled roof. Instead of a pit, dry peat is scattered; the smith makes the bucket and lid. Hardly smells any more, people fall ill much less often.
@@ -1078,12 +1127,15 @@ Bach antippen. Ein Flussarm muss über Flussarme am Fluss oder Meer hängen. Dan
 ist gerade drinnen|is inside right now`;
 const I18N_RAW=I18N_A+"\n"+I18N_B+"\n"+I18N_C;
 const I18N={};for(const ln of I18N_RAW.split('\n')){const i=ln.indexOf('|');if(i>0)I18N[ln.slice(0,i)]=ln.slice(i+1)}
-const I18N_RE=(()=>{const ks=Object.keys(I18N).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return new RegExp('(?<![A-Za-zÄÖÜäöüß])('+ks.join('|')+')(?![A-Za-zÄÖÜäöüß])','g')})();
+const I18N_RE=(()=>{const L=/[A-Za-zÄÖÜäöüß]$/,ks=Object.keys(I18N).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(L.test(k)?'(?![A-Za-zÄÖÜäöüß])':''));return new RegExp('(?<![A-Za-zÄÖÜäöüß])(?:'+ks.join('|')+')','g')})();
+// 6.53: Schlüssel, die mit Leerzeichen oder Satzzeichen enden („Geschlossen: Es fehlt ein “), passen jetzt auch vor einem Wort
 const DEU={'ä':'ae','ö':'oe','ü':'ue','Ä':'Ae','Ö':'Oe','Ü':'Ue','ß':'ss'};const deU=s=>s.replace(/[äöüÄÖÜß]/g,c=>DEU[c]);
 let NPROT=null;function tr(s){if(LANG!=='en'||!s)return s;if(!NPROT)try{NPROT=new RegExp('((?:Familie|Family|'+M_NAMES.concat(F_NAMES).join('|')+') )Köhler','g')}catch(e){NPROT=/(Familie |Family )Köhler/g};return deU(String(s).replace(NPROT,'$1K\u2060öhler').replace(I18N_RE,m=>I18N[m]).replace(/(\d) (People|Children|Places|Days|Weeks|Points|Horses|Inhabitants|Adults)\b/g,(m,a,b)=>a+' '+b.toLowerCase()).replace(/(^|[^\w])(?:the )?Family ([A-ZÄÖÜ][a-zäöüß\u2060]+)(?=$|\)| [a-z(])/g,(m,a,n)=>a+(a===''||/[.!?:]\s*$/.test(a)?'The ':'the ')+n+' family').replace(/(\d),(\d)/g,'$1.$2').replace(/  +/g,' ').replace(/ +([.,!?])/g,'$1')).replace(/\u2060/g,'')}
 {const P=CanvasRenderingContext2D.prototype,ft=P.fillText,st=P.strokeText,mt=P.measureText,CM=new Map(),cT=t=>{t=String(t);let r=CM.get(t);if(r===undefined){r=/[A-Za-zÄÖÜäöüß]{2}/.test(t)?tr(t):t;if(CM.size>4000)CM.clear();CM.set(t,r)}return r};P.fillText=function(t,...a){return ft.call(this,LANG==='en'?cT(t):t,...a)};P.strokeText=function(t,...a){return st.call(this,LANG==='en'?cT(t):t,...a)};P.measureText=function(t){return mt.call(this,LANG==='en'?cT(t):t)}}
 const TRDONE=new WeakMap();
-function trNode(n){if(n.nodeType===3){if(!n.data.trim()||TRDONE.get(n)===n.data||n.parentElement&&n.parentElement.closest('[data-notr]'))return;const o=tr(n.data);if(o!==n.data)n.data=o;TRDONE.set(n,n.data);return}
+// 6.53: ganze Texte, die allein etwas anderes heißen als im Satz (Gebäude „Feld“ = field, sonst Feld = tile)
+const TRWHOLE={'Feld':'Field'};
+function trNode(n){if(n.nodeType===3){if(!n.data.trim()||TRDONE.get(n)===n.data||n.parentElement&&n.parentElement.closest('[data-notr]'))return;const o=TRWHOLE[n.data.trim()]||tr(n.data);if(o!==n.data)n.data=o;TRDONE.set(n,n.data);return}
  if(n.nodeType===1){if(n.hasAttribute&&n.hasAttribute('data-notr'))return;if(n.tagName==='SCRIPT'||n.tagName==='STYLE'||n.tagName==='CANVAS')return;for(const c of n.childNodes)trNode(c)}}
 let I18N_OBS=null;
 function i18nStart(){if(I18N_OBS){I18N_OBS.disconnect();I18N_OBS=null}if(LANG!=='en')return;trNode(document.body);

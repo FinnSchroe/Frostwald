@@ -16,9 +16,9 @@ function family3(h,i,o){o=o||{};const sur=o.sur||freeSur(),fam=S.nid++,out=[],r=
  const P=q=>{const p=mkP(Object.assign({sur,fam,home:h.id},q));p.apt=i;p.arr=1;if(o.clans)p.clans=[...new Set([...(o.clans),fam])].slice(-6);S.p.push(p);out.push(p);return p};
  const kidAge=pa=>Math.max(0,Math.min(14,(rnd()*Math.max(1,pa-19))|0));
  if(o.single){const a=P({age:19+(rnd()*24|0)});if(rnd()<.2){a.edu=pick(QUALS);eduFav(a)}ensureBeds();return out}
- if(o.famOnly){const cap=o.cap||4,r2=rnd();// 6.36 (Finn): Alleinerziehende nur noch ab und zu (5 %, oft mit nur einem Kind), vorher 15 % und immer mit zwei Kindern
+ if(o.famOnly){const cap=o.cap||4,r2=rnd();// 6.36 (Finn): Alleinerziehende nur noch ab und zu, vorher 15 % und immer mit zwei Kindern. 19.12. (Finn): nochmals weniger, 3 % (kleine Wohnung 1 %)
   if(cap>=4&&r2<.5){const a=P({age:24+(rnd()*14|0)}),b=P({sex:a.sex==='m'?'f':'m',age:clamp(ageOf(a)+(rnd()*8-4|0),21,45)});a.partner=b.id;b.partner=a.id;const m=Math.min(ageOf(a),ageOf(b));P({kid:true,age:kidAge(m)});P({kid:true,age:kidAge(m)})}
-  else if(r2<.95||cap<3&&r2<.98){const a=P({age:22+(rnd()*16|0)}),b=P({sex:a.sex==='m'?'f':'m',age:clamp(ageOf(a)+(rnd()*8-4|0),20,45)});a.partner=b.id;b.partner=a.id;P({kid:true,age:kidAge(Math.min(ageOf(a),ageOf(b)))})}
+  else if(r2<.97||cap<3&&r2<.99){const a=P({age:22+(rnd()*16|0)}),b=P({sex:a.sex==='m'?'f':'m',age:clamp(ageOf(a)+(rnd()*8-4|0),20,45)});a.partner=b.id;b.partner=a.id;P({kid:true,age:kidAge(Math.min(ageOf(a),ageOf(b)))})}
   else{const a=P({age:26+(rnd()*14|0)});P({kid:true,age:kidAge(ageOf(a))});if(cap>=3&&rnd()<.5)P({kid:true,age:kidAge(ageOf(a))})}
   for(const p of out){if(!p.kid&&rnd()<.2){p.edu=pick(QUALS);eduFav(p)}if(p.kid&&ageOf(p)>=16)p.kid=false}ensureBeds();return out}
  if(r<.58){const a=P({age:22+(rnd()*16|0)}),b=P({sex:a.sex==='m'?'f':'m',age:clamp(ageOf(a)+(rnd()*8-4|0),20,45)});a.partner=b.id;b.partner=a.id;P({kid:true,age:kidAge(Math.min(ageOf(a),ageOf(b)))})}
@@ -207,10 +207,10 @@ const pastureOwner=k=>S.b.filter(b=>animTypes(b.type).length&&built(b)&&pastures
 function roamPath(s,t,maxN,ny){if(!inMap(...s))return null;maxN=maxN||900;const open=new Set();for(const b of S.b)if(b.type==='feld'||b.type==='koppel'||b.type==='friedhof'||DB(b).open)open.add(b.id);
  const si=ix(...s),ti=t&&inMap(...t)?ix(...t):-1,YA=!ny&&typeof yardIdx==='function',YM=YA?yardIdx():null;
  // 5.98: Gartendinge (Klohäuschen, Sauna, Beet, Schaukel …) umgehen; nur das Ziel selbst darf eins sein
- const PB=typeof plzBlock==='function'?plzBlock().ped:null,ok=i=>ELEV[i]===0&&!TREE[i]&&(!TT[i]||BRIDGE[i]||SEA===0&&TT[i]!==4)&&(!OCC[i]||PLZ[i]&&(i===ti||!PB||!PB.has(i))||open.has(OCC[i]))&&(!YA||i===ti||!YM.has(i));const FB=typeof fenceBlock==='function'?fenceBlock():null;if(t&&(ti<0||!ok(ti)))return null;
+ const PB=typeof plzBlock==='function'?plzBlock().ped:null,ok=i=>ELEV[i]===0&&!TREE[i]&&(!TT[i]||BRIDGE[i]||SEA===0&&TT[i]!==4&&!(S.tal&&talOpenSea(i)))&&(!OCC[i]||PLZ[i]&&(i===ti||!PB||!PB.has(i))||open.has(OCC[i]))&&(!YA||i===ti||!YM.has(i));const FB=typeof fenceBlock==='function'?fenceBlock():null;if(t&&(ti<0||!ok(ti)))return null;
  // 6.00: Ins Klohäuschen nur von vorn hinein und nur nach vorn hinaus, also nie hindurch
  const KD=typeof yardIdx==='function'?yardIdx():null,kf=e=>{const f=KLOFRONT[(e.y.r||0)&3],X=e.y.x+f[0],Y=e.y.y+f[1];return inMap(X,Y)?ix(X,Y):-1},kfo=e=>{const i=kf(e);return i>=0&&ok(i)},kd=(c,n)=>{if(!KD||!KD.size)return true;const A0=KD.get(c),B0=KD.get(n);if(A0&&A0.y.t==='klohaus'&&n!==kf(A0)&&kfo(A0))return false;if(B0&&B0.y.t==='klohaus'&&c!==kf(B0)&&kfo(B0))return false;return true};
- const prev=new Map([[si,si]]),q=[si];let end=-1;for(let k=0;k<q.length&&k<maxN;k++){const c=q[k];if(t?c===ti:(c!==si&&walkable(c))){end=c;break}const x=tX(c),y=tY(c);for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!prev.has(n)&&ok(n)&&kd(c,n)&&!(FB&&FB.size&&FB.has(Math.min(c,n)+'|'+Math.max(c,n)))){prev.set(n,c);q.push(n)}}}
+ const prev=new Map([[si,si]]),q=[si];let end=-1;for(let k=0;k<q.length&&k<maxN;k++){const c=q[k];if(t?c===ti:(c!==si&&walkable(c))){end=c;break}const x=tX(c),y=tY(c);for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!prev.has(n)&&ok(n)&&kd(c,n)&&!brSide(c,n)&&!(FB&&FB.size&&FB.has(Math.min(c,n)+'|'+Math.max(c,n)))){prev.set(n,c);q.push(n)}}}
  if(end<0){if(YA&&!(t&&si===ti))return roamPath(s,t,maxN,1);return t&&si===ti?[]:null}const p=[];for(let c=end;c!==si;c=prev.get(c))p.push([tX(c),tY(c)]);return p.reverse()}
 
 // ---------- Tiere im Winter: Stall, Unterstände an der Koppel ----------

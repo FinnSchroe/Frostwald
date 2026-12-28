@@ -12,14 +12,14 @@ function drawKoppel(c,b,cx,cy,t){const P=isoP(cx,cy),pts=[[-1.45,-.95],[1.45,-.9
  if(!SNO())pf(c,[P(-1.45,-.95,0),P(1.45,-.95,0),P(1.45,.95,0),P(-1.45,.95,0)],'rgba(120,170,80,.25)',false);
  const farm=b&&S.b.find(f=>(f.animals||[]).length&&pastures(f).includes(b)),h=gNow()%24;
  const an=[];if(farm){const ps=pastures(farm),pi=ps.indexOf(b),day=onPasture(farm),sel=farm.animals.map((a,k)=>[a,k]).filter(([a,k])=>(day||animPlace(farm,k)==='koppel')&&!(typeof inHerd==='function'&&inHerd(farm,k))).map(([a])=>a);const zz=animAsleep();sel.filter((a,k)=>k%ps.length===pi).slice(0,8).forEach((a,k)=>{const w=zz?[-1+hsh(k,b.id)*2,-.6+hsh(b.id,k)*1.2,(hsh(k,3)<.5?1:-1),false]:wanderPos(b.id*31+k*7,t*.9,-1.15,1.15,-.7,.7),fx=w[0],fy=w[1];an.push([fx+fy,()=>{const p=P(fx,fy,0);animal(c,a.t,p[0],p[1],.9,zz?0:t,k+b.id,w[2]*MIRV,w[3])}])})}
- const back=[[0,1],[1,2]],front=[[2,3],[3,4]];const seg=(i)=>fence(c,P,[pts[i],[(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2],pts[i+1]]);
+ const back=[[0,1],[1,2]],front=[[2,3],[3,4]];const seg=(i)=>railFence(c,P,[pts[i],[(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2],pts[i+1]]);
  seg(0);seg(3);an.sort((a,b2)=>a[0]-b2[0]).forEach(a=>a[1]());seg(1);seg(2)}
 
 function drawHack(c,P,t){const SN=SNO();pf(c,[P(-1.45,-.95,0),P(1.45,-.95,0),P(1.45,.95,0),P(-1.45,.95,0)],SN?'#e2d8c8':'#b8986a',false);
  for(let i=0;i<14;i++){const p=P(-1.2+hsh(i,5)*2.4,-.8+hsh(i,6)*1.6,0);c.fillStyle='#d9b27a';c.fillRect(p[0],p[1],3,1.4)}
  logs(c,P,-1.25,-.92,-.15,-.35,3);
  for(const[x,y,k]of[[.25,.15,0],[1,-.35,1],[.75,.6,2]]){const p=P(x,y,0);cyl(c,p[0],p[1],7.5,8,'#8a5a38','#e0b57c');if(k===0){ln(c,[p[0]+2,p[1]-9],[p[0]+9,p[1]-22],'#7a4b2e',LW*1.8);pf(c,[[p[0],p[1]-11],[p[0]+5,p[1]-8],[p[0]+5,p[1]-13]],'#9aa0ad')}}
- fence(c,P,[[-1.45,.95],[0,.95],[1.45,.95]]);fence(c,P,[[1.45,-.95],[1.45,0],[1.45,.95]])}
+ fence(c,P,[[-1.45,.95],[0,.95],[1.45,.95],[1.45,0],[1.45,-.95]])}
 function drawRodel(c,P,t){const SN=SNO(),cols=SN?['#dfe8f3','#eef3fa','#f8fbff','#ffffff']:[mix(GRASS[SEA][0],'#000000',.12),GRASS[SEA][0],mix(GRASS[SEA][0],'#ffffff',.12),mix(GRASS[SEA][0],'#ffffff',.22)];
  for(let i=0;i<4;i++){const p=P(-.35*i/3,-.35*i/3,i*10);el(c,p[0],p[1],74-i*15,35-i*7,cols[i])}
  const a=P(-.4,-.4,36),b=P(1.1,1.1,0);c.strokeStyle=SN?'rgba(120,150,190,.6)':'rgba(90,70,40,.45)';c.lineWidth=LW*1.6;c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo(a[0]+40,a[1]+8,b[0],b[1]);c.stroke();

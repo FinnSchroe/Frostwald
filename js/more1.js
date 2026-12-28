@@ -85,7 +85,8 @@ function careSets(dow){CKG=new Set();CSC=new Set();CAREB=new Map();CROOMT=new Ma
   const ks=S.p.filter(p=>{const a=ageFr(p);return a>=lo&&a<hi&&p[fk]!==0&&!set.has(p.id)});
   for(const p of ks.filter(p=>p[fk]).sort((a,b)=>a.born-b.born)){let o=bs.find(x=>x.b.id===p[fk]),r=o&&best(o.rooms,1);if(!r)for(const x of bs){r=best(x.rooms,1);if(r){o=x;break}}if(!r)continue;take(p,o,r);r.c--}
   const fm=new Map();for(const p of ks)if(!p[fk]){const k=ty==='kindergarten'?(p.fam||-p.id):-p.id;if(!fm.has(k))fm.set(k,[]);fm.get(k).push(p)}
-  for(const f of[...fm.values()].sort((a,b)=>Math.min(...a.map(p=>p.born))-Math.min(...b.map(p=>p.born)))){let o=null,r=null;for(const x of bs){r=best(x.rooms,f.length);if(r){o=x;break}}if(!r)continue;for(const p of f.sort((a,c)=>a.born-c.born))take(p,o,r);r.c-=f.length}}}
+  for(const f of[...fm.values()].sort((a,b)=>b.length-a.length||Math.min(...a.map(p=>p.born))-Math.min(...b.map(p=>p.born)))){// 6.43: Geschwister zuerst, damit sie nicht an einzelnen Restplätzen scheitern
+  let o=null,r=null;for(const x of bs){r=best(x.rooms,f.length);if(r){o=x;break}}if(!r)continue;for(const p of f.sort((a,c)=>a.born-c.born))take(p,o,r);r.c-=f.length}}}
 // Räume eines Hauses mit ihren Kindern (aus careSets)
 function careSplit(b){const rs=CROOMS.get(b.id)||careStaff(b).map(t=>({t,kids:[]}));return rs.map(r=>({t:r.t,kids:r.kids.slice(),sick:!!r.t.sick}))}
 const holOffDow=dow=>{const g=S.simGh!=null?S.simGh:gNow();if(Math.floor(g/24)%7!==dow)return false;const h=holG(g);return!!(h&&h.off)};
@@ -262,7 +263,7 @@ let YSET=new Map(),YVER='';
 function yardIdx(){let v=S.b.length*.5;for(const b of S.b)if(b.yard)for(let k=0;k<b.yard.length;k++){const y=b.yard[k];v=(v*31+b.id*7+k+y.x*131+y.y*977)%1e12}v=v+'|'+(S.b.length);if(v===YVER)return YSET;YVER=v;YSET=new Map();for(const h of S.b)for(const y of h.yard||[])YSET.set(ix(y.x,y.y),{h,y});return YSET}
 const yardAt=i=>yardIdx().get(i);
 function yardOK(h,x,y){if(!inMap(x,y))return'Außerhalb der Karte.';const d=DB(h);if(isCare(h)){const i=ix(x,y);if(!fenceTiles(h).tiles.has(i))return'Nur innerhalb des Hofzauns.';if(TREE[i])return'Hier steht ein Baum. Erst roden.';if(yardAt(i))return'Hier steht schon etwas.';return''}if(x<h.x-2||y<h.y-2||x>=h.x+d.w+2||y>=h.y+d.h+2)return'Nur direkt am Haus (bis 2 Felder entfernt).';
- const i=ix(x,y);if(OCC[i])return'Hier steht ein Gebäude.';if(ROAD[i])return'Nicht auf den Weg.';if(TT[i])return'Nicht ins Wasser.';if(ELEV[i])return'Zu steil.';if(TREE[i])return'Hier steht ein Baum. Erst roden.';if(yardAt(i))return'Hier steht schon etwas.';return''}
+ const i=ix(x,y);if(OCC[i])return'Hier steht ein Gebäude.';if(ROAD[i])return'Nicht auf den Weg.';if(S.b.some(o=>o.ent&&o.ent[0]===x&&o.ent[1]===y))return'Vor einem Eingang muss frei bleiben.';if(TT[i])return'Nicht ins Wasser.';if(ELEV[i])return'Zu steil.';if(TREE[i])return'Hier steht ein Baum. Erst roden.';if(yardAt(i))return'Hier steht schon etwas.';return''}
 function yardSuggest(h){const d=DB(h),F=h.fence&&typeof fenceTiles==='function'?fenceTiles(h).tiles:null,e=h.ent;let best=null,bs=1e9;
  for(let y=h.y-4;y<h.y+d.h+4;y++)for(let x=h.x-4;x<h.x+d.w+4;x++){if(!inMap(x,y)||yardOK(h,x,y))continue;const i=ix(x,y);let s=rectDist(h,x,y)*2+(F&&!F.has(i)?6:0)+(e&&Math.abs(e[0]-x)+Math.abs(e[1]-y)<=1?4:0)+hsh(x*5+1,y*3+2);if(s<bs){bs=s;best=[x,y]}}return best}
 function yardSpots(h,kid){const s=[];for(const y of h.yard||[])if(!YARD[y.t].hide&&!!YARD[y.t].kid===!!kid){s.push([y.x+.5,y.y+.65]);if(kid)s.push([y.x+.5,y.y+.65],[y.x+.5,y.y+.65])}if(kid||!s.length)for(const q of homeSpots(h))s.push(q);return s}
@@ -290,7 +291,14 @@ function seaV(x,y){const d=S.seaDir;if(!d)return -99;const ph=S.ph||0,w=(a)=>Mat
  return d==='sw'?y-(N-7)-w(x):d==='se'?x-(N-7)-w(y):d==='nw'?6-x-w(y):6-y-w(x)}
 let SEAB=null,SEAK='';
 function seaBand(){const k=GX0+','+GY0+','+GW+','+GH+','+S.seaDir;if(SEAB&&SEAK===k)return SEAB;SEAK=k;SEAB=new Float32Array(NN);for(let i=0;i<NN;i++)SEAB[i]=seaV(tX(i),tY(i));return SEAB}
-const isBeach=i=>{const v=seaBand()[i];return v<0&&v>=-1.8&&!TT[i]};
+// 6.67 (Finn): Strand nur direkt am Meer. Früher galt ein fester Streifen aus der Kartenerzeugung; wo das Meer davon abwich (Wege, Gebäude, Zuschütten), lag Gras am Wasser und dahinter Sand.
+// Jetzt: Land, das ans Meer grenzt (auch über Eck), und das Feld dahinter. An der Nordküste wie auf der Küstenkarte (Sand = Feld neben dem Meer).
+let BCH=null,BCHK='',BCHT=0;
+function beachMap(){const now=performance.now();if(BCH&&BCH.length===NN&&now-BCHT<300)return BCH;BCHT=now;let h=NN*7+GX0*31+GY0*17;for(let i=0;i<NN;i++)if(TT[i]===4)h=(h*31+i)|0;const tl=S.tal&&typeof talGrid==='function';const k=h+'|'+(S.seaDir||'')+'|'+(tl?S.tal.ox+','+S.tal.oy:'');if(BCH&&BCH.length===NN&&BCHK===k)return BCH;BCHK=k;BCH=new Uint8Array(NN);
+ if(tl){const G=talGrid(),o=S.tal;for(let i=0;i<NN;i++){if(TT[i])continue;const X=tX(i)+o.ox,Y=tY(i)+o.oy;if(X>=0&&Y>=0&&X<TALW&&Y<TALH&&G.T[X+Y*TALW]===5)BCH[i]=1}return BCH}
+ for(let i=0;i<NN;i++){if(TT[i])continue;const x=tX(i),y=tY(i);for(let b=-1;b<=1&&!BCH[i];b++)for(let a=-1;a<=1;a++){if((a||b)&&inMap(x+a,y+b)&&TT[ix(x+a,y+b)]===4){BCH[i]=1;break}}}
+ for(let i=0;i<NN;i++){if(TT[i]||BCH[i])continue;const x=tX(i),y=tY(i);for(const[a,b]of NB)if(inMap(x+a,y+b)&&BCH[ix(x+a,y+b)]===1){BCH[i]=2;break}}return BCH}
+const isBeach=i=>!TT[i]&&!!beachMap()[i];
 function pickSeaDir(){if(S.seaDir!==undefined)return;const nb=S.nb||{};S.seaDir=['sw','se','nw','ne'].find(d=>nb[d]==null)||null}
 function seaify(){if(!S.seaDir||S.seaOK===S.seaDir)return;S.seaOK=S.seaDir;SEAB=null;const sb=seaBand();
  for(let i=0;i<NN;i++){const v=sb[i];if(v>=0){if(OCC[i]||ROAD[i]||PLZ[i])continue;TT[i]=4;ELEV[i]=0;TREE[i]=0;BRIDGE[i]=0}else if(v>=-1.8){if(!OCC[i]){ELEV[i]=0;if(TREE[i]&&TREE[i]!==4)TREE[i]=0}}}}
@@ -307,10 +315,3 @@ function drawBoat(c,x,y,t,k,out){const bob=Math.sin(t*2+k)*1.2;c.save();c.transl
  c.beginPath();c.moveTo(-15,-2);c.lineTo(15,-2);c.lineTo(10,5);c.lineTo(-10,5);c.closePath();c.fillStyle='#8a5236';c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke();ln(c,[-14,0],[14,0],'#d9b26a',LW*.8);
  ln(c,[0,-2],[0,-26],OUT,LW*1.4);c.beginPath();c.moveTo(1,-25);c.lineTo(13,-5);c.lineTo(1,-5);c.closePath();c.fillStyle=k%2?'#efe6d0':'#d9b8a0';c.fill();c.strokeStyle=OUT;c.stroke();
  if(out){el(c,-6,-6,2.6,2.6,'#f2c9a5');el(c,-6,-8.5,3,1.4,'#e0c27a');el(c,-9,-5,2.4,2.4,'#f2c9a5')}c.restore()}
-function drawSteg(c,b,cx,cy,t){const P=isoP(cx,cy),n=SEAN[S.seaDir]||[0,1],lo=[-.4,-.4],hi=[.4,.4];if(n[0]>0)hi[0]+=1.9;if(n[0]<0)lo[0]-=1.9;if(n[1]>0)hi[1]+=1.9;if(n[1]<0)lo[1]-=1.9;
- const pts=[[lo[0],lo[1]],[hi[0],lo[1]],[hi[0],hi[1]],[lo[0],hi[1]]];for(const[a,bb]of[[lo[0]+.08,lo[1]+.08],[hi[0]-.08,lo[1]+.08],[hi[0]-.08,hi[1]-.08],[lo[0]+.08,hi[1]-.08]]){const q=P(a,bb,4);ln(c,[q[0],q[1]+9],q,OUT,LW*2.4);ln(c,[q[0],q[1]+9],q,'#6a4126',LW*1.2)}
- pf(c,pts.map(([a,bb])=>P(a,bb,4)),SNO()?'#eef3fa':'#a8784e');const along=n[0]?0:1;for(let k=1;k<14;k++){const f=k/14;if(along){const y=lo[1]+(hi[1]-lo[1])*f;ln(c,P(lo[0],y,4),P(hi[0],y,4),'rgba(70,40,20,.35)',LW*.6)}else{const x=lo[0]+(hi[0]-lo[0])*f;ln(c,P(x,lo[1],4),P(x,hi[1],4),'rgba(70,40,20,.35)',LW*.6)}}
- const e=P(lo[0]+(hi[0]-lo[0])*(n[0]>0?.85:n[0]<0?.15:.5),lo[1]+(hi[1]-lo[1])*(n[1]>0?.85:n[1]<0?.15:.5),4);cyl(c,e[0],e[1],3,5,'#7a4b2e','#5a3424')}
-function drawLighthouse(c,cx,cy,t,lit,L){const P=isoP(cx,cy),b=P(0,0,0);el(c,b[0],b[1],14,7,'#9aa0ad');for(let k=0;k<5;k++){const r0=11-k*1.2,r1=11-(k+1)*1.2;pf(c,[[b[0]-r0,b[1]-k*14],[b[0]+r0,b[1]-k*14],[b[0]+r1,b[1]-(k+1)*14],[b[0]-r1,b[1]-(k+1)*14]],k%2?'#f6f2ea':'#c4442e')}
- const tp=[b[0],b[1]-70];pf(c,[[tp[0]-7,tp[1]],[tp[0]+7,tp[1]],[tp[0]+7,tp[1]-10],[tp[0]-7,tp[1]-10]],'#ffe9a0');pf(c,[[tp[0]-9,tp[1]-10],[tp[0]+9,tp[1]-10],[tp[0],tp[1]-20]],'#2b2238');
- if(lit>.05){const a=t*1.4,dx=Math.cos(a)*140,dy=Math.sin(a)*40;c.save();c.globalAlpha=.25*lit;c.fillStyle='#fff3c0';c.beginPath();c.moveTo(tp[0],tp[1]-5);c.lineTo(tp[0]+dx-dy*.3,tp[1]-5+dy-18);c.lineTo(tp[0]+dx+dy*.3,tp[1]-5+dy+18);c.closePath();c.fill();c.restore();if(L)L.push([tp[0],tp[1]-5,60,lit,'#fff0b0'])}}

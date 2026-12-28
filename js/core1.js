@@ -40,7 +40,9 @@ function legacyGen(seed){const L=56,R=rng(seed),ng=st=>{const n=Math.ceil(L/st)+
  const px=13+(R()*4|0),py=38+(R()*4|0);for(let y=py-4;y<=py+4;y++)for(let x=px-5;x<=px+5;x++){if(x<0||y<0||x>=L||y>=L)continue;const d=((x-px)/3.2)**2+((y-py)/2.3)**2;if(d<1)tt[x+y*L]=1;if(d<2.5)el[x+y*L]=0}
  for(let y=0;y<L;y++)for(let x=0;x<L;x++){const dS=Math.hypot(x-START[0],y-START[1]);if(dS<5+n2(x,y)*2.5){el[x+y*L]=0;if(dS<5)tt[x+y*L]=0}}
  return{tt,el,ph,pond:[px,py]}}
-function fillTiles(x0,y0,x1,y1){for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=ix(x,y),g=genTile(x,y);TT[i]=g[0];ELEV[i]=g[1];TREE[i]=g[2]}}
+function fillTiles(x0,y0,x1,y1){for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=ix(x,y),g=genTile(x,y);TT[i]=g[0];ELEV[i]=g[1];TREE[i]=g[2];if(g[1]===1)hillRock(i)}}
+// 6.67 (Finn): Der große Stein auf einem Hügel ist ein Felsen (TREE 4) und lässt sich wie jeder Fels wegräumen; der Hügel selbst bleibt
+function hillRock(i){if(ELEV[i]===1&&h2(S.seed+5,tX(i),tY(i))>.88)TREE[i]=4}
 function expandMap(dir,n){const o={TT,ELEV,TREE,ROAD,BRIDGE},ox=GX0,oy=GY0,ow=GW,oh=GH;
  if(dir==='nw'){GX0-=n;GW+=n}if(dir==='se')GW+=n;if(dir==='ne'){GY0-=n;GH+=n}if(dir==='sw')GH+=n;alloc();
  for(let y=GY0;y<GY0+GH;y++)for(let x=GX0;x<GX0+GW;x++){const i=ix(x,y);TV[i]=h2(S.seed+5,x,y);
@@ -72,6 +74,15 @@ function updSeason(){const g=gNow(),yw=yWeek(weekAbs(g)),fr=(g/168)%1;SEA=Math.f
 const walkable=i=>ROAD[i]>0||PLZ[i]===1;
 const WET=i=>TT[i]===1||TT[i]===3||TT[i]===4;
 const passable=(x,y)=>{if(!inMap(x,y))return false;const i=ix(x,y);return ELEV[i]===0&&(!TT[i]||BRIDGE[i])&&(!OCC[i]||PLZ[i])&&!yardAt(i)};
+// 6.67 (Finn): Wege schließen nur an den Enden einer Brücke an, nie seitlich. brAx: 1 = Brücke läuft in x-Richtung, 2 = in y-Richtung, 0 = unklar (Ecke)
+// 6.80: Liegen zwei Brücken nebeneinander, zählt die Richtung, in der die Brücke auf beiden Seiten auf Land endet.
+function brAx(i){return BRIDGE[i]?brAxOf(tX(i),tY(i),(a,b)=>inMap(a,b)&&BRIDGE[ix(a,b)],(a,b)=>inMap(a,b)&&TT[ix(a,b)],(a,b)=>inMap(a,b)&&(ROAD[ix(a,b)]||PLZ[ix(a,b)])):0}
+function brAxOf(x,y,B,W,Rd){const Wt=(a,b)=>W(a,b)&&!B(a,b);
+ const bx=B(x+1,y)||B(x-1,y),by=B(x,y+1)||B(x,y-1);if(bx&&by){const e=(a,b)=>{for(const s of[1,-1]){let k=1;while(k<9&&B(x+a*k*s,y+b*k*s))k++;if(W(x+a*k*s,y+b*k*s)||!Rd(x+a*k*s,y+b*k*s))return false}return true},ex=e(1,0),ey=e(0,1);return ex&&!ey?1:ey&&!ex?2:0}if(bx)return 1;if(by)return 2;
+ const wx=Wt(x+1,y)||Wt(x-1,y),wy=Wt(x,y+1)||Wt(x,y-1);if(wy&&!wx)return 1;if(wx&&!wy)return 2;
+ const R=(a,b)=>!W(a,b)&&Rd(a,b),rx=R(x+1,y)&&R(x-1,y),ry=R(x,y+1)&&R(x,y-1);return rx&&!ry?1:ry&&!rx?2:0}
+// Schritt von Feld c zum Nachbarfeld n: seitlich von oder auf eine Brücke ist verboten (Brücke zu Brücke bleibt erlaubt)
+function brSide(c,n){const bc=BRIDGE[c],bn=BRIDGE[n];if(!bc===!bn)return false;const b=bc?c:n,d=Math.abs(c-n)===1?1:2,a=brAx(b);return a!==0&&a!==d}
 function bTiles(b){const d=DB(b),t=[];for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++)t.push([b.x+i,b.y+j]);for(const e of b.ext||[])t.push(e);return t}
 function occupy(b,on){const d=DB(b);for(const[x,y]of bTiles(b)){if(!inMap(x,y))continue;const k=ix(x,y);OCC[k]=on?b.id:0;PLZ[k]=on&&d.plaza?1:0;if(on){TREE[k]=0;if(d.plaza||ROAD[k]<3)ROAD[k]=0}}}
 function entOf(type,x,y,self,rot){rot=rot||0;const d=DT(type,rot);if(d.kind==='deco')return null;const c=[];
@@ -120,13 +131,13 @@ function canPlace(type,x,y,self,rot){const d=DT(type,rot||0);
 // Wegenetz
 function rootTile(){const b=S.b.find(b=>b.type==='hof'&&b.ent)||S.b.find(b=>b.ent);return b?b.ent:null}
 function comp(r){const m=new Uint8Array(NN);if(!r||!inMap(r[0],r[1]))return m;const s=ix(r[0],r[1]);if(!walkable(s))return m;const q=[s];m[s]=1;
- for(let k=0;k<q.length;k++){const c=q[k],x=tX(c),y=tY(c);for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!m[n]&&walkable(n)){m[n]=1;q.push(n)}}}return m}
+ for(let k=0;k<q.length;k++){const c=q[k],x=tX(c),y=tY(c);for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!m[n]&&walkable(n)&&!brSide(c,n)){m[n]=1;q.push(n)}}}return m}
 function route(from,mark,dry,wb){const fi=ix(from[0],from[1]);if(mark[fi])return[fi];const M=NN*5,dist=new Float32Array(M).fill(1e9),prev=new Int32Array(M).fill(-1),H=[];
  const push=(d,i)=>{H.push([d,i]);let k=H.length-1;while(k){const p=(k-1)>>1;if(H[p][0]<=H[k][0])break;[H[p],H[k]]=[H[k],H[p]];k=p}};
  const pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let k=0;for(;;){const a=2*k+1,b=a+1;let m=k;if(a<H.length&&H[a][0]<H[m][0])m=a;if(b<H.length&&H[b][0]<H[m][0])m=b;if(m===k)break;[H[m],H[k]]=[H[k],H[m]];k=m}}return t};
  const s0=fi*5+4;dist[s0]=0;push(0,s0);let end=-1;
  while(H.length){const[d,s]=pop();if(d>dist[s])continue;const c=s/5|0,dr=s%5;if(mark[c]){end=s;break}const x=tX(c),y=tY(c);
-  const cw=wb&&TT[c]&&!BRIDGE[c];for(let k=0;k<4;k++){const nx=x+NB[k][0],ny=y+NB[k][1];if(cw&&k!==dr)continue;let wt=false;if(!passable(nx,ny)){if(!wb||!inMap(nx,ny))continue;const q=ix(nx,ny);if(!(TT[q]&&TT[q]!==4&&!BRIDGE[q]&&!ELEV[q]&&!OCC[q]))continue;wt=true}const n=ix(nx,ny);const w=(wt?30:ROAD[n]||PLZ[n]?1:TREE[n]===4?14:TREE[n]?7:3)+(dr!==4&&dr!==k?2:0),ns=n*5+k;if(d+w<dist[ns]){dist[ns]=d+w;prev[ns]=s;push(d+w,ns)}}}
+  const cw=wb&&TT[c]&&!BRIDGE[c];for(let k=0;k<4;k++){const nx=x+NB[k][0],ny=y+NB[k][1];if(cw&&k!==dr)continue;let wt=false;if(!passable(nx,ny)){if(!wb||!inMap(nx,ny))continue;const q=ix(nx,ny);if(!(TT[q]&&TT[q]!==4&&!(S.tal&&typeof talOpenSea==='function'&&talOpenSea(q))&&!BRIDGE[q]&&!ELEV[q]&&!OCC[q]))continue;wt=true}const n=ix(nx,ny);if(brSide(c,n))continue;const w=(wt?30:ROAD[n]||PLZ[n]?1:TREE[n]===4?14:TREE[n]?7:3)+(dr!==4&&dr!==k?2:0),ns=n*5+k;if(d+w<dist[ns]){dist[ns]=d+w;prev[ns]=s;push(d+w,ns)}}}
  if(end<0)return null;const p=[];for(let s=end;s>=0;s=prev[s])p.push(s/5|0);
  if(!dry)for(const i of p){if(!ROAD[i]&&!PLZ[i])ROAD[i]=1;TREE[i]=0}return p}
 function rebuildNet(){const r=rootTile();if(!r){ROADS=[];return}const ri=ix(r[0],r[1]);if(!walkable(ri))ROAD[ri]=1;
@@ -252,6 +263,11 @@ function tillSplit(b,v){const o={v,fund:0,res:0,mkt:0,pend:0,lost:0,full:0};if(v
  o.mkt=Math.min(rest*(b.resv||0),Math.max(0,mktCap(b)-(b.mkt||0)));const add=rest-o.mkt,room=Math.max(0,cap(b)-(b.pend||0));o.pend=Math.min(add,room);o.lost=add-o.pend;return o}
 function tillEst(b){const B=S.book,k=B&&B.net+B.paid>0?B.net/(B.net+B.paid):1;return tillSplit(b,((b.wip||0)+animDay(b).pts)*k)}
 const resCap=k=>S.b.filter(b=>b.type===RES[k].src&&built(b)).reduce((s,b)=>s+40+40*upLvl(b,'lager'),0);
+// 6.80 (Finn): Für den Markttag zurücklegen kann nur, wer Ware herstellt, und nur in Dörfern, in denen es einen Markttag geben kann (nicht an der Küste, dort gibt es keinen Dorfplatz)
+const NOMKT=['kontor','arzt','post','schule','kindergarten','pfarrhaus','feuerwehr','flusshafen','abriss'];
+const canMkt=b=>!S.tal&&DB(b).rate>0&&!NOMKT.includes(b.type);
+// Früher Zurückgelegtes in Häusern ohne Markt kommt in die Kasse des Dorfs, statt für immer liegen zu bleiben
+function mktFix680(){for(const b of S.b){if(!(b.resv>0||b.mkt>0)||canMkt(b))continue;S.pts+=b.mkt||0;b.mkt=0;b.resv=0}}
 const mktCap=b=>Math.round(cap(b)*.4*(1+.5*upLvl(b,'lager'))*(1+.3*spz(b,'mkt')));
 function resCost(t){const r=RCOST[t];if(!r)return null;const m=1+pop()/80,o={};for(const k in r)o[k]=Math.ceil(r[k]*m);return o}
 function resMissing(t){const r=resCost(t);if(!r)return[];return Object.keys(r).filter(k=>(S.res[k]||0)<r[k]).map(k=>[k,r[k]-Math.floor(S.res[k]||0)])}
@@ -272,7 +288,7 @@ function tryFriend(prob,where){where=where||'im Dorf';const ad=S.p.filter(p=>!p.
 const WHERE={bootsverleih:'beim Rudern',rennbahn:'an der Rennbahn',friedhof:'auf dem Friedhof',hafenschenke:'in der Hafenschenke',spielplatz:'auf dem Spielplatz',pfarrhaus:'im Pfarrhaus',biergarten:'im Biergarten',hackplatz:'am Hackplatz',rodelhang:'am Rodelhang',stockbahn:'an der Eisstockbahn',liederhalle:'im Gesangverein',dorfplatz:'am Brunnen',gasthaus:'im Gasthaus',eislauf:'am Weiher',tanzsaal:'beim Tanzen',kirche:'nach der Messe'};
 const bedBonus=p=>{const bd=bedOf(p);return bd?[0,.15,.3,.45][bd.lvl]+(bd.o.length>1?.3:0):0};
 function sickDays(p,sev){return(2+sev*2+rnd()*3)*(arztOn()?.55:1)*Math.max(.5,1-.1*spzSum('heal'))}
-function unlockCheck(){const p=pop();if(S.unlU==null){S.unlU=p;return}if(p<=S.unlU)return;const nu=BUILDABLE.filter(k=>BT[k].u>S.unlU&&BT[k].u<=p);const ex=isMain()&&S.unlU<EXP_MAIN&&p>=EXP_MAIN&&canExped();S.unlU=p;if(ex){news('Das Dorf ist groß genug: Unter Bauen → Sonstiges kann jetzt eine Expedition ein neues Dorf gründen.');if(S.simGh==null)toast('Ab jetzt ist eine Expedition möglich.')}if(!nu.length)return;const t=nu.map(k=>BT[k].n).join(', ');news(`Das Dorf wächst: Ab jetzt kannst du bauen: ${t}.`);if(S.simGh==null)toast(`Neu baubar: ${t}`)}
+function unlockCheck(){const p=pop();if(S.unlU==null){S.unlU=p;return}if(p<=S.unlU)return;const nu=BUILDABLE.filter(k=>BT[k].u>S.unlU&&BT[k].u<=p);const ex=isMain()&&S.unlU<EXP_MAIN&&p>=EXP_MAIN&&canExped();S.unlU=p;if(ex){news('Das Dorf ist groß genug: Unter Bauen → Land & Wege kann jetzt eine Expedition ein neues Dorf gründen.');if(S.simGh==null)toast('Ab jetzt ist eine Expedition möglich.')}if(!nu.length)return;const t=nu.map(k=>BT[k].n).join(', ');news(`Das Dorf wächst: Ab jetzt kannst du bauen: ${t}.`);if(S.simGh==null)toast(`Neu baubar: ${t}`)}
 // Tägliche Änderung der Zufriedenheit (auch für die Vorschau in der Laune-Ansicht)
 function satDelta(p,dow,st,MB,HDB){const w=worksOn(p,dow,st)||!p.sick&&(dutyOn(p,dow)||icWork(p,dow)),t=tol(p),hh0=byId(p.home);let dlt=(w?-(7-t):t)+MB+(HDB[p.home]||0)+(p.job?(HDB[p.job]||0)*.6:0)+relSat(p)+(hh0?yardBonus(hh0)+homeBonus(p,hh0):0)+mournEff(p)+(S.b.some(b=>b.type==='leuchtturm'&&built(b))?.05:0);
  const hi=hh0&&((p.apt||0)===1?hh0.items2:hh0.items);if(SEA===0&&!(hi&&hi.ofen))dlt-=.6;if(SEA===1)dlt+=.2;if(SEA===2)dlt+=.4;if(p.sick)dlt-=1;return dlt}
@@ -332,18 +348,3 @@ const festActive=()=>S.fest&&S.fest.until>gNow();
 function plazaBusy(){const EN=LANG==='en';if(festActive()){const f=festById(S.fest.id);return EN?`${tr(f?f.n:'Fest')} is on right now.`:`Gerade läuft: ${f?f.n:'ein Fest'}.`}
  const hol=typeof holG==='function'&&holG(gNow());if(hol&&hol.pz&&plazaB())return EN?`Today is ${tr(hol.n)}, the square is taken.`:`Heute ist ${hol.n}, der Platz ist belegt.`;return null}
 const festBonus=f=>{const raw=f.b+spzSum('fest')+S.decor.reduce((s,id)=>s+(typeof decorOn!=='function'||decorOn(id)?DECOR.find(d=>d.id===id).b:0),0),c=plazaCap();return Math.round(raw*Math.min(1,c/Math.max(1,pop())))};
-const yearOf=w=>Math.floor((w+S.yoff)/52);
-function seasonFestOpen(f){const w=curW(),yw=yWeek(w);return SEASONS[f.s]&&Math.floor(yw/13)===f.s&&yw%13>=f.w[0]&&yw%13<=f.w[1]&&(S.sf[f.id]!==yearOf(w))}
-function startFest(f){const seasonal=!!FESTS_S.includes(f),fp=festPrice(f);if(!plazaB()||plazaBusy()||S.pts<fp||(!seasonal&&(festCool()>0||pop()<f.u))||(seasonal&&!seasonFestOpen(f)))return;S.pts-=fp;const g=gNow();S.fest={id:f.id,until:g+4};
- if(seasonal)S.sf[f.id]=yearOf(curW());else S.lastFest=g;const bon=festBonus(f),sw=festSwing(f);for(const p of S.p){p.sat=clamp(p.sat+bon,0,100);p.fb=Math.max(p.fb||0,sw)}
- for(let k=0;k<(seasonal?6:4);k++)tryFriend(.6,'auf dem Fest');news(`${f.n} auf dem Dorfplatz: alle +${bon} Zufriedenheit, Festschwung für ${fmtD(sw)} Extratag.`);press(`${f.n} begeistert das Dorf`,`Auf dem Dorfplatz wurde gefeiert. Die Stimmung ist bestens.`);toast(`${f.n} beginnt! Zufriedenheit +${bon}`)}
-const festSwing=f=>{const c=plazaCap();return Math.round((FESTS_S.includes(f)?1:(f.sw||.5))*Math.min(1,c/Math.max(1,pop()))*100)/100};
-const fmtD=v=>String(Math.round(v*10)/10).replace('.',',');
-const festById=id=>FESTS.find(f=>f.id===id)||FESTS_S.find(f=>f.id===id)||({markttag:{id,n:'Markttag'},wettkampf:{id,n:'Wettkampf'},regional:{id,n:'Regionalfest'},cup:{id,n:'Dorfwettkampf'}}[id]||null);
-
-// Bauen, Abreißen, Versetzen
-function placeB(type,x,y,rot){const d=DT(type,rot||0),b={id:S.nid++,type,x,y,rot:rot||0,v:rnd()*5|0,pend:0,items:{},beds:[],ext:[],done:now()+(d.kind==='deco'?1500:d.kind==='house'?20000:30000),moved:d.kind!=='house',dec:0,under:0};
- if(typeof resOf==='function'&&resOf(type))b.keep=.25;if(INPUT[type]){b.inv={};for(const k in INPUT[type])b.inv[k]=INPUT[type][k]*10}
- b.dur=b.done-now();const en=entOf(type,x,y,b.id,b.rot);occupy(b,true);if(en){b.ent=en.e;b.face=en.face}S.b.push(b);rebuildNet();return b}
-function moveB(b,x,y,rot){occupy(b,false);if(rot!=null)b.rot=rot;const dx=x-b.x,dy=y-b.y;b.x=x;b.y=y;b.ext=(b.ext||[]).map(([a,c])=>[a+dx,c+dy]).filter(([a,c])=>inMap(a,c)&&!OCC[ix(a,c)]&&!TT[ix(a,c)]&&!ELEV[ix(a,c)]);
- const en=entOf(b.type,x,y,b.id,b.rot);occupy(b,true);if(en){b.ent=en.e;b.face=en.face}b.done=now()+8000;b.dur=8000;rebuildNet()}

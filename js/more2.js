@@ -1,3 +1,11 @@
+function drawSteg(c,b,cx,cy,t){const P=isoP(cx,cy),n=SEAN[S.seaDir]||[0,1],lo=[-.4,-.4],hi=[.4,.4];if(n[0]>0)hi[0]+=1.9;if(n[0]<0)lo[0]-=1.9;if(n[1]>0)hi[1]+=1.9;if(n[1]<0)lo[1]-=1.9;
+ const pts=[[lo[0],lo[1]],[hi[0],lo[1]],[hi[0],hi[1]],[lo[0],hi[1]]];for(const[a,bb]of[[lo[0]+.08,lo[1]+.08],[hi[0]-.08,lo[1]+.08],[hi[0]-.08,hi[1]-.08],[lo[0]+.08,hi[1]-.08]]){const q=P(a,bb,4);ln(c,[q[0],q[1]+9],q,OUT,LW*2.4);ln(c,[q[0],q[1]+9],q,'#6a4126',LW*1.2)}
+ pf(c,pts.map(([a,bb])=>P(a,bb,4)),SNO()?'#eef3fa':'#a8784e');const along=n[0]?0:1;for(let k=1;k<14;k++){const f=k/14;if(along){const y=lo[1]+(hi[1]-lo[1])*f;ln(c,P(lo[0],y,4),P(hi[0],y,4),'rgba(70,40,20,.35)',LW*.6)}else{const x=lo[0]+(hi[0]-lo[0])*f;ln(c,P(x,lo[1],4),P(x,hi[1],4),'rgba(70,40,20,.35)',LW*.6)}}
+ const e=P(lo[0]+(hi[0]-lo[0])*(n[0]>0?.85:n[0]<0?.15:.5),lo[1]+(hi[1]-lo[1])*(n[1]>0?.85:n[1]<0?.15:.5),4);cyl(c,e[0],e[1],3,5,'#7a4b2e','#5a3424')}
+function drawLighthouse(c,cx,cy,t,lit,L){const P=isoP(cx,cy),b=P(0,0,0);el(c,b[0],b[1],14,7,'#9aa0ad');for(let k=0;k<5;k++){const r0=11-k*1.2,r1=11-(k+1)*1.2;pf(c,[[b[0]-r0,b[1]-k*14],[b[0]+r0,b[1]-k*14],[b[0]+r1,b[1]-(k+1)*14],[b[0]-r1,b[1]-(k+1)*14]],k%2?'#f6f2ea':'#c4442e')}
+ const tp=[b[0],b[1]-70];pf(c,[[tp[0]-7,tp[1]],[tp[0]+7,tp[1]],[tp[0]+7,tp[1]-10],[tp[0]-7,tp[1]-10]],'#ffe9a0');pf(c,[[tp[0]-9,tp[1]-10],[tp[0]+9,tp[1]-10],[tp[0],tp[1]-20]],'#2b2238');
+ if(lit>.05){const a=t*1.4,dx=Math.cos(a)*140,dy=Math.sin(a)*40;c.save();c.globalAlpha=.25*lit;c.fillStyle='#fff3c0';c.beginPath();c.moveTo(tp[0],tp[1]-5);c.lineTo(tp[0]+dx-dy*.3,tp[1]-5+dy-18);c.lineTo(tp[0]+dx+dy*.3,tp[1]-5+dy+18);c.closePath();c.fill();c.restore();if(L)L.push([tp[0],tp[1]-5,60,lit,'#fff0b0'])}}
+
 // ---------- Zeichnen: Gartendinge und Abort ----------
 function drawYard(c,t0,x,y,t,lit,L,ctxb){const SN=SNO(),P=isoP(x,y);if(t0==='hochsitz'){drawHochsitz(c,x,y,t);return}if(t0==='klohaus'){const hb=ctxb&&ctxb.b;if(hb&&YPL&&YPL.kmv&&YPL.h===hb.id)return;const lv=hb?(YPL&&YPL.klo!=null&&YPL.h===hb.id?YPL.klo:hb.klo||0):YPL&&YPL.kmv?(byId(YPL.h)||{}).klo||0:0,r=hb?(ctxb.y&&ctxb.y.r)||0:YPL&&YPL.kmv?YPL.kr||0:0;if(typeof drawKloHut==='function')drawKloHut(c,P,x,y,lv,r);return}
  if(t0==='feuerstelle'){el(c,x,y,9,4,'#8a8494');for(let k=0;k<6;k++){const a=k/6*6.283;el(c,x+Math.cos(a)*8,y+Math.sin(a)*3.5,2.4,1.6,'#9aa0ad')}const ev=(gNow()%24)>=17.5;if(ev&&!SN){const f=Math.sin(t*9)*1.5;c.fillStyle='#ff8a2e';c.beginPath();c.moveTo(x-5,y);c.quadraticCurveTo(x,y-14-f,x+5,y);c.fill();c.fillStyle='#ffd56a';c.beginPath();c.moveTo(x-2.5,y);c.quadraticCurveTo(x,y-8-f,x+2.5,y);c.fill();if(L)L.push([x,y-5,70,.9,'#ffa050'])}else{ln(c,[x-4,y],[x+4,y-1],'#5a3424',LW*1.6)}}
@@ -24,3 +32,13 @@ function drawYard(c,t0,x,y,t,lit,L,ctxb){const SN=SNO(),P=isoP(x,y);if(t0==='hoc
 function drawKlo(c,b,cx,cy){const d=DB(b),P=isoP(cx,cy),x=d.w/2-.26,y=-d.h/2+.26,lv=YPL&&YPL.klo!=null&&YPL.h===b.id?YPL.klo:(b.klo||0),SN=SNO();if(typeof kloOf==='function'&&kloOf(b))return;
  if(lv<2){box(c,P,x-.16,y-.16,x+.16,y+.16,0,14,null,lv?'#c9a46a':'#8a5a38',lv?'#b8904e':'#7a4b2e');pf(c,[P(x-.2,y-.2,16),P(x+.2,y-.2,16),P(x+.2,y+.2,13),P(x-.2,y+.2,13)],SN?'#f4f8fd':lv?'#7a2a26':'#5a3a24');const h=P(x,y+.16,9);el(c,h[0],h[1],1.6,1.4,'#2b2238',false)}
  else{box(c,P,x-.18,y-.18,x+.18,y+.18,0,13,null,'#c4442e','#a8342e');pf(c,[P(x-.22,y-.22,15),P(x+.22,y-.22,15),P(x+.22,y+.22,12),P(x-.22,y+.22,12)],SN?'#f4f8fd':'#59607a');const h=P(x,y+.18,8);el(c,h[0],h[1],2,2,'#fbfdff',false)}}
+// 6.43 Warum hat ein Kind keinen Kindergartenplatz? Klare Begründung statt nur „Kein Platz“ (Finn)
+function kgWhy(p){const EN=LANG==='en',bs=S.b.filter(b=>b.type==='kindergarten'&&built(b)&&!b.dec&&!b.burn);if(!bs.length)return EN?'No place in kindergarten.':'Kein Platz im Kindergarten.';
+ let rooms=0,cap=0,used=0,mx=0,closed=0;for(const b of bs){const rs=CROOMS.get(b.id)||[];rooms+=rs.length;closed+=careRooms(b)-rs.length;for(const r of rs){cap+=CAREPER.kindergarten;used+=r.kids.filter(k=>!CMITK.has(k.id)).length;mx=Math.max(mx,r.c)}}
+ const free=Math.max(0,cap-used),sib=S.p.filter(q=>q.fam===p.fam&&ageFr(q)<CAREMAX&&q.cpk!==0&&!CKG.has(q.id)),nm=sib.map(q=>q.first).join(EN?' and ':' und ');
+ let t;if(!rooms)t=EN?'Nobody works in the kindergarten yet, so no group is open.':'Im Kindergarten arbeitet noch niemand, deshalb ist keine Gruppe offen.';
+ else if(!free)t=EN?`The kindergarten is full: ${used} of ${cap} places taken.`:`Der Kindergarten ist voll: ${used} von ${cap} Plätzen belegt.`;
+ else if(sib.length>1&&sib.length>mx)t=EN?`${free} ${free===1?'place is':'places are'} free, but siblings only go together into one group: ${nm} need ${sib.length} places.`:`Es ${free===1?'ist noch 1 Platz':`sind noch ${free} Plätze`} frei, aber Geschwister gehen nur zusammen in eine Gruppe: ${nm} brauchen ${sib.length} Plätze.`;
+ else t=EN?'No place in kindergarten.':'Kein Platz im Kindergarten.';
+ if(rooms&&closed)t+=EN?' The second group room opens as soon as a second carer works there.':' Der zweite Gruppenraum öffnet, sobald dort eine zweite Kraft arbeitet.';
+ return t+(EN?' Until then the family looks after the child.':' Bis dahin passt die Familie auf.')}

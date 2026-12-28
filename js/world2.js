@@ -1,3 +1,13 @@
+function drawBldg(c,type,v,cx,cy,lit,L,t,det,smoke,face,dec,rot){dec=dec||0;rot=rot||0;const P=isoP(cx,cy);c._smk=smoke&&!dec?smoke:null;
+ if(type==='dorfplatz'){drawPlaza(c,P,t,lit,L,det);return}
+ if(type==='eislauf'){drawRink(c,P,t,lit,L);return}
+ if(type==='laterne'){lantern(c,cx,cy,lit,L);return}
+ if(type==='koppel'){drawKoppel(c,null,cx,cy,t);return}if(type==='unterstand'){drawShelter(c,null,cx,cy,t);return}if(type==='feld'){drawField(c,null,cx,cy,t);return}
+ if(type==='rennbahn'){drawTrack(c,null,cx,cy,t);return}
+ if(type==='friedhof'){drawFriedhof(c,null,cx,cy,t);return}
+ if(type==='biergarten'){drawBier(c,P,t,lit,L);return}if(type==='steg'){drawSteg(c,null,cx,cy,t);return}if(type==='leuchtturm'){drawLighthouse(c,cx,cy,t,lit,L);return}if(type==='spielplatz'){drawPlay(c,P,t);return}if(type==='hackplatz'){drawHack(c,P,t);return}if(type==='rodelhang'){drawRodel(c,P,t);return}if(type==='stockbahn'){drawStock(c,P,t);return}
+ withRot(rot,face==='B',()=>{const P=isoP(cx,cy),fc=rot&1?(face==='R'?'L':'R'):face;const s=specOf(c,type,v,fc,t,lit,L);if(!s)return;if(type==='muehle'||type==='papiermuehle')millSetup(s,c,P,t,rot,face);const post=s.post;if(post)s.post=(QL,QR)=>post(QL,QR,c,P);
+ bodyB(c,P,s,lit,L,det,smoke,dec)})}
 // 6.00 (Finn): Das Mühlrad sitzt an der Seite zum Wasser, nie direkt vor der Tür. Liegt das Wasser hinten, steht das Rad hinter dem Haus.
 function millWaterSide(b){if(!b||b.x==null||typeof DB!=='function')return null;const d=DB(b),W=(X,Y)=>inMap(X,Y)&&(flowAt(X,Y)||TT[ix(X,Y)]===2),n={'+x':0,'-x':0,'+y':0,'-y':0};
  for(let j=0;j<d.h;j++){if(W(b.x+d.w,b.y+j))n['+x']++;if(W(b.x-1,b.y+j))n['-x']++}for(let i=0;i<d.w;i++){if(W(b.x+i,b.y+d.h))n['+y']++;if(W(b.x+i,b.y-1))n['-y']++}return n}
@@ -55,10 +65,10 @@ function drawRock(c,x,y,v){const s=.7+v*.4;el(c,x+5,y+3,15*s,5*s,'rgba(70,95,150
  pf(c,[[x-14*s,y],[x-11*s,y-10*s],[x-2*s,y-16*s],[x+9*s,y-12*s],[x+14*s,y-2*s],[x+4*s,y+4*s],[x-8*s,y+3*s]],'#8b94a6');
  pf(c,[[x-2*s,y-16*s],[x+9*s,y-12*s],[x+14*s,y-2*s],[x+4*s,y+4*s],[x+1*s,y-7*s]],'#687184');
  if(SNO())pf(c,[[x-11*s,y-10*s],[x-2*s,y-16*s],[x+9*s,y-12*s],[x+5*s,y-9*s],[x-2*s,y-11*s],[x-8*s,y-7*s]],'#f3f7fc')}
-function drawMount(c,x,y,e,v,det){
+function drawMount(c,x,y,e,v,det,rk){
  if(e===1){const r=HW*(1.05+v*.2),hh=16+v*12;el(c,x+6,y+4,r,r*.5,'rgba(70,95,150,.18)',false);c.beginPath();c.moveTo(x-r,y);c.quadraticCurveTo(x-r*.6,y-hh*1.2,x,y-hh);c.quadraticCurveTo(x+r*.6,y-hh*1.2,x+r,y);c.quadraticCurveTo(x,y+r*.35,x-r,y);c.closePath();c.fillStyle=SNO()?'#eef3fa':GRASS[SEA][1];c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke();
   c.fillStyle='rgba(150,170,205,.45)';c.beginPath();c.moveTo(x+r*.15,y-hh*.98);c.quadraticCurveTo(x+r*.6,y-hh*1.1,x+r,y);c.quadraticCurveTo(x+r*.5,y+r*.22,x+r*.1,y+r*.2);c.quadraticCurveTo(x+r*.35,y-hh*.4,x+r*.15,y-hh*.98);c.fill();
-  if(v>.88)drawRock(c,x-6,y+2,v*.6);return}
+  if(rk===undefined?v>.88:rk)drawRock(c,x-6,y+2,v*.6);return}
  const h=(e===2?58:96)+v*30,w=HW*(1.25+v*.25),d=HH*(1.2+v*.2),ax=x+(v-.5)*14,ay=y-h;
  el(c,x+10,y+6,w*1.05,d*.9,'rgba(60,80,130,.2)',false);
  const Lp=[x-w,y],F=[x,y+d],Rp=[x+w,y],Ap=[ax,ay];
@@ -122,12 +132,13 @@ function cartFront(c){// nahe Deichsel, Kummet und Geschirr über dem Pferd
  c.beginPath();c.moveTo(-19,-11);c.lineTo(9.5,-12.6);c.strokeStyle=OUT;c.lineWidth=2.4;c.stroke();c.strokeStyle='#7a5236';c.lineWidth=1.2;c.stroke();
  c.beginPath();c.moveTo(-6,-16.4);c.quadraticCurveTo(-5.4,-11.5,-5.8,-7.4);c.strokeStyle='#3a2418';c.lineWidth=1.2;c.stroke();
  c.save();c.translate(8.4,-15.6);c.rotate(-.55);c.beginPath();c.ellipse(0,0,2.4,4.6,0,0,6.283);c.strokeStyle=OUT;c.lineWidth=3.2;c.stroke();c.strokeStyle='#5a3424';c.lineWidth=2;c.stroke();c.beginPath();c.arc(0,-4.4,.9,0,6.283);c.fillStyle='#e8b84a';c.fill();c.restore()}
-function horse(c,x,y,dir,t,col,cart,drv){const fl=(dir===0||dir===1?1:-1)*MIRV;c.save();c.translate(x,y);c.scale(fl,1);
+// dir: 0 = +x, 1 = +y, 2 = −x, 3 = −y. Im Bild zeigen 0 und 3 nach rechts, 1 und 2 nach links (bis 6.80 waren 1 und 3 vertauscht: Reiter und Wagen gingen rückwärts). P: wer reitet oder fährt
+function horse(c,x,y,dir,t,col,cart,drv,P){const fl=(dir===0||dir===3?1:-1)*MIRV;c.save();c.translate(x,y);c.scale(fl,1);
  el(c,cart?-12:0,1,cart?28:14,4,'rgba(50,60,100,.25)',false);
- if(cart){cartSide(c,t,!!t);if(drv){c.restore();person(c,{look:{c:col,h:'#2b2238',r:'#3a2a1f',hs:1},sex:'m',kid:false,id:5},x+fl*-24,y-14,1,'ride',t,false,0,false);c.save();c.translate(x,y);c.scale(fl,1)}}
+ if(cart){cartSide(c,t,!!t);if(drv){c.restore();person(c,P||{look:{c:col,h:'#2b2238',r:'#3a2a1f',hs:1},sex:'m',kid:false,id:5},x+fl*-24,y-14,1,'ride',t,false,0,!!P);c.save();c.translate(x,y);c.scale(fl,1)}}
  horseBody(c,cart?0:hk(col)%5,t,!!t,0,!cart);
  if(cart){cartFront(c);if(drv){c.beginPath();c.moveTo(-20,-22);c.quadraticCurveTo(-4,-19,13.6,-21.6);c.strokeStyle='#3a2418';c.lineWidth=.7;c.stroke()}}
- if(!cart){c.restore();person(c,{look:{c:col,h:'#2b2238',r:'#3a2a1f',hs:1},sex:'m',kid:false,id:3},x+fl*1,y-12,1,'ride',t,false,0,false);return}
+ if(!cart){c.restore();person(c,P||{look:{c:col,h:'#2b2238',r:'#3a2a1f',hs:1},sex:'m',kid:false,id:3},x+fl*1,y-12,1,'ride',t,false,0,!!P);return}
  c.restore()}
 function deer(c,x,y,f,ph,mv,ty){c.save();c.translate(x,y);c.scale(f*MIRV,1);const r=mv?Math.sin(ph):0;
  if(ty==='fuchs'){el(c,0,1,7,2.2,'rgba(50,60,100,.2)',false);for(const[lx,o]of[[-3,r],[-1.5,-r],[3,-r],[4.5,r]])ln(c,[lx,-4],[lx+o,0],'#3a2a22',1.3);el(c,0,-5.5,6.5,2.8,'#d86a2a');el(c,0,-4.2,4,1.2,'#f2e6d2',false);
@@ -167,7 +178,7 @@ function playDraw(c,M,T,arm,p){const W='#fbfdff';
  if(M==='roll'){arm([4,-16],[5,-6]);arm([-4,-16],[-3,-6]);return}
  arm([4,-16],[7,-22]);arm([-4,-16],[-6,-10]);el(c,8,-24,1.8,1.8,W)}
 let FISHW=null;
-function person(c,p,x,y,s,anim,t,mv,ph,det){const L0=LW;LW=L0/Math.max(.2,s*(p.kid?.74:1));try{return person0(c,p,x,y,s,anim,t,mv,ph,det)}finally{LW=L0}}
+function person(c,p,x,y,s,anim,t,mv,ph,det){const L0=LW;if(ROBC&&RINV){const q=RINV(x,y),e=ROBC,r=.06,U=RUNIT;if(q[0]-r<e.x0)e.x0=q[0]-r;if(q[0]+r>e.x1)e.x1=q[0]+r;if(q[1]-r<e.y0)e.y0=q[1]-r;if(q[1]+r>e.y1)e.y1=q[1]+r;if(e.z1<1.5)e.z1=1.5;e.pp=1;if(mv)e.mv=1;if(x-U*.35<e.s0)e.s0=x-U*.35;if(x+U*.35>e.s1)e.s1=x+U*.35;if(y-U*1.6<e.t0)e.t0=y-U*1.6;if(y>e.t1)e.t1=y}LW=L0/Math.max(.2,s*(p.kid?.74:1));try{return person0(c,p,x,y,s,anim,t,mv,ph,det)}finally{LW=L0}}
 // 6.27: Frisuren (Haarfarbe look.r). Frauen: Dutt, Zöpfe, Knoten mit Scheitel, offenes Haar. Männer: kurz, Seitenscheitel, Locken. Kinder ähnlich.
 function hairDraw(c,p,kid,f,lw){const col=p.look.r||'#5a3a26',st=Math.floor(hsh((p.id||1)*5+1,23)*4),dk=mix(col,'#1a1420',.25);c.strokeStyle=OUT;c.lineWidth=lw;c.lineJoin='round';
  const cap=part=>{c.beginPath();c.moveTo(-5.9,-22.6);c.bezierCurveTo(-6.6,-31.2,6.6,-31.2,5.9,-22.6);if(part){c.quadraticCurveTo(4.6,-26.2,0,-27.2);c.quadraticCurveTo(-4.6,-26.2,-5.9,-22.6)}else{c.quadraticCurveTo(3.4,-27.4,-1.2,-26);c.quadraticCurveTo(-4.6,-25.2,-5.9,-22.6)}c.closePath();c.fillStyle=col;c.fill();c.stroke()};
@@ -182,7 +193,7 @@ function person0(c,p,x,y,s,anim,t,mv,ph,det){// 6.09: sitb/cardsb = von hinten g
 const kid=p.kid,f=p.sex==='f',L=p.look,k=kid?.74:1,warm=COLDV<.15+hsh(p.id||1,3)*.7,CC=warm?(L.cs||(L.cs=mix(L.c,'#fff4dc',.38))):L.c;c.save();c.translate(x,y);c.scale(s*k,s*k);
  if(anim==='swim'){const lw0=LW;el(c,0,0,9,3.4,'rgba(255,255,255,.35)',false);c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=lw0*.8;c.beginPath();c.ellipse(0,0,7+Math.sin(t*3+(p.id||0))*1.5,2.6,0,0,6.283);c.stroke();el(c,0,-4,5,5,'#f2c9a5');c.strokeStyle=OUT;c.lineWidth=lw0;c.beginPath();c.arc(0,-4,5,0,6.283);c.stroke();c.beginPath();c.arc(0,-5,5.2,Math.PI,0);c.fillStyle=f?L.r||L.h:L.h==='#efe6d0'?'#7a5a3a':L.h;c.fill();c.stroke();const sw2=Math.sin(t*4+(p.id||0));ln(c,[-5,-1],[-9,-3+sw2*2],OUT,lw0*2.2);ln(c,[5,-1],[9,-3-sw2*2],OUT,lw0*2.2);ln(c,[-5,-1],[-9,-3+sw2*2],'#f2c9a5',lw0*1.1);ln(c,[5,-1],[9,-3-sw2*2],'#f2c9a5',lw0*1.1);c.restore();return}
  const PM=anim==='play'?playMode(p,t):null,PT=t+(p.id||0)*1.37;
- const SIT=anim==='sit'||anim==='pew'||anim==='cards'||anim==='sitback'||PM&&PSIT.has(PM);if(SIT)c.translate(0,anim==='pew'?5:anim==='sitback'?-1:1.5);
+ const SIT=anim==='sit'||anim==='pew'||anim==='cards'||anim==='sitback'||anim==='music'||anim==='read'||PM&&PSIT.has(PM);if(SIT)c.translate(0,anim==='pew'?5:anim==='sitback'?-1:1.5);
  if(PM==='swing'){const w=Math.sin(PT*2.2);c.translate(w*5,-Math.abs(w)*2.5)}if(PM==='seesaw')c.translate(0,-(Math.sin(PT*1.8)+1)*3.5);if(PM==='climb')c.translate(0,-7+Math.sin(PT*1.2));if(PM==='spin'&&Math.cos(PT*3)<0)c.scale(-1,1);
  const lw=LW*1.15;if(anim!=='ride')el(c,0,0,6.5,2.5,'rgba(50,60,100,.25)',false);
  let bob=0,sw=0;if(mv){sw=Math.sin(ph);bob=Math.abs(Math.cos(ph))*1.2}
@@ -211,6 +222,11 @@ const kid=p.kid,f=p.sex==='f',L=p.look,k=kid?.74:1,warm=COLDV<.15+hsh(p.id||1,3)
  else if(anim==='peel'){// 6.25: Bäcker schiebt mit dem Brotschieber Laibe in den Ofen
   const s=Math.sin(t*1.6),d=s*3;arm([4,-16],[8+d,-12]);arm([-4,-16],[3+d,-13]);ln(c,[-2+d,-15],[16+d,-7],'#a07a4e',1.3);pf(c,[[14+d,-8.5],[22+d,-5.5],[21+d,-3],[13+d,-6]],'#c49a6a');if(s<.3)el(c,18+d,-7,2.6,1.3,'#c07a32')}
  else if(anim==='shovel'){const s=Math.sin(t*4),d=s*2;arm([4,-16],[7,-9+d]);arm([-4,-16],[2,-13+d]);ln(c,[-1,-18+d],[10,0+d*.4],'#7a4b2e',1.4);pf(c,[[8,-1+d*.4],[14,1+d*.4],[13,4+d*.4],[7,2+d*.4]],'#9aa0ad');if(s>.5){el(c,14,-5-s*5,1.8,1.3,'#f6f9fe',false);el(c,16,-8-s*4,1.2,1,'#f6f9fe',false)}}
+ // 6.51 (Finn): Feldarbeit je nach Stand des Felds: hacken, pflügen, säen, mähen, ernten
+ else if(anim==='hoe'||anim==='plow'){const s=Math.sin(t*(anim==='plow'?5:4)),up=Math.max(0,s),hx=11,hy=-1+up*-9;arm([4,-16],[6,-12-up*4]);arm([-4,-16],[2,-14-up*4]);ln(c,[-2,-20-up*5],[hx,hy],'#7a4b2e',1.4);pf(c,[[hx-1,hy-.5],[hx+3.5,hy+1],[hx+3,hy+3],[hx-1.5,hy+1.5]],'#8a909c');if(s<-.6){const k=(-s-.6)*2.5;for(let i=0;i<3;i++)el(c,hx+2+i*2.2,1-k*(2+i)*1.4,1.3,1,SNOWV>.5?'#eef3fa':'#7a5a3a',false)}}
+ else if(anim==='sow'){const a=Math.sin(t*3),thr=a>.55;arm([-4,-16],[-6,-9]);el(c,-7,-7,4,3,'#c9a46a');ln(c,[-10,-9],[-4,-15],'#8a6a46',.9);arm([4,-16],[7+a*4,-17+Math.abs(a)*-3]);if(thr){const k=(a-.55)*2.2;for(let i=0;i<5;i++)el(c,10+i*2.4+k*4,-14+i*1.6+k*5,.8,.8,'#e8d48a',false)}}
+ else if(anim==='scythe'){const a=-.5+Math.sin(t*2.6)*.9,hx=4+Math.cos(a)*9,hy=-12+Math.sin(a)*4;arm([4,-16],[hx,hy]);arm([-4,-16],[hx-6,hy-3]);ln(c,[hx-9,hy-5],[hx+5,hy+8],'#8a6a46',1.3);c.strokeStyle='#b0b6c2';c.lineWidth=1.6;c.beginPath();c.moveTo(hx+5,hy+8);c.quadraticCurveTo(hx+12,hy+8,hx+16,hy+3);c.stroke()}
+ else if(anim==='dig'){const s=Math.sin(t*3.4),d=s*2;arm([4,-16],[7,-9+d]);arm([-4,-16],[2,-12+d]);ln(c,[-1,-18+d],[9,-1+d*.4],'#7a4b2e',1.3);pf(c,[[7,-2+d*.4],[11,-1+d*.4],[11,2+d*.4],[7,1+d*.4]],'#8a909c');c.fillStyle='#a8784e';c.strokeStyle=OUT;c.lineWidth=.8;c.beginPath();c.moveTo(-14,-5);c.lineTo(-6,-5);c.lineTo(-7,0);c.lineTo(-13,0);c.closePath();c.fill();c.stroke();for(let i=0;i<3;i++)el(c,-12+i*2.6,-5.6,1.6,1.2,i%2?'#c9b36a':'#b85a6a',false)}
  else if(anim==='fork'){const d=Math.sin(t*3)*1.5;arm([4,-16],[6,-10+d]);arm([-4,-16],[1,-13+d]);ln(c,[-3,-22+d],[10,-2+d],'#7a4b2e',1.4);ln(c,[-3,-22+d],[-5,-26+d],'#9aa0ad',1);ln(c,[-3,-22+d],[-2,-26.5+d],'#9aa0ad',1)}
  else if(anim==='fish'){// 6.23 (Finn): Angel zeigt zum Wasser, der Schwimmer liegt im Wasser (FISHW = Bildschirmversatz zum Wasser, aus render.js)
   const F=FISHW,d=F&&F[0]<0?-1:1,ex=F?F[0]:19,ey=F?F[1]+Math.sin(t*2)*.6:-2+Math.sin(t*2);arm([4*d,-16],[7*d,-12]);arm([-4*d,-16],[3*d,-12]);ln(c,[6*d,-12],[18*d,-26],'#7a4b2e',1.2);c.strokeStyle='rgba(30,30,50,.6)';c.lineWidth=.6;c.beginPath();c.moveTo(18*d,-26);c.quadraticCurveTo(ex+(18*d-ex)*.3,ey-6,ex,ey);c.stroke();
@@ -223,8 +239,13 @@ const kid=p.kid,f=p.sex==='f',L=p.look,k=kid?.74:1,warm=COLDV<.15+hsh(p.id||1,3)
  else if(anim==='serve'){arm([4,-16],[8,-21]);arm([-4,-16],[-6,-11]);pf(c,[[5,-21.5],[11.5,-21.5],[12,-20.5],[4.5,-20.5]],'#b08a5a');cyl(c,6.8,-22,1.5,3.2,'#e8c25a','#fbf6e6');cyl(c,9.8,-22,1.5,3.2,'#e8c25a','#fbf6e6')}
  else if(anim==='cards'){const a=Math.sin(t*.9+(p.id||0)*2),pl=Math.max(0,Math.sin(t*.7+(p.id||0)*1.7)-.75)*8;arm([4,-16],[6,-13-pl]);arm([-4,-16],[-3,-13]);
   c.save();c.translate(4.5,-14-pl*.5);c.rotate(-.25+a*.05);for(let i=0;i<4;i++){c.save();c.rotate((i-1.5)*.22);c.fillStyle='#fbf6e6';c.strokeStyle=OUT;c.lineWidth=LW*.55;c.beginPath();c.rect(-1.1,-4.2,2.2,3.4);c.fill();c.stroke();c.fillStyle=i%2?'#c4442e':'#2a2a3a';c.fillRect(-.45,-3.6,.9,.9);c.restore()}c.restore()}
+ // 6.57 (Finn): Bewohner nutzen die Einrichtung: Musik spielen, lesen, beten
+ else if(anim==='music'){const a=Math.sin(t*5+(p.id||0)),b2=Math.sin(t*5+(p.id||0)+1.7);arm([4,-16],[8,-12+a*1.2]);arm([-4,-16],[5,-13+b2*1.2])}
+ else if(anim==='read'){arm([4,-16],[3.5,-11]);arm([-4,-16],[-3.5,-11]);const fl=Math.sin(t*.4+(p.id||0))>.97?.8:0;pf(c,[[0,-11.6],[-4.6,-12.6+fl],[-4.4,-9],[0,-8.4]],'#fbf8ee');pf(c,[[0,-11.6],[4.6,-12.6],[4.4,-9],[0,-8.4]],'#f2ead8');ln(c,[-3.6,-11],[-1,-10.5],'rgba(43,34,56,.45)',.5);ln(c,[1,-10.5],[3.6,-11],'rgba(43,34,56,.45)',.5)}
+ else if(anim==='pray'){arm([4,-16],[.9,-13.2]);arm([-4,-16],[-.9,-13.2]);el(c,0,-13.6,1.3,1.9,'#f2c9a5',false)}
  else if(anim==='sit'||anim==='pew'){const a=Math.sin(t*1.5+(p.id||0));arm([4,-16],[7,-12+a*.6]);arm([-4,-16],[-6,-12]);if(anim==='sit'&&hsh(p.id||1,8)<.6){cyl(c,7.6,-11+a*.6,1.8,4,'#e8c25a','#fbf6e6')}}
  else if(anim==='work'){const a=Math.sin(t*3.2+(p.id||0)),b2=Math.sin(t*3.2+(p.id||0)+2);arm([4,-16],[7.5,-12.5+a*1.2]);arm([-4,-16],[-3.5,-12.5+b2*1.2])}
+ else if(anim==='sack'){arm([4,-15],[5,-11]);arm([-4,-15],[-5,-11]);c.fillStyle='#e8dcc0';c.strokeStyle=OUT;c.lineWidth=LW*.7;c.beginPath();c.moveTo(-5,-6);c.quadraticCurveTo(-6.5,-13,-2,-17);c.lineTo(2,-17);c.quadraticCurveTo(6.5,-13,5,-6);c.closePath();c.fill();c.stroke();c.beginPath();c.moveTo(-1.6,-17);c.lineTo(-2.4,-19.5);c.lineTo(2.4,-19.5);c.lineTo(1.6,-17);c.fill();c.stroke();c.beginPath();c.moveTo(-2,-17.2);c.lineTo(2,-17.2);c.stroke()}
  else if(anim==='carry'){arm([4,-16],[5,-12]);arm([-4,-16],[-5,-12]);c.fillStyle='#e8dcc0';c.strokeStyle=OUT;c.lineWidth=LW*.7;c.beginPath();c.ellipse(0,-11.5,5,4,0,0,7);c.fill();c.stroke()}
  else if(anim==='sitback'){arm([4.4,-16],[6,-11.5]);arm([-4.4,-16],[-6,-11.5])}
  else if(anim==='chat'){const a=Math.sin(t*2+(p.id||0))*.5;arm([4,-16],[6,-11+a]);arm([-4,-16],[-6,-9.5])}

@@ -1,3 +1,18 @@
+const yearOf=w=>Math.floor((w+S.yoff)/52);
+function seasonFestOpen(f){const w=curW(),yw=yWeek(w);return SEASONS[f.s]&&Math.floor(yw/13)===f.s&&yw%13>=f.w[0]&&yw%13<=f.w[1]&&(S.sf[f.id]!==yearOf(w))}
+function startFest(f){const seasonal=!!FESTS_S.includes(f),fp=festPrice(f);if(!plazaB()||plazaBusy()||S.pts<fp||(!seasonal&&(festCool()>0||pop()<f.u))||(seasonal&&!seasonFestOpen(f)))return;S.pts-=fp;const g=gNow();S.fest={id:f.id,until:g+4};
+ if(seasonal)S.sf[f.id]=yearOf(curW());else S.lastFest=g;const bon=festBonus(f),sw=festSwing(f);for(const p of S.p){p.sat=clamp(p.sat+bon,0,100);p.fb=Math.max(p.fb||0,sw)}
+ for(let k=0;k<(seasonal?6:4);k++)tryFriend(.6,'auf dem Fest');news(`${f.n} auf dem Dorfplatz: alle +${bon} Zufriedenheit, Festschwung für ${fmtD(sw)} Extratag.`);press(`${f.n} begeistert das Dorf`,`Auf dem Dorfplatz wurde gefeiert. Die Stimmung ist bestens.`);toast(`${f.n} beginnt! Zufriedenheit +${bon}`)}
+const festSwing=f=>{const c=plazaCap();return Math.round((FESTS_S.includes(f)?1:(f.sw||.5))*Math.min(1,c/Math.max(1,pop()))*100)/100};
+const fmtD=v=>String(Math.round(v*10)/10).replace('.',',');
+const festById=id=>FESTS.find(f=>f.id===id)||FESTS_S.find(f=>f.id===id)||({markttag:{id,n:'Markttag'},wettkampf:{id,n:'Wettkampf'},regional:{id,n:'Regionalfest'},cup:{id,n:'Dorfwettkampf'}}[id]||null);
+
+// Bauen, Abreißen, Versetzen
+function placeB(type,x,y,rot){const d=DT(type,rot||0),b={id:S.nid++,type,x,y,rot:rot||0,v:rnd()*5|0,pend:0,items:{},beds:[],ext:[],done:now()+(d.kind==='deco'?1500:d.kind==='house'?20000:30000),moved:d.kind!=='house',dec:0,under:0};
+ if(typeof resOf==='function'&&resOf(type))b.keep=.25;if(INPUT[type]){b.inv={};for(const k in INPUT[type])b.inv[k]=INPUT[type][k]*10}
+ b.dur=b.done-now();const en=entOf(type,x,y,b.id,b.rot);occupy(b,true);if(en){b.ent=en.e;b.face=en.face}S.b.push(b);rebuildNet();return b}
+function moveB(b,x,y,rot){occupy(b,false);if(rot!=null)b.rot=rot;const dx=x-b.x,dy=y-b.y;b.x=x;b.y=y;b.ext=(b.ext||[]).map(([a,c])=>[a+dx,c+dy]).filter(([a,c])=>inMap(a,c)&&!OCC[ix(a,c)]&&!TT[ix(a,c)]&&!ELEV[ix(a,c)]);
+ const en=entOf(b.type,x,y,b.id,b.rot);occupy(b,true);if(en){b.ent=en.e;b.face=en.face}b.done=now()+8000;b.dur=8000;rebuildNet()}
 function demolish(b){occupy(b,false);S.b=S.b.filter(x=>x!==b);for(const p of S.p){if(p.job===b.id)p.job=null}
  const hl=S.p.filter(p=>p.home===b.id),groups=new Map();for(const p of hl){const k=p.apt||0;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p)}
  for(const g of groups.values())rehouse(g,b);
@@ -8,14 +23,16 @@ const KEY='frostwald1900';
 const enc=a=>Array.from(a).join('');
 function save(){if(window.NOSAVE)return;try{S.bounds=[GX0,GY0,GW,GH];S.tt=enc(TT);S.el=enc(ELEV);S.tree=enc(TREE);S.road=enc(ROAD);S.bridge=enc(BRIDGE);localStorage.setItem(vKey(S.vid||0),JSON.stringify(S));metaTouch()}catch(e){console.error(e)}}
 function restore(){[GX0,GY0,GW,GH]=S.bounds;alloc();for(let i=0;i<NN;i++){TT[i]=+S.tt[i]||0;ELEV[i]=+S.el[i]||0;TREE[i]=+S.tree[i]||0;ROAD[i]=+S.road[i]||0;BRIDGE[i]=+S.bridge[i]||0;TV[i]=h2(S.seed+5,tX(i),tY(i))}
- fixState();if(S.pond)POND=S.pond;OCC.fill(0);PLZ.fill(0);for(const b of S.b)occupy(b,true);ensureBeds();rebuildNet()}
+ fixState();if(S.pond)POND=S.pond;OCC.fill(0);PLZ.fill(0);for(const b of S.b)occupy(b,true);ensureBeds();landFix667();rebuildNet()}
 function migrate3(s){S=s;const L=legacyGen(s.seed);S.ph=L.ph;S.pond=L.pond;POND=L.pond;S.bounds=[0,0,56,56];S.tt=enc(L.tt);S.el=enc(L.el);
  S.simGh*=2;S.lastFest*=2;if(S.fest)S.fest.until*=2;for(const n of S.news)n.g*=2;S.week0*=2;const W=weekAbs(S.simGh);S.yoff=(52-W%52+1)%52;S.sf={};S.exp=0;
  for(const p of S.p){p.born=W-p.age*52-(rnd()*51|0);delete p.age;const d=p.days==null?4:p.days;p.wd=[0,1,2,3,4,5,6].map(k=>k<d?1:0);delete p.days;p.edu=null;p.train=null;p.sick=null;if(p.style==='M'&&rnd()<.4)p.style='B'}
  for(const b of S.b){b.ext=b.ext||[];b.beds=[];const it={};for(const[k,v]of Object.entries(b.items||{})){const m={tap_g:'tapete_G',tap_m:'tapete_M',tap_e:'tapete_E',bod_g:'boden_G',bod_m:'boden_B',bod_e:'boden_H',sof_g:'sitz_M',sof_m:'sitz_B',sof_e:'sitz_E',tis_g:'tisch_G',tis_m:'tisch_M',tis_e:'tisch_H',lam_g:'licht_G',lam_m:'licht_M',lam_e:'licht_H',ofe_g:'ofen_G',ofe_m:'ofen_M',ofe_e:'ofen_H',med_g:'musik_G',med_m:'musik_M',med_e:'musik_H',dek_g:'wand_G',dek_m:'wand_M',dek_e:'wand_H'}[v];if(m)it[ITEM[m].slot]=m}b.items=it}
  S.v=4;restore()}
-function load(){try{const M=metaGet(),cv=M.vs.find(v=>v.id===M.cur)?M.cur:0;const s=JSON.parse(localStorage.getItem(vKey(cv))||localStorage.getItem(KEY));if(s&&s.v===4&&s.tt){S=s;restore();return'ok'}if(s&&s.v===3&&s.tree){migrate3(s);return'mig'}}catch(e){console.error(e)}return false}
-function newGame(o){o=o||{};const seed=rnd()*1e9|0;S={v:4,seed,rv2:1,stfV:1,frcV:1,doorV:2,kloV:1,decV:1,pacV:5,tischV:1,msV:2,ph:(seed%1000)/159,pts:180,b:[],p:[],nid:o.nid||1,decor:[],fest:null,lastFest:-999,lastMkt:-999,lastComp:-999,news:[],simGh:null,sf:{},exp:0,mayor:null,council:[],res:{},paper:[],vid:0,vname:vnRandom(),max:MAXPOP0,nb:{},team:{},dg:{gross:0,food:0},kgroups:[],wl:[],fights:[],graves:[]};
+// 6.74 Sicherheitsnetz: Scheitert das Laden, obwohl Spielstände da sind, werden sie vor newGame() unter frostwald_rescue_<Zeit> gesichert (Heimat, Meta, alle Dörfer), statt sie stillschweigend zu überschreiben.
+function fwRescue(){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(KEY)&&!k.includes('rescue'))ks.push(k)}if(!ks.length)return;const o={};for(const k of ks)o[k]=localStorage.getItem(k);const n='frostwald_rescue_'+Date.now();localStorage.setItem(n,JSON.stringify(o));console.warn('Spielstand gesichert unter',n)}catch(e){console.error(e)}}
+function load(){try{const M=metaGet(),cv=M.vs.find(v=>v.id===M.cur)?M.cur:0;let s=JSON.parse(localStorage.getItem(vKey(cv))||localStorage.getItem(KEY));if(cv&&s&&s.b&&s.b.some(b=>!BT[b.type])){window.LOADV=cv;s=JSON.parse(localStorage.getItem(KEY))}if(s&&s.v===4&&s.tt){S=s;restore();return'ok'}if(s&&s.v===3&&s.tree){migrate3(s);return'mig'}}catch(e){console.error(e)}return false}
+function newGame(o){o=o||{};const seed=rnd()*1e9|0;S={v:4,seed,rv2:1,mRk:1,mBrS:1,stfV:1,frcV:1,doorV:2,kloV:1,decV:1,pacV:5,tischV:1,msV:2,ph:(seed%1000)/159,pts:180,b:[],p:[],nid:o.nid||1,decor:[],fest:null,lastFest:-999,lastMkt:-999,lastComp:-999,news:[],simGh:null,sf:{},exp:0,mayor:null,council:[],res:{},paper:[],vid:0,vname:vnRandom(),max:MAXPOP0,nb:{},team:{},dg:{gross:0,food:0},kgroups:[],wl:[],fights:[],graves:[]};
  POND=[13+(seed%4),38+((seed>>3)%4)];S.pond=POND;GX0=0;GY0=0;GW=N;GH=N;alloc();for(let i=0;i<NN;i++)TV[i]=h2(seed+5,tX(i),tY(i));S.seaDir=o.dir?['sw','se','nw','ne'].find(d=>d!==OPP[o.dir]):'sw';S.seaOK=S.seaDir;fillTiles(0,0,N,N);
  const g=gNow();S.simGh=g;S.week0=weekAbs(g);S.yoff=(52-S.week0%52+1)%52;
  const hof=placeB('hof',19,24);hof.done=0;hof.pend=12;const hs=placeB('bauernhaus',23,26);hs.done=0;hs.moved=true;
@@ -31,7 +48,7 @@ function newGame(o){o=o||{};const seed=rnd()*1e9|0;S={v:4,seed,rv2:1,stfV:1,frcV
 const A=new Map();
 // 6.35 (Finn): Auf dem Dorfplatz geht niemand durch Brunnen, Maibaum, Schmuck oder Buden (plzBlock in haus.js). Zwischen Marktständen quetschen sich Fußgänger durch.
 function bfs(s,t,nb){if(!inMap(...s)||!inMap(...t))return[t];const si=ix(s[0],s[1]),ti=ix(t[0],t[1]);if(si===ti)return[t];if(!walkable(si)||!walkable(ti))return[t];const PB=!nb&&typeof plzBlock==='function'?plzBlock().ped:null,prev=new Int32Array(NN).fill(-1),q=[si];prev[si]=si;
- for(let k=0;k<q.length;k++){const c=q[k];if(c===ti)break;const x=tX(c),y=tY(c);for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(prev[n]<0&&walkable(n)&&!(PB&&n!==ti&&PB.has(n))){prev[n]=c;q.push(n)}}}
+ for(let k=0;k<q.length;k++){const c=q[k];if(c===ti)break;const x=tX(c),y=tY(c);for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(prev[n]<0&&walkable(n)&&!brSide(c,n)&&!(PB&&n!==ti&&PB.has(n))){prev[n]=c;q.push(n)}}}
  if(prev[ti]<0)return PB&&PB.size?bfs(s,t,1):[t];const p=[];for(let c=ti;c!==prev[c];c=prev[c])p.push([tX(c),tY(c)]);return p.reverse()}
 const plazaSpot=(b,k1,k2)=>{let t=bTiles(b);if(DB(b).plaza&&typeof plazaLayout==='function'){const bl=plazaLayout(b).occ,t2=t.filter(([x,y])=>!bl.has(x+','+y));if(t2.length)t=t2;return t[(hsh(k1,k2)*t.length)|0]}if(DB(b).plaza){const cx=b.x+1.5,cy=b.y+1.5,bl=new Set([(b.x+1)+','+(b.y+1)]);const add=o=>bl.add(Math.floor(cx+o[0])+','+Math.floor(cy+o[1]));
  if(typeof DECO_OFF!=='undefined')for(const id of S.decor||[])if(DECO_OFF[id])add(DECO_OFF[id]);const te=typeof tempActive==='function'&&tempActive();if(te){if(te.id==='zirkus')add([-1.1,-1.1]);if(te.id==='kasperle')add([.95,-.95]);if(te.id==='kegeln'){add([-1.2,-.8]);add([-1.2,.2]);add([-1.2,1])}}
@@ -71,15 +88,16 @@ function targetOf(p,g){const h=g%24,day=Math.floor(g/24),dow=day%7,sl=hsh(p.id,3
  const blk=Math.floor(h/1.5);if(!bad&&hsh(p.id,day*20+blk)<stollP(h,dow)&&ROADS.length){if(pz&&hsh(p.id,blk+day)<.6)return{key:'st'+blk,tile:plazaSpot(pz,blk,p.id),anim:'chat'};
   const r=ROADS[(hsh(p.id*3,blk+day)*ROADS.length)|0];return{key:'st'+blk,tile:[tX(r),tY(r)],anim:'chat'}}
  return homeT}
+// 6.78 (Finn): Klogang ohne Halt. Vor der Haustür keine Pause (rt 0), zurück auf dem kurzen Weg (kb) statt über die Straßen; wer beim Laden gerade muss, sitzt schon im Häuschen
 function updAgents(dt,g){for(const p of S.p){let a=A.get(p.id);const tg=targetOf(p,g);
- if(!a){const ar=p.arr&&ROADS.length;delete p.arr;const st=ar?[tX(ROADS[0]),tY(ROADS[0])]:tg.tile;a={x:st[0]+.5,y:st[1]+.5,tx:st[0],ty:st[1],path:[],key:ar?'':tg.key,hide:ar?false:!!tg.hide,anim:ar?null:tg.anim||null,skate:ar?null:tg.skate||null,ph:rnd()*6,o:(hsh(p.id,9)-.5)*.45,mv:false,goal:ar?null:tg,rt:rnd()*3};A.set(p.id,a)}
- if(tg.key!==a.key||a.nv!==netVer&&a.path.length){a.key=tg.key;a.nv=netVer;{const cx=Math.floor(a.x),cy=Math.floor(a.y);if(inMap(cx,cy)&&!walkable(ix(cx,cy))&&a.goal&&a.goal.roam){const pre=roamPath([cx,cy],null);if(pre&&pre.length){const r0=pre[pre.length-1];a.path=[...pre,...bfs(r0,tg.tile)];a.tx=cx;a.ty=cy}else a.path=bfs([a.tx,a.ty],tg.tile)}else a.path=bfs([a.tx,a.ty],tg.tile)}a.goal=tg;a.hide=false;a.anim=null;a.skate=null;a.rp=null;a.rt=0}
+ if(!a){const ar=p.arr&&ROADS.length;delete p.arr;const st=ar?[tX(ROADS[0]),tY(ROADS[0])]:tg.tile;a={x:st[0]+.5,y:st[1]+.5,tx:st[0],ty:st[1],path:[],key:ar?'':tg.key,hide:ar?false:!!tg.hide,anim:ar?null:tg.anim||null,skate:ar?null:tg.skate||null,ph:rnd()*6,o:(hsh(p.id,9)-.5)*.45,mv:false,goal:ar?null:tg,rt:rnd()*3};if(tg.klo&&!ar){const k=tg.roam[0];a.x=k[0];a.y=k[1];a.tx=Math.floor(k[0]);a.ty=Math.floor(k[1]);a.rt=1e9}A.set(p.id,a)}
+ if(tg.key!==a.key||a.nv!==netVer&&a.path.length){a.key=tg.key;a.nv=netVer;{const cx=Math.floor(a.x),cy=Math.floor(a.y),kb=a.goal&&a.goal.klo&&inMap(cx,cy)?roamPath([cx,cy],tg.tile):null;if(kb){a.path=kb.length?kb:[tg.tile];a.tx=cx;a.ty=cy}else if(inMap(cx,cy)&&!walkable(ix(cx,cy))&&a.goal&&a.goal.roam){const pre=roamPath([cx,cy],null);if(pre&&pre.length){const r0=pre[pre.length-1];a.path=[...pre,...bfs(r0,tg.tile)];a.tx=cx;a.ty=cy}else a.path=bfs([a.tx,a.ty],tg.tile)}else a.path=bfs([a.tx,a.ty],tg.tile)}a.goal=tg;a.hide=false;a.anim=null;a.skate=null;a.rp=null;a.rt=0}
  else if(tg.hide&&!a.hide&&a.goal&&!a.goal.hide&&!a.path.length){a.goal=tg;a.rp=null;a.anim=null;a.skate=null;a.path=bfs([a.tx,a.ty],tg.tile);if(!a.path.length)a.hide=true}
  else if(!tg.hide&&a.hide&&a.goal&&a.goal.hide&&!a.path.length){a.goal=tg;a.hide=false;a.anim=tg.anim||null;a.rt=rnd()*2}
  else if(a.goal&&tg.roam)a.goal.roam=tg.roam;
  a.mv=false;{const nw=a.path.length?a.path[0]:a.rp&&a.rp[0];if(nw){const cx=Math.floor(a.x),cy=Math.floor(a.y),nx=Math.floor(nw[0]),ny=Math.floor(nw[1]);if((cx!==nx||cy!==ny)&&Math.hypot(nw[0]-a.x,nw[1]-a.y)<1.3&&typeof gateTouch==='function')gateTouch(cx,cy,nx,ny)}}
  if(a.path.length){const w=a.path[0],dp=a.path.length===1&&a.goal&&a.goal.hide&&typeof doorAt==='function'?doorAt(w):null,gx=dp?dp[0]:w[0]+.5+a.o*.6,gy=dp?dp[1]:w[1]+.5-a.o*.6,dx=gx-a.x,dy=gy-a.y,d=Math.hypot(dx,dy),st=1.3*dt*(S.rs>.05&&typeof snowSpd==='function'?snowSpd(a):1);a.mv=true;a.ph+=dt*10;
-  if(d<=st||d>6){a.x=gx;a.y=gy;a.tx=w[0];a.ty=w[1];a.path.shift();if(!a.path.length&&a.goal){a.hide=!!a.goal.hide;a.anim=a.goal.anim||null;a.skate=a.goal.skate||null;a.rt=1+rnd()*4}}else{a.x+=dx/d*st;a.y+=dy/d*st}}
+  if(d<=st||d>6){a.x=gx;a.y=gy;a.tx=w[0];a.ty=w[1];a.path.shift();if(!a.path.length&&a.goal){a.hide=!!a.goal.hide;a.anim=a.goal.anim||null;a.skate=a.goal.skate||null;a.rt=a.goal.klo?0:1+rnd()*4}}else{a.x+=dx/d*st;a.y+=dy/d*st}}
  else if(a.goal&&a.goal.roam&&a.goal.roam.length&&!a.hide&&!a.skate){if(!a.rp){a.rt=(a.rt||0)-dt;if(a.rt<=0){const r0=a.goal.seq?a.goal.roam[(a.ri=(a.ri==null?-1:a.ri)+1)%a.goal.roam.length]:a.goal.roam[(rnd()*a.goal.roam.length)|0],tt=a.goal.via||[Math.floor(r0[0]),Math.floor(r0[1])],pp=roamPath([Math.floor(a.x),Math.floor(a.y)],tt);
    if(pp){a.rp=pp.map(q=>[q[0]+.5+(rnd()-.5)*.3,q[1]+.5+(rnd()-.5)*.3]);a.rp.push(a.goal.exact?[r0[0],r0[1]]:[r0[0]+(rnd()-.5)*.4,r0[1]+(rnd()-.5)*.4]);a.anim=a.goal.anim==='skate'?'skate':null}else a.rt=3}}
   else{const w=a.rp[0],dx=w[0]-a.x,dy=w[1]-a.y,d=Math.hypot(dx,dy),st=1.1*dt;if(d<=st||d>3){a.x=w[0];a.y=w[1];a.tx=Math.floor(w[0]);a.ty=Math.floor(w[1]);a.rp.shift();if(!a.rp.length){a.rp=null;a.anim=a.goal.anim||null;a.rt=a.goal.klo?1e9:a.goal.stroll?1.5+rnd()*5:5+rnd()*12}}else{a.mv=true;a.ph+=dt*10;a.x+=dx/d*st;a.y+=dy/d*st}}}}
@@ -87,12 +105,8 @@ function updAgents(dt,g){for(const p of S.p){let a=A.get(p.id);const tg=targetOf
 const TRAF=[];
 // 6.34 (Finn): Der Dorfplatz zählt für Fuhrwerke wie eine Fahrstraße (Stufe 3), sie fahren auch über den Platz
 const RLV=i=>PLZ[i]?3:ROAD[i];let PLZL=[],PLZV=-1;const plzTiles=()=>{if(PLZV!==netVer){PLZV=netVer;PLZL=[];const b=plazaB();if(b)for(const[x,y]of bTiles(b))if(inMap(x,y))PLZL.push(ix(x,y))}return PLZL};
-function updTraffic(dt){let n2=0,n3=0;for(const i of ROADS){if(ROAD[i]>=2)n2++;if(ROAD[i]>=3)n3++}{const pl=plzTiles().length;n2+=pl;n3+=pl}
- const want=[...Array(Math.min(4,n2/10|0)).fill(2),...Array(Math.min(2,n3/12|0)).fill(3)];while(TRAF.length>want.length)TRAF.pop();
- for(let k=0;k<want.length;k++){if(!TRAF[k]||TRAF[k].lv!==want[k]||TRAF[k].nv!==netVer&&!(RLV(TRAF[k].t)>=want[k])){const c=ROADS.filter(i=>ROAD[i]>=want[k]);if(!c.length)continue;const s=pick(c);TRAF[k]={lv:want[k],x:tX(s)+.5,y:tY(s)+.5,t:s,prev:-1,c:pick(COATS),nv:netVer}}
-  const v=TRAF[k],tx=tX(v.t)+.5,ty=tY(v.t)+.5,dx=tx-v.x,dy=ty-v.y,d=Math.hypot(dx,dy),st=(v.lv===3?1.3:1.1)*dt;
-  if(d<=st||d>3){v.x=tx;v.y=ty;const x=tX(v.t),y=tY(v.t),CB=typeof plzBlock==='function'?plzBlock().cart:null,opts=NB.map(([a,b])=>[x+a,y+b]).filter(([a,b])=>inMap(a,b)&&RLV(ix(a,b))>=v.lv&&!(CB&&CB.has(ix(a,b)))).map(([a,b])=>ix(a,b));
-   const o2=opts.filter(i=>i!==v.prev);v.prev=v.t;v.t=o2.length?pick(o2):opts.length?opts[0]:v.t}else{v.x+=dx/d*st;v.y+=dy/d*st;v.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?1:3)}}}
+// Reiter, Wagen und Fußreisende: reise.js (6.81), dort auch das Zeichnen
+function updTraffic(dt){if(typeof reiTick==='function')reiTick(dt)}
 const DEER=[];
 function wildOK(x,y){if(!inMap(x,y))return false;const i=ix(x,y);if(TT[i]||ELEV[i]||OCC[i]||ROAD[i]||TREE[i])return false;let tr=0;for(let j=-3;j<=3;j++)for(let k=-3;k<=3;k++){if(!inMap(x+k,y+j))continue;const q=ix(x+k,y+j);if(OCC[q]||ROAD[q]||PLZ[q])return false;if(Math.abs(j)<=2&&Math.abs(k)<=2&&TREE[q]&&TREE[q]!==4)tr++}return tr>=3}
 const wildType=()=>{const r=rnd();return r<.12?'hirsch':r<.27?'fuchs':'reh'};
@@ -132,7 +146,23 @@ const kFarm=k=>{const f=k.farm&&byId(k.farm);return f&&built(f)&&animTypes(f.typ
 const pastures=b=>S.b.filter(k=>{if(k.type!=='koppel'||!built(k))return false;const f=kFarm(k);return f?f===b:Math.hypot(k.x+1.5-(b.x+DB(b).w/2),k.y+1-(b.y+DB(b).h/2))<=7});
 const stallCap=b=>4+2*spz(b,'stall');
 // 6.33: Jede Koppel gibt Platz für 4 Tiere, jedes zweite zugekaufte Feld für eins mehr
-const animCap=b=>stallCap(b)+pastures(b).reduce((s,k)=>s+4+Math.floor((k.ext||[]).length/2),0);
+const kRoom=k=>4+Math.floor((k.ext||[]).length/2);
+const animCap=b=>stallCap(b)+pastures(b).reduce((s,k)=>s+kRoom(k),0);
+// Weide-Plätze (Finn): Auf eine Koppel gehen nur so viele Tiere, wie laut Koppel-Fenster darauf passen (kRoom), der Rest bleibt im Stall.
+// pastPlan verteilt für alle Höfe zugleich (mehrere Koppeln je Hof, mehrere Höfe je Koppel): erst die Tiere ohne Stallplatz (n, stehen Tag und Nacht draußen),
+// dann reihum die übrigen (d, werden morgens hin- und abends zurückgetrieben). Zeichnen, Trieb, Stall und Fenster lesen alle hier.
+let PPK='',PPM=new Map();
+function pastPlan(){const fs=[],ks=[];for(const b of S.b){if(b.type==='koppel'){if(built(b))ks.push(b)}else if(b.animals&&b.animals.length&&built(b)&&animTypes(b.type).length)fs.push(b)}
+ const us=fs.length?S.b.filter(b=>b.type==='unterstand'&&built(b)).length:0,key=SEA+'|'+us+'|'+fs.map(f=>[f.id,f.x,f.y,f.animals.length,stallCap(f)])+'|'+ks.map(k=>[k.id,k.x,k.y,kRoom(k),k.farm||0]);if(key===PPK)return PPM;PPK=key;
+ const free=new Map(ks.map(k=>[k.id,kRoom(k)]));PPM=new Map();const L=fs.map(f=>({f,ps:pastures(f),n:new Map(),d:new Map(),q:[]}));
+ const put=(o,m,j)=>{let b=null;for(const k of o.ps)if(free.get(k.id)>0&&(!b||free.get(k.id)>free.get(b.id)))b=k;if(!b)return false;free.set(b.id,free.get(b.id)-1);m.set(j,b.id);return true};
+ for(const o of L){PPM.set(o.f.id,o);o.f.animals.forEach((a,j)=>{if(animPlace(o.f,j)!=='koppel'||!put(o,o.n,j))o.q.push(j)})}
+ if(SEA!==0)for(let go=true;go;){go=false;for(const o of L)if(o.q.length&&put(o,o.d,o.q[0])){o.q.shift();go=true}}
+ return PPM}
+// Koppel, auf der Tier j von Hof f gerade steht (sonst 0); day=true/false erzwingt Tag oder Nacht
+function animOn(f,j,day){const o=pastPlan().get(f.id);return o?o.n.get(j)||(day==null?onPasture(f):day)&&o.d.get(j)||0:0}
+// Tiere, die gerade im Gebäude stehen: nicht auf der Koppel, nicht im Unterstand, nicht mit der Herde oder beim Trieb unterwegs
+function animIn(f){const dr=typeof driveNow==='function'&&driveNow(f,gNow());return(f.animals||[]).filter((a,j)=>!animOn(f,j)&&!Array.isArray(animPlace(f,j))&&!(typeof inHerd==='function'&&inHerd(f,j))&&!(dr&&kDriving(f,j)))}
 const animMul=b=>{const n=(b.animals||[]).filter(a=>a.t==='pferd').length-(b.type==='hof'&&typeof rentedFrom==='function'?rentedFrom(b)*.5:0);return 1+Math.min(.2,n*ANIM.pferd.boost)};
 const onPasture=(b,g)=>{const h=(g==null?gNow():g)%24;return SEA!==0&&h>7&&h<18.5&&pastures(b).length>0};
 function animObj(t,age){const A0=ANIM[t],W=curW(),ag=age!=null?age:A0.good?1:3,born=W-Math.round(ag*52),life=A0.life[0]+rnd()*(A0.life[1]-A0.life[0]);
@@ -191,10 +221,12 @@ function affairs(){for(const p of S.p){if(p.kid||!p.partner)continue;
    if(rnd()<.003){drama(p,q);continue}continue}
   if(ageOf(p)>60||rnd()>.0012)continue;const fr=p.friends.map(id=>S.p.find(x=>x.id===id)).filter(q=>q&&!q.kid&&!q.aff&&q.id!==p.partner&&!kin(p,q)&&ageOf(q)<60);
   if(fr.length){const q=pick(fr);p.aff=q.id;q.aff=p.id}}}
+// 19.12. (Finn): zu viele Alleinerziehende. Trennung nach aufgeflogener Affäre: mit Kindern im Haushalt 8 % (vorher 55 %), sonst 40 %
+const dramaKids=(x,w)=>S.p.some(k=>k.kid&&k.home===w.home&&(k.apt||0)===(w.apt||0)&&(k.fam===w.fam||k.fam===x.fam));
 function drama(p,q){p.aff=null;q.aff=null;const wp=S.p.find(x=>x.id===p.partner),wq=q.partner&&S.p.find(x=>x.id===q.partner);
  for(const w of[wp,wq])if(w){w.sat=clamp(w.sat-25,0,100);w.friends=w.friends.filter(id=>id!==p.id&&id!==q.id)}p.sat=clamp(p.sat-12,0,100);q.sat=clamp(q.sat-12,0,100);
  let s=`Skandal! Die Affäre von ${pName(p)} und ${pName(q)} ist aufgeflogen.`;const split=[];
- for(const[x,w]of[[p,wp],[q,wq]])if(w&&rnd()<.55){x.partner=null;w.partner=null;split.push(`${w.first} hat sich von ${x.first} getrennt`);const h=byId(x.home);if(h&&w.home===x.home){const nh=freeSlot(h,x.preg?2:1);if(nh){x.home=nh.h.id;x.apt=nh.i;split.push(`${x.first} zieht aus`)}}}
+ for(const[x,w]of[[p,wp],[q,wq]])if(w&&rnd()<(dramaKids(x,w)?.08:.4)){x.partner=null;w.partner=null;split.push(`${w.first} hat sich von ${x.first} getrennt`);const h=byId(x.home);if(h&&w.home===x.home){const nh=freeSlot(h,x.preg?2:1);if(nh){x.home=nh.h.id;x.apt=nh.i;split.push(`${x.first} zieht aus`)}}}
  if(split.length)s+=' '+split.join(', ')+'.';news(s);toast('Skandal im Dorf! Eine Affäre ist aufgeflogen.');press('Skandal im Dorf!',s);ensureBeds()}
 
 // Lieferketten: Rohstofflager der Gewerbe, Rücklage, Einkauf am Markttag
@@ -224,4 +256,18 @@ function fixApts(){for(const h of S.b){if(DB(h).kind!=='house')continue;const dw
 // Treffpunkte heben jeden Tag die Laune, je nach Jahreszeit unterschiedlich stark
 function meetBonus(){let s=0;for(const b of S.b){const d=DB(b);if(d.kind!=='meet'||d.ground||!built(b)||!staffed(b))continue;s+=.05*(d.sea||[1,1,1,1])[SEA]}return Math.min(.3,s)}
 
-function fmtP(v){v=Math.round((+v||0)*10)/10;return(LANG==='en'?v.toFixed(1):v.toFixed(1).replace('.',','))}
+function fmtP(v){v=Math.round((+v||0)*10)/10;if(Math.abs(v)>=1e4)return Math.round(v).toLocaleString(LANG==='en'?'en-GB':'de-DE');return(LANG==='en'?v.toFixed(1):v.toFixed(1).replace('.',','))}
+
+// 6.67 (Finn): bestehende Dörfer einmal korrigieren (vor rebuildNet, damit nichts als abgehängt gelöscht wird).
+// Hügel-Felsen werden wegräumbare Felsen. Wege, die seitlich an eine Brücke stießen, bekommen einen Anschluss am nächsten Brückenende; der seitliche Stummel verschwindet.
+function landFix667(){if(!S.mRk){for(let i=0;i<NN;i++)if(ELEV[i]===1&&!OCC[i])hillRock(i);S.mRk=1}
+ if(S.mBrS)return;S.mBrS=1;
+ const nbs=i=>{const o=[],x=tX(i),y=tY(i);for(const[a,b]of NB){if(!inMap(x+a,y+b))continue;const n=ix(x+a,y+b);if((ROAD[n]||PLZ[n])&&!brSide(i,n))o.push(n)}return o},
+  sideOf=i=>{const x=tX(i),y=tY(i);for(const[a,b]of NB){if(!inMap(x+a,y+b))continue;const n=ix(x+a,y+b);if(BRIDGE[n]&&brSide(i,n))return n}return-1},
+  grp=s=>{const m=new Uint8Array(NN),q=[s];m[s]=1;for(let k=0;k<q.length;k++)for(const n of nbs(q[k]))if(!m[n]){m[n]=1;q.push(n)}return m};
+ const sides=[];for(let i=0;i<NN;i++)if((ROAD[i]||PLZ[i])&&!BRIDGE[i]&&!TT[i]&&sideOf(i)>=0)sides.push(i);
+ for(const s0 of sides){const k=sideOf(s0);if(k<0)continue;const r=bridgeRun(k),L=r.t.length,e0=[r.sx-r.ax,r.sy-r.ay],e1=[tX(r.t[L-1])+r.ax,tY(r.t[L-1])+r.ay],x=tX(s0),y=tY(s0);
+  const ends=[e0,e1].filter(e=>passable(e[0],e[1])||inMap(e[0],e[1])&&walkable(ix(e[0],e[1]))).sort((p,q)=>Math.abs(p[0]-x)+Math.abs(p[1]-y)-Math.abs(q[0]-x)-Math.abs(q[1]-y));
+  const m=grp(s0);if(ends.some(e=>m[ix(e[0],e[1])]))continue;for(const e of ends){const j=ix(e[0],e[1]);if(route(e,m)){if(!ROAD[j]&&!PLZ[j])ROAD[j]=1;break}}}
+ const ents=new Set(S.b.filter(b=>b.ent&&inMap(b.ent[0],b.ent[1])).map(b=>ix(b.ent[0],b.ent[1])));let q=sides.map(i=>[i,0]);
+ while(q.length){const[i,d]=q.pop();if(d>2||ROAD[i]!==1||BRIDGE[i]||TT[i]||ents.has(i)||PLZ[i])continue;const nb=nbs(i);if(nb.length>1)continue;ROAD[i]=0;for(const k of nb)q.push([k,d+1])}}

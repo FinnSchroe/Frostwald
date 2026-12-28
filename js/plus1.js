@@ -69,8 +69,8 @@ function drawTrack(c,b,cx,cy,t){const P=isoP(cx,cy),SN=SNO();pf(c,[P(-1.95,-1.45
  const fence=ks=>{for(const k of ks){const q=posts(k),r=posts(k+1);ln(c,q,[q[0],q[1]-9],OUT,LW*1.8);ln(c,q,[q[0],q[1]-9],'#fbfdff',LW*.8);if(ks.includes((k+1)%28)){ln(c,[q[0],q[1]-7],[r[0],r[1]-7],'#fbfdff',LW*.9)}}};fence(back);
  if(b){const fe=festActive&&festActive()&&S.fest&&S.fest.id==='wettkampf',here=(b.tr||[]).map(id=>S.p.find(p=>p.id===id)).filter(p=>{const a=p&&A.get(p.id);return a&&a.hide&&a.key==='t'+b.id&&!a.path.length});
   const n=Math.min(4,fe?4:here.length,Math.max(1,horseCount())),cols=['#8a5a36','#5a3a24','#c9a46a','#3a2a22'];const rs=[];
-  for(let k=0;k<n;k++){const a=t*(.45+k*.05)+k*1.6,wx=Math.cos(a)*1.45,wy=Math.sin(a)*.97,q=P(wx,wy,0),q2=P(Math.cos(a+.05)*1.45,Math.sin(a+.05)*.97,0),sx=q2[0]-q[0],sy=q2[1]-q[1],dir=sx>0?(sy>0?1:0):(sy>0?2:3);rs.push([wy+wx,q,dir,k])}
-  rs.sort((x,y)=>x[0]-y[0]);for(const[,q,dir,k]of rs){horse(c,q[0],q[1],dir,t*1.6,cols[k%4],false);const r=here[k],sd=(dir===0||dir===1?-2:2)*MIRV;el(c,q[0]+sd,q[1]-24,4,5,r?r.look.c:'#b8433a');el(c,q[0]+sd,q[1]-31,3,3,'#f2c9a5');el(c,q[0]+sd,q[1]-33,3.4,1.6,r?r.look.h:'#2b2238')}}
+  for(let k=0;k<n;k++){const a=t*(.45+k*.05)+k*1.6,wx=Math.cos(a)*1.45,wy=Math.sin(a)*.97,q=P(wx,wy,0),q2=P(Math.cos(a+.05)*1.45,Math.sin(a+.05)*.97,0),sx=q2[0]-q[0],sy=q2[1]-q[1],dir=sx*MIRV>0?0:2;rs.push([wy+wx,q,dir,k])}
+  rs.sort((x,y)=>x[0]-y[0]);for(const[,q,dir,k]of rs){horse(c,q[0],q[1],dir,t*1.6,cols[k%4],false);const r=here[k],sd=(dir===0?-2:2)*MIRV;el(c,q[0]+sd,q[1]-24,4,5,r?r.look.c:'#b8433a');el(c,q[0]+sd,q[1]-31,3,3,'#f2c9a5');el(c,q[0]+sd,q[1]-33,3.4,1.6,r?r.look.h:'#2b2238')}}
  fence(front)}
 
 // ---------- Jäger: Hochsitze im Wald ----------
@@ -136,7 +136,7 @@ const animAsleep=()=>{const h=gNow()%24;return h<5.5||h>=21.5};
 
 // ---------- Zeichnen in der Dorfansicht: Hochsitze, Mietpferde, Haustiere, Vorschauen ----------
 function plusObs(ob,t,L,n,vis){petsUpd(t);fenceObs(ob,vis);
- if(typeof rentObs==='function')rentObs(ob,t,vis);else for(const b of S.b){const cart=rentCart(b);if(cart&&vis(cart.x,cart.y,30)){const c=W2(cart.x+.4,cart.y+.3);ob.push([cart.x+cart.y,()=>horse(ctx,c[0],c[1],1,0,'#8a5a36',true)])}
+ if(typeof rentObs==='function')rentObs(ob,t,vis);else for(const b of S.b){const cart=rentCart(b);if(cart&&vis(cart.x,cart.y,30)){const c=W2(cart.x+.4,cart.y+.3);ob.push([cart.x+cart.y,()=>horse(ctx,c[0],c[1],0,0,'#8a5a36',true)])}
 }
  for(const x of S.pets||[]){const s=PA.get(x.id);if(!s||s.in||!vis(s.x,s.y,20))continue;const c=W2(s.x,s.y);ob.push([s.x+s.y-1,()=>x.t==='hund'?drawDog(ctx,c[0],c[1],s.f,s.mv,t,x.col,1,{hop:s.hop,bark:s.bark,ph:s.ph}):drawCat(ctx,c[0],c[1],s.f,s.mv,t,x.col,1,{hop:s.hop})])}
  if(mode==='yard'&&YPL&&YPL.t&&YPL.at){const[x,y]=YPL.at,c=W2(x+.5,y+.5);ob.push([x+y,()=>{ctx.save();ctx.globalAlpha=.55+.25*Math.sin(t*4);drawYard(ctx,YPL.t,c[0],c[1],t,0,null);ctx.restore()}])}
@@ -196,7 +196,7 @@ function famGuard(p,g,home,homeT){if(!home||DB(home).kind!=='house'||isTeen(p))r
  const kids=m.filter(q=>q.kid&&ageFr(q,g)<CAREMAX);if(!kids.length)return null;if(p.kid&&(ageFr(p,g)>=CAREMAX||kidAwayNow(p,g,home)))return null;if(kids.every(k=>kidAwayNow(k,g,home)))return null;
  const ad=m.filter(q=>!q.kid&&!isTeen(q)&&!q.sick&&!busyNow(q,g));if(!ad.length)return null;
  const out=famOuting(home,ai,g,ad);if(out)return out;
- if(ad.length===1){if(!p.kid){if(kids.some(k=>k.sick)&&ad[0]===p)return homeT;return null}const t=targetOf(ad[0],g);if(!t||t.key===homeT.key||(t.key||'').startsWith('y'))return null;
+ if(ad.length===1){if(!p.kid){if(kids.some(k=>k.sick)&&ad[0]===p)return homeT;return null}const t=targetOf(ad[0],g);if(!t||t.key===homeT.key||/^(y|kl\d)/.test(t.key||''))return null;
   // 6.37 (Finn): Arbeitet der einzige Erwachsene gerade (z. B. abends im Gasthaus), kommen die Kinder mit, arbeiten aber nicht mit: eigener Schlüssel kj…
   {const wk=/^w(\d+)$/.exec(t.key||'');if(wk)return t.hide?{key:'kj'+wk[1],tile:t.tile,hide:true}:{key:'kz'+wk[1],tile:t.tile,anim:'play',roam:t.roam||null}}
   return t.hide?{key:t.key,tile:t.tile,hide:true,host:t.host}:{key:t.key,tile:t.tile,anim:'play',roam:t.roam||null,host:t.host}}
@@ -229,6 +229,14 @@ function homeAct(p,g){const h=g%24,a=A.get(p.id),k=a&&a.key||'';const home=byId(
  const mo=(hsh((p.home||0)*7+(p.apt||0),3)-.5)*.8+(hsh((p.home||0)*13+(p.apt||0),Math.floor(g/24))-.5)*.7,hm=h-mo; // 5.88 (Finn): Essenszeiten je Haushalt leicht verschoben
  if(hm>=17.5&&hm<19)return{a:'eat',t:'isst zu Abend'};
  if(hm>=16.5&&hm<17.5){if(p.kid)return{a:'play',t:'spielt zu Hause'};const hm=hhOf(p).filter(q=>!q.kid&&A.get(q.id)&&A.get(q.id).key===k).sort((x,y)=>x.id-y.id);return rotPick(hm,g,p.home)===p?{a:'cook',t:'kocht das Abendessen'}:{a:'help',t:'hilft in der Küche'}}
+ // 6.57 (Finn): Einrichtung wird benutzt: abends Musik, Gebet vor dem Schlafen, im Bücherregal lesen, tagsüber am Schrank
+ {const IT=home&&home.id===p.home&&DB(home).kind==='house'?(p.apt===1?home.items2:home.items)||{}:{},day=Math.floor(g/24);if(!p.kid&&!isTeen(p)&&h>=5){const ist=sl=>IT[sl]&&ITEM[IT[sl]]&&ITEM[IT[sl]].s;
+  if(hm>=19.1&&hm<20.3&&ist('musik')&&hsh((p.home||0)*5+(p.apt||0),day)<.65){const ms=ist('musik'),ad=hhOf(p).filter(q=>!q.kid&&!isTeen(q)&&!q.sick&&A.get(q.id)&&A.get(q.id).key===k).sort((x,y)=>x.id-y.id),pl=rotPick(ad,g+72,p.home);
+   if(pl===p){if(ms==='B'||ms==='M')return hm<19.5?{a:'musicw',t:ms==='B'?'zieht die Spieluhr auf':'legt eine Platte auf'}:{a:'sit',t:ms==='B'?'hört der Spieluhr zu':'hört Grammophon'};return{a:'music',t:{G:'spielt Zither',H:'spielt Klavier',E:'spielt Harfe'}[ms]}}
+   if(pl)return{a:'sit',t:'hört Musik in der Stube'}}
+  if(hm>=20.4&&hm<20.75&&ist('glaube'))return{a:'pray',t:'betet vor dem Schlafengehen'};
+  if(hm>=19&&ist('schrank')==='M'&&hsh(p.id*3+1,day)<.5)return{a:'read',t:'liest ein Buch'};
+  if(hm<16.5&&ist('schrank')&&hsh(p.id*11+Math.floor(h),day)<.2){const ss=ist('schrank');return{a:'shelf',t:{G:'räumt den Bauernschrank ein',B:'räumt die Kommode ein',M:'sucht ein Buch aus',H:'staubt die Vitrine ab',E:'schreibt einen Brief am Sekretär'}[ss]}}}}
  if(hm>=19||h<5)return p.kid?{a:'play',t:'spielt auf dem Teppich'}:{a:'sit',t:'sitzt in der Stube'};
  if(p.kid)return{a:'play',t:'spielt zu Hause'};return{a:'stand',t:'ist zu Hause'}}
 // 5.99: Plätze genau auf den gezeichneten Stühlen (gleiche Rechnung wie room.js chairs), abwechselnd hinten und vorn, dann die Stirnseiten
@@ -240,11 +248,17 @@ function tableChairs(b,it){const pos=b[IK()[1]]||{},tp=pos.tisch||DEFPOS.tisch,d
  return{seats:o,stand:st}}
 function roomPlaces(b,hr,it,shown,g){const pos=b[IK()[1]]||{},P=sl=>pos[sl]||DEFPOS[sl],tp=P('tisch');
  const TC=it.tisch?tableChairs(b,it):{seats:[],stand:[]},seats=TC.seats;
- const sofa=[];if(it.sitz){const sp=P('sitz');sofa.push([sp[0]+.45,sp[1]+.45,'sit'],[sp[0]+.45,sp[1]+1.25,'sit'])}for(const k of Object.keys(it))if(k.startsWith('sitz#')){const q=pos[k];if(q)sofa.push([q[0]+.45,q[1]+.55,'sit'])}if(it.ofen){const op=P('ofen');sofa.push([op[0]+1,op[1]+.9,'sit'])}
+ const IS=sl=>it[sl]&&ITEM[it[sl]],RXm=(typeof RX!=='undefined'?RX:7)-.35,RYm=(typeof RY!=='undefined'?RY:6)-.3,cl=(q)=>[Math.max(.45,Math.min(RXm,q[0])),Math.max(.45,Math.min(RYm,q[1])),...q.slice(2)];
+ const sofa=[];if(it.sitz){const sp=P('sitz');sofa.push([sp[0]+.45,sp[1]+.45,'sit'],[sp[0]+.45,sp[1]+1.25,'sit'])}for(const k of Object.keys(it))if(k.startsWith('sitz#')){const q=pos[k];if(q)sofa.push([q[0]+.45,q[1]+.55,'sit'])}
+ // 6.57: am Ofen nur mit Ofenbank sitzen (vorher saßen sie in der Luft), sonst stehen und Hände wärmen
+ if(it.ofen){const op=P('ofen'),O=IS('ofen'),dx=op[0]-ORG.ofen[0],dy=op[1]-ORG.ofen[1];if(O&&O.v===2){if(O.s==='H')sofa.push([1.19+dx,.75+dy,'sit'],[1.19+dx,1.3+dy,'sit']);else sofa.push([.45+dx,1.41+dy,'sit'],[1.0+dx,1.41+dy,'sit'])}else sofa.push([op[0]+1,op[1]+.9,'chat'])}
+ const MU=IS('musik'),mp=P('musik'),mdx=mp[0]-ORG.musik[0],mdy=mp[1]-ORG.musik[1],music=MU?[cl(MU.s==='G'?[5.3+mdx,2.6+mdy,'music',MU.v===2?'':'stool']:MU.s==='H'?[6.25+mdx,1.7+mdy,'music',MU.v===2?'':'stool']:MU.s==='E'?[5.9+mdx,2.3+mdy,'music',MU.v===2?'':'stool']:[5.3+mdx,2.45+mdy,'work'])]:[];
+ const SR=IS('schrank'),sr=P('schrank'),shelf=SR?[cl([3.85+sr[0]-ORG.schrank[0],1.25+sr[1]-ORG.schrank[1],'work'])]:[];
+ const GL=IS('glaube'),pray=[];if(GL){const gp=pos.glaube,ws=!gp?(GL.s==='M'||GL.s==='E'?['B',1.2]:['L',GL.s==='B'?.35:GL.s==='G'?1.2:1.3]):gp[0]===0?['L',gp[1]]:['B',gp[0]];for(const o of[0,.55,-.55]){const a=ws[1]+.5+o;pray.push(cl(ws[0]==='L'?[1.25,a,'pray']:[a,1.25,'pray']))}}
  const hp=herdHere(b)?P('herd'):null,cook=hp?[[hp[0]+.1,hp[1]+.95,'chat'],[hp[0]+.75,hp[1]+1.1,'chat']]:it.ofen?[[P('ofen')[0]+.9,P('ofen')[1]+.6,'chat']]:[];
  const spl=it.spiel?P('spiel'):null,TS=it.spiel&&ITEM[it.spiel]&&ITEM[it.spiel].s,rug=[...(spl?[[spl[0]+.2,spl[1]-.55,'play','toy:'+(TS||'G')],[spl[0]+.95,spl[1]-.35,'play','toy:'+(TS||'G')]]:[]),[tp[0]+.5,tp[1]+1.7,'play'],[tp[0]+1.5,tp[1]+1.55,'play'],[tp[0]+1,tp[1]+2.2,'play'],[tp[0]-.3,tp[1]+2,'play']];
  const stand=[[3.3,1.5,null],[4.5,2.4,null],[1.7,4.6,null],[3.6,4.9,null],[5,4,null],[2.4,1.6,null]];
- const bx=typeof BEDX!=='undefined'&&BEDX<90?Math.max(2.4,BEDX-.55):4.4,L={eat:[...seats,...TC.stand],sit:[...sofa,...seats],cook:[...cook],help:[...cook.slice(1),...seats],play:[...rug],care:[...rug.map(r=>[r[0]+.5,r[1]-.2,'chat'])],stand:[...stand],klo:[[1.05,4.75,null],[1.5,5.05,null],[1.9,5.2,null]],tobed:[[bx,1.7,null],[bx,2.6,null],[bx,3.5,null],[bx,4.4,null],[bx-.5,2.1,null],[bx-.5,3,null]]};
+ const bx=typeof BEDX!=='undefined'&&BEDX<90?Math.max(2.4,BEDX-.55):4.4,L={music,musicw:music.map(q=>[q[0],q[1],'work']),read:[...sofa.filter(q=>q[2]==='sit'),...seats].map(q=>[q[0],q[1],'read']),pray,shelf,eat:[...seats,...TC.stand],sit:[...sofa,...seats],cook:[...cook],help:[...cook.slice(1),...seats],play:[...rug],care:[...rug.map(r=>[r[0]+.5,r[1]-.2,'chat'])],stand:[...stand],klo:[[1.05,4.75,null],[1.5,5.05,null],[1.9,5.2,null]],tobed:[[bx,1.7,null],[bx,2.6,null],[bx,3.5,null],[bx,4.4,null],[bx-.5,2.1,null],[bx-.5,3,null]]};
  const out=new Map(),used=new Set();const take=(list,fb)=>{for(const s of list){const kk=s[0].toFixed(2)+','+s[1].toFixed(2);if(!used.has(kk)){used.add(kk);return s}}return fb?take(fb):null};
  // Erst die Erwachsenen (Gäste zuerst), dann Jugendliche, dann Kinder: Wer keinen Stuhl bekommt, steht
  const rk=p=>(p.kid?(isTeen(p)?2:3):0)+(p.home===b.id?.5:0);for(const p of[...shown].sort((x,y)=>rk(x)-rk(y)||x.id-y.id)){const ac=homeAct(p,g).a;const s=take(L[ac]||L.stand,L.stand)||[2.5+out.size*.4,3.5,null];out.set(p.id,s)}
@@ -282,14 +296,3 @@ function fenceEdges(h,set,fg){const d=DB(h),inFoot=(x,y)=>x>=h.x&&x<h.x+d.w&&y>=
  const stubs=[],I=.3;for(const[k,n]of deg){if(n%2===0)continue;const[x,y]=k.split(',').map(Number);if(x<h.x||x>h.x+d.w||y<h.y||y>h.y+d.h)continue;if(x>h.x&&x<h.x+d.w&&y>h.y&&y<h.y+d.h)continue;
   stubs.push([x,y,clamp(x,h.x+I,h.x+d.w-I),clamp(y,h.y+I,h.y+d.h-I)])}
  return{tiles:set,edges:edges.filter(e=>!gk.has(ekey(e))),gates,gate:gates[0]||null,stubs}}
-function fenceCand(h,x,y){if(!inMap(x,y))return'Außerhalb der Karte.';const d=DB(h);if(x>=h.x&&x<h.x+d.w&&y>=h.y&&y<h.y+d.h)return'Das ist das Haus.';if(rectDist(h,x,y)>(isCare(h)?4:3))return isCare(h)?'Höchstens vier Felder vom Gebäude entfernt.':'Höchstens drei Felder vom Haus entfernt.';const i=ix(x,y);
- if(OCC[i])return'Hier steht ein Gebäude.';if(ROAD[i]||PLZ[i])return'Nicht über den Weg.';if(TT[i])return'Nicht ins Wasser.';if(ELEV[i])return'Zu steil.';const ya=yardAt(i);if(ya&&ya.h!==h)return'Das gehört zum Nachbargarten.';
- for(const o of S.b)if(o!==h&&o.fence&&(DB(o).kind==='house'||isCare(o))&&fenceTiles(o).tiles.has(i))return'Das gehört zum Nachbargarten.';return''}
-const w2tf=(wx,wy)=>{wx*=MIRV;return[(wx/HW+wy/HH)/2,(wy/HH-wx/HW)/2]};
-function gateTap(h,sx,sy){const[fx,fy]=w2tf(...s2w(sx,sy)),F=fenceTiles(h);let best=null,bd=.55;
- for(const e of[...F.edges,...F.gates]){const px=clamp(fx,Math.min(e[0],e[2]),Math.max(e[0],e[2])),py=clamp(fy,Math.min(e[1],e[3]),Math.max(e[1],e[3])),dd=Math.hypot(fx-px,fy-py);if(dd<bd){bd=dd;best=e}}
- if(!best){toast('Tippe direkt auf ein Zaunstück.');return}const k=ekey(best),g=F.gates.map(ekey);
- if(g.includes(k)){if(g.length<=1){toast('Ein Tor muss bleiben, sonst kommt niemand in den Garten.');return}YPL.fg=g.filter(x=>x!==k)}else YPL.fg=[...g,k];gardenBar()}
-function fenceTap(sx,sy){if(!YPL||!YPL.fence)return;const h=byId(YPL.h),[x,y]=w2t(...s2w(sx,sy));if(!h||!inMap(x,y))return;if(YPL.fm==='g'){gateTap(h,sx,sy);return}const i=ix(x,y),a=YPL.ft||[],k=a.indexOf(i);
- if(k>=0){a.splice(k,1)}else{const e=fenceCand(h,x,y);if(e){toast(e);return}a.push(i)}YPL.ft=a.slice();gardenBar()}
-let FBK='',FENCEB=new Set(),FBT=-1;

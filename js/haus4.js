@@ -35,7 +35,7 @@ function houseAsleep(hid,g){const ad=S.p.filter(q=>q.home===hid&&!q.kid&&!isTeen
  if(r&&typeof r.key==='string'){const m=VPRE.exec(r.key);if(m&&+m[1]!==p.home){const hid=+m[1],v=visHouses().get(hid),there=v&&v.includes(p.id);const a=A.get(p.id);const arrived=a&&a.key===r.key;if(!arrived&&houseAsleep(hid,g)){const hm=byId(p.home);if(hm&&hm.ent&&built(hm))r={key:'h'+hm.id,tile:hm.ent,hide:true}}}}
  // Kleine Kinder bleiben abends nicht allein zu Hause: Sind alle Erwachsenen des Haushalts woanders, kommt das Kind mit
  const h=g%24;if(p.kid&&ageFr(p,g)<CAREMAX&&!p.sick&&h>=16&&h<23.6&&r&&r.key==='h'+p.home){const hm=byId(p.home);if(hm&&DB(hm).kind==='house'){const ad=aptMem(hm,p.apt||0).filter(q=>!q.kid&&!isTeen(q)&&!q.sick);
-  if(ad.length&&!ad.some(q=>{const aq=A.get(q.id);return!aq||aq.key==='h'+hm.id})){const ts=ad.map(q=>o(q,g));if(ts.every(t=>t&&t.key!=='h'+hm.id)){const t=ts.find(t=>t&&VPRE.test(t.key))||ts.find(t=>t&&t.hide)||ts[0];if(t)return t.hide?{key:t.key,tile:t.tile,hide:true,host:t.host}:{key:t.key,tile:t.tile,anim:'play',roam:t.roam||null,host:t.host}}}}}}catch(e){}return r}}
+  if(ad.length&&!ad.some(q=>{const aq=A.get(q.id);return!aq||aq.key==='h'+hm.id||aq.key==='kl'+hm.id})){const ts=ad.map(q=>o(q,g));if(ts.every(t=>t&&t.key!=='h'+hm.id&&t.key!=='kl'+hm.id)){const t=ts.find(t=>t&&VPRE.test(t.key))||ts.find(t=>t&&t.hide)||ts[0];if(t)return t.hide?{key:t.key,tile:t.tile,hide:true,host:t.host}:{key:t.key,tile:t.tile,anim:'play',roam:t.roam||null,host:t.host}}}}}}catch(e){}return r}}
 // Gastgeber kümmern sich um den Besuch: sitzen mit am Tisch oder in der Stube, manchmal kochen sie etwas
 {const o=homeAct;homeAct=function(p,g){const r=o(p,g);try{if(p.kid||isTeen(p)||!r||['sleep','tobed','sick','klo','eat','cook'].includes(r.a))return r;const a=A.get(p.id);if(!a||a.key!=='h'+p.home)return r;
  const v=(visHouses().get(p.home)||[]).map(id=>S.p.find(q=>q.id===id)).filter(q=>q&&q.home!==p.home);if(!v.length)return r;const EN=LANG==='en',h=g%24;
@@ -133,7 +133,7 @@ const FOKGO=new Set();
    // Fällt jemand zurück, bleibt die Person stehen, bis alle wieder da sind
    if(far&&pv&&!L.path.length){L.x=pv[1];L.y=pv[2];L.mv=false}}}catch(e){}}
 // 6.00 (Finn): Kinder, die mit einem Erwachsenen aus dem Haushalt unterwegs sind, bleiben in seiner Nähe (etwas Abstand ist in Ordnung)
-{const o=updAgents;updAgents=function(dt,g){o(dt,g);try{const now=performance.now();for(const p of S.p){if(!p.kid||ageOf(p)>=12)continue;const a=A.get(p.id);if(!a||a.hide||a.path.length||!a.key||/^(h|play|y|pl|hp|kg|s$|eg)/.test(String(a.key)))continue;
+{const o=updAgents;updAgents=function(dt,g){o(dt,g);try{const now=performance.now();for(const p of S.p){if(!p.kid||ageOf(p)>=12)continue;const a=A.get(p.id);if(!a||a.hide||a.path.length||!a.key||/^(h|play|y|pl|hp|kg|kl|s$|eg)/.test(String(a.key)))continue; // 6.78: kl = Klogang, da geht jeder allein
   let G=null,bd=1e9;for(const q of S.p){if(q.kid||q.home!==p.home)continue;const b=A.get(q.id);if(!b||b.hide||b.key!==a.key)continue;const d=Math.hypot(b.x-a.x,b.y-a.y);if(d<bd){bd=d;G=b}}if(!G)continue;
   const fin=a.rp&&a.rp.length?a.rp[a.rp.length-1]:[a.x,a.y];if(Math.hypot(fin[0]-G.x,fin[1]-G.y)<=1.6)continue;if(a.kpT&&now-a.kpT<600)continue;a.kpT=now;
   let tx=G.x+(hsh(p.id,Math.floor(now/4000))-.5)*1.4,ty=G.y+(hsh(p.id+7,Math.floor(now/4000))-.5)*1.4;if(!fokTileOK(tx,ty)){tx=G.x;ty=G.y}
@@ -188,8 +188,10 @@ function kgRoomDraw(c,R,u,b,t,add,hr,dow,seats,ppl,tch,gi,Tb){const ph=kgPhase(h
  if(tch){const tp=kgTeacher(hr,dow,T,gi);if(!tp.kit)put(tch,tp.x,tp.y,tp.an,tp.mv,tp.ph)}
  return cnt}
 // Wer in einer Werkstatt arbeitet, wechselt zwischen zwei Arbeitsplätzen hin und her, statt nur auf der Stelle zu stehen
+// 6.40 (Finn: Leute liefen durch Möbel): Wege zwischen zwei Plätzen gehen um die Möbel des Raums herum (ROBST aus room.js, roomRoute)
+const wRoute=(a,b)=>typeof ROBST!=='undefined'&&ROBST.length&&RWALKON?roomRoute([a[0],a[1]],[b[0],b[1]],ROBST):[[a[0],a[1]],[b[0],b[1]]];
 function workerWalk(i,t,spots,id){if(!spots||spots.length<2)return null;const a=spots[i%spots.length],b=spots[(i+1+id%3)%spots.length];if(a===b)return null;const P=16+(id%5)*2,f=((t+id*3.7)%P)/P;
- if(f<.42)return[a[0],a[1],false];if(f<.5){const u=(f-.42)/.08;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,true]}if(f<.92)return[b[0],b[1],false];const u=(f-.92)/.08;return[b[0]+(a[0]-b[0])*u,b[1]+(a[1]-b[1])*u,true]}
+ if(f<.42)return[a[0],a[1],false];if(f<.5){const u=(f-.42)/.08,W=wRoute(a,b),q=polyAt(W,polyLen(W)*u);return[q[0],q[1],true]}if(f<.92)return[b[0],b[1],false];const u=(f-.92)/.08,W=wRoute(b,a),q=polyAt(W,polyLen(W)*u);return[q[0],q[1],true]}
 // ===== 6.04: Grundstücke =====
 // Welche Felder zu einem Garten oder Hof gehören (Hausgarten, Hof von Kindergarten und Schule, Gartendinge); andere Betriebe arbeiten dort nicht
 let PLOTC={k:'',s:new Map()};
@@ -220,7 +222,10 @@ function innRoom(c,R,u,b,t,add,L,k,hr){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c
    c.font=`600 ${u*.34}px Fredoka`;c.fillStyle='rgba(255,255,255,.9)';const f=(t*.35)%1;c.globalAlpha=1-f;c.fillText('z',hd[0]+u*.25+f*u*.3,hd[1]-u*.35-f*u*.6);c.globalAlpha=1}
   else B(.3,1.0,1.16,2.3,.5,.6,'#b8433a','#a83a32','#8a2a26')});
  // Waschtisch mit Schüssel und Krug
- add(4.2,()=>{for(const[a,bb]of[[3.6,.85],[4.5,.85],[4.5,.4]])ln(c,R(a,bb,0),R(a,bb,.8),OUT,LW*1.6);B(3.5,.35,4.6,.9,.8,.88,'#a87a4e','#8a5a36','#6a4126');const bw=R(3.85,.6,.88);el(c,bw[0],bw[1],u*.22,u*.09,'#fbfdff');const j=R(4.3,.6,.88);cyl(c,j[0],j[1],u*.08,u*.22,'#fbfdff','#e2e8f0')});
+ add(4.2,()=>{for(const[a,bb]of[[3.6,.85],[4.5,.85],[4.5,.4]])ln(c,R(a,bb,0),R(a,bb,.8),OUT,LW*1.6);B(3.5,.35,4.6,.9,.8,.88,'#a87a4e','#8a5a36','#6a4126');const bw=R(3.85,.6,.88);c.beginPath();c.ellipse(bw[0],bw[1]-u*.08,u*.24,u*.1,0,0,Math.PI);c.lineTo(bw[0]-u*.24,bw[1]-u*.08);c.fillStyle='#f4f6fa';c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke();el(c,bw[0],bw[1]-u*.08,u*.24,u*.1,'#fbfdff');el(c,bw[0],bw[1]-u*.07,u*.17,u*.065,'#bcd6e8',false);ln(c,[bw[0]-u*.22,bw[1]-u*.04],[bw[0]+u*.22,bw[1]-u*.04],'#6a8ab0',LW*.7);
+  const j=R(4.3,.6,.88);c.strokeStyle=OUT;c.lineWidth=LW*1.8;c.beginPath();c.arc(j[0]+u*.1,j[1]-u*.16,u*.07,-1.4,1.4);c.stroke();c.strokeStyle='#fbfdff';c.lineWidth=LW*.8;c.stroke();cyl(c,j[0],j[1],u*.09,u*.26,'#fbfdff','#e2e8f0');pf(c,[[j[0]-u*.07,j[1]-u*.26],[j[0]-u*.17,j[1]-u*.31],[j[0]-u*.05,j[1]-u*.22]],'#fbfdff');ln(c,[j[0]-u*.09,j[1]-u*.12],[j[0]+u*.09,j[1]-u*.12],'#6a8ab0',LW*.7)});
+ // 6.57: Truhe am Fußende des Betts
+ add(1.15+2.95,()=>{B(.3,2.5,1.15,2.95,0,.32,'#8a5a36','#7a4b2e','#5a3424');B(.28,2.48,1.17,2.97,.32,.44,'#9a6a40','#8a5a36','#6a4126');for(const x of[.5,.95])ln(c,R(x,2.95,0),R(x,2.97,.44),'#3a3640',LW*1.4);const lk=R(.72,2.96,.3);pf(c,[[lk[0]-u*.04,lk[1]-u*.05],[lk[0]+u*.04,lk[1]-u*.05],[lk[0]+u*.04,lk[1]+u*.04],[lk[0]-u*.04,lk[1]+u*.04]],'#c9a54a')});
  // Tischchen mit Kerze, davor ein Hocker
  const tx=3.1,ty=1.75,cx=3.1,cy=2.35;add(tx+ty,()=>{for(const[a,bb]of[[tx-.3,ty+.25],[tx+.3,ty+.25],[tx+.3,ty-.25]])ln(c,R(a,bb,0),R(a,bb,.72),OUT,LW*1.6);B(tx-.35,ty-.3,tx+.35,ty+.3,.72,.8,'#a87a4e','#8a5a36','#6a4126');const q=R(tx+.12,ty-.08,.8);cyl(c,q[0],q[1],u*.05,u*.16,'#fbf3dc','#e8dcc0');el(c,q[0],q[1]-u*.22,u*.04,u*.06,'#ffd27a',false);if(w){const bk=R(tx-.12,ty+.05,.8);pf(c,[R(tx-.28,ty-.05,.81),R(tx+.02,ty-.05,.81),R(tx+.02,ty+.17,.81),R(tx-.28,ty+.17,.81)],'#6a4a8a')}});
  L.push([...R(tx+.12,ty-.08,1.05),45,.6]);
@@ -232,18 +237,18 @@ function innRoom(c,R,u,b,t,add,L,k,hr){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c
 // ===== 6.04 (Finn): In den Werkstätten arbeiten die Leute an ihren Geräten =====
 // Je Gewerbe Arbeitsplätze vor den Möbeln aus room.js workRoom, mit passender Bewegung; die Leute wechseln nach einer Weile den Platz. Kundschaft steht vor der Theke.
 const WST={arzt:[[4.2,2.6,'work'],[.9,1.05,'work'],[1.6,4.65,'chat']],papiermuehle:[[1.4,2.6,'fork'],[3,2.6,'fork'],[4.5,2.45,'work']],zeitung:[[2.5,2.75,'work'],[3.85,1.75,'work'],[1.5,4.75,'work']],
- hof:[[1.3,1.8,'fork'],[2.8,1.9,'fork'],[7,1.7,'work']],schaefer:[[1,1.45,'work'],[3.4,2.2,'fork']],holzf:[[2.55,2.55,'chop'],[4.45,3.35,'chop'],[1.3,1.65,'work']],koehler:[[1.2,1.8,'shovel'],[4.2,2.1,'work'],[2.7,2.4,'shovel']],
- fischer:[[3.1,3.75,'work'],[4.9,2.4,'work']],imker:[[4.2,3.75,'work'],[4.6,.95,'work'],[2.1,2.1,'chat']],muehle:[[2.8,2.9,'shovel'],[4.1,1.95,'carry'],[2.2,2.75,'work'],[1.55,3.35,'carry']],
+ hof:[[1.3,1.8,'fork'],[4.4,2.05,'fork'],[6.6,2.0,'work']],schaefer:[[2.0,3.4,'work'],[.8,1.05,'fork'],[6.4,4.0,'work']],holzf:[[2.55,2.55,'chop'],[4.45,3.35,'chop'],[4.45,1.85,'work']],koehler:[[1.85,1.85,'shovel'],[4.55,1.75,'work'],[2.95,1.5,'work'],[4.95,2.55,'work']],
+ fischer:[[3.1,3.75,'work'],[4.7,3.1,'work'],[4.15,.85,'work']],imker:[[4.9,2.95,'work'],[2.25,1.75,'work'],[3.7,3.45,'work']],muehle:[[4.3,3.75,'shovel'],[5.45,2.1,'work'],[1.55,1.75,'work'],[2.5,2.3,'sack']],
  baecker:[[2.2,2.35,'peelL',4.6],[3.15,2.0,'work',5.0],[4.4,2.9,'work',5.4]],schmiede:[[1.95,.85,'work'],[3,2.95,'chop'],[3.65,2.4,'chop']],saege:[[3,2.85,'work'],[4.9,2,'work'],[.9,2.9,'work']],
  ackerhof:[[1.3,1.1,'fork'],[4.7,4.05,'work'],[2.7,4.25,'fork']],kontor:[[1.6,3.35,'work'],[4.4,3.35,'work'],[1.05,1.5,'work']],pfarrhaus:[[2.1,3.0,'work'],[1.05,1.5,'work'],[5,4.4,'chat']],
  fischerei:[[1.3,2.85,'work'],[4.5,2.5,'work'],[2,1.25,'work']],flusshafen:[[1.3,2.85,'work'],[4.5,1.4,'work'],[2.3,1.2,'work',3.5]],raeucherei:[[4.5,1.85,'work'],[4.3,3.85,'chop'],[.9,1.6,'work']],
- bootsbauer:[[2,3.95,'chop',8.5],[3.8,3.95,'chop',8.5],[3,1.75,'work']],jaeger:[[4,3.75,'work'],[.55,1.6,'work']],schreiner:[[2.4,3.05,'chop'],[3.5,3.05,'work'],[4.9,4.25,'work']],
+ bootsbauer:[[2,3.95,'chop',8.5],[3.8,3.95,'chop',8.5],[3,1.75,'work']],jaeger:[[4.0,3.75,'work'],[3.8,.95,'work'],[2.75,2.85,'work'],[.8,1.5,'work']],schreiner:[[2.4,3.05,'chop'],[3.5,3.05,'work'],[4.9,4.25,'work']],
  toepfer:[[3.2,2.95,'work'],[1.95,1.6,'work'],[4.6,.95,'work']],kraemer:[[2.6,2.55,'work',5.5],[3.9,2.55,'work',5.5],[4.6,.95,'work']],apotheke:[[2.6,2.55,'work',5.5],[3.9,2.55,'work',5.5],[4.6,.95,'work']],
  steinbruch:[[1.4,1.85,'chop'],[4.5,3.3,'chop'],[3,3.7,'work']],abriss:[[1.4,1.85,'chop'],[4.5,3.3,'chop'],[3,3.7,'work']],brauerei:[[1.8,2.95,'shovel'],[3.1,1.6,'work'],[4.9,2.65,'work']],
  weberei:[[2.15,3.1,'work'],[4.35,3.1,'work'],[1.8,4.4,'work']],post:[[2.4,2.6,'work'],[3.8,2.6,'work'],[1.05,1.5,'work']]};
 const CUST={kraemer:[[2.4,4.25],[3.4,4.3],[4.3,4.2]],apotheke:[[2.4,4.25],[3.4,4.3],[4.3,4.2]],baecker:[[3.4,4.35],[4.3,4.4],[5.1,4.3]],post:[[2,4.2],[3,4.25],[4,4.2]]};
-function stationWalk(i,t,ST,id){const n=ST.length;if(!n)return null;if(n===1)return[ST[0][0],ST[0][1],false,ST[0][2]];const D=ST.D||10,seg=[];let tot=0;for(let k=0;k<n;k++){const a=ST[k],b=ST[(k+1)%n],tr=Math.hypot(b[0]-a[0],b[1]-a[1])/.8;seg.push([a,b,tot,tr]);tot+=D+tr}
- const off=seg[i%n][2],q=(t+off+(Math.floor(i/n))*D*.5)%tot;for(const[a,b,t0,tr]of seg){if(q<t0+D)return[a[0],a[1],false,a[2],a[3]];if(q<t0+D+tr){const u=(q-t0-D)/tr;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,true,b[2]==='carry'?'carry':null,a[3]!=null&&b[3]!=null?Math.min(a[3],b[3]):null]}}return[ST[0][0],ST[0][1],false,ST[0][2]]}
+function stationWalk(i,t,ST,id){const n=ST.length;if(!n)return null;if(n===1)return[ST[0][0],ST[0][1],false,ST[0][2]];const D=ST.D||10,seg=[];let tot=0;for(let k=0;k<n;k++){const a=ST[k],b=ST[(k+1)%n],W=wRoute(a,b),L0=polyLen(W),tr=L0/.8;seg.push([a,b,tot,tr,W,L0]);tot+=D+tr}
+ const off=seg[i%n][2],q=(t+off+(Math.floor(i/n))*D*.5)%tot;for(const[a,b,t0,tr,W,L0]of seg){if(q<t0+D)return[a[0],a[1],false,a[2],a[3]];if(q<t0+D+tr){const u=(q-t0-D)/tr,p=polyAt(W,L0*u);return[p[0],p[1],true,b[2]==='carry'?'carry':null,a[3]!=null&&b[3]!=null?Math.min(a[3],b[3]):null]}}return[ST[0][0],ST[0][1],false,ST[0][2]]}
 // ===== 6.04 (Finn): Kinder im Kindergarten- oder Schulhof =====
 {const o=doingOf;doingOf=function(p){const a=A.get(p.id);try{const k=a&&typeof a.key==='string'?a.key:'';if(k.startsWith('hp')){const b=byId(+k.slice(2)),kg=b&&b.type==='kindergarten',EN=LANG==='en',mv=a.path&&a.path.length>1;
   if(p.kid)return mv?(EN?(kg?'is going out into the kindergarten yard':'is going out into the school yard'):(kg?'geht raus in den Kindergartenhof':'geht raus auf den Schulhof')):(EN?(kg?'is playing in the kindergarten yard':'is playing in the school yard at break'):(kg?'spielt draußen im Kindergartenhof':'spielt in der Pause auf dem Schulhof'));
@@ -260,13 +265,6 @@ function rentTrip(b,g,k){if(!b.rent||k>=b.rent||!b.ent||!built(b))return null;co
  for(let w=0;w<RTW.length;w++){const a=RTW[w][0]+k*.75,e=RTW[w][1]+k*.75;if(h<a||h>=e)continue;const ds=rentDests(b);if(!ds.length)return null;const o=ds[(day+w+k)%ds.length],P=rentPath(b,o);if(!P)return null;
   const ws=rentWorkers(b,g);if(!ws.length)return null;const pr=ws[(day+w+k)%ws.length];const f=(h-a)/(e-a);let q,ph,mv=true;
   if(f<.4)q=alongPath(P,f/.4),ph=0;else if(f<.6){q=P[P.length-1];ph=1;mv=false}else q=alongPath(P,1-(f-.6)/.4),ph=2;
-  const q2=ph===1?(f<.5?P[P.length-2]:P[P.length-1]):ph===0?alongPath(P,Math.min(1,f/.4+.02)):alongPath(P,Math.max(0,1-(f-.6)/.4-.02));const sx=(q2[0]-q[0])-(q2[1]-q[1]);
-  return{pos:q,v:[q2[0]-q[0],q2[1]-q[1]],mv,ph,dest:o,p:pr,dir:ph===1?(f<.5?1:2):(sx>=0?0:2)}}return null}
+  const q2=ph===1?(f<.5?P[P.length-2]:P[P.length-1]):ph===0?alongPath(P,Math.min(1,f/.4+.02)):alongPath(P,Math.max(0,1-(f-.6)/.4-.02));const ln0=P[P.length-1],lb=P[P.length-2],at=ph===0?f/.4:ph===2?1-(f-.6)/.4:1,sg=ph===1?1:ph===0?1:-1,u0=alongPath(P,Math.max(0,at-.001)),u1=alongPath(P,Math.min(1,at+.001)),sx=ph===1?(ln0[0]-lb[0])-(ln0[1]-lb[1]):sg*((u1[0]-u0[0])-(u1[1]-u0[1]));
+  return{pos:q,v:[q2[0]-q[0],q2[1]-q[1]],mv,ph,dest:o,p:pr,dir:ph===1&&f>=.5?(sx>=0?2:0):(sx>=0?0:2)}}return null}
 function rentAt(b,g){const h=g%24;return b.rent&&b.ent&&built(b)&&h>=7&&h<17.5&&rentWorkers(b,g).length>0||b.rent&&b.ent&&built(b)&&h>=7&&h<17.5&&workers(b).some(p=>worksOn(p,Math.floor(g/24)%7,CARE))}
-function rentTie(b,k){const d=DB(b),cx=b.x+d.w/2,cy=b.y+d.h/2,ex=b.ent[0]+.5,ey=b.ent[1]+.5;let dx=ex-cx,dy=ey-cy;const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const px=-dy,py=dx,s=k?-1:1;return[ex+px*.42*s-dx*.05,ey+py*.42*s-dy*.05]}
-function rentOnTrip(p){const a=A.get(p.id);if(!a||typeof a.key!=='string'||a.key[0]!=='w')return null;const b=byId(+a.key.slice(1));if(!b||!b.rent)return null;const g=gNow();for(let k=0;k<b.rent;k++){const r=rentTrip(b,g,k);if(r&&r.p===p)return r}return null}
-function rentObs(ob,t,vis){const g=gNow();for(const b of S.b){if(!b.rent||!rentAt(b,g))continue;for(let k=0;k<Math.min(2,b.rent);k++){const r=rentTrip(b,g,k);
-  if(r){const[x,y]=r.pos;if(!vis(x,y,40))continue;const c=W2(x,y),P=r.p,fx=r.dir===0||r.dir===1?1:-1;ob.push([x+y+.05,()=>{horse(ctx,c[0],c[1],r.dir,r.mv?t:0,'#8a5a36',true);if(r.ph===1){ctx.fillStyle='#e8dcc0';ctx.strokeStyle=OUT;ctx.lineWidth=LW;ctx.beginPath();ctx.ellipse(c[0]-fx*MIRV*44,c[1]-2,5,6,0,0,7);ctx.fill();ctx.stroke()}}]);
-   let vx=r.v[0],vy=r.v[1];const vl=Math.hypot(vx,vy)||1;vx/=vl;vy/=vl;let ox=-vy,oy=vx;if(ox+oy<0){ox=-ox;oy=-oy}if(ox+oy<.2){ox=.7;oy=.7}const pc=W2(x+ox*.36,y+oy*.36);ob.push([x+y+.6,()=>{person(ctx,P,pc[0],pc[1],1,r.ph===1?'carry':null,t,r.mv,P.id,true);const s2=w2s(pc[0],pc[1]);PHIT.push({p:P,x:s2[0],y:s2[1]})}]);continue}
-  const tp=rentTie(b,k);if(!vis(tp[0],tp[1],30))continue;const c=W2(tp[0],tp[1]),dir=k?2:1;ob.push([tp[0]+tp[1],()=>{const fx=(dir===1?1:-1)*MIRV;ln(ctx,[c[0]+fx*24,c[1]+2],[c[0]+fx*24,c[1]-16],OUT,LW*2.4);ln(ctx,[c[0]+fx*24,c[1]+2],[c[0]+fx*24,c[1]-16],'#8a5236',LW*1.2);
-   horse(ctx,c[0],c[1],dir,0,'#8a5a36',false);ctx.strokeStyle='#5a3424';ctx.lineWidth=LW*.8;ctx.beginPath();ctx.moveTo(c[0]+fx*24,c[1]-12);ctx.quadraticCurveTo(c[0]+fx*22,c[1]-8,c[0]+fx*18.5,c[1]-18.5);ctx.stroke()}])}}}

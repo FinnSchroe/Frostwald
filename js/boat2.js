@@ -65,7 +65,7 @@ function herdSpots(b){const k=b.id+':'+netVer+':'+S.b.length+':'+SEA;const c=HSP
   for(const[a,d]of NB){const nx=x+a,ny=y+d;if(!inMap(nx,ny))continue;const ni=ix(nx,ny);if(!seen.has(ni)&&(ok(ni)||ROAD[ni])){seen.add(ni);q.push(ni)}}}
  cand.sort((u,v)=>v[2]-u[2]||hsh(u[0],u[1])-hsh(v[0],v[1]));const s=[];for(const c of cand){if(s.every(o=>Math.hypot(o[0]-c[0],o[1]-c[1])>=3))s.push(c);if(s.length>=8)break}
  const out=s.map(c=>[c[0]+.5,c[1]+.5]);HSPC.set(b.id,{k,s:out});return out}
-function herdDay(b,day){if(SEA===0||!herdAn(b).length||!b.ent||!built(b)||b.dec)return null;if(hsh(b.id*7,day)>=.4||badWx(day*24+11))return null;const sp=herdSpots(b);if(sp.length<2)return null;
+function herdDay(b,day){if(SEA===0||!herdAn(b).length||!b.ent||!built(b)||b.dec)return null;if(hsh(b.id*7,day)>=.7||badWx(day*24+11))return null;const sp=herdSpots(b);if(sp.length<2)return null;
  const night=(b.dogs||[]).length>=2&&(SEA===1||SEA===2)&&hsh(b.id*11,day)<.45&&!badWx(day*24+22);return{sp,night,ns:sp[(hsh(b.id,day+3)*sp.length)|0]}}
 const pastSpot=b=>{const ps=pastures(b);const k=ps[0];return k?[k.x+1.5,k.y+1]:[b.ent[0]+.5,b.ent[1]+.5]};
 // Wo ist die Herde gerade? mode: out (mit Schäfer unterwegs), settle (zum Nachtplatz), night (allein mit den Hunden), fetch (Schäfer holt sie), ret (zurück zur Koppel)
@@ -291,6 +291,6 @@ const edgeD=(x,y)=>Math.min(x-GX0,y-GY0,GX0+GW-1-x,GY0+GH-1-y);
 function landRoute(inn){const k='L'+inn.id+':'+netVer+':'+GX0+','+GY0+','+GW+','+GH;if(WRC.has(k))return WRC.get(k);if(WRC.size>80)WRC.clear();const s=ix(inn.ent[0],inn.ent[1]);
  const dist=new Map([[s,0]]),prev=new Map([[s,-1]]),H=[[0,s]];let end=null,it=0;
  while(H.length&&it++<20000){let bi=0;for(let q=1;q<H.length;q++)if(H[q][0]<H[bi][0])bi=q;const[d,c]=H[bi];H[bi]=H[H.length-1];H.pop();if(d>dist.get(c))continue;const x=tX(c),y=tY(c);if(edgeD(x,y)===0){end=c;break}
-  for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!walkable(n)&&!passable(nx,ny))continue;const w=walkable(n)?1:TREE[n]?5:3;if(d+w<(dist.has(n)?dist.get(n):1e9)){dist.set(n,d+w);prev.set(n,c);H.push([d+w,n])}}}
+  for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!walkable(n)&&!passable(nx,ny)||brSide(c,n))continue;const w=walkable(n)?1:TREE[n]?5:3;if(d+w<(dist.has(n)?dist.get(n):1e9)){dist.set(n,d+w);prev.set(n,c);H.push([d+w,n])}}}
  if(end==null){WRC.set(k,null);return null}const p=[];for(let c=end;c!==-1;c=prev.get(c))p.push([tX(c)+.5,tY(c)+.5]);
  const ex=tX(end),ey=tY(end),dx=ex===GX0?-1:ex===GX0+GW-1?1:0,dy=dx?0:ey===GY0?-1:1;p.unshift([ex+.5+dx*1.5,ey+.5+dy*1.5]);WRC.set(k,p);return p}

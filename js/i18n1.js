@@ -1,6 +1,150 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`Update-Verlauf|Update history
+const I18N_A=`Rohstoffe|Raw materials
+Handwerk & Handel|Crafts & trade
+Land & Wege|Land & paths
+Freizeit|Leisure
+mit Bordüre|with border
+mit Holzsockel|with wooden wainscot
+mit Bilderleiste|with picture rail
+mit breitem Rand|with wide border
+mit Fransen|with fringes
+mit Sternmuster|with star pattern
+mit Raffhaltern|with tiebacks
+mit Querbehang|with pelmet
+mit Quasten|with tassels
+mit Kissen|with cushions
+mit Wolldecke|with wool blanket
+mit Tischdecke|with tablecloth
+mit Tischläufer|with table runner
+mit Blumenvase|with flower vase
+mit Wandleuchter|with wall sconce
+mit Windlicht|with lantern
+mit Holzkorb|with log basket
+mit Ofenbank|with stove bench
+mit Kaminbank|with fireside bench
+mit Notenständer|with music stand
+mit Tanzpaar|with dancing couple
+mit Plattenständer|with record rack
+mit Noten|with sheet music
+mit Hocker|with stool
+mit Glashaube|with glass dome
+mit Plattenkiste|with record box
+mit Klavierbank|with piano bench
+mit Krügen|with jugs
+mit Leiter|with ladder
+mit Zierkrone|with carved crest
+mit Spiegel|with mirror
+mit Aufsatzuhr|with mantel clock
+mit Wandbord|with wall shelf
+mit Trockenstrauß|with dried flowers
+mit Rosenkranz|with rosary
+mit Palmzweig|with palm branch
+mit Bauklötzen|with building blocks
+mit Spielkiste|with toy chest
+spielt Zither|is playing the zither
+spielt Klavier|is playing the piano
+spielt Harfe|is playing the harp
+zieht die Spieluhr auf|is winding up the music box
+legt eine Platte auf|is putting on a record
+hört der Spieluhr zu|is listening to the music box
+hört Grammophon|is listening to the gramophone
+hört Musik in der Stube|is listening to music in the parlour
+betet vor dem Schlafengehen|is saying prayers before bed
+liest ein Buch|is reading a book
+räumt den Bauernschrank ein|is tidying the farmhouse cupboard
+räumt die Kommode ein|is tidying the chest of drawers
+sucht ein Buch aus|is choosing a book
+staubt die Vitrine ab|is dusting the display cabinet
+schreibt einen Brief am Sekretär|is writing a letter at the bureau
+Friedhof|Cemetery
+Kalender|Calendar
+
+kein Feld|no field
+Fährherberge|Ferry inn
+Herbergswirt|Innkeeper
+Herbergswirtin|Innkeeper
+Gasthof mit vier Gästezimmern an der Landstraße. Reisende übernachten hier und zahlen gut. Du kannst mehrere bauen.|Inn with four guest rooms on the country road. Travellers stay the night and pay well. You can build several.
+Seeeis|Lake ice
+Bergforelle|Mountain trout
+Birkensaft|Birch sap
+Stockfisch|Stockfish
+Eichenholz|Oak wood
+Flachs|Flax
+Reet|Thatch reed
+Meersalz|Sea salt
+Saatgut|Seed
+Jungtiere|Young animals
+Eiskeller|Ice cellar
+Forellenzucht|Trout farm
+Birkenzapferei|Birch tapping hut
+Stockfischtrocknerei|Stockfish drying racks
+Eichenhauerei|Oak cutters
+Flachsröste|Flax retting yard
+Reetschneiderei|Reed cutters
+Salzsiederei|Salt works
+Saatspeicher|Seed store
+Aufzuchtstall|Rearing barn
+Eisschneider|Ice cutter
+Eisschneiderin|Ice cutter
+Fischzüchter|Fish farmer
+Fischzüchterin|Fish farmer
+Zapfer|Sap tapper
+Zapferin|Sap tapper
+Eichenhauer|Oak cutter
+Eichenhauerin|Oak cutter
+Flachsbauer|Flax farmer
+Flachsbäuerin|Flax farmer
+Reetschneider|Reed cutter
+Reetschneiderin|Reed cutter
+Salzsieder|Salt boiler
+Salzsiederin|Salt boiler
+Saatmeister|Seed keeper
+Saatmeisterin|Seed keeper
+Züchter|Breeder
+Züchterin|Breeder
+Sägt klares Eis aus dem Bergsee und lagert es im kühlen Erdkeller. Seeeis gibt es nur am Bergsee.|Saws clear ice from the mountain lake and stores it in a cool earth cellar. Lake ice only exists at the mountain lake.
+Teiche unter dem Wasserfall, in denen Bergforellen im kalten Wasser wachsen. Gibt es nur am Wasserfall.|Ponds below the waterfall where mountain trout grow in cold water. Only at the waterfall.
+Zapft süßen Birkensaft aus den Birken des Hains und kocht ihn ein. Gibt es nur im Birkenhain.|Taps sweet sap from the birches of the grove and boils it down. Only in the birch grove.
+Auf hohen Holzgestellen trocknet Fjordfisch im kalten Wind zu Stockfisch. Gibt es nur am Fjord.|On tall wooden racks, fjord fish dries in the cold wind into stockfish. Only at the fjord.
+Schlägt hartes Eichenholz im Urwald, langsam und mit Bedacht. Gibt es nur im Eichenurwald.|Fells hard oak in the old forest, slowly and with care. Only in the old oak forest.
+Baut Flachs auf den Auwiesen an und röstet ihn am Altarm. Gibt es nur in der Flussaue.|Grows flax on the river meadows and rets it in the oxbow. Only in the river meadows.
+Schneidet Reet an den zugefrorenen Weihern und bindet es zu Bündeln für Dächer. Gibt es nur im Weiherland.|Cuts reed at the frozen ponds and binds it into bundles for roofs. Only in pond country.
+Kocht Meerwasser in großen Pfannen ein, bis Salz übrig bleibt. Gibt es nur an der Hafenbucht.|Boils sea water in large pans until only salt remains. Only at the harbour bay.
+Trocknet, sortiert und lagert Saatgut für die Felder. Begehrt bei allen, die Äcker anlegen.|Dries, sorts and stores seed for the fields. Wanted by everyone who lays out fields.
+Zieht Kälber, Lämmer und Fohlen groß. Jungtiere sind wertvoll für jedes Dorf mit Hof oder Koppel.|Raises calves, lambs and foals. Young animals are valuable for every village with a farm or paddock.
+Blockhütte|Log cabin
+Hafenkontor|Harbour office
+Hafenmeister|Harbourmaster
+Hafenmeisterin|Harbourmistress
+Fischmarkt|Fish market
+Fischhändler|Fishmonger
+Fischhändlerin|Fishmonger
+Lagerhaus|Warehouse
+Lagerarbeiter|Warehouse worker
+Lagerarbeiterin|Warehouse worker
+Hafenkran|Harbour crane
+Bootswerft|Boatyard
+Das Herz deines kleinen Hafens: Hier legen die Fähren an, hier wird jede Fracht aufgeschrieben. Über das Kontor baust du den Hafen aus.|The heart of your little harbour: the ferries dock here and every cargo is written down. You expand the harbour from the office.
+Offener Stand am Steg. Was die Boote frühmorgens bringen, ist mittags verkauft.|An open stall on the jetty. What the boats bring in at dawn is sold by noon.
+Hoher Speicher mit Lastbalken unter dem Giebel. Mehr Platz für Fracht: Das Hafenkontor verdient mehr.|A tall store with a hoist beam under the gable. More room for cargo: the harbour office earns more.
+Hölzerner Tretradkran am Steg. Schwere Fracht geht schneller von Bord: Kontor und Lagerhaus verdienen mehr.|A wooden treadwheel crane on the jetty. Heavy cargo comes off board faster: the office and the warehouse earn more.
+Offener Schuppen mit Helling. Hier entstehen Fischerboote und Fähren für die ganze Küste.|An open shed with a slipway. Fishing boats and ferries for the whole coast are built here.
+Händler|Trader
+Händlerin|Trader
+Wegstation|Coaching inn
+Holzlager|Wood store
+Tauschstand|Barter stall
+Stationswirt|Innkeeper
+Stationswirtin|Innkeeper
+Holzknecht|Woodman
+Holzmagd|Woodwoman
+Dunkles Blockhaus mit steilem Schindeldach und Laterne an der Tür. Hier wohnen die Leute an der Küste.|Dark log hut with a steep shingle roof and a lantern by the door. This is where the coast folk live.
+Rasthaus an der Landstraße. Reisende und Leute aus den Nachbardörfern kehren ein. Steht sie direkt an der Landstraße, verdient sie viel mehr.|Roadside inn on the country road. Travellers and people from the neighbouring villages stop by. Right on the country road it earns much more.
+Offener Schuppen mit Holzstapeln. Die Leute schlagen Holz im Wald ringsum und lagern es hier. Braucht Wald in der Nähe.|Open shed with log piles. People cut wood in the forest around and store it here. Needs forest nearby.
+Marktstand mit Brett für Aushänge. Hier wird getauscht und gehandelt. Mehr Nachbarn in der Gruppe bringen mehr Kundschaft.|Market stall with a notice board. People barter and trade here. More neighbours in the group bring more customers.
+Vor einem Eingang muss frei bleiben.|The space in front of an entrance must stay free.
+Update-Verlauf|Update history
 Holzpferdchen|Wooden horse
 Kreisel|Spinning top
 Steckenpferd|Hobby horse
@@ -197,7 +341,7 @@ Runder Esstisch|Round dining table
 Teppich|Rug
 Wände|Walls
 Holzkate|Log cottage
-Biedermeier-Kate|Biedermeier cottage
+Putzkate|Plastered cottage
 Ziegelkate|Brick cottage
 Steinkate|Stone cottage
 Künstlerkate|Artist's cottage
@@ -529,7 +673,7 @@ Betreuung|Care
 Sonst passt ein Elternteil auf, das an dem Tag frei hat. Arbeiten alle Erwachsenen im Haus, legt der Betreuungsplan fest, wer zu Hause bleibt. Einstellen lässt er sich beim Kind. Wer aufpasst, fehlt bei der Arbeit, der Tag zählt als Arbeitstag. Ausnahme: Ein Tag pro Woche mit den eigenen Kindern zählt nicht. Dienste in der Kindergruppe zählen immer. Die Kinder gehen immer vor.|Otherwise a parent who has the day off looks after them. If all adults in the house work, the care plan sets who stays at home; it is set on the child. Whoever looks after the children misses work, and the day counts as a working day. Exception: one day a week with their own children does not count. Shifts in the childcare group always count. The children always come first.
 Wer mag, macht bei der Rangliste mit (Knopf „Ranking“)|If you like, join the leaderboard (“Ranking” button)
 Wenn du jetzt ablehnst, kannst du später jederzeit über den Knopf „Ranking“ mitmachen.|If you decline now, you can still join any time later with the “Ranking” button.
-Der Name ist für alle sichtbar, die mitmachen. Kein Passwort nötig, ändern lässt er sich jederzeit über „Ranking“.|The name is visible to everyone taking part. No password needed; it can be changed any time via “Ranking”.
+Der Name ist für alle sichtbar, die mitmachen, und jeden gibt es nur einmal. Kein Passwort nötig, ändern lässt er sich jederzeit über „Ranking“.|The name is visible to everyone taking part, and each name exists only once. No password needed; it can be changed any time via “Ranking”.
 Mitmachen kannst du später über den Knopf „Ranking“.|You can join later with the “Ranking” button.
 Du bist dabei als|You are taking part as
 So heißt dein Dorf|Your village's name
@@ -979,101 +1123,6 @@ Einwohner (jetzt|inhabitants (now
 Einwohner bis zur nächsten Expedition.|inhabitants until the next expedition.
 Noch zu klein:|Still too small:
 In alle Richtungen gibt es schon Nachbardörfer.|There are already neighbouring villages in every direction.
-Das Dorf ist groß genug: Unter Bauen → Sonstiges kann jetzt eine Expedition ein neues Dorf gründen.|The village is big enough: under Build → Other an expedition can now found a new village.
+Das Dorf ist groß genug: Unter Bauen → Land & Wege kann jetzt eine Expedition ein neues Dorf gründen.|The village is big enough: under Build → Land & paths an expedition can now found a new village.
 Ab jetzt ist eine Expedition möglich.|An expedition is now possible.
-Einwohnern (jetzt|inhabitants (now
-kannst du eine Expedition ausrüsten:|you can equip an expedition:
-Schließt in|Closes in
-Tagen und beginnt zu verfallen.|days and starts to decay.
-Tag und beginnt zu verfallen.|day and starts to decay.
-Nach vier Wochen ohne genug Leute schließt es und beginnt zu verfallen.|After four weeks without enough people it closes and starts to decay.
-auf dem Friedhof|at the cemetery
-an der Rennbahn|at the racetrack
-Das Dorf wächst: Ab jetzt kannst du bauen:|The village is growing. You can now build:
-Neu baubar:|Now buildable:
-Was vier Wochen leer steht, beginnt zu verfallen: Dann kannst du es abreißen oder renovieren.|Whatever stands empty for four weeks starts to decay: then you can tear it down or renovate it.
-verfällt in|decays in
-geschlossen,|closed,
-Mit weniger steht es still, nach vier Wochen schließt es und beginnt zu verfallen.|With fewer it stands still; after four weeks it closes and starts to decay.
-Ab|From
-verfällt stark|badly decayed
-verfällt|decaying
-steht seit vier Wochen ohne Leute da und hat geschlossen. Es beginnt zu verfallen: abreißen oder wieder eröffnen?|has had no staff for four weeks and has closed. It is starting to decay: demolish or reopen?
-steht seit vier Wochen leer und beginnt zu verfallen: abreißen oder renovieren?|has stood empty for four weeks and is starting to decay: demolish or renovate?
-hat geschlossen und verfällt.|has closed and is decaying.
-steht leer und verfällt.|stands empty and is decaying.
-ist nur noch eine Ruine|is nothing but a ruin
-verfällt weiter|keeps decaying
-Das Haus ist eine Ruine|The house is a ruin
-Das Haus verfällt|The house is decaying
-Es stand zu lange leer. Renoviere es (|It stood empty for too long. Renovate it (
-Punkte) oder reiß es ab. Erst danach kann jemand einziehen.| points) or tear it down. Only then can someone move in.
-Wieder aufbauen|Rebuild
-Renovieren|Renovate
-ist renoviert.|is renovated.
-wurde renoviert und kann wieder bezogen werden.|has been renovated and can be lived in again.
-Geschlossen · |Closed · 
-Punkte), oder reiß das Gebäude ab. Je länger es leer steht, desto teurer wird es.| points), or tear the building down. The longer it stands empty, the more expensive it gets.
-⟳ Drehen|⟳ Rotate
-Eingang:|Entrance:
-vorne links|front left
-vorne rechts|front right
-hinten rechts|back right
-hinten links|back left
-% Kraft|% strength
-Papiermühle|Paper mill
-Papiermacherin|Papermaker
-Papiermacher|Papermaker
-Schöpft Papier aus Holzbrei. Muss am Wasser stehen.|Makes paper from wood pulp. Must be by the water.
-Kohle|charcoal
-Mehl|flour
-Honig|honey
-Papier|paper
-Rohstoffe für die Arbeit|Materials for work
-pro Arbeitstag|per workday
-Nachschub gibt es nur am Markttag: erst aus dem Lager des Dorfs, sonst teurer bei fremden Händlern. Dafür legt der Betrieb automatisch einen Teil seines Lohns zurück:|Supplies only come on market day: first from the village stores, otherwise at a higher price from outside traders. For this the business automatically sets aside part of its earnings:
-Lager leer|Storage empty
-Lager fast leer|Storage almost empty
-nur|only
-% Leistung|% output
-Rohstoffe fehlen|Materials missing
-Rohstoffe knapp|Materials running low
-Am Markttag füllen die Gewerbe ihre Rohstofflager auf, etwa Mehl für die Bäckerei. Was das Dorf selbst herstellt, gibt es hier billig, den Rest teurer bei fremden Händlern. Ohne Markttag werden die Lager leer, dann arbeiten die Betriebe nur mit halber Kraft. Zurückgelegte Ware bringt hier 40 % mehr. Ein Markttag pro Tag.|On market day the businesses refill their stores, for example flour for the bakery. Whatever the village makes itself is cheap here, the rest costs more from outside traders. Without a market day the stores run empty and businesses work at half strength. Goods set aside sell for 40 % more here. One market day per day.
-Betrieb hat|business has
-Betriebe haben|businesses have
-fast leere Lager|almost empty stores
-Die Lager der Betriebe sind gut gefüllt|The businesses' stores are well stocked
-Gebraucht wird:|Needed:
-im Dorf|in the village
-Rücklagen der Betriebe:|Businesses' reserves:
-Gerade braucht niemand etwas.|Nobody needs anything right now.
-Verkauf bringt|sales bring
-Standgeld:|Stall fee:
-Die Gewerbe kaufen Rohstoffe:|The trades buy materials:
-Punkte im Dorf,|points in the village,
-Punkte bei fremden Händlern.|points from outside traders.
-Es fehlte noch Ware für|Goods were still missing for
-Einheiten.|units.
-Punkte für das Dorf, Zufriedenheit +|points for the village, happiness +
-Drei Arbeitstage verträgt jede und jeder. Ein gutes Leben bringt bis zu +2 (jetzt|Everyone copes with three workdays. A good life adds up to +2 (now
-), Feste bis zu +1 (jetzt|), festivals up to +1 (now
-) · Ausbildung passt (|) · matching training (
-Noch zu jung für Wettkämpfe.|Too young for contests.
-Übt gerade nirgends.|Not training anywhere right now.
-Übt am|Trains at the
-Wichtig ist ihr|What matters to her
-Wichtig ist ihm|What matters to him
-noch keine|none yet
-Im Ruhestand.|Retired.
-Beruf|Job
-Soziales|Social
-zurückhalten|keep back
-Ein Teil der Arbeit kann als|Part of the work can go into storage as
-ins Lager gehen statt als Punkte in die Kasse.|instead of points into the till.
-braucht das Dorf für größere Bauten. Lager im Dorf:|is needed for larger buildings. Village storage:
-Bessere Lager &amp; Regale bringen mehr Platz.|Better storage & shelves give more space.
-Bessere Lager & Regale bringen mehr Platz.|Better storage & shelves give more space.
-Was zurückgelegt wird, kommt nicht in die Kasse, sondern wartet im Lager auf den nächsten Markttag am Dorfplatz. Dort bringt es 40 % mehr. Lager:|What is set aside doesn't go into the till but waits in storage for the next market day on the square. There it fetches 40 % more. Storage:
-Jede Stufe bringt +2 % Leistung. Lager & Regale schaffen außerdem mehr Platz für Markt­waren|Each level adds +2 % output. Storage & shelves also make room for market goods
-Rohstoffe: Holz, Bretter, Stein, Ziegel und Eisen kommen aus den passenden Gewerben. Größere Bauten brauchen sie.|Resources: wood, planks, stone, bricks and iron come from the matching trades. Larger buildings need them.
-Holz|wood`;
+Einwohnern (jetzt|inhabitants (now`;

@@ -1,4 +1,4 @@
-const FWVER='6.39 · 14. Dezember';
+const FWVER='6.83 · 28. Dezember';
 // ---------- Konstanten & Kataloge (um 1900) ----------
 // Betreuung: Kinder bis einschließlich 6 brauchen immer jemanden (Kindergarten 0–6, Kindergruppe), ab 7 Schule und allein unterwegs
 const CAREMAX=7;
@@ -21,7 +21,7 @@ const BT={
  fachwerk:{req:['schreiner'],n:'Fachwerkhaus',kind:'house',w:2,h:2,cap:8,cost:180,u:25,d:'Stattliches Fachwerkhaus mit zwei Wohnungen für je 4 Personen.'},
  gutshaus:{req:['steinbruch', 'fachwerk'],n:'Gutshaus',kind:'house',w:3,h:3,cap:9,cost:420,u:70,d:'Herrschaftliches Gutshaus aus Stein für 9 Personen. Lässt sich in zwei Wohnungen teilen.'},
  ackerhof:{req:['hof'],n:'Ackerhof',kind:'work',w:3,h:2,job:['Ackerbauer','Ackerbäuerin'],slots:4,min:1,rate:2.14,cost:140,u:15,out:'fork',d:'Bestellt die Felder ringsum und lagert die Ernte im Kornspeicher. Solange der Speicher gefüllt ist, kostet das Essen im Dorf weniger.'},
- feld:{req:['ackerhof'],n:'Feld',kind:'deco',w:3,h:3,cost:25,u:0,d:'Ein Acker beim Ackerhof. Wähle, was angebaut wird. Die Leute vom Ackerhof pflügen, säen und ernten.'},
+ feld:{req:['ackerhof'],n:'Feld',kind:'deco',w:3,h:3,cost:25,u:0,d:'Ein Acker für einen Ackerhof in der Nähe, höchstens 4 je Hof. Wähle, was angebaut wird. Die Leute vom Ackerhof pflügen, säen und ernten.'},
  hof:{n:'Bauernhof',kind:'work',w:3,h:2,job:['Bauer','Bäuerin'],slots:3,min:1,rate:1.96,cost:120,u:0,out:'fork',d:'Stall und Scheune. Kühe melken, Heu schleppen.'},
  holzf:{n:'Holzfällerhütte',kind:'work',w:2,h:2,job:['Holzfäller','Holzfällerin'],slots:2,min:1,rate:2.16,cost:60,u:0,need:'forest',out:'chop',d:'Fällt Bäume im Wald ringsum. Braucht viel Wald in der Nähe.'},
  fischer:{n:'Fischerhütte',kind:'work',w:2,h:2,job:['Fischer','Fischerin'],slots:2,min:1,rate:2.16,cost:80,u:3,need:'water',out:'fish',d:'Fischt am Fluss oder See. Im Winter hacken die Fischer morgens erst ein Loch ins Eis, über Nacht friert es wieder zu. Muss an Fluss oder See stehen, nicht am Meer (dort steht die Fischerei).'},
@@ -75,7 +75,7 @@ const BT={
  koppel:{req:['hof'],n:'Koppel',kind:'deco',w:3,h:2,cost:30,u:0,d:'Weide mit Zaun. Tiere vom Hof oder der Schäferei grasen hier, wenn sie nah genug ist.'},
  laterne:{n:'Laterne',kind:'deco',w:1,h:1,cost:8,u:0,d:'Petroleumlaterne für die langen Nächte.'}
 };
-const BUILDABLE=['friedhof','jaeger','rennbahn','kindergarten','pfarrhaus','spielplatz','steg','fischerei','raeucherei','bootsbauer','leuchtturm','bootsverleih','hafenschenke','ackerhof','feld','biergarten','kate','bauernhaus','villa','fachwerk','gutshaus','hof','holzf','fischer','imker','muehle','baecker','koehler','schaefer','abriss','schmiede','saege','schreiner','toepfer','kraemer','steinbruch','arzt','brauerei','weberei','schule','apotheke','post','papiermuehle','flusshafen','feuerwehr','zeitung','dorfplatz','gasthaus','eislauf','tanzsaal','kirche','hackplatz','rodelhang','stockbahn','liederhalle','koppel','unterstand','laterne'];
+const BUILDABLE=['friedhof','jaeger','rennbahn','kindergarten','pfarrhaus','spielplatz','steg','fischerei','raeucherei','bootsbauer','leuchtturm','bootsverleih','hafenschenke','ackerhof','feld','biergarten','kate','bauernhaus','villa','fachwerk','gutshaus','hof','holzf','fischer','imker','muehle','baecker','koehler','schaefer','abriss','schmiede','saege','schreiner','toepfer','kontor','kraemer','steinbruch','arzt','brauerei','weberei','schule','apotheke','post','papiermuehle','flusshafen','feuerwehr','zeitung','dorfplatz','gasthaus','eislauf','tanzsaal','kirche','hackplatz','rodelhang','stockbahn','liederhalle','koppel','unterstand','laterne'];
 const WORKS=Object.keys(BT).filter(k=>BT[k].kind==='work');
 for(const k of WORKS)BT[k].rate/=2;
 const QUALS=WORKS.filter(k=>BT[k].qual);
@@ -109,15 +109,22 @@ const BEDL=[['Strohsack',0],['Holzbett',15],['Federbett',35],['Himmelbett',70]];
 
 const SLOTS=[['tapete','Tapete'],['boden','Teppich'],['vorhang','Vorhänge'],['sitz','Sitzecke'],['tisch','Tisch'],['licht','Licht'],['ofen','Ofen'],['musik','Musik'],['schrank','Schrank'],['wand','Wandschmuck'],['glaube','Glaube'],['spiel','Spielecke']];
 const INAMES={tapete:['Blümchentapete','Streifentapete','Holzvertäfelung','Damasttapete','Rankentapete'],boden:['Flickenteppich','Läufer','Webteppich','Perserteppich','Blumenteppich'],
- vorhang:['Karogardinen','Spitzengardinen','Leinenvorhänge','Samtvorhänge','Seidenvorhänge'],sitz:['Bauernbank','Biedermeier-Sofa','Ohrenkanapee','Knopfpolster-Sofa','Chaiselongue'],
+ vorhang:['Karogardinen','Spitzengardinen','Leinenvorhänge','Samtvorhänge','Seidenvorhänge'],sitz:['Bauernbank','Biedermeier-Sofa','Ohrenkanapee','Knopfpolster-Sofa','Jugendstil-Sofa'],
  tisch:['Bauerntisch','Kirschholztisch','Runder Esstisch','Marmortisch','Teetisch mit Intarsien'],licht:['Kerzenleuchter','Öllampe','Petroleum-Stehlampe','Kristalllüster','Glasperlenlampe'],
  ofen:['Kachelofen','Kanonenofen','Gusseisenofen','Marmorkamin','Majolika-Ofen'],musik:['Zither','Spieluhr','Grammophon','Klavier','Harfe'],
  schrank:['Bauernschrank','Kommode','Bücherregal','Vitrine','Sekretär'],wand:['Kuckucksuhr','Scherenschnitte','Pendeluhr','Ölgemälde','Kunstdruck'],
- sitz2:['Lehnstuhl','Biedermeier-Sessel','Ohrensessel','Knopfpolster-Sessel','Récamiere'],glaube:['Holzkreuz','Herrgottswinkel','Heiligenbild','Hausaltar','Ikone mit Öllampe'],spiel:['Holzpferd','Puppenstube','Holzeisenbahn','Schaukelpferd','Kaufmannsladen']};
+ sitz2:['Lehnstuhl','Biedermeier-Sessel','Ohrensessel','Knopfpolster-Sessel','Jugendstil-Sessel'],glaube:['Holzkreuz','Herrgottswinkel','Heiligenbild','Hausaltar','Ikone mit Öllampe'],spiel:['Holzpferd','Puppenstube','Holzeisenbahn','Schaukelpferd','Kaufmannsladen']};
 const IPRICE={tapete:15,boden:12,vorhang:10,sitz:24,tisch:18,licht:12,ofen:28,musik:30,schrank:26,wand:12,sitz2:22,glaube:12,spiel:16};
 // 5.82 (Finn): je Stil drei Ausführungen jedes Stücks. v 0 = das alte Stück (Id unverändert), v 1/2 = Id mit 2/3 dahinter, andere Farben (room.js vpOf)
 const VADJ={G:['Tiroler','Friesländer'],B:['Wiener','Dresdner'],M:['Hamburger','Münchner'],H:['Berliner','Pariser'],E:['Darmstädter','Brüsseler']};
-const ITEMS={};for(const[sl]of SLOTS)ITEMS[sl]=STYK.flatMap((s,k)=>[0,1,2].map(v=>({id:sl+'_'+s+(v?v+1:''),n:v?INAMES[sl][k]+' '+(v+1):INAMES[sl][k],s,v,p:Math.round(IPRICE[sl]*(1+k*.22))})));
+// 6.57 (Finn): Ausführung 2 und 3 unterscheiden sich nicht nur in der Farbe, sondern haben je ein eigenes Teil (room.js vfx). Der Name sagt, welches.
+// VFX[slot] = [Ausführung 2, Ausführung 3], je [Standard, {Stil: abweichender Zusatz}]
+const VFX={tapete:[['mit Bordüre'],['mit Holzsockel',{M:'mit Bilderleiste'}]],boden:[['mit Fransen',{M:'mit breitem Rand'}],['mit Sternmuster']],vorhang:[['mit Raffhaltern'],['mit Querbehang',{H:'mit Quasten'}]],
+ sitz:[['mit Kissen'],['mit Wolldecke']],sitz2:[['mit Kissen'],['mit Wolldecke']],tisch:[['mit Tischdecke',{G:'mit Tischläufer'}],['mit Blumenvase']],licht:[['mit Wandleuchter'],['mit Windlicht']],
+ ofen:[['mit Holzkorb'],['mit Ofenbank',{H:'mit Kaminbank'}]],musik:[['mit Notenständer',{B:'mit Tanzpaar',M:'mit Plattenständer',H:'mit Noten'}],['mit Hocker',{B:'mit Glashaube',M:'mit Plattenkiste',H:'mit Klavierbank'}]],
+ schrank:[['mit Krügen',{M:'mit Leiter'}],['mit Zierkrone',{B:'mit Spiegel',E:'mit Aufsatzuhr'}]],wand:[['mit Wandbord'],['mit Trockenstrauß']],glaube:[['mit Rosenkranz'],['mit Palmzweig']],spiel:[['mit Bauklötzen'],['mit Spielkiste']]};
+const vfxName=(sl,s,v)=>{const f=VFX[sl]&&VFX[sl][v-1];return f?(f[1]&&f[1][s])||f[0]:String(v+1)};
+const ITEMS={};for(const[sl]of SLOTS)ITEMS[sl]=STYK.flatMap((s,k)=>[0,1,2].map(v=>({id:sl+'_'+s+(v?v+1:''),n:v?INAMES[sl][k]+' '+vfxName(sl,s,v):INAMES[sl][k],s,v,p:Math.round(IPRICE[sl]*(1+k*.22))})));
 const ITEM={};for(const k in ITEMS)for(const it of ITEMS[k]){it.slot=k;ITEM[it.id]=it}
 const DECOR=[
  {id:'tanne',n:'Christbaum mit Kerzen',p:50,b:3,u:0,s:'w',per:1},
@@ -200,3 +207,13 @@ const HDECO=[
  {id:'wimpel_s',s:2,sl:0,n:'Wimpelkette',p:20,d:'Sommerfest-Wimpel unter dem Dach.'},{id:'rosen',s:2,sl:1,n:'Kletterrosen',p:25,d:'Rosen ranken an der Wand.'},{id:'rosenbogen',s:2,sl:2,n:'Gartenlaube',p:40,d:'Ein kleiner Bogen mit Bank.'},{id:'gartenbank',s:2,sl:3,n:'Gartenbank',p:20,d:'Für laue Abende.'},{id:'sonnenblumen',s:2,sl:4,n:'Sonnenblumen',p:15,d:'Größer als die Kinder.'},
  {id:'laub',s:3,sl:0,n:'Laubgirlande',p:20,d:'Bunte Blätter unter dem Dach.'},{id:'erntekranz',s:3,sl:1,n:'Erntekranz',p:15,d:'Ähren und Hagebutten an der Tür.'},{id:'vogelscheuche',s:3,sl:2,n:'Vogelscheuche',p:25,d:'Mit Strohhut und Flickenjacke.'},{id:'kuerbisse',s:3,sl:3,n:'Kürbisse',p:15,d:'Ein Haufen Kürbisse.'},{id:'martinslaterne',s:3,sl:4,n:'Martinslaternen',p:20,d:'Papierlaternen an einer Stange.'}];
 const EAVE={villa:[-.85,-.75,.85,.3,42],kate:[-.65,-.55,.65,.55,24],bauernhaus:[-.85,-.6,.75,.6,38],fachwerk:[-.72,-.62,.72,.62,44],gutshaus:[-1.25,-1.15,1.25,1.15,48]};
+// 6.71 (Finn): Reiter im Baumenü. Nur Anzeige; die Spiellogik hängt weiter an BT[..].kind. Neue Gebäude hier eintragen, sonst entscheidet kind.
+const BCATS=[['house','Wohnen','Housing'],['farm','Rohstoffe','Raw materials'],['craft','Handwerk & Handel','Crafts & trade'],['civic','Gemeinde','Community'],['fun','Freizeit','Leisure'],['land','Land & Wege','Land & paths']];
+const BCAT={};
+for(const[c,ks]of Object.entries({
+ farm:'hof ackerhof feld koppel unterstand schaefer imker holzf jaeger fischer fischerei koehler steinbruch holzlager eiskeller forellenteich birkenzapferei stockfischgestell eichenhauer flachsroeste reetschneider saatspeicher aufzucht',
+ craft:'muehle baecker saege schreiner schmiede toepfer kontor kraemer raeucherei bootsbauer weberei brauerei papiermuehle post zeitung abriss flusshafen wegstation tauschstand salzsiederei hafenkontor fischmarkt lagerhaus bootswerft',
+ civic:'kindergarten schule spielplatz feuerwehr arzt apotheke pfarrhaus friedhof kirche rathaus',
+ fun:'dorfplatz gasthaus hackplatz eislauf biergarten rodelhang bootsverleih hafenschenke tanzsaal stockbahn rennbahn liederhalle talherberge',
+ land:'laterne steg leuchtturm hafenkran'}))for(const k of ks.split(' '))BCAT[k]=c;
+const bcat=k=>BCAT[k]||({house:'house',work:'craft',meet:'fun'}[BT[k]&&BT[k].kind]||'land');

@@ -180,6 +180,8 @@ for(const id of['rB','pB'])$(id).addEventListener('click',e=>{const G=s=>e.targe
 const CF_BUY='[data-anim],[data-pet],[data-wup],[data-clup],[data-dec],[data-train],[data-split="1"],[data-wlbump],[data-offer="1"],[data-ordpay],[data-exp],[data-reopen],[data-bigboat],[data-stegx],[data-rboat],[data-brup],[data-up],[data-rebuild],[data-fwup],[data-dogbuy],[data-jwadd],#rbuyOK';
 const CF_SELL='[data-arem],[data-irem],[data-petrem],[data-yrem],[data-shedsell],[data-rboatsell],[data-hsrem],[data-fencerem],[data-dogsell]';
 let CFOK=false,CFT=null;
+// Text der Leiste ohne deren Knöpfe und Hinweise (sonst stand in der Rückfrage „GartenToreGartenzaun …“)
+function cfBar(){const c=$('mT').cloneNode(true);for(const e of c.querySelectorAll('.ltools,.lt'))e.remove();return c.textContent.trim()||$('mT').textContent}
 function cfAsk(txt,fn){let o=$('cfm');if(!o){o=document.createElement('div');o.id='cfm';o.innerHTML='<div class="pan" style="max-width:min(380px,90vw);padding:14px 16px"><p id="cfT" style="margin:0 0 12px"></p><div class="row" style="margin:0;justify-content:flex-end"><button class="btn light" id="cfN">Abbrechen</button><button class="btn" id="cfY">Ja</button></div></div>';
   o.style.cssText='position:fixed;inset:0;z-index:2500;display:flex;align-items:center;justify-content:center;background:rgba(20,16,32,.45)';document.body.appendChild(o);
   $('cfN').onclick=()=>{o.hidden=true;o.style.display='none';CFT=null};$('cfY').onclick=()=>{o.hidden=true;o.style.display='none';const f=CFT;CFT=null;if(f)f()}}
@@ -187,7 +189,7 @@ function cfAsk(txt,fn){let o=$('cfm');if(!o){o=document.createElement('div');o.i
 function cfLabel(el,sell){const row=el.closest('.opt,.slot,.kasse,.it,div');let nm='';if(el.id==='rbuyOK'){nm=$('mT')&&$('rbuy')?($('rbuy').querySelector('b')||{}).textContent||'':''}
  const b=row&&row.querySelector&&row.querySelector('b');nm=nm||(b?b.textContent:'');const bt=el.textContent.trim();return`${sell?'Wirklich verkaufen':'Wirklich kaufen'}?<br><b>${esc(nm||bt)}</b>${nm&&bt?` · ${esc(bt)}`:''}`}
 addEventListener('click',e=>{if(CFOK||window.VISIT)return;const t=e.target;if(!t.closest||t.closest('#cfm'))return;
- const ok=t.closest('#mOK');if(ok&&(mode==='hdprev'&&HDPV||mode==='yard'&&YPL&&!YPL.kmv&&(YPL.fence&&!YPL.fedit||YPL.klo!=null||YPL.t&&YPL.at))){e.stopImmediatePropagation();e.preventDefault();cfAsk(`Wirklich kaufen?<br><b>${esc($('mT').textContent)}</b>`,()=>{CFOK=true;try{$('mOK').click()}finally{CFOK=false}});return}
+ const ok=t.closest('#mOK');if(ok&&(mode==='hdprev'&&HDPV||mode==='yard'&&YPL&&!YPL.kmv&&(YPL.fence&&!YPL.fedit||YPL.klo!=null||YPL.t&&YPL.at))){e.stopImmediatePropagation();e.preventDefault();cfAsk(`Wirklich kaufen?<br><b>${esc(cfBar())}</b>`,()=>{CFOK=true;try{$('mOK').click()}finally{CFOK=false}});return}
  const el=t.closest(CF_BUY+','+CF_SELL);if(!el||el.disabled)return;
  if(el.id==='rbuyOK'&&typeof RREM!=='undefined'&&RREM){}
  const sell=el.matches(CF_SELL)||el.id==='rbuyOK'&&typeof RREM!=='undefined'&&!!RREM;e.stopImmediatePropagation();e.preventDefault();
@@ -237,12 +239,12 @@ function drawRiverBoat(c,x,y,t,k,crew){const bob=Math.sin(t*2+k)*1.1;c.save();c.
 function harborHtml(b){const dow=dayNow()%7,crew=hbCrew(b,dow),c=hbCenter(b),sh=shedsOf(b),T=hbTimes(b);
  const near=S.b.filter(x=>x!==b&&built(x)&&hbSells(x)&&Math.hypot(hbCenter(x)[0]-c[0],hbCenter(x)[1]-c[1])<=HB_R);
  let h=`<div class="kasse"><b>${iced()?'Der Fluss ist zugefroren':crew.length?`Heute fahren ${crew.length} ${crew.length===1?'Boot':'Boote'}`:'Heute fährt kein Boot'}</b>`;
- h+=`<p>Die Schiffer bringen Waren der Gewerbe bis ${HB_R} Felder im Umkreis flussab zum Meer. Jedes fahrende Boot bringt dort ${Math.round(HB_PER*100)} % mehr, mit guten Wegen voll, mit Trampelpfaden nur halb. Höchstens +${Math.round(HB_MAX*100)} %. Selbst verdient der Hafen nichts.</p>`;
+ h+=`<div style="margin:4px 0 8px"><button class="btn" data-hbr="${b.id}">${LANG==='en'?'Show range on the map':'Reichweite auf der Karte zeigen'}</button></div><p>Die Schiffer bringen Waren der Gewerbe bis ${HB_R} Felder im Umkreis flussab zum Meer. Jedes fahrende Boot bringt dort ${Math.round(HB_PER*100)} % mehr, mit guten Wegen voll, mit Trampelpfaden nur halb. Höchstens +${Math.round(HB_MAX*100)} %. Selbst verdient der Hafen nichts.</p>`;
  h+=`<p><b>Weg zum Hafen:</b> ${LVL[b.rl||0]||'keiner'}. ${(b.rl||0)<3?'Ein besserer Weg erhöht den Zuschlag.':'Bestens angebunden.'}</p>`;
  if(!T)h+=`<p style="color:var(--acc)">Vom Hafen führt kein Wasserweg zum Kartenrand.</p>`;else h+=`<p><b>Fahrplan:</b> ab halb neun flussab, zurück gegen ${Math.floor(T.d)}:${String(Math.round(T.d%1*60)).padStart(2,'0')} Uhr. Bei Sturm bleiben die Boote liegen.</p>`;
  h+=`<p><b>Boote:</b> ${sh.length} von ${slotsOf(b)}. ${sh.length<workers(b).length?'Nicht alle Schiffer haben ein Boot.':''}</p>`;
  h+=gshedOf(b)?'<p><b>Gästeschuppen:</b> steht. Außer im Winter kommen Gäste auch mit dem Boot den Fluss herauf.</p>':`<p><b>Gästeschuppen:</b> Mit einem Schuppen für fremde Boote kommen öfter Gäste, außer im Winter. <button class="btn light mini" data-gshed="${b.id}">Bauen · ${gshedPrice()}</button></p>`;
- if(near.length){h+='<h3>Gewerbe im Umkreis</h3>';for(const x of near){const bo=hbBoost(x,dow);h+=`<div class="lt">${esc(DB(x).n)} · ${LVL[x.rl||0]||'ohne Weg'} · ${bo&&bo.h===b?'+'+Math.round(bo.v*100)+' %':bo?'über einen anderen Hafen':'gerade kein Zuschlag'}</div>`}}else h+='<p>Im Umkreis gibt es noch keine Gewerbe, die verkaufen.</p>';
+ if(near.length){h+='<h3>Gewerbe im Umkreis</h3>';for(const x of near.sort((p,q)=>hbDist(p,b)-hbDist(q,b))){const bo=hbBoost(x,dow);h+=`<div class="lt">✓ ${esc(DB(x).n)} · ${hbTiles(hbDist(x,b))} · ${LVL[x.rl||0]||'ohne Weg'} · ${bo&&bo.h===b?'+'+Math.round(bo.v*100)+' %':bo?'über einen anderen Hafen':'gerade kein Zuschlag'}</div>`}}else h+='<p>Im Umkreis gibt es noch keine Gewerbe, die verkaufen.</p>';
  return h+'</div>'}
 function harborBoatHtml(b){const sh=shedsOf(b);let h=`<p>Jeder Schiffer braucht ein Boot. Es steht in einem Bootsverschlag am Hafen. Einen Steg braucht der Flusshafen nicht.</p><h3>Bootsverschläge (${sh.length} von ${slotsOf(b)})</h3>`;
  h+=`<div class="row" style="margin:0">${sh.length<slotsOf(b)?`<button class="btn" data-shed>Verschlag mit Boot aufstellen · ${shedPrice()}</button>`:''}${sh.length?`<button class="btn light" data-shedsell>Einen verkaufen</button>`:''}</div>`;return h}

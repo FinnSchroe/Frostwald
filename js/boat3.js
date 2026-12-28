@@ -138,7 +138,7 @@ function giftModal(){const g=S.giftMsg;if(!g)return;S.giftMsg=null;const EN=LANG
  modal(EN?`<h1>A gift for your village</h1><p><b>Your village is stuck.</b> For ${g.days} days it has earned almost nothing: the costs eat up nearly all the wages, and the treasury does not even cover the cheapest business. On its own it would never get out of this.</p><p>A benefactor from town gives you <b>${g.amt} points</b>.</p><p><b>Please invest them in businesses</b> so that money comes in again. Only work brings wages. Empty houses and people without a job only cost money.${jl?` Right now ${jl} ${jl===1?'person has':'people have'} no job.`:''}</p><div class="row"><button class="btn" data-giftbau>Build a business</button><button class="btn light" data-close>Later</button></div>`
   :`<h1>Ein Geldgeschenk für dein Dorf</h1><p><b>Dein Dorf steckt fest.</b> Seit ${g.days} Tagen verdient es fast nichts: Die Kosten fressen den Lohn fast ganz auf, und die Kasse reicht nicht einmal für das billigste Gewerbe. Von allein käme es da nicht mehr heraus.</p><p>Ein Gönner aus der Stadt schenkt dir <b>${g.amt} Punkte</b>.</p><p><b>Bitte investiere sie in Gewerbe</b>, damit wieder Geld hereinkommt. Nur Arbeit bringt Lohn. Leere Häuser und Leute ohne Arbeit kosten nur.${jl?` Gerade ${jl===1?'hat 1 Person':`haben ${jl} Leute`} keine Arbeit.`:''}</p><div class="row"><button class="btn" data-giftbau>Gewerbe bauen</button><button class="btn light" data-close>Später</button></div>`)}
 setInterval(()=>{try{if(S&&S.giftMsg&&!window.TUT&&!window.VISIT&&!document.hidden&&$('modal').hidden)giftModal()}catch(e){}},2500);
-$('mC').addEventListener('click',e=>{if(e.target.closest('[data-giftbau]')){$('modal').hidden=true;setTimeout(()=>{bauTab='work';openPanel('bauen')},0)}});
+$('mC').addEventListener('click',e=>{if(e.target.closest('[data-giftbau]')){$('modal').hidden=true;setTimeout(()=>{bauTab=bauWorkTab();openPanel('bauen')},0)}});
 
 // ---------- Jedes Haus hat von Anfang an einen einfachen Tisch (Bauerntisch, verschiebbar) ----------
 // Steht dort schon etwas, sucht der Tisch eine freie Stelle; der Teppich darf darunter liegen. Wegnehmen bringt kein Geld, er war ja geschenkt.
@@ -253,23 +253,29 @@ const MS=[
  ['pop200',80,'200 Einwohner','200 inhabitants',()=>pop()>=200],
  ['gew20',100,'20 verschiedene Gewerbe','20 different businesses',()=>workTypes()>=20],
  ['pop250',100,'250 Einwohner','250 inhabitants',()=>pop()>=250],
- ['dorf2',50,'Gründe ein zweites Dorf','Found a second village',()=>{try{return metaGet().vs.length>=2}catch(e){return false}}],
+ ['dorf2',50,'Gründe ein zweites Dorf','Found a second village',()=>msHomeVs()>=2],
  ['jahr3',60,'Drei Jahre im Dorf','Three years in the village',()=>S.week0!=null&&yearOf(curW())-yearOf(S.week0)>=3],
  ['gew25',120,'25 verschiedene Gewerbe','25 different businesses',()=>workTypes()>=25],
  ['pop300',120,'300 Einwohner','300 inhabitants',()=>pop()>=300],
- ['dorf3',80,'Gründe ein drittes Dorf','Found a third village',()=>{try{return metaGet().vs.length>=3}catch(e){return false}}],
+ ['dorf3',80,'Gründe ein drittes Dorf','Found a third village',()=>msHomeVs()>=3],
  ['jahr5',100,'Fünf Jahre im Dorf','Five years in the village',()=>S.week0!=null&&yearOf(curW())-yearOf(S.week0)>=5]].map(([id,b,de,en,ok])=>({id,b,de,en,ok}));
 // 6.29 (Finn): Belohnung wächst mit den Preisen im Dorf. (1+E/12) ist der Preisfaktor der Gewerbe, (1+E/60) der Faktor für Möbel und Kleinkram.
 // Beides zusammen hält Schritt mit den Häusern, die mit jeder Kate teurer werden: bei 30 Einwohnern etwa ein Viertel, bei 300 etwa vier Fünftel einer neuen Kate.
 const msF=n=>(1+n/12)*(1+n/60),msRew=m=>Math.round(m.b*msF(pop()));
 // Angezeigt wird bei Einwohner-Zielen der Wert, den es beim Erreichen gibt (vorher zeigte die Liste den heutigen Wert, „300 Einwohner“ wirkte dadurch winzig)
 const msShow=m=>{const t=/^pop(\d+)$/.exec(m.id);return Math.round(m.b*msF(Math.max(pop(),t?+t[1]:0)))};
-function msNext(){const d=new Set(S.ms||[]);return MS.find(m=>!d.has(m.id))||null}
+function msNext(){const d=new Set(S.ms||[]);return msList().find(m=>!d.has(m.id))||null}
+// 6.80 (Finn): Das Küstendorf zählt nicht als zweites oder drittes Dorf, es läuft außer Konkurrenz. Dort stehen diese beiden Ziele auch nicht in der Liste.
+const MSCV=new Map();
+function msHomeVs(){try{return metaGet().vs.filter(v=>{if(v.id===(S.vid||0))return !S.tal;if(!MSCV.has(v.id)){const s=vLoad(v.id);if(!s)return true;MSCV.set(v.id,!s.tal)}return MSCV.get(v.id)}).length}catch(e){return 1}}
+const msList=()=>S.tal?MS.filter(m=>!/^dorf\d/.test(m.id)):MS;
+// Schon angerechnet, aber nur wegen des Küstendorfs: Was noch nicht abgeholt ist, verfällt und das Ziel ist wieder offen. Abgeholtes bleibt und zählt als erledigt.
+function msFix680(){if(S.msCo)return;S.msCo=1;const n=msHomeVs();for(const[id,k]of[['dorf2',2],['dorf3',3]])if((S.tal||n<k)&&(S.msP||{})[id]!=null){delete S.msP[id];S.ms=(S.ms||[]).filter(q=>q!==id)}}
 const MS2=['bruecke','markt','kontor','eis','wett','feuer','arzt','tanz','gut','pfarr','rennbahn','post','jahr3','dorf3','pop250','gew25','jahr5'];
 function msCheck(quiet){if(!S||window.TUT||window.VISIT)return;const sat=m=>{try{return m.ok()}catch(e){return false}};
- if(!S.msV){S.msV=2;S.ms=MS.filter(sat).map(m=>m.id);return}
- if(S.msV<2){S.msV=2;S.ms=S.ms||[];for(const m of MS)if(MS2.includes(m.id)&&!S.ms.includes(m.id)&&sat(m))S.ms.push(m.id)}
- const d=new Set(S.ms=S.ms||[]);for(const m of MS){if(d.has(m.id))continue;let ok=false;try{ok=m.ok()}catch(e){}if(!ok)continue;const r=msRew(m);S.ms.push(m.id);d.add(m.id);(S.msP=S.msP||{})[m.id]=r;try{ystat().ms=(ystat().ms||0)+1}catch(e){}
+ if(!S.msV){S.msV=2;S.ms=msList().filter(sat).map(m=>m.id);return}
+ if(S.msV<2){S.msV=2;S.ms=S.ms||[];for(const m of msList())if(MS2.includes(m.id)&&!S.ms.includes(m.id)&&sat(m))S.ms.push(m.id)}
+ msFix680();mktFix680();const d=new Set(S.ms=S.ms||[]);for(const m of msList()){if(d.has(m.id))continue;let ok=false;try{ok=m.ok()}catch(e){}if(!ok)continue;const r=msRew(m);S.ms.push(m.id);d.add(m.id);(S.msP=S.msP||{})[m.id]=r;try{ystat().ms=(ystat().ms||0)+1}catch(e){}
   news(LANG==='en'?`Milestone reached: ${m.en}. The reward (${r} points) is waiting under People → Community → Milestones.`:`Meilenstein erreicht: ${m.de}. Die Belohnung (${r} Punkte) liegt unter Leute → Gemeinde → Meilensteine bereit.`);if(!quiet){const EN=LANG==='en';toast(EN?`Milestone: ${m.en}! Collect ${r} points under People → Community → Milestones.`:`Meilenstein: ${m.de}! Hol dir ${r} Punkte ab unter Leute → Gemeinde → Meilensteine.`)}}}
 function msOpen(){return Object.keys(S.msP||{}).length}
 function msClaim(id,sx,sy){const r=(S.msP||{})[id];if(r==null)return;delete S.msP[id];S.pts+=r;const h=$('hPts').getBoundingClientRect();if(sx!=null)for(let i=0;i<6;i++)parts.push({k:1,x:sx+(rnd()-.5)*30,y:sy+(rnd()-.5)*20,tx:h.left+6,ty:h.top+h.height/2,l:-i*.06,ml:.9});toast(LANG==='en'?`+${r} points`:`+${r} Punkte`);updHud();save()}
@@ -277,7 +283,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 {const o=daily;daily=function(day){o(day);try{msCheck(S.simGh!=null&&Math.abs(S.simGh-gNow())>2)}catch(e){}}}
 setInterval(()=>{try{if(S&&!document.hidden)msCheck(false)}catch(e){}},4000);
 function msHtml(){const EN=LANG==='en',d=new Set(S.ms||[]),nx=msNext();let h=`<p>${EN?'Milestones show what is worth doing next. The reward grows with the village, about as fast as building prices.':'Meilensteine zeigen, was sich als Nächstes lohnt. Die Belohnung wächst mit dem Dorf, ungefähr so schnell wie die Baupreise.'}</p>`;
- const PP=S.msP||{},open=MS.filter(m=>PP[m.id]!=null),rest=MS.filter(m=>PP[m.id]==null);
+ const PP=S.msP||{},open=msList().filter(m=>PP[m.id]!=null),rest=msList().filter(m=>PP[m.id]==null);
  for(const m of[...open,...rest]){const done=d.has(m.id),pend=PP[m.id]!=null,isN=nx&&m.id===nx.id;h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto;${done&&!pend?'opacity:.55;':''}${isN?'background:#fff2c4;':''}${pend?'background:#dff0d6;':''}"><div><b>${done?'✓ ':''}${esc(EN?m.en:m.de)}</b>${pend?`<span>${EN?'Reached! Collect your reward.':'Erreicht! Hol dir die Belohnung ab.'}</span>`:isN?`<span>${EN?'Next milestone':'Nächster Meilenstein'}</span>`:''}</div>${pend?`<button class="btn mini" data-msc="${m.id}">${EN?'Collect':'Abholen'} +${PP[m.id]}</button>`:`<div class="lt">${done?(EN?'done':'erreicht'):(/^pop/.test(m.id)?'':(EN?'now ':'jetzt '))+'+'+msShow(m)}</div>`}</div>`}return h}
 
 // ===================== Vorschlag des Gemeinderats, einmal pro Woche =====================

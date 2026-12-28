@@ -4,8 +4,8 @@ const gPrice=x=>Math.round(GSLP[x.sl]*(1+.25*x.k)*priceI());
 const gIsWall=x=>x.sl==='WR'||x.sl==='WL';
 // Vorschläge, wo ein neues Stück zuerst steht (danach frei verschiebbar). Wand: [x,0] rechte Wand, [0,y] linke Wand.
 const GSPOT0={WR:[4.0,2.7],WL:[1.25,2.75],F1:[5.45,4.45],F2:[5.5,3.15]};
-const GSPOT={baecker:{WR:[5.45,2.35],WL:[.45,2.75],F1:[2.2,4.6],F2:[5.55,1.7]},imker:{WR:[.8,2.0]},kraemer:{WR:[.8,2.0]},apotheke:{WR:[.8,2.0]},zeitung:{WR:[.8,2.0]},toepfer:{WR:[.8,2.0]},raeucherei:{WR:[.75,2.8],F2:[5.5,4.0],F1:[4.4,4.55]},jaeger:{WR:[.8,2.0],WL:[2.9,1.95]},
- pfarrhaus:{WR:[5.0,2.75],F1:[5.45,1.6],F2:[5.5,2.5]},post:{WR:[4.6,2.7]},kontor:{WR:[4.6,2.7]},holzf:{F2:[5.4,1.7]},arzt:{F1:[5.5,3.4],F2:[2.6,4.65]}};
+const GSPOT={baecker:{WR:[5.45,2.35],WL:[.45,2.75],F1:[2.2,4.6],F2:[5.55,1.7]},imker:{WR:[5.0,2.0]},muehle:{WR:[.7,2.0]},kraemer:{WR:[.8,2.0]},apotheke:{WR:[.8,2.0]},zeitung:{WR:[.8,2.0]},toepfer:{WR:[.8,2.0]},raeucherei:{WR:[.75,2.8],F2:[5.5,4.0],F1:[4.4,4.55]},jaeger:{WR:[.8,2.0],WL:[2.9,1.95]},
+ pfarrhaus:{WR:[5.0,2.75],F1:[5.45,1.6],F2:[5.5,2.5]},post:{WR:[4.6,2.7]},kontor:{WR:[4.6,2.7]},holzf:{WR:[.8,2.0],F2:[5.5,2.95]},hof:{WR:[7.35,2.0]},fischer:{WR:[5.45,2.0],F2:[5.5,2.95]},arzt:{F1:[5.5,3.4],F2:[2.6,4.65]}};
 const gSpot=(b,sl)=>(GSPOT[b.type]&&GSPOT[b.type][sl])||GSPOT0[sl];
 const GZ={zunft:2.45,uhr:2.6,kalender:2.15,bild:2.2,kranz:2.25,glocke:2.35,hufeisen:2.35,geweih:2.3,ring:2.2,anker:2.25,regal:2.05,sieb:2.2,brett:2.05,teller:2.25,spiegel:2.15,urkunde:2.2,karte:2.2,sehtafel:2.05,zeitung:2.2};
 const gZ=x=>GZ[x.pr]||2.2;

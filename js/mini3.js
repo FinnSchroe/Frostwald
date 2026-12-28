@@ -4,19 +4,23 @@
  // Räuchern, nur verdeckelte Waben langsam ziehen, Bienen sanft abfegen, in der Schleuder im Grünen drehen. Höchstens 90 Sekunden.
  // Lohn: geschleuderter Honig je reifer Wabe, nicht geschleuderte Waben zu 40 %, jeder Stich kostet 10 %.
  const OUT='#2b2238',TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ML=(de,en)=>typeof mgL==='function'?mgL(de,en):de;
- const STEPS_EN=['Hold your finger on the hive: the smoker smokes and the bees calm down. Let go as soon as the pointer is in the green. Too much smoke annoys them.','Only pull the pale, capped combs out, slowly. Dark brood combs and shiny, still wet honey stay in.','Brush the bees off the comb gently with your finger. If the smoke thins, hold your finger on the smoker at the bottom left.','In the extractor, turn your finger in a circle. Stay in the green until all the jars are full. Too fast, and a comb breaks.'];
+ const STEPS_EN=['Hold your finger on the hive: the smoker smokes and the bees calm down. Let go as soon as the pointer is in the green. Too much smoke annoys them.','Only pull the pale combs that are capped all the way down, slowly. Dark brood combs, shiny wet honey and half-capped combs stay in.','Brush the bees off the comb gently with your finger. The smoke fades quickly: keep it in the green with the smoker at the bottom left.','In the extractor, turn your finger in a circle. Full combs want it slow, the emptier they get, the faster: the green zone moves along. Too fast, and a comb breaks.'];
  const STEPS=['Halte den Finger auf den Bienenkasten: Der Smoker raucht, die Bienen werden ruhig. Lass los, sobald der Zeiger im Grünen ist. Zu viel Rauch ärgert sie.',
- 'Zieh nur die hellen, verdeckelten Waben langsam nach oben heraus. Dunkle Brutwaben und glänzender, noch nasser Honig bleiben drin.',
- 'Feg die Bienen mit dem Finger sanft von der Wabe. Wird der Rauch dünn, halte den Finger auf den Smoker unten links.',
- 'In der Schleuder drehst du mit dem Finger im Kreis. Bleib im grünen Bereich, bis alle Gläser voll sind. Zu schnell, und eine Wabe bricht.'];
+ 'Zieh nur die hellen Waben, die bis unten verdeckelt sind, langsam heraus. Dunkle Brutwaben, glänzender nasser Honig und halb verdeckelte Waben bleiben drin.',
+ 'Feg die Bienen mit dem Finger sanft von der Wabe. Der Rauch verfliegt schnell: halte ihn mit dem Smoker unten links im Grünen.',
+ 'In der Schleuder drehst du mit dem Finger im Kreis. Volle Waben wollen es langsam, je leerer, desto schneller: der grüne Bereich wandert mit. Zu schnell, und eine Wabe bricht.'];
  let rs=1;const rnd=()=>{rs=(rs*16807)%2147483647;return(rs-1)/2147483646};
  const el=(c,x,y,rx,ry,f,o=true,lw=2)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,TAU);if(f){c.fillStyle=f;c.fill()}if(o){c.strokeStyle=OUT;c.lineWidth=lw;c.stroke()}};
  const rr=(c,x,y,w,h,r,f,lw=2.2)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);if(f){c.fillStyle=f;c.fill()}if(lw){c.strokeStyle=OUT;c.lineWidth=lw;c.stroke()}};
  const ln=(c,a,b,col,w)=>{c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.stroke()};
- const KCOL={cap:'#f4e7b8',wet:'#e3a12c',brood:'#9a6634'};
+ const KCOL={cap:'#f4e7b8',wet:'#e3a12c',brood:'#9a6634',half:'#f4e7b8'};
+ // 6.62 (Finn: schwieriger): 70 statt 90 Sekunden, schmalerer Rauchbereich, Rauch verfliegt schneller (je Kasten mehr),
+ // halb verdeckelte Waben (oben hell, unten glänzend) sehen fast reif aus, Bienen krabbeln schneller und fliegen bei hastigem Fegen zurück,
+ // Schleuder: grüner Bereich wandert von langsam nach schnell, sie bremst stärker. Stiche kosten weiter 10 %, die Runde bringt aber mindestens 10 % des Geernteten.
+ const TMAX=70,CLO=.8,CHI=1.2;
  const IMKERG={
  new(R){rs=1+Math.floor(Math.random()*1e6);R.time=0;R.ph='smoke';R.hi=0;R.anger=0;R.stings=0;R.flash=0;R.calm=0;R.lid=0;R.coll=0;R.ext=0;R.broken=0;R.om=0;R.ang=0;R.parts=[];R.bees=[];R.msg='';R.mt=0;R.drag=null;R.big=null;R.fly=null;R.smoking=false;R.fin=0;
-  R.hives=[0,1,2].map(k=>{const n=6,ks=[];const cap=k===1?3:2;for(let i=0;i<n;i++)ks.push(i<cap?'cap':rnd()<.5?'brood':'wet');for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]]}return{fr:ks.map(k=>({k,out:false,off:0}))}});
+  R.hives=[0,1,2].map(k=>{const n=6,ks=[];const cap=k===1?3:2;for(let i=0;i<n;i++)ks.push(i<cap?'cap':i===cap||rnd()<.25?'half':rnd()<.5?'brood':'wet');for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]]}return{fr:ks.map(k=>({k,out:false,off:0}))}});
   R.capTotal=R.hives.reduce((s,h)=>s+h.fr.filter(f=>f.k==='cap').length,0);
   for(let i=0;i<14;i++)R.bees.push({a:rnd()*TAU,r:.3+rnd()*.7,s:.6+rnd()*.8,p:rnd()*TAU})},
  lay(R,W,H){const P=H>W*1.05,S=Math.min(W,H);
@@ -30,12 +34,12 @@
  puff(R,x,y,n,col){for(let i=0;i<n;i++)R.parts.push({x,y,vx:(rnd()-.3)*30,vy:-20-rnd()*30,r:4+rnd()*6,t:0,life:1.2+rnd(),col:col||'rgba(230,230,235,.75)'})},
  frame(R,c,dt,t0,W0,H0){if(W0){R.cw=W0;R.ch=H0}const W=R.cw,H=R.ch,L=this.lay(R,W,H);if(!R.fin)R.time+=dt;R.mt=Math.max(0,(R.mt||0)-dt);R.flash=Math.max(0,R.flash-dt);
   // Zeit abgelaufen
-  if(!R.fin&&R.time>=90){this.finish(R,ML('Die Zeit ist um','Time is up'));}
+  if(!R.fin&&R.time>=TMAX){this.finish(R,ML('Die Zeit ist um','Time is up'));}
   // Rauch: Finger auf dem Kasten (geschlossen) oder auf dem Smoker
-  if(R.smoking&&(R.ph==='smoke'||R.ph==='open'||R.ph==='brush')){R.calm=Math.min(1.6,R.calm+dt*.75);if(Math.random()<dt*14)this.puff(R,L.sm[0]+L.S*.07,L.sm[1]-L.S*.1,1);if(R.calm>1.3){R.anger+=dt*.45;this.say(R,ML('Zu viel Rauch, die Bienen werden unruhig!','Too much smoke, the bees are getting restless!'))}}
-  else if(R.ph==='open'||R.ph==='brush'){R.calm=Math.max(0,R.calm-dt*.045)}
-  if((R.ph==='open'||R.ph==='brush')&&R.calm<.45){R.anger+=dt*.12;this.say(R,ML('Der Rauch wird dünn: Finger auf den Smoker unten links!','The smoke is thinning: finger on the smoker at the bottom left!'))}
-  else if(R.calm>=.6&&R.calm<=1.3)R.anger=Math.max(0,R.anger-dt*.03);
+  if(R.smoking&&(R.ph==='smoke'||R.ph==='open'||R.ph==='brush')){R.calm=Math.min(1.6,R.calm+dt*.9);if(Math.random()<dt*14)this.puff(R,L.sm[0]+L.S*.07,L.sm[1]-L.S*.1,1);if(R.calm>CHI){R.anger+=dt*.5;this.say(R,ML('Zu viel Rauch, die Bienen werden unruhig!','Too much smoke, the bees are getting restless!'))}}
+  else if(R.ph==='open'||R.ph==='brush'){R.calm=Math.max(0,R.calm-dt*.07*(1+.25*R.hi))}
+  if((R.ph==='open'||R.ph==='brush')&&R.calm<.55){R.anger+=dt*.16;this.say(R,ML('Der Rauch wird dünn: Finger auf den Smoker unten links!','The smoke is thinning: finger on the smoker at the bottom left!'))}
+  else if(R.calm>=.6&&R.calm<=CHI)R.anger=Math.max(0,R.anger-dt*.03);
   if(R.anger>=1&&!R.fin){R.stings++;R.anger=.5;R.flash=.6;this.say(R,ML('Autsch! Ein Stich.','Ouch! A sting.'))}
   // Deckel auf und zu
   if(R.ph==='lift'){R.lid=Math.min(1,R.lid+dt*2.5);if(R.lid>=1)R.ph='open'}
@@ -45,17 +49,20 @@
   // Abfegen fertig: Wabe fliegt in die Kiste
   if(R.fly){R.fly.t+=dt*2.2;if(R.fly.t>=1){R.fly=null;R.coll++;const h=R.hives[R.hi];if(h.fr.every(f=>f.k!=='cap'||f.out)){R.ph='close';this.say(R,ML('Alle reifen Waben aus diesem Kasten sind draußen.','All the ripe combs from this hive are out.'))}else R.ph='open'}}
   // Schleuder
-  if(R.ph==='spin'){if(!R.spinDrag)R.om*=Math.exp(-dt*1.1);R.ang+=R.om*dt;const n=R.coll,need=n-R.broken,w=Math.abs(R.om);
-   const rate=w>=5&&w<=9?.14:w>=2.5&&w<=11?.06:0;R.ext=Math.min(need,R.ext+rate*Math.max(1,n)*dt*(n?1:0));
-   if(w>11){R.over=(R.over||0)+dt;if(R.over>.5&&R.broken<n*.35){R.broken+=.5;R.over=0;this.say(R,ML('Zu schnell! Eine Wabe ist gebrochen.','Too fast! A comb broke.'))}}else R.over=0;
+  if(R.ph==='spin'){if(!R.spinDrag)R.om*=Math.exp(-dt*1.6);R.ang+=R.om*dt;const n=R.coll,need=n-R.broken,w=Math.abs(R.om),[g0,g1,y0,y1]=this.band(R);
+   const rate=w>=g0&&w<=g1?.14:w>=y0&&w<=y1?.04:0;R.ext=Math.min(need,R.ext+rate*Math.max(1,n)*dt*(n?1:0));
+   if(w>y1){R.over=(R.over||0)+dt;if(R.over>.5&&R.broken<n*.35){R.broken+=.5;R.over=0;this.say(R,ML('Zu schnell! Eine Wabe ist gebrochen.','Too fast! A comb broke.'))}}else R.over=0;
    if(n===0&&!R.fin)this.finish(R,ML('Keine Waben geerntet','No combs harvested'));else if(R.ext>=need-1e-6&&!R.fin&&n>0)this.finish(R,R.stings||R.broken?ML('Ernte geschafft','Harvest done'):ML('Volle Ernte!','Full harvest!'))}
   // Teilchen
   for(const p of R.parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*6}R.parts=R.parts.filter(p=>p.t<p.life);
   this.draw(R,c,L,dt)},
+ // Grüner Bereich der Schleuder: volle, schwere Waben langsam, je leerer, desto schneller
+ band(R){const need=Math.max(1e-6,R.coll-R.broken),p=clamp(R.ext/need,0,1),m=4.3+4*p;return[m-1.4,m+1.4,m-3,m+2.6]},
+ spinTarget(R){const b=this.band(R);return(b[0]+b[1])/2},
  finish(R,title){if(R.fin)return;R.fin=1;const n=R.coll,cap=R.capTotal,left=Math.max(0,n-R.broken-R.ext);
-  const val=R.ext+.4*left,f=clamp(val/cap*(1-.1*R.stings),0,1);if(f<.95&&title===ML('Volle Ernte!','Full harvest!'))title=ML('Ernte geschafft','Harvest done');
+  const val=R.ext+.3*left,f=clamp(val/cap*Math.max(.1,1-.1*R.stings),0,1);if(f<.95&&title===ML('Volle Ernte!','Full harvest!'))title=ML('Ernte geschafft','Harvest done');
   const det=ML(`${n} von ${cap} reifen Waben${R.stings?` · ${R.stings} ${R.stings===1?'Stich':'Stiche'}`:' · kein Stich'}`,`${n} of ${cap} ripe combs${R.stings?` · ${R.stings} ${R.stings===1?'sting':'stings'}`:' · no stings'}`);if(R.onEnd)R.onEnd(title,f,det);else mgEnd(title,f,det)},
- hud(R){const s=Math.max(0,90-Math.floor(R.time)),tm=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;return ML(`Waben ${R.coll}/${R.capTotal} · Stiche ${R.stings} · ${tm}`,`Combs ${R.coll}/${R.capTotal} · Stings ${R.stings} · ${tm}`)},
+ hud(R){const s=Math.max(0,TMAX-Math.floor(R.time)),tm=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;return ML(`Waben ${R.coll}/${R.capTotal} · Stiche ${R.stings} · ${tm}`,`Combs ${R.coll}/${R.capTotal} · Stings ${R.stings} · ${tm}`)},
  inBox(L,x,y,pad=0){const[a,b,w,h]=L.box;return x>a-pad&&x<a+w+pad&&y>b-h*.5-pad&&y<b+h+pad},
  down(R,x,y){if(R.fin)return false;const L=this.lay(R,R.cw,R.ch);
   if(Math.hypot(x-L.sm[0],y-L.sm[1])<L.S*.13&&R.ph!=='spin'){R.smoking=true;return true}
@@ -65,18 +72,20 @@
   if(R.ph==='spin'){const[cx,cy]=L.sp;R.spinDrag={a:Math.atan2(y-cy,x-cx),t:performance.now()};return true}
   return false},
  move(R,x,y){const L=this.lay(R,R.cw,R.ch),now=performance.now();
-  if(R.drag&&R.ph==='open'){const h=R.hives[R.hi],f=h.fr[R.drag.i],FH=L.bh*.95,off=clamp(R.drag.y0-y,0,FH*1.05),dtm=Math.max(8,now-R.drag.lt)/1000,v=(off-f.off)/dtm;R.drag.lt=now;f.off=off;
-   if(v>L.S*2.2){R.anger+=.03;this.say(R,ML('Langsamer ziehen, sonst werden die Bienen wild!','Pull more slowly, or the bees go wild!'));for(let i=0;i<2;i++)R.parts.push({x:x,y:y,vx:(rnd()-.5)*120,vy:-60-rnd()*60,r:2.5,t:0,life:.6,col:'bee'})}
-   if(off>=FH*.9){if(f.k!=='cap'){R.anger+=.22;R.drag=null;this.say(R,f.k==='brood'?ML('Das ist eine Brutwabe! Zurück damit.','That is a brood comb! Put it back.'):ML('Der Honig ist noch nicht verdeckelt und zu nass. Zurück damit.','The honey is not capped yet and too wet. Put it back.'))}
-    else{f.out=true;R.drag=null;R.ph='brush';const B=[];for(let i=0;i<14;i++)B.push({u:.1+rnd()*.8,v:.12+rnd()*.76,p:rnd()*TAU,gone:0});R.big={k:f.k,bees:B};this.say(R,ML('Feg die Bienen sanft herunter.','Brush the bees off gently.'))}}}
+  if(R.drag&&R.ph==='open'){const h=R.hives[R.hi],f=h.fr[R.drag.i],FH=L.bh*.95,off=clamp(R.drag.y0-y,0,FH*1.05),dtm=Math.max(8,now-R.drag.lt)/1000,v=(off-f.off)/dtm,dof=off-f.off;R.drag.lt=now;f.off=off;
+   // zu schnelles Ziehen kostet nach Strecke, nicht je Bild (sonst hängt es an der Bildrate)
+   if(v>L.S*1.9){R.anger+=dof/L.S*.2;this.say(R,ML('Langsamer ziehen, sonst werden die Bienen wild!','Pull more slowly, or the bees go wild!'));for(let i=0;i<2;i++)R.parts.push({x:x,y:y,vx:(rnd()-.5)*120,vy:-60-rnd()*60,r:2.5,t:0,life:.6,col:'bee'})}
+   if(off>=FH*.9){if(f.k!=='cap'){R.anger+=.26;R.drag=null;this.say(R,f.k==='brood'?ML('Das ist eine Brutwabe! Zurück damit.','That is a brood comb! Put it back.'):f.k==='half'?ML('Nur halb verdeckelt, unten noch nass. Zurück damit.','Only half capped, still wet below. Put it back.'):ML('Der Honig ist noch nicht verdeckelt und zu nass. Zurück damit.','The honey is not capped yet and too wet. Put it back.'))}
+    else{f.out=true;R.drag=null;R.ph='brush';const B=[];for(let i=0;i<16;i++)B.push({u:.1+rnd()*.8,v:.12+rnd()*.76,p:rnd()*TAU,gone:0});R.big={k:f.k,bees:B};this.say(R,ML('Feg die Bienen sanft herunter.','Brush the bees off gently.'))}}}
   if(R.br&&R.ph==='brush'&&R.big){const[bx,by,bw,bh]=L.big,dtm=Math.max(8,now-R.br.t)/1000,d=Math.hypot(x-R.br.x,y-R.br.y),v=d/dtm,rad=L.S*.075,vr=v/L.S;
    // Jeder Wisch stört ein wenig, schnelle Wische deutlich, und ohne genug Rauch doppelt
    if(d>2){const k=(R.calm<.6?2:1)*(vr>1.6?Math.min(.025,(vr-1.6)*.01):0)+d/L.S*.008;R.anger+=k;if(vr>2.6)this.say(R,ML('Sanfter fegen, die Bienen werden wütend!','Brush more gently, the bees are getting angry!'))}
    for(const b of R.big.bees){if(b.gone)continue;const px=bx-bw/2+b.u*bw,py=by-bh/2+b.v*bh;const t=clamp(((px-R.br.x)*(x-R.br.x)+(py-R.br.y)*(y-R.br.y))/Math.max(1,d*d),0,1),qx=R.br.x+(x-R.br.x)*t,qy=R.br.y+(y-R.br.y)*t;
     if(Math.hypot(px-qx,py-qy)<rad&&d>2){b.gone=1;R.anger+=.008*(vr>1.6?2:1);R.parts.push({x:px,y:py,vx:(x-R.br.x)/dtm*.15+(rnd()-.5)*40,vy:-40-rnd()*60,r:2.5,t:0,life:.9,col:'bee'})}}
+   if(vr>3&&d>2&&rnd()<.12){const g=R.big.bees.filter(b=>b.gone);if(g.length){const b=g[Math.floor(rnd()*g.length)];b.gone=0;b.u=.1+rnd()*.8;b.v=.12+rnd()*.76}}
    R.br={x,y,t:now};if(R.big.bees.every(b=>b.gone)&&!R.fly){R.fly={t:0};R.big=null;R.br=null}}
   if(R.spinDrag&&R.ph==='spin'){const[cx,cy]=L.sp,a=Math.atan2(y-cy,x-cx);let da=a-R.spinDrag.a;if(da>Math.PI)da-=TAU;if(da<-Math.PI)da+=TAU;const dtm=Math.max(8,now-R.spinDrag.t)/1000;const om=da/dtm;R.om=R.om*.7+om*.3;R.spinDrag={a,t:now}}},
- up(R,x,y){const L=this.lay(R,R.cw,R.ch);if(R.smoking){R.smoking=false;if(R.ph==='smoke'){if(R.calm>=.75){R.ph='lift';this.say(R,ML('Deckel ab. Zieh die hellen, verdeckelten Waben heraus.','Lid off. Pull out the pale, capped combs.'))}else this.say(R,ML('Noch etwas mehr Rauch, bis der Zeiger im Grünen ist.','A bit more smoke, until the pointer is in the green.'))}}
+ up(R,x,y){const L=this.lay(R,R.cw,R.ch);if(R.smoking){R.smoking=false;if(R.ph==='smoke'){if(R.calm>CHI){R.anger+=.15}if(R.calm>=CLO){R.ph='lift';this.say(R,ML('Deckel ab. Zieh die hellen, verdeckelten Waben heraus.','Lid off. Pull out the pale, capped combs.'))}else this.say(R,ML('Noch etwas mehr Rauch, bis der Zeiger im Grünen ist.','A bit more smoke, until the pointer is in the green.'))}}
   if(R.drag){const f=R.hives[R.hi].fr[R.drag.i];R.drag=null}R.br=null;R.spinDrag=null},
  // ===== Zeichnen =====
  draw(R,c,L,dt){const{W,H}=L,t=R.time;
@@ -98,18 +107,19 @@
   {const{W,H}=L,t=R.time;
   // Große Wabe beim Abfegen
   if(R.big){const[bx,by,bw2,bh2]=L.big;c.fillStyle='rgba(36,29,51,.35)';c.fillRect(0,0,W,H);rr(c,bx-bw2/2-8,by-bh2/2-8,bw2+16,bh2+16,6,'#c99a6a');this.comb(c,bx-bw2/2,by-bh2/2,bw2,bh2,R.big.k);rr(c,bx-bw2/2-16,by-bh2/2-14,bw2+32,10,3,'#a8784e',1.6);
-   for(const b of R.big.bees){if(b.gone)continue;b.u=clamp(b.u+Math.sin(t*2+b.p)*.0015,.05,.95);b.v=clamp(b.v+Math.cos(t*1.7+b.p)*.0015,.06,.94);this.bee(c,bx-bw2/2+b.u*bw2,by-bh2/2+b.v*bh2,L.S*.016,t*30+b.p)}
+   for(const b of R.big.bees){if(b.gone)continue;b.u=clamp(b.u+Math.sin(t*2.4+b.p)*.0035,.05,.95);b.v=clamp(b.v+Math.cos(t*2+b.p)*.0035,.06,.94);this.bee(c,bx-bw2/2+b.u*bw2,by-bh2/2+b.v*bh2,L.S*.016,t*30+b.p)}
    }
   }
   // Teilchen: Rauch und Bienen
   for(const p of R.parts){if(p.col==='bee'){this.bee(c,p.x,p.y,S*.012,t*30+p.x)}else{c.globalAlpha=Math.max(0,1-p.t/p.life);el(c,p.x,p.y,p.r,p.r*.85,p.col,false);c.globalAlpha=1}}
   // Anzeige oben: Bienenlaune und Rauch
   {const[x,y,w,h]=L.mB;c.fillStyle='#fff8ea';c.font=`600 ${Math.round(S*.04)}px Fredoka,sans-serif`;c.textAlign='left';c.fillText(ML('Bienen','Bees'),x,y-4);rr(c,x,y,w,h,h/2,'#fff8ea');const a=clamp(R.anger,0,1);rr(c,x,y,Math.max(h,w*a),h,h/2,a<.4?'#7ab85a':a<.75?'#f2b33d':'#d9473e',0);rr(c,x,y,w,h,h/2,null);
-   if(R.ph!=='spin'){const x2=L.mR[0];c.fillStyle='#fff8ea';c.fillText(ML('Rauch','Smoke'),x2,y-4);rr(c,x2,y,w,h,h/2,'#fff8ea');c.fillStyle='rgba(122,184,90,.55)';c.fillRect(x2+w*(.75/1.6),y+2,w*(.55/1.6),h-4);rr(c,x2,y,Math.max(h,w*R.calm/1.6),h,h/2,'rgba(164,173,187,.9)',0);rr(c,x2,y,w,h,h/2,null)}}
+   if(R.ph!=='spin'){const x2=L.mR[0];c.fillStyle='#fff8ea';c.fillText(ML('Rauch','Smoke'),x2,y-4);rr(c,x2,y,w,h,h/2,'#fff8ea');c.fillStyle='rgba(122,184,90,.55)';c.fillRect(x2+w*(CLO/1.6),y+2,w*((CHI-CLO)/1.6),h-4);rr(c,x2,y,Math.max(h,w*R.calm/1.6),h,h/2,'rgba(164,173,187,.9)',0);rr(c,x2,y,w,h,h/2,null)}}
   if(R.flash>0){c.fillStyle=`rgba(217,71,62,${R.flash*.5})`;c.fillRect(0,0,W,H)}
   if(R.mt>0&&R.msg){c.globalAlpha=Math.min(1,R.mt*2);const fs=Math.round(S*.042);c.font=`500 ${fs}px Fredoka,sans-serif`;const tw=Math.min(W*.94,c.measureText(R.msg).width+28);rr(c,W/2-tw/2,L.hy0,tw,fs*1.8,12,'#fff8ea');c.fillStyle=OUT;c.textAlign='center';c.fillText(R.msg,W/2,L.hy0+fs*1.22,W*.9);c.globalAlpha=1}},
  bee(c,x,y,s,ph){el(c,x-s*.3,y-s*.9,s*.7,s*.45,'rgba(255,255,255,.85)',false);el(c,x+s*.4,y-s*.9,s*.7,s*.45,'rgba(255,255,255,.85)',false);el(c,x,y,s*1.3,s*.85,'#f2b33d',true,1);ln(c,[x-s*.2,y-s*.8],[x-s*.2,y+s*.8],OUT,s*.35);ln(c,[x+s*.5,y-s*.7],[x+s*.5,y+s*.7],OUT,s*.35)},
- comb(c,x,y,w,h,k){rr(c,x,y,w,h,3,KCOL[k],0);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();const r=Math.max(3,w/9);c.strokeStyle=k==='cap'?'rgba(180,140,60,.45)':k==='wet'?'rgba(140,80,10,.5)':'rgba(60,30,10,.45)';c.lineWidth=1;
+ // halb verdeckelt: oben hell wie reif, das untere gute Drittel glänzt noch nass (Grenze leicht schräg)
+ comb(c,x,y,w,h,k){if(k==='half'){this.comb(c,x,y,w,h,'cap');c.save();c.beginPath();c.moveTo(x,y+h*.6);c.lineTo(x+w,y+h*.68);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath();c.clip();this.comb(c,x,y,w,h,'wet');c.restore();return}rr(c,x,y,w,h,3,KCOL[k],0);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();const r=Math.max(3,w/9);c.strokeStyle=k==='cap'?'rgba(180,140,60,.45)':k==='wet'?'rgba(140,80,10,.5)':'rgba(60,30,10,.45)';c.lineWidth=1;
   for(let j=0;j*r*1.5<h+r;j++)for(let i=0;i*r*1.73<w+r;i++){const cx=x+i*r*1.73+(j%2)*r*.87,cy=y+j*r*1.5;c.beginPath();for(let q=0;q<6;q++){const a=q*Math.PI/3+Math.PI/6;c.lineTo(cx+Math.cos(a)*r*.95,cy+Math.sin(a)*r*.95)}c.closePath();c.stroke();if(k==='wet'&&(i+j)%3===0)el(c,cx-r*.2,cy-r*.25,r*.25,r*.15,'rgba(255,240,190,.7)',false);if(k==='brood'&&(i*7+j)%4===0)el(c,cx,cy,r*.45,r*.45,'#e8d3a8',false)}c.restore()},
  drawHive(R,c,L){const{W,H,hx,hy,bw,bh}=L,[x,y,w,h]=L.box,t=R.time;
   // Ständer und Schatten
@@ -119,7 +129,8 @@
     if(R.drag&&R.drag.i===q.i)el(c,q.x+q.w/2,top-10,q.w*.6,4,'rgba(255,255,255,.35)',false)}}
   rr(c,x,y,w,h,6,'#e8c070');for(let k=1;k<4;k++)ln(c,[x+4,y+h*k/4],[x+w-4,y+h*k/4],'rgba(120,80,30,.25)',1.5);rr(c,x+w*.38,y+h*.78,w*.24,h*.08,3,'#3a2a22',1.6);rr(c,x+w*.33,y+h*.86,w*.34,h*.06,2,'#a8784e',1.4);
   // Deckel
-  const e=R.lid*R.lid*(3-2*R.lid),lx=hx+(x+w+h*.16-hx)*e,ly=(y-h*.12)+(y+h*.38-(y-h*.12))*e-Math.sin(e*Math.PI)*h*.5;c.save();c.translate(lx,ly);c.rotate(e*Math.PI/2);rr(c,-w*.56,-h*.12,w*1.12,h*.24,5,'#a8443a');ln(c,[-w*.5,-h*.02],[w*.5,-h*.02],'rgba(255,255,255,.2)',2);c.restore();
+  // 6.53: Deckel lehnt schräg am Kasten (unten auf dem Boden), statt senkrecht durchs Bild zu ragen
+  const e=R.lid*R.lid*(3-2*R.lid),LL=w*1.12,yg=y+h*1.1,vt=Math.min(LL*.94,yg-y),dd0=Math.sqrt(LL*LL-vt*vt),mx=(R.cw||1e4)-8-(x+w+h*.1),dd=dd0>mx?Math.max(mx,LL*.22):dd0,vt2=dd===dd0?vt:Math.sqrt(LL*LL-dd*dd),fx=x+w+h*.1+dd/2,fy=yg-vt2/2,fa=Math.atan2(vt2,dd),lx=hx+(fx-hx)*e,ly=(y-h*.12)+(fy-(y-h*.12))*e-Math.sin(e*Math.PI)*h*.5;c.save();c.translate(lx,ly);c.rotate(e*fa);rr(c,-w*.56,-h*.12,w*1.12,h*.24,5,'#a8443a');ln(c,[-w*.5,-h*.02],[w*.5,-h*.02],'rgba(255,255,255,.2)',2);c.restore();
   // Bienen am Flugloch, mehr bei wenig Rauch oder viel Ärger
   const nB=Math.round(4+10*(clamp(1-R.calm,0,1)*.6+R.anger*.8));for(let i=0;i<Math.min(nB,R.bees.length);i++){const b=R.bees[i],a=b.a+t*b.s*(1+R.anger),rx=w*(.25+b.r*.3),ry=h*(.35+b.r*.35);this.bee(c,hx+Math.cos(a)*rx,y+h*.8+Math.sin(a*1.3+b.p)*ry-h*.3,S*.011,t*30+i)}
   // Rauchanzeige beim Räuchern
@@ -136,17 +147,17 @@
   // Kreisführung für den Finger
   c.setLineDash([6,8]);c.beginPath();c.ellipse(cx,cy,r*1.25,r*1.25,0,0,TAU);c.strokeStyle='rgba(43,34,56,.35)';c.lineWidth=3;c.stroke();c.setLineDash([]);
   // Hahn, Honigstrahl, Gläser
-  const w=Math.abs(R.om),flow=R.ext<need&&w>=2.5&&w<=11;rr(c,cx-r*.12,cy+r*.95,r*.24,r*.14,3,'#a4adbb');if(flow)ln(c,[cx,cy+r*1.1],[cx,cy+r*1.32],'#e3a12c',4+(w>=5&&w<=9?3:0));rr(c,cx-r*.2,cy+r*1.28,r*.4,r*.22,4,'#a4adbb',1.6);
+  const w=Math.abs(R.om),[g0,g1,y0,y1]=this.band(R),flow=R.ext<need&&w>=y0&&w<=y1;rr(c,cx-r*.12,cy+r*.95,r*.24,r*.14,3,'#a4adbb');if(flow)ln(c,[cx,cy+r*1.1],[cx,cy+r*1.32],'#e3a12c',4+(w>=g0&&w<=g1?3:0));rr(c,cx-r*.2,cy+r*1.28,r*.4,r*.22,4,'#a4adbb',1.6);
   const[jc,jy,jmw,jmax]=L.jar,J=Math.max(1,n),jw=Math.min(jmax,jmw/J/1.15),jx0=jc-((J-1)*jw*1.15)/2;for(let i=0;i<J;i++){const x=jx0+i*jw*1.15,y=jy,fill=clamp(R.ext-i,0,1),bad=i>=need-1e-6;
    rr(c,x-jw/2,y-jw*1.2,jw,jw*1.2,5,bad?'rgba(160,160,170,.4)':'rgba(255,255,255,.55)');if(fill>0){c.fillStyle='#e3a12c';c.fillRect(x-jw/2+3,y-3-jw*1.1*fill,jw-6,jw*1.1*fill)}rr(c,x-jw*.55,y-jw*1.32,jw*1.1,jw*.16,3,'#a8443a',1.6)}
   c.fillStyle=OUT;c.font=`500 ${Math.round(L.S*.04)}px Fredoka,sans-serif`;c.textAlign='center';c.fillText(ML('Honig in Gläsern','Honey in jars'),jc,L.jl);
   // Drehzahl
   const[gx,gy,gr]=L.ga;c.beginPath();c.arc(gx,gy,gr,Math.PI,0);c.lineWidth=gr*.22;c.strokeStyle='#fff8ea';c.stroke();
-  const A=v=>Math.PI+clamp(v/14,0,1)*Math.PI;for(const[a,b,col]of[[2.5,5,'#f2b33d'],[5,9,'#7ab85a'],[9,11,'#f2b33d'],[11,14,'#d9473e']]){c.beginPath();c.arc(gx,gy,gr,A(a),A(b));c.strokeStyle=col;c.stroke()}
+  const A=v=>Math.PI+clamp(v/14,0,1)*Math.PI;for(const[a,b,col]of[[y0,g0,'#f2b33d'],[g0,g1,'#7ab85a'],[g1,y1,'#f2b33d'],[y1,14,'#d9473e']]){c.beginPath();c.arc(gx,gy,gr,A(a),A(b));c.strokeStyle=col;c.stroke()}
   c.beginPath();c.arc(gx,gy,gr+gr*.11,Math.PI,0);c.lineWidth=2;c.strokeStyle=OUT;c.stroke();const pa=A(w);ln(c,[gx,gy],[gx+Math.cos(pa)*gr*.95,gy+Math.sin(pa)*gr*.95],OUT,4);el(c,gx,gy,6,6,'#a8443a');
   c.fillStyle=OUT;c.fillText(ML('Drehzahl','Speed'),gx,gy+L.S*.06)}
  };
- MINIG.imker={n:['Honig ernten','Harvesting honey'],g:IMKERG,steps:[STEPS,STEPS_EN],how:['Räuchern, nur die hellen, verdeckelten Waben langsam ziehen, die Bienen sanft abfegen und den Honig im grünen Bereich ausschleudern. Höchstens 90 Sekunden.','Smoke the hive, pull only the pale capped combs slowly, brush the bees off gently and spin the honey out in the green. At most 90 seconds.']};
+ MINIG.imker={n:['Honig ernten','Harvesting honey'],g:IMKERG,steps:[STEPS,STEPS_EN],how:['Räuchern, nur die ganz verdeckelten Waben langsam ziehen, die Bienen sanft abfegen und den Honig im grünen Bereich ausschleudern. Höchstens 70 Sekunden.','Smoke the hive, pull only the fully capped combs slowly, brush the bees off gently and spin the honey out in the green. At most 70 seconds.']};
 }
 (()=>{// IIFE: Funktionsdeklarationen in einem Block würden sonst global gehoben (pick, draw … gibt es schon)
  // ===== 6.28 (Finn): Brot backen in der Bäckerei (aus dem Entwurf „Frostwald – Brot backen“, Version 3) =====

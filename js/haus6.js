@@ -1,3 +1,13 @@
+function recvDone(){const E=S.recv;if(!E||E.done)return;E.done=1;const G=E.guests.map(id=>S.p.find(p=>p.id===id)).filter(p=>p&&!p.sick);if(!G.length)return;
+ for(const p of G){p.sat=clamp(p.sat+(p.id===S.mayor?6:10),0,100);p.fb=Math.max(p.fb||0,.3)}for(const p of S.p)if(!G.includes(p)&&!p.kid)p.sat=clamp(p.sat+1,0,100);
+ let nf=0;for(let k=0;k<12&&nf<4;k++){const a=G[(rnd()*G.length)|0],b2=G[(rnd()*G.length)|0];if(a!==b2&&befriend(a,b2))nf++}
+ news(LANG==='en'?`Reception at the town hall: ${G.length} guests danced and talked in the ballroom. Guests +10 satisfaction, everyone else +1${nf?`, ${nf} new ${nf===1?'friendship':'friendships'}`:''}.`:`Empfang im Rathaus: ${G.length} Gäste haben im Ballsaal getanzt und geredet. Gäste +10 Zufriedenheit, alle anderen +1${nf?`, ${nf} neue ${nf===1?'Freundschaft':'Freundschaften'}`:''}.`)}
+function recvDaily(day){const E=S.recv;if(E&&!E.done&&E.day<day)recvDone()}
+setInterval(()=>{try{const E=S&&S.recv;if(E&&!E.done){const g=gNow();if(Math.floor(g/24)>E.day||Math.floor(g/24)===E.day&&g%24>=RECW[1])recvDone()}}catch(e){}},4000);
+{const o=doingOf;doingOf=function(p){try{const a=A.get(p.id),k=a&&typeof a.key==='string'?a.key:'',EN=LANG==='en',mv=a&&a.path&&a.path.length>1;
+ if(k.startsWith('rz'))return mv?(EN?'is on the way to the reception at the town hall':'geht zum Empfang ins Rathaus'):p.id===S.mayor?(EN?'hosts the reception in the ballroom':'richtet den Empfang im Ballsaal aus'):(EN?'is a guest at the reception in the town hall':'ist Gast beim Empfang im Rathaus');
+ const R=rhB();if(R&&k==='w'+R.id&&p.id===S.mayor&&!mv)return EN?'works in the mayor’s office at the town hall':'arbeitet im Amtszimmer des Rathauses';
+ if(R&&k==='rat'+R.id&&!mv)return p.id===S.mayor?(EN?'chairs the council meeting in the council chamber':'leitet die Gemeinderatssitzung im Ratssaal'):(EN?'sits in the council meeting in the council chamber':'sitzt in der Gemeinderatssitzung im Ratssaal')}catch(e){}return o(p)}}
 // ---- Rathaus innen ----
 const RHMUS=[{id:-71,sex:'m',look:{c:'#2f3f5f',h:'#2b2238',r:'#3a2a1f',hs:1}},{id:-72,sex:'f',look:{c:'#6a2a3a',h:'#5a3a26',r:'#5a3a26',hs:1}},{id:-73,sex:'m',look:{c:'#2b2238',h:'#2b2238',r:'#8a6a44',hs:0}}];
 function rhRoom(c,R,u,b,t,add,L,RV,hr,g){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R,x0,y0,x1,y1,z0,z1,tp,l,r),PT=PLANO&&PLANO.partB,EN=LANG==='en',GO='#d9a848',WD='#7a4b2e',WD2='#5a3424';
@@ -26,9 +36,10 @@ function rhRoom(c,R,u,b,t,add,L,RV,hr,g){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box
   if(!PT){add(0,()=>{const bot=R(3.75,0,1.15);c.beginPath();c.moveTo(...R(3.4,0,2.05));c.lineTo(...R(4.1,0,2.05));c.lineTo(...R(4.1,0,1.6));c.quadraticCurveTo(...R(4.05,0,1.25),...bot);c.quadraticCurveTo(...R(3.45,0,1.25),...R(3.4,0,1.6));c.closePath();c.fillStyle='#2f4f8f';c.fill();c.strokeStyle=GO;c.lineWidth=LW*1.6;c.stroke();
     const m2=R(3.75,0,1.65);pf(c,[[m2[0]-u*.12,m2[1]-u*.15],[m2[0]+u*.12,m2[1]-u*.15],[m2[0]+u*.12,m2[1]+u*.08],[m2[0],m2[1]+u*.18],[m2[0]-u*.12,m2[1]+u*.08]],'#c4442e');el(c,m2[0],m2[1]-u*.32,u*.09,u*.06,GO)});
    frame(.25,1.3,1.25,2.0,land);frame(4.45,5.6,1.25,2.0,land)}
-  lustre(3,2,2.5);
-  add(2,()=>{legs4(1.2,1.5,4.8,2.5,.74,WD2);B(1.15,1.45,4.85,2.55,.74,.84,'#3e6a52','#2f5a44','#244a38');for(let k=0;k<5;k++){const q=R(1.6+k*.75,2.15,.85);pf(c,[R(1.5+k*.75,1.95,.85),R(1.75+k*.75,1.95,.85),R(1.75+k*.75,2.25,.85),R(1.5+k*.75,2.25,.85)],'#fbf8ef')}const ca=R(3,1.75,.85);cyl(c,ca[0],ca[1],u*.06,u*.22,'#d8eef6','#eef8fc')});
-  const back=[1.6,2.35,3.1,3.85,4.5].map(x=>[x,1.12,'sit','n']),front=[1.6,2.35,3.1,3.85,4.5].map(x=>[x,2.9,'sitb','s']),seats=[[.82,2.0,'sit','w'],...back,...front,[5.18,2.0,'sitbx','e']];
+  // 6.40: Im Grundriss hat die linke Wand eine Tür (y 1,45–2,55): Tafel und Stühle rücken dann 0,3 nach rechts, damit der Kopfstuhl nicht davor steht
+  const dx=PLANO&&PLANO.part&&!PLANO.noDL?.3:0;lustre(3+dx,2,2.5);
+  add(2,()=>{legs4(1.2+dx,1.5,4.8+dx,2.5,.74,WD2);B(1.15+dx,1.45,4.85+dx,2.55,.74,.84,'#3e6a52','#2f5a44','#244a38');for(let k=0;k<5;k++){pf(c,[R(1.5+k*.75+dx,1.95,.85),R(1.75+k*.75+dx,1.95,.85),R(1.75+k*.75+dx,2.25,.85),R(1.5+k*.75+dx,2.25,.85)],'#fbf8ef')}const ca=R(3+dx,1.75,.85);cyl(c,ca[0],ca[1],u*.06,u*.22,'#d8eef6','#eef8fc')});
+  const back=[1.6,2.35,3.1,3.85,4.5].map(x=>[x+dx,1.12,'sit','n']),front=[1.6,2.35,3.1,3.85,4.5].map(x=>[x+dx,2.9,'sitb','s']),seats=[[.82+dx,2.0,'sit','w'],...back,...front,[5.18+dx,2.0,'sitbx','e']];
   const SK=(i,bk,pp)=>(bk==='s'||bk==='e'?3:1)+i*.01+(pp?(bk==='s'||bk==='e'?0:.005):(bk==='s'||bk==='e'?.005:0));
   const M=S.p.filter(p=>{const a=A.get(p.id);return a&&a.hide&&!(a.path&&a.path.length)&&a.key==='rat'+b.id}).sort((a,b2)=>(a.id===S.mayor?-1:0)-(b2.id===S.mayor?-1:0)||a.id-b2.id);
   seats.forEach(([x,y,,bk],i)=>add(SK(i,bk,0),()=>chair(x,y,bk)));
@@ -163,12 +174,13 @@ rcv.addEventListener('pointerdown',e=>{if(!WCPL||WCPL!==roomB||!FLOORM)return;WC
 {const o=drawRooms;drawRooms=function(c,w,h,b,t,mode){const r=o.apply(this,arguments);try{if(WCPL&&b&&WCPL===b.id&&FLOORM)wcHint(c,w,FLOORM.u)}catch(e){}return r}}
 // ===== 6.27 (Finn): Info-i im Baumenü: was ein Gebäude macht und bringt =====
 {const st=document.createElement('style');st.textContent=`.opt{position:relative}.opt .ib{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:2.5px solid var(--ink);background:#fff3c4;color:var(--ink);font:700 16px/23px Fredoka,sans-serif;text-align:center;font-style:italic;cursor:pointer;display:block}
-.opt .ib:active{transform:translateY(1px)}.opt div b{padding-right:30px}
+.opt .ib:active{transform:translateY(1px)}
+.opt:has(.ib)>div{padding-right:26px}.opt div b{padding-right:30px}
 .binfo h1{margin:0 0 2px}.binfo .sub{margin:0 0 12px;color:var(--mute);font-size:14px}.binfo h3{margin:14px 0 6px;font-size:16px}
 .binfo ul{margin:0;padding:0;list-style:none}.binfo li{position:relative;padding:6px 10px 6px 34px;margin:0 0 6px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-size:14px;line-height:1.35}
 .binfo li i{position:absolute;left:8px;top:6px;font-style:normal;width:20px;text-align:center}
 .binfo .cost{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.binfo .cost span{border:2px solid var(--ink);border-radius:20px;padding:3px 10px;background:#fff3c4;font-weight:600;font-size:14px}`;document.head.appendChild(st)}
-function bInfoHtml(k){const d=BT[k],EN=LANG==='en',T=s=>EN?tr(s):s,kindL={work:EN?'Business':'Gewerbe',meet:EN?'Meeting place':'Treffpunkt',deco:EN?'Other':'Sonstiges'}[d.kind]||'';
+function bInfoHtml(k){const d=BT[k],EN=LANG==='en',T=s=>EN?tr(s):s,kindL=(BCATS.find(c=>c[0]===bcat(k))||[])[EN?2:1]||'';
  const sent=String(EN?tr(d.d):d.d).split(/(?<=[.!?])\s+/).filter(s=>s.trim());
  const ic=s=>/^(Muss|Braucht|Nur mit|Must|Needs|Only with)/i.test(s)?'!':/Einnahmen|income|Punkte|points|Kasse|verdien|earn/i.test(s)?'＋':/krank|\bill|gesund|health|Arzt|Geburt/i.test(s)?'✚':/Kinder|child/i.test(s)?'☺':/\bWinter|\bEis\b|\bice\b|Schnee|snow/i.test(s)?'❄':/Fluss|river|Meer|\bsea\b|\bSee\b|lake|Boot|boat/i.test(s)?'⛵':/Fest|feier|party|Tanz|dance|Freund|friend|zufrieden|happy|Laune|mood/i.test(s)?'♥':'•';
  const brings=[];if(d.kind==='work'){if(d.rate>=1)brings.push(['＋',EN?`Earns about ${Math.round(d.rate*9)} points per worker and working day.`:`Verdient etwa ${Math.round(d.rate*9)} Punkte pro Kopf und Arbeitstag.`]);else brings.push(['★',EN?'Earns little or nothing itself: it pays off through what it does (see above).':'Verdient selbst wenig oder nichts: Es lohnt sich durch seine Wirkung (siehe oben).']);
@@ -201,7 +213,8 @@ function fokClear(){if(!S||!S.fok)return;const F=S.fok;F.sl=[];F.q=[];F.out=[];F
 // gespeichert relativ zur Koppel in k.kg = [x0,y0,x1,y1], damit es beim Versetzen mitwandert. Ohne k.kg wählt das Spiel die Kante zum Hof hin.
 const KMAX=40,kExtCost=k=>Math.round((8+(k.ext||[]).length)*priceI());
 const KSC=new Map();
-function kSet(k){const key=k.x+','+k.y+':'+(k.ext||[]).map(e=>e.join('.')).join(';');const c=KSC.get(k.id);if(c&&c.k===key)return c.s;const s=new Set(bTiles(k).filter(([x,y])=>inMap(x,y)).map(([x,y])=>ix(x,y)));KSC.set(k.id,{k:key,s});return s}
+// 6.69: Feldnummern (ix) hängen von der Kartengröße ab, darum gehört sie in den Schlüssel. Sonst zeichnete das Spiel die Koppel nach „Land erschließen“ bis zum Neuladen an falscher Stelle.
+function kSet(k){const key=GX0+','+GY0+','+GW+','+GH+'/'+k.x+','+k.y+':'+(k.ext||[]).map(e=>e.join('.')).join(';');const c=KSC.get(k.id);if(c&&c.k===key)return c.s;const s=new Set(bTiles(k).filter(([x,y])=>inMap(x,y)).map(([x,y])=>ix(x,y)));KSC.set(k.id,{k:key,s});return s}
 function kEdgesAll(k){const s=kSet(k),inS=(x,y)=>inMap(x,y)&&s.has(ix(x,y)),E=[];
  for(const i of s){const x=tX(i),y=tY(i);if(!inS(x,y-1))E.push([x,y,x+1,y,x,y-1,x,y]);if(!inS(x,y+1))E.push([x,y+1,x+1,y+1,x,y+1,x,y]);if(!inS(x-1,y))E.push([x,y,x,y+1,x-1,y,x,y]);if(!inS(x+1,y))E.push([x+1,y,x+1,y+1,x+1,y,x,y])}
  return E}// [x0,y0,x1,y1, außen x,y, innen x,y]
@@ -247,7 +260,7 @@ const kFarmCand=k=>S.b.filter(b=>animTypes(b.type).length&&built(b)&&b.ent&&Math
  h+=`<h3>Wem gehört die Koppel?</h3><p>Ohne Zuweisung grasen hier die Tiere aller Höfe und Schäfereien bis 7 Felder entfernt. Weist du sie einem Hof zu, gehört sie nur ihm, auch wenn er weiter weg liegt (bis 20 Felder). Der Bauer treibt die Tiere morgens hin und abends zurück.</p><div class="row" style="flex-wrap:wrap;gap:6px">`;
  h+=`<button class="btn ${f?'light':''} mini" data-kfarm="0">Automatisch</button>`+cand.map(b=>`<button class="btn ${f===b?'':'light'} mini" data-kfarm="${b.id}">${esc(DB(b).n)}${b.fname?' '+esc(b.fname):''} · ${Math.round(Math.hypot(k.x+1.5-(b.x+DB(b).w/2),k.y+1-(b.y+DB(b).h/2)))} Felder</button>`).join('')+'</div>';
  if(!cand.length)h+='<p>In 20 Feldern Umkreis gibt es keinen Hof mit Tieren.</p>';
- h+=`<h3>Größe und Tor</h3><div class="kasse"><b>${n} Felder · Platz für ${4+Math.floor((k.ext||[]).length/2)} Tiere</b><p>Jedes zweite zugekaufte Feld gibt dem Hof Platz für ein Tier mehr. Ein Feld kostet gerade ${kExtCost(k)} Punkte, jedes weitere etwas mehr. Durch das Tor treibt der Bauer die Tiere hinein und hinaus.</p><div class="row"><button class="btn" data-kext${n>=KMAX?' disabled':''}>Koppel erweitern</button><button class="btn light" data-kgate>Tor versetzen</button></div></div>`;return h}}
+ h+=`<h3>Größe und Tor</h3><div class="kasse"><b>${n} Felder · Platz für ${kRoom(k)} Tiere</b><p>Jedes zweite zugekaufte Feld gibt dem Hof Platz für ein Tier mehr. Ein Feld kostet gerade ${kExtCost(k)} Punkte, jedes weitere etwas mehr. Durch das Tor treibt der Bauer die Tiere hinein und hinaus.</p><div class="row"><button class="btn" data-kext${n>=KMAX?' disabled':''}>Koppel erweitern</button><button class="btn light" data-kgate>Tor versetzen</button></div></div>`;return h}}
 // ---------- Zeichnen: Gras, Zaun je Kante, Tor, Tiere über alle Felder ----------
 const KGATE=new Map();// Tor offen bis (performance.now) je Koppel
 const kGK=(k,e)=>k.id+':'+e.slice(0,4).join(','),kOpen=(k,ms,e)=>{const key=kGK(k,e||kGate(k)||[0,0,0,0]);KGATE.set(key,Math.max(KGATE.get(key)||0,performance.now()+(ms||1500)))};
@@ -265,27 +278,3 @@ function kWalk(k,seed,t){const s=kSet(k),arr=[...s],T=6.5,o=hsh(seed,1)*T,i=Math
  while(w.i<i){w.i++;w.a=w.b;const x=tX(w.a),y=tY(w.a),nb=[[0,0],...NB].map(([a,b])=>[x+a,y+b]).filter(([u,v])=>inMap(u,v)&&s.has(ix(u,v)));const q=nb[Math.floor(hsh(seed*3+w.i,7)*nb.length)];w.b=ix(q[0],q[1])}
  KWK.set(key,w);const pt=(c,j)=>[tX(c)+.3+hsh(seed+j,3)*.4,tY(c)+.3+hsh(seed,j*5+1)*.4],A=pt(w.a,i-1),B=pt(w.b,i);
  let x=B[0],y=B[1],mv=false,ph=0;if(f<.45){const e=f/.45,sm=e*e*(3-2*e);x=A[0]+(B[0]-A[0])*sm;y=A[1]+(B[1]-A[1])*sm;mv=true;const a=W2(A[0],A[1]),b=W2(B[0],B[1]);ph=Math.hypot(b[0]-a[0],b[1]-a[1])*sm+i*7}const sx=((B[0]-A[0])-(B[1]-A[1]))*MIRV;return[x,y,sx>=0?1:-1,mv&&Math.hypot(B[0]-A[0],B[1]-A[1])>.05,ph]}
-function kAnimals(k){const farm=S.b.find(f=>(f.animals||[]).length&&pastures(f).includes(k));if(!farm)return{farm:null,list:[]};const ps=pastures(farm),pi=ps.indexOf(k),day=onPasture(farm);
- const sel=farm.animals.map((a,j)=>[a,j]).filter(([a,j])=>(day||animPlace(farm,j)==='koppel')&&!(typeof inHerd==='function'&&inHerd(farm,j)));
- return{farm,list:sel.filter((x,n)=>n%ps.length===pi).slice(0,kCap(k)).filter(([a,j])=>!kDriving(farm,j))}}
-{const o=drawKoppel;drawKoppel=function(c,b,cx,cy,t){if(!b||!built(b))return o(c,b,cx,cy,t)}}// gezeichnet wird in kObs
-function kObs(ob,t,vis){const zz=animAsleep(),SN=SNO();for(const k of S.b){if(k.type!=='koppel'||!built(k))continue;if(!vis(k.x+1.5,k.y+1,12+(k.ext||[]).length))continue;const s=kSet(k),E=kEdgesAll(k),g=kGate(k),GS=kGates(k);
-  let mn=1e9;for(const i of s)mn=Math.min(mn,tX(i)+tY(i));
-  if(!SN)ob.push([mn-1.2,()=>{ctx.beginPath();for(const i of s){const x=tX(i),y=tY(i),a=Pw(x,y),b=Pw(x+1,y),c2=Pw(x+1,y+1),d=Pw(x,y+1);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c2[0],c2[1]);ctx.lineTo(d[0],d[1]);ctx.closePath()}ctx.fillStyle='rgba(120,170,80,.25)';ctx.fill()}]);
-  // 6.39 (Finn): Zaunstück neben einem Gebäude: vor dem Zaun stehende Gebäude immer danach, dahinter stehende immer davor zeichnen.
-  // Ein breites Gebäude hat nur eine Tiefe (seine Mitte); ohne diese Klammer lag der Zaun an seiner Rückseite teils über der Wand.
-  const kKey=e=>{let m=(e[0]+e[2])/2+(e[1]+e[3])/2-1;const front=e[6]+e[7]<e[4]+e[5],dx=e[1]===e[3]?1:0,dy=dx?0:1;
-   for(const o of[0,-1,1]){const x=e[4]+dx*o,y=e[5]+dy*o;if(!inMap(x,y))continue;const id=OCC[ix(x,y)];if(!id||id===k.id)continue;const b=byId(id);if(!b||b.type==='koppel'||PLZ[ix(x,y)])continue;const bk=bKey(b);if(front)m=Math.min(m,bk-.05);else m=Math.max(m,bk+.05)}return m};
-  // Jede Zaunkante in vier Stücke mit eigener Tiefe, Pfosten nur an den Feldecken. So liegt der Zaun weder über Leuten, die knapp davor stehen, noch über Tieren dahinter.
-  const kCl=(e,v)=>{const front=e[6]+e[7]<e[4]+e[5],dx=e[1]===e[3]?1:0,dy=dx?0:1;for(const o of[0,-1,1]){const x=e[4]+dx*o,y=e[5]+dy*o;if(!inMap(x,y))continue;const id=OCC[ix(x,y)];if(!id||id===k.id)continue;const b=byId(id);if(!b||b.type==='koppel'||PLZ[ix(x,y)])continue;const bk=bKey(b);v=front?Math.min(v,bk-.05):Math.max(v,bk+.05)}return v};
-  const posts=new Map();
-  for(const e of E){if(GS.some(x=>kSame(x,e))){ob.push([kKey(e),()=>kGateDraw(k,e,t)]);continue}
-   for(let q=0;q<4;q++){const a=[e[0]+(e[2]-e[0])*q/4,e[1]+(e[3]-e[1])*q/4],b2=[e[0]+(e[2]-e[0])*(q+1)/4,e[1]+(e[3]-e[1])*(q+1)/4];
-    ob.push([kCl(e,(a[0]+b2[0])/2+(a[1]+b2[1])/2-1),()=>{const p=Pw(a[0],a[1]),r=Pw(b2[0],b2[1]);for(const z of[7,3.5])ln(ctx,[p[0],p[1]-z],[r[0],r[1]-z],'#8a5236',LW*1.3)}])}
-   for(const c0 of[[e[0],e[1]],[e[2],e[3]]]){const kk=c0[0]+','+c0[1];if(!posts.has(kk))posts.set(kk,[c0,[]]);posts.get(kk)[1].push(e)}}
-  for(const[c0,es]of posts.values()){let v=c0[0]+c0[1]-1;for(const e of es)v=kCl(e,v);ob.push([v+.01,()=>{const p=Pw(c0[0],c0[1]);ln(ctx,p,[p[0],p[1]-10],OUT,LW*2.4);ln(ctx,p,[p[0],p[1]-10],'#8a5236',LW*1.1);ctx.fillStyle='#fbfdff';ctx.fillRect(p[0]-1.6,p[1]-12,3.2,2.2)}])}
-  const{farm,list}=kAnimals(k),D=farm&&DRV.get(farm.id),gi=g?kGateIn(g):[k.x+1.5,k.y+1];
-  list.forEach(([a,j],n)=>{let w=zz?[tX([...s][Math.floor(hsh(n,k.id)*s.size)])+.3+hsh(k.id,n)*.4,tY([...s][Math.floor(hsh(n,k.id)*s.size)])+.3+hsh(n,3)*.4,hsh(n,3)<.5?1:-1,false]:kWalk(k,k.id*31+j*7,t*.9);
-   // gerade angekommen: vom Tor aus auf die Weide verteilen
-   const ar=D&&D.arr&&D.arr[k.id];if(ar&&!zz){const f=(t-ar)/5;if(f<1){const e2=f*f*(3-2*f),a0=W2(gi[0],gi[1]),a1=W2(w[0],w[1]);w=[gi[0]+(w[0]-gi[0])*e2,gi[1]+(w[1]-gi[1])*e2,w[2],true,Math.hypot(a1[0]-a0[0],a1[1]-a0[1])*e2]}}
-   ob.push([w[0]+w[1]-1,()=>{const p=W2(w[0],w[1]);animal(ctx,a.t,p[0],p[1],.9,zz?0:w[3]&&w[4]!=null?w[4]*.075:t,j+k.id,w[2],w[3])}])})}}

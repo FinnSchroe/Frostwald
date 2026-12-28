@@ -1,4 +1,4 @@
-const TSUBS=['rat','markt','schule','kita','garten','wege','boote','hafen','feuer','exped'];
+const TSUBS=['kueste','kinder','minispiel','einrichten','haus','karte','kita','garten','markt','wege','felder','rat','schule','kontor','feuer','hafen','boote','exped'];
 // Hilfen für die neuen Tutorials
 function tutPlace(t,near,pred){const d=BT[t];let best=null,bd=1e9;for(let y=GY0;y<GY0+GH-d.h;y++)for(let x=GX0;x<GX0+GW-d.w;x++){const dd=Math.hypot(x-near[0],y-near[1]);if(dd>=bd||dd>30)continue;if(pred&&!pred(x,y))continue;let m=canPlace(t,x,y,0,0);if(m&&/roden|Bäume|Felsen/.test(m)){for(let j=-1;j<=d.h;j++)for(let i=-1;i<=d.w;i++)if(inMap(x+i,y+j)&&TREE[ix(x+i,y+j)]!==4)TREE[ix(x+i,y+j)]=0;m=canPlace(t,x,y,0,0)}if(!m){best=[x,y];bd=dd}}
  if(!best)return null;const b=placeB(t,best[0],best[1],0);b.done=0;b.ann=1;b.moved=true;rebuildNet();return b}
@@ -19,42 +19,69 @@ function tutShedTile(){const b=byT('fi');if(!b)return null;let best=null;for(let
 
 // ---------- Ablauf ----------
 function tutStart(id){const T=TUTS[id];if(!T)return;tutSandbox();TS={id,steps:T.steps(),i:-1,wait:0};tutUI();tutGo(0)}
-function tutGo(i){TS.i=i;TS.wait=0;TS.dn=0;const s=TS.steps[i];if(!s){tutEnd(true);return}try{if(s.prep)s.prep()}catch(e){console.error(e)}TS.st=performance.now();tutDraw();setTimeout(()=>{const r=tutTarget(s);if(r&&r.el){const b=r.el.getBoundingClientRect(),sc=r.el.closest&&r.el.closest('#rB,#pB'),sb=sc&&sc.getBoundingClientRect();if(b.top<0||b.bottom>innerHeight)r.el.scrollIntoView({block:'center'});else if(sb&&(b.top<sb.top||b.bottom>sb.bottom))r.el.scrollIntoView({block:'nearest'})}},60)}
-function tutEnd(done){const id=TS&&TS.id;if(done&&id){const o=tutGet();o.done=o.done||{};o.done[id]=1;tutSet(o)}window.NOSAVE=true;location.reload()}
-function tutUI(){if($('tutHi'))return;const st=document.createElement('style');st.textContent=`#tutHi{position:fixed;z-index:2000;border:3px solid #ffcf4a;border-radius:14px;box-shadow:0 0 0 4000px rgba(24,18,40,.55),0 0 18px 4px rgba(255,207,74,.8);pointer-events:none;transition:all .18s;animation:tutP 1.2s infinite}
+function tutGo(i){TS.i=i;TS.wait=0;TS.dn=0;TS.miss=0;TS.hid=0;TS.hk=0;TS.q=0;TS.lay=null;const s=TS.steps[i];if(!s){tutEnd(true);return}try{if(s.prep)s.prep()}catch(e){console.error(e)}TS.st=performance.now();tutDraw();setTimeout(()=>{if(!TS||TS.i!==i)return;const r=tutTarget(s);if(r&&r.el){const b=r.el.getBoundingClientRect(),sc=r.el.closest&&r.el.closest('#rB,#pB'),sb=sc&&sc!==r.el&&sc.getBoundingClientRect();if(b.top<0||b.bottom>innerHeight)r.el.scrollIntoView({block:'center'});else if(sb&&(b.top<sb.top||b.bottom>sb.bottom))r.el.scrollIntoView({block:'nearest'})}},60)}
+function tutEnd(done){const id=TS&&TS.id;const o=tutGet();o.lastAt=Date.now();if(done&&id){o.done=o.done||{};o.done[id]=1}tutSet(o);window.NOSAVE=true;location.reload()}
+function tutUI(){if($('tutHi'))return;const st=document.createElement('style');st.textContent=`#tutHi{position:fixed;z-index:2600;border:3px solid #ffcf4a;border-radius:14px;box-shadow:0 0 0 4000px rgba(24,18,40,.55),0 0 18px 4px rgba(255,207,74,.8);pointer-events:none;transition:all .18s;animation:tutP 1.2s infinite}
 #tutHi.none{border:0;animation:none;box-shadow:0 0 0 4000px rgba(24,18,40,.55)}
 @keyframes tutP{50%{box-shadow:0 0 0 4000px rgba(24,18,40,.55),0 0 28px 9px rgba(255,207,74,.95)}}
-#tutB{position:fixed;z-index:2001;width:min(440px,calc(100vw - 24px));padding:12px 14px;font-size:15px;line-height:1.35}
+#tutB{position:fixed;z-index:2601;box-sizing:border-box;width:min(440px,calc(100vw - 24px));padding:12px 14px;font-size:15px;line-height:1.35;display:flex;flex-direction:column;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
+#tutB .tx{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#tutSA{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 body.tutOn #pB,body.tutOn #rB,body.tutOn #mC,body.tutOn #rail{overflow:hidden!important;touch-action:none}
-@media (max-height:430px),(max-width:360px){#tutB{font-size:13.5px;padding:8px 11px;line-height:1.3}#tutB .tr{margin-top:6px!important}#tutB .btn{min-height:32px!important}}
-#tutB .tr{display:flex;align-items:center;gap:8px;margin-top:10px}#tutB .tr span{flex:1;font-size:12.5px;color:var(--mute)}#tutB .btn{min-height:38px}`;document.head.appendChild(st);
- const hi=document.createElement('div');hi.id='tutHi';document.body.appendChild(hi);const bb=document.createElement('div');bb.id='tutB';bb.className='pan';bb.setAttribute('data-notr','');document.body.appendChild(bb);
- bb.addEventListener('click',e=>{if(e.target.closest('[data-tnext]')){const s=TS.steps[TS.i];if(s&&s.last){tutEnd(true);return}tutGo(TS.i+1)}else if(e.target.closest('[data-tquit]'))tutEnd(false)});
+body.tutOn #toast{pointer-events:none}
+body.tutOn .dd>div:last-child{max-height:min(320px,34vh)!important;touch-action:pan-y}
+#tutB .tr{flex:none;display:flex;align-items:center;gap:8px;margin-top:10px}#tutB .tr span{flex:1;min-width:0;font-size:12.5px;line-height:1.2;color:var(--mute)}#tutB .btn{min-height:40px}#tutB .tq{flex:none;width:36px;min-height:36px;padding:0;font-size:15px}
+@media (max-height:430px),(max-width:360px){#tutB{font-size:13.5px;padding:8px 11px;line-height:1.3}#tutB .tr{margin-top:6px}#tutB .btn{min-height:34px}#tutB .tq{min-height:34px;width:34px}}`;document.head.appendChild(st);
+ const hi=document.createElement('div');hi.id='tutHi';document.body.appendChild(hi);const sa=document.createElement('div');sa.id='tutSA';document.body.appendChild(sa);const bb=document.createElement('div');bb.id='tutB';bb.className='pan';bb.setAttribute('data-notr','');document.body.appendChild(bb);
+ const next=()=>{const s=TS.steps[TS.i];if(s&&s.last)tutEnd(true);else tutGo(TS.i+1)};
+ bb.addEventListener('click',e=>{const G=q=>e.target.closest(q);if(G('[data-tquit]')){TS.q=1;TS.lay=null;tutDraw()}else if(G('[data-tstay]')){TS.q=0;TS.lay=null;tutDraw()}else if(G('[data-tleave]'))tutEnd(false);else if(G('[data-tskip],[data-tnext]'))next()});
+ // Handy gedreht: alles neu anordnen
+ addEventListener('resize',()=>{if(TS){TS.lay=null;TS.nw=-1;TS.sa=null;TS.st=Math.max(TS.st,performance.now()-2000);TS.hid=0;TS.miss=0}});
  document.body.classList.add('tutOn');requestAnimationFrame(tutTick)}
-function tutDraw(){const s=TS.steps[TS.i],n=TS.steps.length,T=TUTS[TS.id];const bb=$('tutB');
- bb.innerHTML=`<div>${L2(s.t[0],s.t[1])}</div><div class="tr"><span>${L2(T.n[0],T.n[1])} · ${TS.i+1}/${n}</span>${s.next?`<button class="btn" data-tnext>${s.last?L2('Zurück in mein Dorf','Back to my village'):L2('Weiter','Next')}</button>`:''}</div>`;}
-function tutTarget(s){if(!s)return null;if(s.tb)return bRect(byT(s.tb));if(s.tt){const q=s.tt();if(!q)return null;const c=w2s(...W2(q[0]+.5,q[1]+.5)),w=HW*zoom*.9,h=HH*zoom*.9;return{x:c[0]-w,y:c[1]-h,w:w*2,h:h*2}}const e=s.hl?(typeof s.hl==='function'?s.hl():Q(s.hl)):s.el?(typeof s.el==='function'?s.el():Q(s.el)):null;if(!e)return null;const r=e.getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,h:r.height,el:e}}
-// Ziel auf der Karte: Blase an eine Seite (quer) oder nach oben/unten (hoch) und die Karte so verschieben, dass das Ziel frei daneben liegt
-function tutLayout(r,bb){const VW=innerWidth,VH=innerHeight,land=VW>VH*1.15,w=land?Math.min(440,Math.max(230,Math.round(VW*.4))):0;bb.style.width=w?w+'px':'';const bw=bb.offsetWidth,bh=bb.offsetHeight,top=56,rail=land?96:0;
- const opts=land?[{x:VW-bw-10,y:clamp((VH-bh)/2,10,Math.max(10,VH-bh-10)),fr:[rail,top,VW-bw-20-rail,VH-top-8]}]:[{x:(VW-bw)/2,y:VH-bh-12,fr:[8,top,VW-16,VH-bh-24-top]},{x:(VW-bw)/2,y:top,fr:[8,top+bh+12,VW-16,VH-bh-24-top-12]}];
- const cxr=r.x+r.w/2,cyr=r.y+r.h/2,inside=o=>cxr>o.fr[0]+r.w*.3&&cxr<o.fr[0]+o.fr[2]-r.w*.3&&cyr>o.fr[1]+r.h*.3&&cyr<o.fr[1]+o.fr[3]-r.h*.3;
- const o=opts.find(inside)||opts[0];if(!inside(o)){const fx=o.fr[0]+o.fr[2]/2,fy=o.fr[1]+o.fr[3]/2;cam.x-=(fx-cxr)/zoom;cam.y-=(fy-cyr)/zoom}
- return{i:TS.i,x:o.x,y:o.y,w}}
+function tutDraw(){const s=TS.steps[TS.i],n=TS.steps.length,T=TUTS[TS.id],bb=$('tutB'),end=L2('Zurück in mein Dorf','Back to my village');
+ if(TS.q){bb.innerHTML=`<div class="tx">${L2('Tutorial beenden? Du findest es jederzeit im <b>Menü</b> wieder.','Leave the tutorial? You can find it again in the <b>Menu</b> at any time.')}</div><div class="tr"><button class="btn" data-tstay style="flex:1">${L2('Weitermachen','Keep going')}</button><button class="btn light" data-tleave>${L2('Beenden','Leave')}</button></div>`;return}
+ bb.innerHTML=`<div class="tx">${L2(s.t[0],s.t[1])}</div><div class="tr">${s.last&&s.next?'':`<button class="btn light tq" data-tquit aria-label="${L2('Tutorial beenden','Leave tutorial')}">✕</button>`}<span>${L2(T.n[0],T.n[1])} · ${TS.i+1}/${n}</span>${s.next?`<button class="btn" data-tnext>${s.last?end:L2('Weiter','Next')}</button>`:TS.skip===TS.i?`<button class="btn light" data-tskip>${s.last?end:L2('Überspringen','Skip')}</button>`:''}</div>`}
+function tutTarget(s){if(!s)return null;if(s.tb)return bRect(byT(s.tb));if(s.tt){const q=s.tt();if(!q)return null;const c=w2s(...W2(q[0]+.5,q[1]+.5)),w=HW*zoom*.9,h=HH*zoom*.9;return{x:c[0]-w,y:c[1]-h,w:w*2,h:h*2}}const e=s.hl?(typeof s.hl==='function'?s.hl():Q(s.hl)):s.el?(typeof s.el==='function'?s.el():Q(s.el)):null;if(!e)return null;let r=e.getBoundingClientRect();const sc=e.closest('#rB,#pB,#mC');if(sc&&sc!==e){const q=sc.getBoundingClientRect(),x=Math.max(r.left,q.left),y=Math.max(r.top,q.top),X=Math.min(r.right,q.right),Y=Math.min(r.bottom,q.bottom);if(X-x>8&&Y-y>8)r={left:x,top:y,width:X-x,height:Y-y}}return{x:r.left,y:r.top,w:r.width,h:r.height,el:e}}
+// Ränder, die Kamera-Loch und Wischleiste freihalten
+function tutSafe(){if(!TS.sa){const c=getComputedStyle($('tutSA'));TS.sa=[c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].map(v=>parseFloat(v)||0)}return TS.sa}
+// Ziel auf der Karte (6.79): Blase an einen Rand und die Karte so verschieben, dass das Ziel frei liegt, also weder unter der Blase noch unter Leisten und Fenstern.
+// Passt es nirgends, wird die Karte etwas kleiner gezoomt.
+function tutLayout(s,bb){const VW=innerWidth,VH=innerHeight,land=VW>VH*1.15,[st,sr,sb,sl]=tutSafe(),w=land?Math.min(440,Math.max(230,Math.round(VW*.4))):0;bb.style.width=w?w+'px':'';const bw=bb.offsetWidth,bh=bb.offsetHeight;
+ const obs=[];for(const id of['hud','rail','mbar','panel','tmmW','hudR','rotB']){const e=$(id);if(!e||e.hidden)continue;for(const q of id==='hud'||id==='rail'?e.children:[e]){const r=q.getBoundingClientRect();if(r.width>2&&r.height>2&&r.right>0&&r.bottom>0&&r.left<VW&&r.top<VH)obs.push([r.left,r.top,r.right,r.bottom])}}
+ const cy=clamp((VH-bh)/2,8+st,Math.max(8+st,VH-bh-8-sb)),cand=land?[[VW-bw-10-sr,cy],[10+sl,cy],[(VW-bw)/2,VH-bh-8-sb],[(VW-bw)/2,8+st]]:[[(VW-bw)/2,VH-bh-12-sb],[(VW-bw)/2,8+st],[(VW-bw)/2,64+st]];
+ const gap=(r,o)=>Math.max(o[0]-r[2],r[0]-o[2],o[1]-r[3],r[1]-o[3]);
+ const score=(r,O)=>{let g=Math.min(r[0]-sl,r[1]-st,VW-sr-r[2],VH-sb-r[3]);for(const o of O)g=Math.min(g,gap(r,o));return g};
+ let last=null;for(let tr=0;tr<5;tr++){const c0=[cam.x,cam.y];let best=null;
+  for(let k=0;k<cand.length;k++){const[bx,by]=cand[k],O=[...obs,[bx,by,bx+bw,by+bh]];cam.x=c0[0];cam.y=c0[1];const r=tutTarget(s);if(!r)return null;const hw=r.w/2,hh=r.h/2,x0=r.x+hw,y0=r.y+hh;let bp=null;
+   const at=(x,y)=>Math.min(24,score([x-hw,y-hh,x+hw,y+hh],O))-Math.hypot(x-x0,y-y0)*.002;bp=[at(x0,y0),x0,y0];
+   for(let y=hh;y<=VH-hh;y+=12)for(let x=hw;x<=VW-hw;x+=16){const v=at(x,y);if(v>bp[0])bp=[v,x,y]}
+   cam.x-=(bp[1]-x0)/zoom;cam.y-=(bp[2]-y0)/zoom;clampCam();const q=tutTarget(s),v=Math.min(16,score([q.x,q.y,q.x+q.w,q.y+q.h],O))-k*.5;if(!best||v>best[0])best=[v,cam.x,cam.y,bx,by]}
+  cam.x=best[1];cam.y=best[2];last={i:TS.i,x:best[3],y:best[4],w};if(best[0]>=2||zoom<.7)break;zoom*=.86}
+ return last}
 function tutTick(){if(!TS)return;const s=TS.steps[TS.i],hi=$('tutHi'),bb=$('tutB');
- {const ro=rotOn();hi.style.display=ro?'none':'';bb.style.display=ro?'none':'';if(ro){requestAnimationFrame(tutTick);return}}
+ {const ro=rotOn();hi.style.display=ro?'none':'';bb.style.display=ro?'none':'';if(ro){TS.st=performance.now();requestAnimationFrame(tutTick);return}}
  if(s){const r=tutTarget(s);TS.r=r;if(r){hi.className='';const p=5;hi.style.left=r.x-p+'px';hi.style.top=r.y-p+'px';hi.style.width=r.w+p*2+'px';hi.style.height=r.h+p*2+'px'}else{hi.className='none';hi.style.left='50%';hi.style.top='50%';hi.style.width='0';hi.style.height='0'}
-  if(r&&(s.tb||s.tt)){if(!TS.lay||TS.lay.i!==TS.i)TS.lay=tutLayout(r,bb);const LY=TS.lay;bb.style.width=LY.w?LY.w+'px':'';bb.style.left=LY.x+'px';bb.style.top=LY.y+'px'}else{
-  const bw=bb.offsetWidth,bh=bb.offsetHeight,VW=innerWidth,VH=innerHeight,cx=v=>clamp(v,8,Math.max(8,VW-bw-8)),cy=v=>clamp(v,8,Math.max(8,VH-bh-8));let best=null,bs=1e18;const cs=[[(VW-bw)/2,VH-bh-12],[(VW-bw)/2,12],[12,(VH-bh)/2],[VW-bw-12,(VH-bh)/2],[12,VH-bh-12],[VW-bw-12,VH-bh-12],[12,12],[VW-bw-12,12]];
+  if(r&&(s.tb||s.tt)&&(TS.lay||(TS.lay=tutLayout(s,bb)))){const LY=TS.lay;bb.style.width=LY.w?LY.w+'px':'';bb.style.left=LY.x+'px';bb.style.top=LY.y+'px'}else{
+  const[st,sr,sb,sl]=tutSafe(),bw=bb.offsetWidth,bh=bb.offsetHeight,VW=innerWidth,VH=innerHeight,L=8+sl,R=VW-bw-8-sr,T=8+st,B=VH-bh-8-sb,cx=v=>clamp(v,L,Math.max(L,R)),cy=v=>clamp(v,T,Math.max(T,B));let best=null,bs=1e18;const cs=[[(VW-bw)/2,B],[(VW-bw)/2,T],[L,(VH-bh)/2],[R,(VH-bh)/2],[L,B],[R,B],[L,T],[R,T]];
   if(r)cs.push([r.x+r.w+14,r.y+r.h/2-bh/2],[r.x-bw-14,r.y+r.h/2-bh/2],[r.x+r.w/2-bw/2,r.y-bh-14],[r.x+r.w/2-bw/2,r.y+r.h+14]);
-  for(let[x,y]of cs){x=cx(x);y=cy(y);let ov=0;if(r){const ox=Math.max(0,Math.min(x+bw,r.x+r.w+10)-Math.max(x,r.x-10)),oy=Math.max(0,Math.min(y+bh,r.y+r.h+10)-Math.max(y,r.y-10));ov=ox*oy*1000+(r.el?0:0)}if(ov<bs){bs=ov;best=[x,y]}}
+  for(let[x,y]of cs){x=cx(x);y=cy(y);let ov=0;if(r){const ox=Math.max(0,Math.min(x+bw,r.x+r.w+10)-Math.max(x,r.x-10)),oy=Math.max(0,Math.min(y+bh,r.y+r.h+10)-Math.max(y,r.y-10));ov=ox*oy*1000}if(ov<bs){bs=ov;best=[x,y]}}
   // Einmal schmal, bleibt schmal (sonst springt die Blase zwischen zwei Breiten hin und her)
-  if(r&&bs>0&&r.w*r.h<40000&&TS.nw!==TS.i){TS.nw=TS.i;TS.nwv=Math.min(440,Math.max(220,VW-(r.x+r.w)-30))}bb.style.width=TS.nw===TS.i?TS.nwv+'px':'';
+  if(r&&bs>0&&r.w*r.h<40000&&TS.nw!==TS.i){TS.nw=TS.i;TS.nwv=Math.min(440,Math.max(220,VW-(r.x+r.w)-30-sr))}bb.style.width=TS.nw===TS.i?TS.nwv+'px':'';
   bb.style.left=best[0]+'px';bb.style.top=best[1]+'px'}
+  if(!s.next&&TS.skip!==TS.i&&!TS.dn&&!TS.q)tutStuck(s,r);
   if(s.done&&!TS.dn&&performance.now()-TS.st>250){let ok=false;try{ok=s.done()}catch(e){}if(ok){TS.dn=1;setTimeout(()=>{if(s.last)tutEnd(true);else tutGo(TS.i+1)},450)}}}
  requestAnimationFrame(tutTick)}
+// 6.52 (Finn: im Bürgermeister-Tutorial kam man nicht weiter): Notausgang. Fehlt das Ziel 3 s lang, ist es 4 s lang verdeckt
+// oder außerhalb des Bildschirms, oder tut sich 25 s lang nichts, erscheint in der Blase „Überspringen“. So bleibt niemand hängen.
+function tutStuck(s,r){const n=performance.now(),age=n-TS.st;let bad=!r;
+ if(r&&r.el&&age>1500&&(!TS.hk||n-TS.hk>400)){TS.hk=n;const b=r.el.getBoundingClientRect(),x=b.left+Math.min(b.width/2,40),y=b.top+Math.min(b.height/2,30);
+  if(b.width<2||b.height<2||x<0||y<0||x>innerWidth||y>innerHeight)TS.hid=(TS.hid||0)+1;else{const hi=$('tutHi'),bb=$('tutB'),d0=hi.style.display,d1=bb.style.display;hi.style.display='none';bb.style.display='none';const top=document.elementFromPoint(x,y);hi.style.display=d0;bb.style.display=d1;const ok=top&&(r.el.contains(top)||(s.hl&&top.closest&&top.closest(typeof s.hl==='string'?s.hl:'#__')));TS.hid=ok?0:(TS.hid||0)+1}}
+ if(r&&r.el)bad=(TS.hid||0)>=10;
+ if(!bad)TS.miss=0;else if(!TS.miss)TS.miss=n;
+ if(TS.miss&&n-TS.miss>3000||age>25000){TS.skip=TS.i;tutDraw()}}
 // Eingaben außerhalb der markierten Stelle abfangen
 const rotOn=()=>{const r=$('rot');return r&&!r.hidden};
-function tutAllowed(e){if(!TS||typeof CFOK!=='undefined'&&CFOK)return true;if(rotOn())return!!(e.target.closest&&e.target.closest('#rot'));const t=e.target;if(t.closest&&t.closest('#tutB,#cfm'))return true;const s=TS.steps[TS.i];if(!s||s.next&&!s.done)return false;if(TS.dn)return false;
+function tutAllowed(e){if(!TS||typeof CFOK!=='undefined'&&CFOK)return true;if(rotOn())return!!(e.target.closest&&e.target.closest('#rot'));const t=e.target;if(t.closest&&t.closest('#tutB,#cfm'))return true;const s=TS.steps[TS.i];if(!s||s.next&&!s.done)return false;if(TS.dn||TS.q)return false;
  const r=TS.r;if(!r)return false;if(r.el){const ok=s.hl?(t.closest&&t.closest(typeof s.hl==='string'?s.hl:'#__')):r.el.contains(t);if(ok)return true}
  const x=e.clientX!=null?e.clientX:e.touches&&e.touches[0]?e.touches[0].clientX:null,y=e.clientY!=null?e.clientY:e.touches&&e.touches[0]?e.touches[0].clientY:null;
  if((s.tb||s.tt)&&x!=null&&t===cv)return x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h;return false}
@@ -62,18 +89,28 @@ for(const ev of['pointerdown','mousedown','touchstart','click','dblclick','wheel
 for(const ev of['pointermove','touchmove'])addEventListener(ev,e=>{if(TS&&e.target===cv){e.stopImmediatePropagation();if(ev==='touchmove')e.preventDefault()}},{capture:true,passive:false});
 setInterval(()=>{if(!TS)return;const r=TS.r,s0=TS.steps[TS.i];if(r&&r.el&&r.el.closest('#rail')&&!TS.dn&&s0&&!(s0.done&&s0.done())&&performance.now()-TS.st>400){const b=r.el.getBoundingClientRect(),hi=$('tutHi'),bb=$('tutB'),d0=hi.style.display,d1=bb.style.display;hi.style.display='none';bb.style.display='none';const top=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);hi.style.display=d0;bb.style.display=d1;if(top&&!r.el.contains(top)&&panel)closePanel()}if(r&&r.el){const b=r.el.getBoundingClientRect();if(b.top<0||b.bottom>innerHeight||b.left<0||b.right>innerWidth)r.el.scrollIntoView({block:'center',inline:'center'})}},500);
 addEventListener('keydown',e=>{if(TS&&!(e.target.closest&&e.target.closest('#tutB'))){e.stopPropagation();e.preventDefault()}},true);
-function tutFreeSpot(t){const d=BT[t],ref=byT('kraemer'),em=byT('empty');for(let r=3;r<16;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const x=ref.x+i,y=ref.y+j;if(em&&Math.abs(x-em.x)+Math.abs(y-em.y)<6)continue;if(!canPlace(t,x,y,0,0)&&!canPlace(t,x,y,0,1)){let rd=false;for(let jj=0;jj<d.h;jj++)for(let ii=0;ii<d.w;ii++)if(inMap(x+ii,y+jj)&&ROAD[ix(x+ii,y+jj)])rd=true;if(!rd)return[x,y]}}return null}
+function tutFreeSpot(t){const d=BT[t],ref=!S.tal&&byT('kraemer')||{x:START[0],y:START[1]},em=S.tal?null:byT('empty');let alt=null;for(let r=3;r<16;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const x=ref.x+i,y=ref.y+j;if(!inMap(x,y)||em&&Math.abs(x-em.x)+Math.abs(y-em.y)<6)continue;if(!canPlace(t,x,y,0,0)&&!canPlace(t,x,y,0,1)){let rd=false;for(let jj=0;jj<d.h;jj++)for(let ii=0;ii<d.w;ii++)if(inMap(x+ii,y+jj)&&ROAD[ix(x+ii,y+jj)])rd=true;if(rd)continue;if(ghost&&ghost.type===t){ghost.x=x;ghost.y=y;evalGhost();if(!ghost.ok||!ghost.path){alt=alt||[x,y];continue}}return[x,y]}}return alt}
 
 // ---------- Angebote und Einstellungen ----------
-let TUTASK={};
-function tutReachCheck(boot){if(TS||window.TUT||window.NOSAVE)return;const o=tutGet();o.reach=o.reach||{};o.done=o.done||{};let ch=false;
- for(const id of TSUBS){try{if(!o.reach[id]&&TUTS[id].reach()){o.reach[id]=1;ch=true}}catch(e){}}if(ch)tutSet(o);
- if(!$('modal').hidden||mode||!$('room').hidden)return;
- if(!o.offered){o.offered=1;tutSet(o);tutOffer('main');return}
- for(const id of TSUBS)if(o.reach[id]&&!o.done[id]&&!TUTASK[id]){TUTASK[id]=1;tutOffer(id);return}}
-function tutOffer(id){const T=TUTS[id],m=id==='main';modal(`<div data-notr><h1>${m?L2('Tutorial','Tutorial'):L2('Neues Tutorial','New tutorial')}: ${L2(T.n[0],T.n[1])}</h1><p>${m?L2('Ein kurzer Rundgang (etwa fünf Minuten) durch die wichtigsten Funktionen, in einem Übungsdorf. Dein Spielstand bleibt dabei unverändert.','A short tour (about five minutes) of the most important features, in a practice village. Your save stays unchanged.'):L2('Dein Dorf hat eine neue Stufe erreicht. Ein kurzes Tutorial in einem Übungsdorf zeigt dir, worum es geht. Dein Spielstand bleibt unverändert. Wenn du es jetzt nicht machst, fragt das Spiel beim nächsten Start wieder.','Your village has reached a new stage. A short tutorial in a practice village shows what it is about. Your save stays unchanged. If you skip it now, the game will ask again next time you start.')}</p><div class="row"><button class="btn" data-tutgo="${id}">${L2('Tutorial starten','Start tutorial')}</button><button class="btn light" data-close>${m?L2('Später (im Menü)','Later (in the menu)'):L2('Später','Later')}</button></div></div>`)}
-function tutMenuHtml(){const o=tutGet(),dn=o.done||{};let h=`<div data-notr><h3>${L2('Tutorials','Tutorials')}</h3><div class="row"><button class="btn light" data-tutgo="main">${L2('Grundlagen','The basics')}${dn.main?' ✓':''}</button></div><p style="margin-top:8px"><b>${L2('Weitere Tutorials','More tutorials')}</b> · ${L2('werden frei, sobald du im Spiel so weit bist und sie einmal gemacht hast.','unlock once you reach that stage in the game and have done them once.')}</p><div class="row">`;
- for(const id of TSUBS){const T=TUTS[id],ok=!!dn[id];h+=`<button class="btn light" data-tutgo="${id}"${ok?'':' disabled style="opacity:.45"'}>${L2(T.n[0],T.n[1])}${ok?' ✓':''}</button>`}return h+'</div></div>'}
+// 6.79 (Finn: Tutorials zu passenden Zeitpunkten): nie mehrere hintereinander. Angeboten wird nur in einem ruhigen Moment, höchstens alle 10 Minuten eins
+// (das Küsten-Tutorial sofort nach dem Gründen), ein aufgeschobenes nach einem Tag noch einmal, danach steht es nur noch im Menü. Küsten-Tutorials nur an der Küste, alle anderen nur daheim.
+const TGAP=10*60e3,TAGAIN=24*3600e3,TASKMAX=2;let TTOUCH=0;
+for(const ev of['pointerdown','touchstart','wheel'])addEventListener(ev,()=>{TTOUCH=Date.now()},{capture:true,passive:true});
+function tutCalm(){return $('modal').hidden&&!mode&&$('room').hidden&&!panel&&!document.hidden&&!cfOpen()&&!rotOn()&&!$('inst')&&!$('stn')&&(!$('card')||$('card').hidden)&&!($('tbig')&&!$('tbig').hidden)&&Date.now()-TTOUCH>4000}
+const tutHere=id=>(TUTS[id].at==='kueste')===!!S.tal;
+function tutReachCheck(boot){if(TS||window.TUT||window.NOSAVE||window.VISIT)return;const o=tutGet();o.reach=o.reach||{};o.done=o.done||{};o.ask=o.ask||{};let ch=false;const now=Date.now();
+ // Wer schon weiter ist, bekommt die neuen Einsteiger-Tutorials nicht nachträglich angeboten, sie stehen im Menü
+ if(!o.v2){o.v2=1;ch=true;if(o.offered&&S.p.length>12)for(const id of['kinder','minispiel','einrichten','haus','kontor','felder'])o.ask[id]={n:99,at:now}}
+ for(const id of TSUBS){try{if(!o.reach[id]&&tutHere(id)&&TUTS[id].reach()){o.reach[id]=1;ch=true}}catch(e){}}if(ch)tutSet(o);
+ if(boot?!$('modal').hidden||mode||!$('room').hidden:!tutCalm())return;
+ if(!o.offered){o.offered=1;o.lastAt=now;tutSet(o);tutOffer('main');return}
+ if(boot)return;
+ for(const id of TSUBS){if(!o.reach[id]||o.done[id]||!tutHere(id))continue;const a=o.ask[id]||{n:0,at:0};if(a.n>=TASKMAX||a.n&&now-a.at<TAGAIN||!(TUTS[id].now&&!a.n)&&now-(o.lastAt||0)<TGAP)continue;
+  o.ask[id]={n:a.n+1,at:now};o.lastAt=now;tutSet(o);tutOffer(id);return}}
+function tutOffer(id){const T=TUTS[id],m=id==='main',n=((tutGet().ask||{})[id]||{}).n||1;modal(`<div data-notr><h1>${m?L2('Tutorial','Tutorial'):L2('Neues Tutorial','New tutorial')}: ${L2(T.n[0],T.n[1])}</h1>${T.why?`<p><b>${L2(T.why[0],T.why[1])}</b></p>`:''}<p>${m?L2('Ein kurzer Rundgang (etwa fünf Minuten) durch die wichtigsten Funktionen, in einem Übungsdorf. Dein Spielstand bleibt dabei unverändert.','A short tour (about five minutes) of the most important features, in a practice village. Your save stays unchanged.'):L2('Ein kurzes Tutorial in einem Übungsdorf zeigt dir, wie es geht. Dein Spielstand bleibt unverändert, und du findest es jederzeit im Menü.','A short tutorial in a practice village shows you how it works. Your save stays unchanged, and you can find it in the menu at any time.')}</p><div class="row"><button class="btn" data-tutgo="${id}">${L2('Tutorial starten','Start tutorial')}</button><button class="btn light" data-close>${m||n>=TASKMAX?L2('Später (im Menü)','Later (in the menu)'):L2('Später','Later')}</button></div></div>`)}
+function tutMenuHtml(){const o=tutGet(),dn=o.done||{},rc=o.reach||{};let h=`<div data-notr><h3>${L2('Tutorials','Tutorials')}</h3><div class="row"><button class="btn light" data-tutgo="main">${L2('Grundlagen','The basics')}${dn.main?' ✓':''}</button></div><p style="margin-top:8px"><b>${L2('Weitere Tutorials','More tutorials')}</b> · ${L2('werden frei, sobald du im Spiel so weit bist.','unlock once you reach that stage in the game.')}</p><div class="row" style="flex-wrap:wrap">`,lock='';
+ for(const id of TSUBS){const T=TUTS[id];if(dn[id]||rc[id])h+=`<button class="btn light" data-tutgo="${id}">${L2(T.n[0],T.n[1])}${dn[id]?' ✓':''}</button>`;else lock+=`<li>${L2(T.n[0],T.n[1])}: ${L2(T.wann[0],T.wann[1])}</li>`}
+ return h+'</div>'+(lock?`<p class="lt" style="margin:8px 0 2px"><b>${L2('Noch nicht frei','Not unlocked yet')}</b></p><ul class="lt" style="margin:0;padding-left:18px">${lock}</ul>`:'')+'</div>'}
 $('mC').addEventListener('click',e=>{const g=e.target.closest('[data-tutgo]');if(g&&!g.disabled){$('modal').hidden=true;tutStart(g.dataset.tutgo)}});
 setTimeout(()=>tutReachCheck(true),1200);setInterval(()=>tutReachCheck(false),6000);
 
@@ -121,7 +158,6 @@ function stNote(){try{if(localStorage.getItem('fw_stnote'))return}catch(e){retur
 instGuide();
 
 // Verpasste Zeit nachrechnen, jetzt wo alle Teile geladen sind
+if(window.LOADV){try{if(switchVillage(LOADV)){updSeason();centerCam();updHud()}}catch(e){console.error(e)}window.LOADV=0}
 try{initAdvance()}catch(e){console.error(e)}
 try{fwStart()}catch(e){console.error(e)}
-// 6.31: Fokusbewohner sind entfernt, darum auch kein Tutorial mehr dafür
-try{delete TUTS.fokus}catch(e){}

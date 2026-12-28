@@ -5,7 +5,7 @@
 // Gezeichnet wird über einen Wrapper um specOf (world.js), der Farben, Wandmuster, Dachhöhe und Zierrat setzt (s.mid1 vor dem Dach, s.post danach); welches Haus
 // gerade gezeichnet wird, steht in HSNOW (render.js).
 const HSNAT={kate:'G',bauernhaus:'G',villa:'G',fachwerk:'G',gutshaus:'H'};
-const HSN={kate:{G:'Holzkate',B:'Biedermeier-Kate',M:'Ziegelkate',H:'Steinkate',E:'Künstlerkate'},
+const HSN={kate:{G:'Holzkate',B:'Putzkate',M:'Ziegelkate',H:'Steinkate',E:'Künstlerkate'},
  bauernhaus:{G:'Bauernhaus',B:'Biedermeier-Haus',M:'Backsteinhaus',H:'Gründerzeithaus',E:'Jugendstilhaus'},
  villa:{G:'Landvilla',B:'Biedermeier-Villa',M:'Backsteinvilla',H:'Gründerzeitvilla',E:'Jugendstilvilla'},
  fachwerk:{G:'Fachwerkhaus',B:'Biedermeier-Doppelhaus',M:'Bürgerhaus',H:'Stadthaus',E:'Jugendstil-Doppelhaus'},

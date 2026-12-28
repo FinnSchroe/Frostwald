@@ -1,3 +1,14 @@
+function fenceCand(h,x,y){if(!inMap(x,y))return'Außerhalb der Karte.';const d=DB(h);if(x>=h.x&&x<h.x+d.w&&y>=h.y&&y<h.y+d.h)return'Das ist das Haus.';if(rectDist(h,x,y)>(isCare(h)?4:3))return isCare(h)?'Höchstens vier Felder vom Gebäude entfernt.':'Höchstens drei Felder vom Haus entfernt.';const i=ix(x,y);
+ if(OCC[i])return'Hier steht ein Gebäude.';if(ROAD[i]||PLZ[i])return'Nicht über den Weg.';if(TT[i])return'Nicht ins Wasser.';if(ELEV[i])return'Zu steil.';const ya=yardAt(i);if(ya&&ya.h!==h)return'Das gehört zum Nachbargarten.';
+ for(const o of S.b)if(o!==h&&o.fence&&(DB(o).kind==='house'||isCare(o))&&fenceTiles(o).tiles.has(i))return'Das gehört zum Nachbargarten.';return''}
+const w2tf=(wx,wy)=>{wx*=MIRV;return[(wx/HW+wy/HH)/2,(wy/HH-wx/HW)/2]};
+function gateTap(h,sx,sy){const[fx,fy]=w2tf(...s2w(sx,sy)),F=fenceTiles(h);let best=null,bd=.55;
+ for(const e of[...F.edges,...F.gates]){const px=clamp(fx,Math.min(e[0],e[2]),Math.max(e[0],e[2])),py=clamp(fy,Math.min(e[1],e[3]),Math.max(e[1],e[3])),dd=Math.hypot(fx-px,fy-py);if(dd<bd){bd=dd;best=e}}
+ if(!best){toast('Tippe direkt auf ein Zaunstück.');return}const k=ekey(best),g=F.gates.map(ekey);
+ if(g.includes(k)){if(g.length<=1){toast('Ein Tor muss bleiben, sonst kommt niemand in den Garten.');return}YPL.fg=g.filter(x=>x!==k)}else YPL.fg=[...g,k];gardenBar()}
+function fenceTap(sx,sy){if(!YPL||!YPL.fence)return;const h=byId(YPL.h),[x,y]=w2t(...s2w(sx,sy));if(!h||!inMap(x,y))return;if(YPL.fm==='g'){gateTap(h,sx,sy);return}const i=ix(x,y),a=YPL.ft||[],k=a.indexOf(i);
+ if(k>=0){a.splice(k,1)}else{const e=fenceCand(h,x,y);if(e){toast(e);return}a.push(i)}YPL.ft=a.slice();gardenBar()}
+let FBK='',FENCEB=new Set(),FBT=-1;
 const ePair=e=>{let a,b;if(e[1]===e[3]){a=inMap(e[0],e[1]-1)?ix(e[0],e[1]-1):-1;b=inMap(e[0],e[1])?ix(e[0],e[1]):-1}else{a=inMap(e[0]-1,e[1])?ix(e[0]-1,e[1]):-1;b=inMap(e[0],e[1])?ix(e[0],e[1]):-1}return a>=0&&b>=0?Math.min(a,b)+'|'+Math.max(a,b):null};
 let GATEB=new Set();const GOPEN=new Map(),GANG=new Map();
 function fenceBlock(){const tq=Math.floor(performance.now()/200);if(tq===FBT)return FENCEB;FBT=tq;const fs=S.b.filter(b=>b.fence&&(DB(b).kind==='house'||isCare(b))&&built(b)),k=netVer+':'+S.b.length+':'+fs.map(b=>b.id+'/'+(b.ft?b.ft.join('.'):'a')+'/'+(b.fg||[]).join(';')).join(',');if(k===FBK)return FENCEB;FBK=k;FENCEB=new Set();GATEB=new Set();
@@ -19,10 +30,9 @@ function autoFenceSet(h){if(isCare(h))return new Set((h.pt||[]).filter(i=>!OCC[i
  // Kanten zwischen Garten und draußen; ein Tor zur Straße bleibt offen
  FCACHE.set(h.id,{k,v:set});return set}
 // Tiefe: Zaunstück nach seiner Mitte, in derselben Rechnung wie Bäume, Gartendinge und Leute (Feldecke x+y bzw. Position − 1). Vorher lag der Wert fast eine Reihe zu weit vorn, dann lief der Zaun über Bäume und Klohäuschen davor.
-function fenceObs(ob,vis){if(typeof YPL!=='undefined'&&YPL&&YPL.fence){const h=byId(YPL.h);if(h){const F=fenceTiles(h),d=DB(h);ob.push([-1e9,()=>{for(let y=h.y-3;y<h.y+d.h+3;y++)for(let x=h.x-3;x<h.x+d.w+3;x++){if(!inMap(x,y))continue;const i=ix(x,y),inG=F.tiles.has(i),cut=!inG&&(YPL.ft||[]).includes(i);if(!inG&&!cut&&fenceCand(h,x,y))continue;const s=W2(x,y);ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(s[0]+HW*MIRV,s[1]+HH);ctx.lineTo(s[0],s[1]+2*HH);ctx.lineTo(s[0]-HW*MIRV,s[1]+HH);ctx.closePath();ctx.fillStyle=inG?'rgba(120,220,120,.38)':cut?'rgba(230,90,80,.36)':'rgba(255,255,255,.14)';ctx.fill()}}])}}
- // 5.94: Holz-Lattenzaun, geschlossen. Die Latten zeigen nach außen: Wer von innen draufschaut, sieht die Rückseite mit den Querlatten davor.
 const FWD0=['#d6a66d','#cf9d63','#dcae77','#c99860','#d3a46b'],FIN='#b8875a',FRAIL='#9d6a3c',FPOST='#8a5a34';
-function fenceRun(a,b,t0,t1,n,H,SN,inside,seed,hf){const P=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],A=P(t0),B=P(t1),dx=(B[0]-A[0])/n,dy=(B[1]-A[1])/n,w=.47;
+const FCTX=ctx;// Zäune an Gewerben zeichnen auch ins Baumenü-Bild (c), Gärten ins Dorf
+function fenceRun(a,b,t0,t1,n,H,SN,inside,seed,hf,c){const ctx=c||FCTX,P=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],A=P(t0),B=P(t1),dx=(B[0]-A[0])/n,dy=(B[1]-A[1])/n,w=.47;
  const rails=()=>{ctx.lineCap='butt';for(const z of[2.6,7.2]){ln(ctx,[A[0],A[1]-z],[B[0],B[1]-z],OUT,LW*2.3);ln(ctx,[A[0],A[1]-z],[B[0],B[1]-z],FRAIL,LW*1.3)}};
  if(!inside)rails();
  // In wenigen Pfaden gezeichnet (zwei Holztöne im Wechsel), damit viele Zäune flüssig bleiben
@@ -34,8 +44,10 @@ function fenceRun(a,b,t0,t1,n,H,SN,inside,seed,hf){const P=t=>[a[0]+(b[0]-a[0])*
  ctx.fillStyle=inside?FIN:FWD0[0];ctx.fill(pk[0]);ctx.fillStyle=inside?'#b0805a':FWD0[2];ctx.fill(pk[1]);ctx.strokeStyle=OUT;ctx.lineWidth=LW*.75;ctx.stroke(pk[0]);ctx.stroke(pk[1]);
  ctx.strokeStyle='rgba(90,50,20,.25)';ctx.lineWidth=LW*.45;ctx.stroke(ln2);if(sn){ctx.fillStyle='#fbfdff';ctx.fill(sn)}
  if(inside)rails()}
-const fPost=(p,h,SN,ball)=>{const w=1.6;if(ball){el(ctx,p[0],p[1]-h-2.6,2.3,2,'#9a6a40');ctx.strokeStyle=OUT;ctx.lineWidth=LW*.8;ctx.beginPath();ctx.ellipse(p[0],p[1]-h-2.6,2.3,2,0,0,7);ctx.stroke()}ctx.beginPath();ctx.moveTo(p[0]-w,p[1]+.6);ctx.lineTo(p[0]+w,p[1]+.6);ctx.lineTo(p[0]+w,p[1]-h);ctx.lineTo(p[0],p[1]-h-1.6);ctx.lineTo(p[0]-w,p[1]-h);ctx.closePath();ctx.fillStyle=FPOST;ctx.fill();ctx.strokeStyle=OUT;ctx.lineWidth=LW*.9;ctx.stroke();if(SN){ctx.fillStyle='#fbfdff';ctx.fillRect(p[0]-w,p[1]-h-1.4,2*w,1.4)}};
+const fPost=(p,h,SN,ball,c)=>{const ctx=c||FCTX,w=1.6;if(ball){el(ctx,p[0],p[1]-h-2.6,2.3,2,'#9a6a40');ctx.strokeStyle=OUT;ctx.lineWidth=LW*.8;ctx.beginPath();ctx.ellipse(p[0],p[1]-h-2.6,2.3,2,0,0,7);ctx.stroke()}ctx.beginPath();ctx.moveTo(p[0]-w,p[1]+.6);ctx.lineTo(p[0]+w,p[1]+.6);ctx.lineTo(p[0]+w,p[1]-h);ctx.lineTo(p[0],p[1]-h-1.6);ctx.lineTo(p[0]-w,p[1]-h);ctx.closePath();ctx.fillStyle=FPOST;ctx.fill();ctx.strokeStyle=OUT;ctx.lineWidth=LW*.9;ctx.stroke();if(SN){ctx.fillStyle='#fbfdff';ctx.fillRect(p[0]-w,p[1]-h-1.4,2*w,1.4)}};
 function picket(a,b,n,H,SN,inside,seed){fenceRun(a,b,0,1,n,H,SN,!!inside,seed||1)}
+function fenceObs(ob,vis){if(typeof YPL!=='undefined'&&YPL&&YPL.fence){const h=byId(YPL.h);if(h){const F=fenceTiles(h),d=DB(h);ob.push([-1e9,()=>{for(let y=h.y-3;y<h.y+d.h+3;y++)for(let x=h.x-3;x<h.x+d.w+3;x++){if(!inMap(x,y))continue;const i=ix(x,y),inG=F.tiles.has(i),cut=!inG&&(YPL.ft||[]).includes(i);if(!inG&&!cut&&fenceCand(h,x,y))continue;const s=W2(x,y);ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(s[0]+HW*MIRV,s[1]+HH);ctx.lineTo(s[0],s[1]+2*HH);ctx.lineTo(s[0]-HW*MIRV,s[1]+HH);ctx.closePath();ctx.fillStyle=inG?'rgba(120,220,120,.38)':cut?'rgba(230,90,80,.36)':'rgba(255,255,255,.14)';ctx.fill()}}])}}
+ // 5.94: Holz-Lattenzaun, geschlossen. Die Latten zeigen nach außen: Wer von innen draufschaut, sieht die Rückseite mit den Querlatten davor.
 for(const h of S.b){const pv=YPL&&YPL.fence&&YPL.h===h.id;if(!(h.fence||pv)||DB(h).kind!=='house'&&!isCare(h)||!built(h))continue;if(!vis(h.x+1,h.y+1,140))continue;const F=fenceTiles(h),SN=SNO(),d=DB(h);
   const inRg=(x,y)=>x>=h.x&&x<h.x+d.w&&y>=h.y&&y<h.y+d.h||inMap(x,y)&&F.tiles.has(ix(x,y));
   // Vorne liegt das Feld mit größerem x bzw. y: Ist dort der Garten, sieht man den Zaun von innen
@@ -233,3 +245,41 @@ function churchPlan(day,o){const k=day+':'+S.p.length+':'+S.b.length;if(CHP.k===
  CHP={k,as,occ,c};return CHP}
 {const o=churchGoer;churchGoer=function(p,g){const h=g%24,dow=Math.floor(g/24)%7;if(dow!==6||h>=16.9&&o(p,g))return o(p,g);const day=Math.floor(g/24),P=churchPlan(day,o),a=P.as.get(p.id);if(!a||!P.c)return null;
  const[t0,t1]=SVC[a.si];if(h>=t0&&h<t1)return{key:'k'+P.c.id,tile:P.c.ent,hide:true};if(a.w&&h>=t0-.35&&h<t0)return{key:'kw'+P.c.id,tile:P.c.ent,anim:'chat',roam:qSpots(P.c)};return null}}
+
+// ---------- 6.81 (Finn): in den Hochsitz der Jägerei reingucken ----------
+// Antippen auf der Karte öffnet eine kleine Innenansicht mit Blick auf den Wald. Oben sitzt, wer von der Jägerei gerade direkt am Hochsitz arbeitet.
+function hsWho(b,y){const g=gNow(),hr=((g%24)+24)%24;return workers(b).filter(p=>{const a=typeof A!=='undefined'&&A.get(p.id);return a&&!a.mv&&!(a.path&&a.path.length)&&!a.hide&&Math.hypot(a.x-(y.x+.5),a.y-(y.y+.5))<=1.3})}
+function hsHit(sx,sy){let best=null,bd=1e9;for(const b of S.b){if(b.type!=='jaeger'||!built(b))continue;for(const y of b.yard||[]){if(y.t!=='hochsitz')continue;const s=w2s(...W2(y.x+.5,y.y+.5));if(Math.abs(sx-s[0])<16*zoom+8&&sy<s[1]+10*zoom&&sy>s[1]-56*zoom){const d=Math.abs(sx-s[0])+Math.abs(sy-(s[1]-28*zoom));if(d<bd){bd=d;best=[b,y]}}}}return best}
+let HSV=null;
+let HSVL=0;
+function hsView(b,y){const en=LANG==='en';HSV={b:b.id,x:y.x,y:y.y};if(!HSVL){HSVL=1;$('mC').addEventListener('click',e=>{if(e.target.closest('[data-hsvj]')&&HSV){const b2=byId(HSV.b);HSV=null;$('modal').hidden=true;if(b2&&built(b2))openRoom(b2)}})}
+ modal(`<h1>${en?'Raised hide':'Hochsitz'}</h1><p class="lt" id="hsvT"></p><canvas id="hsvC" style="width:100%;max-width:420px;aspect-ratio:4/3;border-radius:14px;display:block;margin:6px auto"></canvas><div class="row"><button class="btn light" data-hsvj>${en?'To the hunting lodge':'Zur Jägerei'}</button><button class="btn" data-close>${en?'Back to the village':'Zurück ins Dorf'}</button></div>`);
+ const loop=()=>{const cv2=$('hsvC');if(!cv2||$('modal').hidden||!HSV){HSV=null;return}hsDraw(cv2);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+function hsDraw(cv2){const b=byId(HSV.b),y=b&&(b.yard||[]).find(q=>q.t==='hochsitz'&&q.x===HSV.x&&q.y===HSV.y);if(!y){$('modal').hidden=true;HSV=null;return}
+ const dpr=Math.min(2,window.devicePixelRatio||1),Wd=cv2.clientWidth||360,Hd=Wd*.75;if(cv2.width!==Math.round(Wd*dpr)){cv2.width=Math.round(Wd*dpr);cv2.height=Math.round(Hd*dpr)}
+ const c=cv2.getContext('2d'),k=Wd/360,t=performance.now()/1000,g=gNow(),hr=((g%24)+24)%24,SN=SNO(),en=LANG==='en';c.setTransform(dpr*k,0,0,dpr*k,0,0);const L0=LW;LW=1.6;
+ const day=hr>=7&&hr<17.5,dusk=!day&&(hr>=17.5&&hr<19||hr>=6&&hr<7),night=!day&&!dusk;
+ // Blick nach draußen: Himmel, Hügel, Waldrand, Lichtung
+ const ox=34,oy=34,ow=292,oh=118;c.save();c.beginPath();c.rect(ox,oy,ow,oh);c.clip();
+ const sk=c.createLinearGradient(0,oy,0,oy+oh);if(day){sk.addColorStop(0,SN?'#b9cde0':'#8fbbe6');sk.addColorStop(1,SN?'#e6eef5':'#d6ebf5')}else if(dusk){sk.addColorStop(0,'#3a3a6a');sk.addColorStop(1,'#f0a868')}else{sk.addColorStop(0,'#0b1030');sk.addColorStop(1,'#1e2a52')}c.fillStyle=sk;c.fillRect(ox,oy,ow,oh);
+ if(night){c.fillStyle='rgba(255,255,240,.85)';for(let i=0;i<26;i++){const sx=ox+((i*97)%ow),sy=oy+((i*53)%60)+4,tw=.5+.5*Math.sin(t*2+i);c.globalAlpha=.4+.6*tw;c.fillRect(sx,sy,1.6,1.6)}c.globalAlpha=1;el(c,ox+ow-50,oy+24,9,9,'#f4f0d8',false)}
+ c.fillStyle=SN?'#dfe8f0':night?'#24304a':'#9ab08a';c.beginPath();c.moveTo(ox,oy+78);for(let x=0;x<=ow;x+=12)c.lineTo(ox+x,oy+70-14*Math.sin(x/70)-6*Math.sin(x/23));c.lineTo(ox+ow,oy+oh);c.lineTo(ox,oy+oh);c.fill();
+ const fir=(x,b0,h,col)=>{c.fillStyle=col;c.strokeStyle=OUT;c.lineWidth=1;for(let j=0;j<3;j++){const w2=h*(.42-j*.1),yb=b0-j*h*.28;c.beginPath();c.moveTo(x-w2,yb);c.lineTo(x,yb-h*.45);c.lineTo(x+w2,yb);c.closePath();c.fill();c.stroke();if(SN){c.fillStyle='#f4f8fd';c.beginPath();c.moveTo(x-w2*.45,yb-h*.25);c.lineTo(x,yb-h*.45);c.lineTo(x+w2*.45,yb-h*.25);c.closePath();c.fill();c.fillStyle=col}}};
+ const fc=night?'#1c3a32':'#2f6a4a',fc2=night?'#163028':'#25583c';for(let i=0;i<9;i++)fir(ox+10+i*36+(i%2)*8,oy+92+(i%3)*3,44+(i*7)%14,i%2?fc2:fc);
+ c.fillStyle=SN?'#f2f6fa':night?'#2a3a2a':'#8fb46a';c.fillRect(ox,oy+98,ow,oh-98);
+ // ab und zu zieht ein Reh über die Lichtung
+ {const cyc=(t%40)/40;if(cyc<.55&&!night){const dx=ox-30+cyc/.55*(ow+60),dy=oy+104,st=Math.sin(t*8)*2;c.fillStyle='#9a6a40';c.strokeStyle=OUT;c.lineWidth=1;c.beginPath();c.ellipse(dx,dy,11,5,0,0,6.283);c.fill();c.stroke();for(const lx of[-7,-3,4,8])ln(c,[dx+lx,dy+3],[dx+lx+(lx<0?st:-st)*.5,dy+12],OUT,1.4);c.beginPath();c.moveTo(dx+8,dy-2);c.lineTo(dx+13,dy-10);c.lineTo(dx+17,dy-9);c.lineTo(dx+12,dy);c.closePath();c.fill();c.stroke();el(c,dx-11,dy-2,2.2,2,'#f4ead6',false)}}
+ if(night||dusk){c.fillStyle=night?'rgba(10,14,40,.25)':'rgba(60,30,60,.12)';c.fillRect(ox,oy,ow,oh)}c.restore();
+ // Kanzel von innen: Bretterwände, Fensterrahmen, Sims, Boden, Bank
+ c.fillStyle='#8a5a36';c.beginPath();c.rect(0,0,360,270);c.rect(ox,oy,ow,oh);c.fill('evenodd');c.strokeStyle='rgba(40,22,12,.35)';c.lineWidth=1;for(let yy=8;yy<270;yy+=13){c.beginPath();c.moveTo(0,yy);c.lineTo(ox,yy);c.moveTo(ox+ow,yy);c.lineTo(360,yy);if(yy<oy||yy>oy+oh){c.moveTo(ox,yy);c.lineTo(ox+ow,yy)}c.stroke()}
+ c.strokeStyle=OUT;c.lineWidth=2.5;c.strokeRect(ox,oy,ow,oh);c.fillStyle='#6a4126';c.fillRect(ox-6,oy-8,ow+12,8);c.strokeRect(ox-6,oy-8,ow+12,8);c.fillStyle='#a8784e';c.fillRect(ox-10,oy+oh,ow+20,12);c.strokeRect(ox-10,oy+oh,ow+20,12);
+ c.fillStyle='#7a4b2e';c.fillRect(0,214,360,56);c.strokeStyle='rgba(40,22,12,.4)';for(let xx=0;xx<360;xx+=40){c.beginPath();c.moveTo(xx,214);c.lineTo(xx-20,270);c.stroke()}
+ // Fernglas auf dem Sims, Thermoskanne, Gewehr an der Wand rechts
+ {c.fillStyle='#3a3640';c.strokeStyle=OUT;c.lineWidth=1.2;for(const d of[0,9]){c.beginPath();c.roundRect?c.roundRect(250+d,oy+oh-9,7,10,2):c.rect(250+d,oy+oh-9,7,10);c.fill();c.stroke()}ln(c,[256,oy+oh-5],[260,oy+oh-5],'#3a3640',2);cyl(c,92,oy+oh+1,5,16,'#3f6596','#c9ccd6')}
+ ln(c,[338,96],[322,212],OUT,5);ln(c,[338,96],[322,212],'#4a4652',3);ln(c,[326,180],[320,214],'#7a4b2e',6);
+ if(!day){const lx=22,ly=110;ln(c,[lx,96],[lx,104],OUT,1.5);pf(c,[[lx-6,104],[lx+6,104],[lx+4,118],[lx-4,118]],'#ffe7a0');const gl=c.createRadialGradient(lx,111,2,lx,111,90);gl.addColorStop(0,'rgba(255,210,120,.35)');gl.addColorStop(1,'rgba(255,210,120,0)');c.fillStyle=gl;c.fillRect(0,20,200,250)}
+ const who=hsWho(b,y);who.slice(0,2).forEach((p,i)=>person(c,p,who.length>1?(130+i*100):180,212,3,'sit',t,false,i,true));// sitzt hinter der Banklehne, die Beine verdeckt die Bank
+ c.fillStyle='#a8784e';c.strokeStyle=OUT;c.lineWidth=2;c.fillRect(60,192,240,18);c.strokeRect(60,192,240,18);ln(c,[60,198],[300,198],'rgba(40,22,12,.35)',1);for(const lx of[72,288]){c.fillStyle='#8a5a36';c.fillRect(lx-4,210,8,20);c.strokeRect(lx-4,210,8,20)}
+ if(!who.length){c.fillStyle='#5a3a24';c.beginPath();c.moveTo(120,196);c.quadraticCurveTo(118,170,134,168);c.lineTo(150,168);c.quadraticCurveTo(166,170,164,196);c.closePath();c.fill();c.strokeStyle=OUT;c.lineWidth=1.5;c.stroke()}
+ LW=L0;
+ const T=$('hsvT');if(T){const nm=who.map(p=>esc(pName(p))),txt=who.length?(en?`${nm.join(' and ')} ${who.length>1?'are':'is'} sitting up here and watching the forest edge.`:`${nm.join(' und ')} ${who.length>1?'sitzen':'sitzt'} oben und beobachtet den Waldrand.`.replace('sitzen oben und beobachtet','sitzen oben und beobachten')):(en?'Nobody is up here right now. When the hunters work at this hide, you can see them here.':'Gerade sitzt niemand oben. Arbeiten die Jäger an diesem Hochsitz, siehst du sie hier.');if(T.dataset.t!==txt){T.dataset.t=txt;T.innerHTML=txt}}}

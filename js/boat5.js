@@ -40,8 +40,15 @@ function gotoInside(p,a,dg){const m=/^(rat|kj|kg|sh|h|w|m|v|k)(\d+)$/.exec(a.key
 {const o=drawRooms;drawRooms=function(c,w,h,b,t,mode){o.apply(this,arguments);try{if(!RMARK)return;if(performance.now()>RMARK.until){RMARK=null;return}let pt=null;const r=(RHIT||[]).find(x=>x.p&&x.p.id===RMARK.id);if(r)pt=[r.x,r.y-6];else{const q=(BHIT||[]).find(x=>x.bd&&x.bd.o.includes(RMARK.id));if(q)pt=[q.x,q.y-18]}if(!pt)return;
   const y=pt[1]-22-Math.abs(Math.sin(t*4))*6,x=pt[0];c.save();c.fillStyle='#ffcf3a';c.strokeStyle=OUT;c.lineWidth=2;c.beginPath();c.moveTo(x,y+14);c.lineTo(x-8,y);c.lineTo(x-3,y);c.lineTo(x-3,y-9);c.lineTo(x+3,y-9);c.lineTo(x+3,y);c.lineTo(x+8,y);c.closePath();c.fill();c.stroke();c.restore()}catch(e){}}}
 {const o=showPerson;showPerson=function(p){const a=A.get(p.id);if(a&&typeof kloIn==='function'&&kloIn(a))toast(LANG==='en'?`${p.first} is on the privy right now.`:`${p.first} sitzt gerade auf dem Klo.`);o(p);const b=A.get(p.id);if(b&&!b.hide)MARKP={id:p.id,until:performance.now()+6000}}}
-{const o=renderCard;renderCard=function(){o();try{const p=S.p.find(q=>q.id===cardP);if(!p)return;const B=$('pcB');if(!B||B.querySelector('[data-gotop]'))return;const d=document.createElement('div');d.className='row';d.style.margin='0 0 8px';d.innerHTML=`<button class="btn light" data-gotop="${p.id}">📍 ${LANG==='en'?'Show on the map':'Auf der Karte zeigen'}</button>`;B.prepend(d)}catch(e){}}}
+{const o=renderCard;renderCard=function(){o();try{const p=S.p.find(q=>q.id===cardP);if(!p)return;const B=$('pcB');if(!B||B.querySelector('[data-gotop]'))return;const d=document.createElement('div');d.className='row';d.style.margin='0 0 8px';d.innerHTML=`<button class="btn light" data-gotop="${p.id}">📍 ${LANG==='en'?'Show on the map':'Auf der Karte zeigen'}</button>`+homeBtn(p);B.prepend(d)}catch(e){}}}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-gotop]');if(!x)return;const p=S.p.find(q=>q.id===+x.dataset.gotop);if(p)gotoPerson(p)});
+// 19.12. (Finn): „Zum Haus“ neben „Auf der Karte zeigen“: öffnet das Wohnhaus der Person von innen, bei zwei Wohnungen gleich die eigene
+function homeOf(p){const h=p&&p.home!=null&&byId(p.home);return h&&built(h)&&!h.dec&&DB(h).kind==='house'?h:null}
+function homeBtn(p){return homeOf(p)?`<button class="btn light" data-gohome="${p.id}">🏠 ${LANG==='en'?'Go to home':'Zum Haus'}</button>`:''}
+function gotoHome(p){const h=homeOf(p);if(!h)return false;closeCard();closePanel();$('modal').hidden=true;openRoom(h);if(roomB!==h.id)return false;
+ if(typeof roomsOf==='function'){const ks=(roomsOf(h)||[]).map(r=>r[0]);if(ks.length){RVIEW=(p.apt||0)===1&&ks.includes('oben')?'oben':ks.includes('stube')?'stube':ks[0];if(typeof roomViews==='function')roomViews();renderRoomSide()}}
+ RMARK={id:p.id,until:performance.now()+6000};return true}
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-gohome]');if(!x)return;const p=S.p.find(q=>q.id===+x.dataset.gohome);if(p)gotoHome(p)});
 // Pfeil über der gesuchten Person, die Kamera läuft ein paar Sekunden mit
 {const o=plusObs;plusObs=function(ob,t,L,n,vis){o(ob,t,L,n,vis);try{if(!MARKP)return;if(performance.now()>MARKP.until){MARKP=null;return}const a=A.get(MARKP.id);if(!a||a.hide||typeof kloIn==='function'&&kloIn(a))return;
  const c=W2(a.x,a.y);if(performance.now()<MARKP.until-1500){cam.x+=(c[0]-cam.x)*.08;cam.y+=(c[1]-14-cam.y)*.08}
@@ -115,3 +122,31 @@ function kgRoomMig(){if(!S||(S.kgRoomV||0)>=2)return;const v=S.kgRoomV||0;S.kgRo
 // 5.83 (Finn): Beim Besuch in fremden Dörfern stehen keine Kauf-, Verkaufs-, Ausbau- oder Stilknöpfe (body.visit, CSS aus CF_BUY/CF_SELL)
 {const st=document.createElement('style');st.textContent=(CF_BUY+','+CF_SELL+',[data-hupg],[data-hsty],[data-wander],[data-wish]').split(',').map(x=>'body.visit '+x).join(',')+'{display:none!important}';document.head.appendChild(st);
  setInterval(()=>{const v=!!window.VISIT;if(document.body.classList.contains('visit')!==v)document.body.classList.toggle('visit',v)},500)}
+
+// ===== 6.73 (Finn): Reichweite des Flusshafens sichtbar =====
+// Kreis (HB_R Felder um die Hafenmitte) auf der Karte: beim Bauen und Versetzen von Hafen oder Gewerbe und über „Reichweite zeigen“ im Hafen. Gemessen wird von Mitte zu Mitte, genau wie in hbBoost.
+let HBSHOW=null;
+const hbDist=(a,b)=>Math.hypot(hbCenter(a)[0]-hbCenter(b)[0],hbCenter(a)[1]-hbCenter(b)[1]);
+const hbHarbors=()=>S.b.filter(b=>b.type==='flusshafen'&&built(b)&&!b.dec);
+const hbTiles=d=>{const n=Math.max(1,Math.ceil(d-1e-9));return LANG==='en'?`${n} ${n===1?'tile':'tiles'}`:`${n} ${n===1?'Feld':'Felder'}`};
+// Was gerade gezeigt wird: rings = Hafenmitten, mark = Gewerbe mit Häkchen (drin) oder Kreuz (draußen)
+function hbView(){const g=mode==='place'?ghost:null,rel=b=>S.b.filter(x=>x!==(g&&g.mv)&&built(x)&&hbSells(x)).map(x=>({b:x,in:hbDist(x,b)<=HB_R})).filter(m=>m.in||hbDist(m.b,b)<=HB_R+6);
+ if(g&&g.type==='flusshafen')return{rings:[g],mark:rel(g)};
+ if(g&&hbSells(g)){const hs=hbHarbors();return hs.length?{rings:hs,mark:[]}:null}
+ if(mode==='hbr'&&HBSHOW){const h=byId(HBSHOW);return h?{rings:[h],mark:rel(h)}:null}return null}
+function hbDrawRing(t){const v=hbView();if(!v)return;for(const h of v.rings){const[cx,cy]=hbCenter(h),P=new Path2D();for(let i=0;i<=72;i++){const a=i/72*Math.PI*2,q=W2(cx+Math.cos(a)*HB_R,cy+Math.sin(a)*HB_R);i?P.lineTo(...q):P.moveTo(...q)}ctx.save();ctx.fillStyle='rgba(63,143,200,.16)';ctx.fill(P);ctx.lineWidth=5/Math.max(.7,zoom);ctx.strokeStyle='rgba(255,255,255,.85)';ctx.stroke(P);ctx.lineWidth=3/Math.max(.7,zoom);ctx.strokeStyle='#2f6fb0';ctx.setLineDash([12,8]);ctx.lineDashOffset=-t*8;ctx.stroke(P);ctx.restore()}
+ for(const m of v.mark){const d=DB(m.b),x=m.b.x,y=m.b.y;pf(ctx,[W2(x,y),W2(x+d.w,y),W2(x+d.w,y+d.h),W2(x,y+d.h)],m.in?'rgba(63,160,90,.5)':'rgba(200,70,50,.32)',false)}}
+function hbDrawMarks(){const v=hbView();if(!v)return;for(const m of v.mark){const d=DB(m.b),c=W2(...hbCenter(m.b)),s=w2s(c[0],c[1]-(d.w===3?62:54)),r=11;ctx.beginPath();ctx.arc(s[0],s[1],r,0,6.283);ctx.fillStyle=m.in?'#3f9a5a':'#c4482e';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.stroke();ctx.lineCap='round';ctx.beginPath();if(m.in){ctx.moveTo(s[0]-5,s[1]);ctx.lineTo(s[0]-1.5,s[1]+4);ctx.lineTo(s[0]+5,s[1]-4)}else{ctx.moveTo(s[0]-4,s[1]-4);ctx.lineTo(s[0]+4,s[1]+4);ctx.moveTo(s[0]+4,s[1]-4);ctx.lineTo(s[0]-4,s[1]+4)}ctx.stroke();ctx.lineCap='butt'}}
+function hbShow(b){const EN=LANG==='en';cancelPreview();roomB=null;$('room').hidden=true;roomViews();closePanel();HBSHOW=b.id;mode='hbr';const c=bCenter(b);cam.x=c[0];cam.y=c[1];zoom=clamp(Math.min(W/(HB_R*2*HW*1.55),(H-70)/(HB_R*2*HH*1.75)),typeof zMin==='function'?zMin():.42,1.4);clampCam();
+ const v=hbView(),n=v.mark.filter(m=>m.in).length;showBar(EN?`<b>River harbour range:</b> ${HB_R} tiles around. ${n} ${n===1?'business benefits':'businesses benefit'} (green tick).`:`<b>Reichweite des Flusshafens:</b> ${HB_R} Felder ringsum. ${n} Gewerbe ${n===1?'profitiert':'profitieren'} (grünes Häkchen).`,false,null);$('mOK').hidden=true;$('mX').textContent=EN?'Done':'Fertig'}
+{const o=endMode;endMode=function(){if(mode==='hbr'){const b=byId(HBSHOW);HBSHOW=null;mode=null;$('mbar').classList.remove('on');$('mX').textContent='Abbrechen';if(b)openRoom(b);return}return o.apply(this,arguments)}}
+// Beim Bauen und Versetzen steht in der Leiste, was der Platz bringt
+{const o=evalGhost;evalGhost=function(){const r=o.apply(this,arguments);try{const g=ghost;if(!g||mode!=='place')return r;const EN=LANG==='en',v=hbView();if(!v)return r;let s='';
+ if(g.type==='flusshafen'){const n=v.mark.filter(m=>m.in).length;s=EN?`${n} ${n===1?'business':'businesses'} in range (${HB_R} tiles).`:`${n} Gewerbe in Reichweite (${HB_R} Felder).`}
+ else{const d=Math.min(...v.rings.map(h=>hbDist(g,h)));s=d<=HB_R?(EN?'In range of the river harbour.':'In Reichweite des Flusshafens.'):(EN?`${hbTiles(d-HB_R)} too far from the river harbour for its bonus.`:`${hbTiles(d-HB_R)} zu weit weg für den Bonus vom Flusshafen.`)}
+ $('mT').insertAdjacentHTML('beforeend',` <b>${s}</b>`)}catch(e){console.error(e)}return r}}
+// Gewerbe: Zeile, ob der Hafen reicht
+function hbLine(b){if(!hbSells(b))return'';const hs=hbHarbors();if(!hs.length)return'';const h=hs.slice().sort((a,c)=>hbDist(b,a)-hbDist(b,c))[0],d=hbDist(b,h),EN=LANG==='en';if(d>HB_R)return'';// 6.80 (Finn): Wer keinen Hafen in Reichweite hat, bekommt keinen Hinweis
+ return`<p class="hbl"><b style="color:#2f7a48">✓</b> <b>${EN?'River harbour':'Flusshafen'}:</b> ${EN?`${hbTiles(d)} away, within its range of ${HB_R}.`:`${hbTiles(d)} entfernt, in Reichweite (bis ${HB_R}).`} <button class="btn light mini" data-hbr="${h.id}">${EN?'Show range':'Reichweite zeigen'}</button></p>`}
+{const o=renderRoomSide;renderRoomSide=function(){const r=o.apply(this,arguments);try{const b=byId(roomB),k=b&&(roomTab==='a'||roomTab==='wk')&&$('rB').querySelector('.kasse');if(k){const h=hbLine(b);if(h)k.insertAdjacentHTML('afterend',h)}}catch(e){console.error(e)}return r}}
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-hbr]');if(!x)return;const b=byId(+x.dataset.hbr);if(b){e.stopPropagation();hbShow(b)}},true);
