@@ -1,3 +1,52 @@
+// ===== 6.64 (Finn): neu starten an der Küste, Spezialitäten verkaufen, echte Gruppen mit Code und Leiter, mehrere Gruppen =====
+// Speicher: meta.tal = {cur, G:{[code]:{grp,tv,p}}}. TEST = Testkarte mit erfundenen Nachbarn (nur auf diesem Gerät).
+// Echte Gruppen laufen über Supabase (SQL in SUPABASE.md, Funktionen fw_g_* und fw_o_*), Zugang = eigene Id + Geheimnis wie bei der Rangliste.
+function talStore(){const m=metaGet();let T=m.tal||{},ch=false;
+ if(!T.G){const code=T.grp&&T.grp.code||'TEST';T={cur:code,G:{[code]:{grp:T.grp,tv:T.tv||[],p:T.p}}};ch=true}
+ if(!T.G.TEST){T.G.TEST={tv:[]};ch=true}const X=T.G.TEST;if(!X.grp){X.grp={code:'TEST',name:TALTEST.name,nb:TALTEST.nb.filter(n=>!(X.tv||[]).some(o=>o.p===n.p)).map(n=>Object.assign({},n))};ch=true}
+ if(!T.cur||!T.G[T.cur]){T.cur='TEST';ch=true}if(ch){m.tal=T;metaSet(m)}return[m,T]}
+function talCode(T){T=T||talStore()[1];if(S&&S.tal){for(const k in T.G)if((T.G[k].tv||[]).some(o=>o.vid===(S.vid||0)))return k}return T.cur}
+talGet=function(){const[m,T]=talStore(),c=talCode(T),t=T.G[c];t.tv=(t.tv||[]).filter(o=>m.vs.some(v=>v.id===o.vid));return t};
+talSet=function(o){const[m,T]=talStore();T.G[talCode(T)]=o;m.tal=T;metaSet(m);TALIMG=null;TALCACHE={};TALWD=null;TISK=null};
+function talTvAll(){const[m,T]=talStore(),out=[];for(const k in T.G)for(const o of(T.G[k].tv||[]))if(m.vs.some(v=>v.id===o.vid))out.push(Object.assign({g:k},o));return out}
+talIsTv=function(id){return talTvAll().some(t=>t.vid===id)};
+wandTargets=function(){const cur=S.vid||0,ids=[0,...talTvAll().map(o=>o.vid)];return ids.filter(id=>id!==cur&&villages().some(v=>v.id===id))};
+talJoin=function(code){code=String(code||'').trim().toUpperCase();const[m,T]=talStore();if(!T.G[code])return false;T.cur=code;m.tal=T;metaSet(m);TALIMG=null;TALWD=null;TISK=null;return true};
+talLeave=function(){};
+const talReal=()=>{const g=talGet().grp;return!!(g&&g.real)};
+
+// Einmal neu starten (Finn, 19.12.): alle bisherigen Küstendörfer weg, sie hatten noch Gebäude aus dem Heimatdorf
+function talResetOnce(){const m=metaGet();if(m.talRS)return;const ids=new Set();
+ for(const v of m.vs)if(v.id!==0){const s=v.id===(S.vid||0)?S:vLoad(v.id);if(s&&s.tal)ids.add(v.id)}
+ if(ids.has(S.vid||0)){try{switchVillage(0)}catch(e){}}if(ids.has(S.vid||0))return;
+ const m2=metaGet();m2.vs=m2.vs.filter(v=>!ids.has(v.id));for(const id of ids){try{localStorage.removeItem(vKey(id))}catch(e){}}
+ m2.wand=(m2.wand||[]).filter(w=>!ids.has(w.from)).map(w=>ids.has(w.to)?Object.assign(w,{to:0}):w);delete m2.tal;delete m2.brett;delete m2.tsend;m2.talRS=1;metaSet(m2);
+ TALIMG=null;TALWD=null;TISK=null;if(ids.size){try{news(TLx('Die Nordküste startet neu: Die alten Küstendörfer sind abgebaut. Such dir einen Platz und gründe frisch.','The North Coast starts afresh: the old coastal villages are gone. Pick a plot and found a new one.'))}catch(e){}try{save();updHud()}catch(e){}}}
+try{if(S&&!window.VISIT)talResetOnce()}catch(e){}
+{const o=restore;restore=function(){const r=o.apply(this,arguments);try{if(!window.VISIT)setTimeout(()=>{try{talResetOnce()}catch(e){}},0)}catch(e){}return r}}
+
+// ---------- 6.65 (Finn): feste Preise je Spieler, wachsen mit dem Spielstand ----------
+// Jeder Preis = Küstentaler (fest) + Punkte daheim (× Fortschritt PF, an der Kate daheim geankert).
+// Mitspieler sind in beide Richtungen günstiger als der Händler: Verkauf an Spieler bringt mehr, Kauf bei Spielern kostet weniger.
+// Wer weit ist, bekommt beim Verkauf viele Punkte; wer am Anfang steht, kauft für wenig. Punkte daheim aus Verkäufen: gedeckelt pro Woche über alle Gruppen.
+function PF(){const h=(S.vid||0)===0?S:vLoad(0),kp=h&&h.kateP;return kp?Math.max(1,kp/BT.kate.cost):S&&S.talKP?Math.max(1,S.talKP/BT.kate.cost):1}
+const PR={pcSell:[4,1.2],plSell:[6,1.8],plBuy:[7,2],pcBuy:[10,3]};
+function price(k,kind,n){const v=RES[k].v,[a,b]=PR[kind];n=n||1;return{kt:Math.round(a*v)*n,hp:Math.round(b*v*PF()*10)/10*n}}
+const prTxt=p=>`${p.kt} ${TLx('Taler','thalers')} + ${fmtP(Math.round(p.hp*10)/10)} ${TLx('Pkt. daheim','home pts')}`;
+function sellCap(){return Math.round(BT.kate.cost*PF())}
+function sellLeft(){const m=metaGet(),w=Math.floor(gNow()/168),q=m.hsell;return Math.max(0,Math.round((sellCap()-(q&&q.w===w?q.n:0))*10)/10)}
+function homeAdd(n){if((S.vid||0)===0){S.pts=Math.round((S.pts+n)*10)/10}else{const h=vLoad(0);if(!h)return;h.pts=Math.round(((+h.pts||0)+n)*10)/10;vStore(h)}THP=null}
+function homeEarn(n){const got=Math.min(n,sellLeft());if(got<=0)return 0;homeAdd(got);const m=metaGet(),w=Math.floor(gNow()/168);m.hsell={w,n:Math.round(((m.hsell&&m.hsell.w===w?m.hsell.n:0)+got)*10)/10};metaSet(m);return got}
+function sellNow(k,n){if(!S.tal||!RES[k]||!RES[k].tal)return null;n=Math.min(n|0,Math.floor(S.res[k]||0));if(n<1)return null;const p=price(k,'pcSell',n);S.res[k]-=n;S.pts+=p.kt;const hp=homeEarn(p.hp);save();metaTouch();updHud();return{kt:p.kt,hp}}
+function buyNow(k,n){if(!S.tal||!RES[k])return null;const p=price(k,'pcBuy',n);if(S.pts<p.kt||talHomePts()<p.hp)return null;if(!talHomePay(p.hp))return null;S.pts-=p.kt;S.res[k]=(S.res[k]||0)+n;save();metaTouch();updHud();return p}
+{const st=document.createElement('style');st.textContent='@media (max-width:480px){#mC .opt:has(>[data-sell]),#mC .opt:has(>[data-buy]),#mC .opt:has(>[data-rbok]){grid-template-columns:minmax(0,1fr)!important}}';document.head.appendChild(st)}// 6.79: schmale Handys: Preis unter die Ware statt in eine zerquetschte Spalte
+function sellModal(){const ks=BGOODS.filter(k=>(S.res[k]||0)>=1),stand=S.b.some(b=>b.type==='tauschstand'&&built(b)),left=sellLeft();
+ let h=`<h1>${TLx('Handel am Tauschstand','Trading at the stall')}</h1><p>${TLx(`Feste Preise, passend zu deinem Spielstand. Beim <b>Händler</b> geht es immer, bei <b>Mitspielern</b> am Aushangbrett ist es in beide Richtungen günstiger. Punkte daheim aus Verkäufen gibt es diese Woche noch <b>${fmtP(left)} von ${fmtP(sellCap())}</b>, für alle Gruppen zusammen.`,`Fixed prices that match your progress. The <b>trader</b> always buys and sells; with <b>fellow players</b> at the notice board it is cheaper both ways. Home points from sales left this week: <b>${fmtP(left)} of ${fmtP(sellCap())}</b>, for all groups together.`)}</p>`;
+ if(!stand)h+=`<p><b>${TLx('Handeln geht am Tauschstand. Bau zuerst einen.','Trading happens at the trading stall. Build one first.')}</b></p>`;
+ else{h+=`<h3>${TLx('An den Händler verkaufen','Sell to the trader')}</h3>`;if(!ks.length)h+=`<p>${TLx('Im Lager liegt nichts zum Verkaufen.','Nothing to sell in store.')}</p>`;
+  for(const k of ks){const a=Math.floor(S.res[k]),n=Math.min(5,a);h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(rn(k))}</b><span>${a} ${TLx('im Lager','in store')} · ${TLx('Mitspieler zahlen','players pay')} ${prTxt(price(k,'plSell',n))}</span></div><button class="btn" data-sell="${k},${n}">${n} → ${prTxt(price(k,'pcSell',n))}</button></div>`}
+  h+=`<h3>${TLx('Beim Händler kaufen','Buy from the trader')}</h3>`;for(const k of BGOODS){const p=price(k,'pcBuy',5),can=S.pts>=p.kt&&talHomePts()>=p.hp;h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(rn(k))}</b><span>${TLx('bei Mitspielern','from players')} ${prTxt(price(k,'plBuy',5))}</span></div><button class="btn light" data-buy="${k},5"${can?'':' disabled'}>5 ${TLx('für','for')} ${prTxt(p)}</button></div>`}}
+ h+=`<div class="row"><button class="btn light" data-brett>${TLx('Zum Aushangbrett','Notice board')}</button><button class="btn light" data-close>${TLx('Fertig','Done')}</button></div>`;modal(h)}
 $('mC').addEventListener('click',e=>{let b=e.target.closest('[data-sell]');if(b){const[k,n]=b.dataset.sell.split(','),N=+n;
   cfAsk(TLx(`${N} ${esc(rn(k))} an den Händler verkaufen für ${prTxt(price(k,'pcSell',N))}?`,`Sell ${N} ${esc(rn(k))} to the trader for ${prTxt(price(k,'pcSell',N))}?`),()=>{const r=sellNow(k,N);if(r)toast(TLx(`Verkauft: +${r.kt} Küstentaler, +${fmtP(r.hp)} Punkte daheim`,`Sold: +${r.kt} coast thalers, +${fmtP(r.hp)} home points`));sellModal()});return}
  b=e.target.closest('[data-buy]');if(b){const[k,n]=b.dataset.buy.split(','),N=+n;cfAsk(TLx(`${N} ${esc(rn(k))} beim Händler kaufen für ${prTxt(price(k,'pcBuy',N))}?`,`Buy ${N} ${esc(rn(k))} from the trader for ${prTxt(price(k,'pcBuy',N))}?`),()=>{const r=buyNow(k,N);toast(r?TLx(`Gekauft: ${N} ${rn(k)}`,`Bought: ${N} ${rn(k)}`):TLx('Dafür reicht das Geld nicht.','Not enough money.'));sellModal()});return}
@@ -17,7 +66,7 @@ let GSYNC={};
 async function gSync(code,quiet){if(!code||code==='TEST'||GSYNC[code])return null;GSYNC[code]=1;try{const r=await gRpc('fw_g_state',{p_code:code});const[m,T,E]=gEntry(code);if(!E)return null;const me=gAcc().id;
   if(!r){E.grp.gone=1;E.grp.nb=[];m.tal=T;metaSet(m);TALWD=null;TALIMG=null;return'gone'}
   E.grp=Object.assign(E.grp||{},{code,name:r.name,real:1,leader:r.leader,members:r.members,offers:r.offers,bans:r.bans||[],at:Date.now(),gone:0});
-  E.grp.nb=r.members.filter(x=>x.player!==me&&x.plot!=null&&!(E.tv||[]).some(o=>o.p===x.plot)).map(x=>{let inf={};try{inf=JSON.parse(x.info||'{}')}catch(e){}return{p:x.plot,owner:x.name||'?',name:x.vname||'…',pop:x.pop||0,seed:gSeed(x.player),bl:inf.bl,rd:inf.rd,real:1}});
+  E.grp.nb=r.members.filter(x=>x.player!==me&&x.plot!=null&&!(E.tv||[]).some(o=>o.p===x.plot)).map(x=>{let inf={};try{inf=JSON.parse(x.info||'{}')}catch(e){}return{p:x.plot,owner:x.name||'?',name:x.vname||'…',pop:x.pop||0,seed:gSeed(x.player),bl:inf.bl,rd:inf.rd,fs:inf.fs,da:inf.da,li:typeof inf.li==='string'?inf.li:undefined,pl:x.player,real:1}});
   m.tal=T;metaSet(m);TALWD=null;TALIMG=null;TALCACHE={};
   for(const o of r.offers)if(o.seller===me&&o.taker&&!o.collected){try{if(await gRpc('fw_o_collect',{p_offer:o.id}))gDeliver(o)}catch(e){}}
   return'ok'}catch(e){if(!quiet)toast(gErr(e));return null}finally{GSYNC[code]=0}}
@@ -171,104 +220,3 @@ talTvAll=function(){const ov=talOvRaw();return ov?[Object.assign({g:talStore()[1
 // Kartenfenster: Platz-Knöpfe weg, sobald es das Online-Dorf gibt
 {const o=talInfoHtml;talInfoHtml=function(){let h=o();const ov=talOvRaw();if(ov&&TALSEL!=null&&TALSEL!==ov.p){h=h.replace(/<button class="btn"[^>]*data-tal(found|pick)="\d+"[^>]*>[\s\S]*?<\/button>/g,'').replace(/<p>Vorgemerkt\.[\s\S]*?<\/p>|<p>Reserved\.[\s\S]*?<\/p>/,'');
   if(!talNbAt(talGet(),TALSEL))h=h.replace('</div></div>',`<p class="lt">${TLx(`Dein Küstendorf steht im ${esc(talName(ov.p))} und spielt auf allen Karten mit. Ein zweites gibt es nicht.`,`Your coastal village is in the ${esc(talName(ov.p))} and plays on every map. There is no second one.`)}</p></div></div>`)}return h}}
-try{talStore()}catch(e){}
-
-// ---------- Alle Waren haben an der Küste einen Zweck ----------
-// Bergforelle und Stockfisch: Gäste der Fährherberge frühstücken Fisch und zahlen dann 50 % mehr (1 Fisch je Nacht).
-// Saatgut und Jungtiere: Blockhütten legen Gärten an und halten Tiere. Jede Woche 1 Saatgut je Hütte und 1 Jungtier je 2 Hütten, das macht die Leute zufriedener.
-function hofNeed(){const n=S.b.filter(b=>b.type==='talhuette'&&built(b)).length;return{n,saat:n,jt:Math.ceil(n/2)}}
-function hofWeek(){if(!S||!S.tal)return;const w=Math.floor(gNow()/168);if(S.hofW===w)return;const first=S.hofW==null;S.hofW=w;const N=hofNeed();if(!N.n){S.hofS=0;S.hofJ=0;return}
- const s=Math.min(N.saat,Math.floor(S.res.saat||0)),j=Math.min(N.jt,Math.floor(S.res.jungtier||0));S.res.saat=(S.res.saat||0)-s;S.res.jungtier=(S.res.jungtier||0)-j;S.hofS=N.saat?s/N.saat:0;S.hofJ=N.jt?j/N.jt:0;
- if(!first&&(s||j))news(TLx(`In ${S.vname} sind die Gärten bestellt${j?' und die Jungtiere im Stall':''}: ${s} Saatgut${j?`, ${j} Jungtiere`:''}.`,`In ${S.vname} the gardens are sown${j?' and the young animals are in the barn':''}: ${s} seed${j?`, ${j} young animals`:''}.`))}
-{const o=updTraffic;let T2=0;updTraffic=function(dt){o(dt);const n=performance.now();if(S&&S.tal&&n-T2>3000){T2=n;try{hofWeek()}catch(e){}}}}
-{const o=satDelta;satDelta=function(p){let d=o.apply(this,arguments);if(S&&S.tal)d+=.15*(S.hofS||0)+.1*(S.hofJ||0);return d}}
-function talHofHtml(){const N=hofNeed();return`<h3>${TLx('Gärten und Tiere','Gardens and animals')}</h3><p>${TLx(`Jede Woche brauchen die ${N.n} Blockhütten <b>${N.saat} Saatgut</b> für die Gärten und <b>${N.jt} Jungtiere</b> für den Stall. Diese Woche versorgt: Gärten ${Math.round((S.hofS||0)*100)} %, Tiere ${Math.round((S.hofJ||0)*100)} %. Gut versorgt sind die Leute zufriedener.`,`Every week the ${N.n} log cabins need <b>${N.saat} seed</b> for the gardens and <b>${N.jt} young animals</b> for the barn. Supplied this week: gardens ${Math.round((S.hofS||0)*100)} %, animals ${Math.round((S.hofJ||0)*100)} %. Well supplied people are happier.`)}</p>`}
-{const o=renderRoomSide;renderRoomSide=function(){const r=o.apply(this,arguments);try{const b=byId(roomB);if(b&&S.tal&&roomTab==='a'&&b.type==='talhuette'){const B=$('rB'),tb=B.querySelector('.tabs'),d=document.createElement('div');d.className='card';d.style.cssText='padding:8px 12px;margin:8px 0';d.innerHTML=talHofHtml();tb?tb.after(d):B.prepend(d)}}catch(e){}return r}}
-{const o=gastHtml;gastHtml=function(b){return o(b)+`<p class="lt">${TLx(`Mit Bergforelle oder Stockfisch im Lager gibt es Frühstück: Dann zahlt jeder Gast 50 % mehr und isst 1 Fisch pro Nacht. Im Lager: ${Math.floor(S.res.forelle||0)} Forelle, ${Math.floor(S.res.stockfisch||0)} Stockfisch.`,`With mountain trout or stockfish in store there is breakfast: every guest then pays 50 % more and eats 1 fish per night. In store: ${Math.floor(S.res.forelle||0)} trout, ${Math.floor(S.res.stockfisch||0)} stockfish.`)}</p>`}}
-
-// ===== 6.73 (Finn): Die 8 Ortsgebäude haben eigene Formen statt desselben Häuschens in anderer Farbe =====
-// kbau(...) liefert den Bauplan für specOf. dl = Tür vorne links, sonst vorne rechts. raw = ganz eigene Zeichnung statt Wände+Dach (bodyB in world.js).
-const KBAU=new Set(['eiskeller','forellenteich','birkenzapferei','stockfischgestell','eichenhauer','flachsroeste','reetschneider','salzsiederei']);
-function kbau(type,dl,t,lit,L){const SN=SNO(),ICE=SN||SEA===0,wood='#8a6a4a',dark='#5a4030';
- // Q/bx: Koordinaten „entlang der Türwand, davor“, für beide Türseiten der 2x2-Gebäude; X: Verschiebung der Freifläche bei 3x2
- const Q=P=>dl?P:(a,b,z)=>P(b,a,z),bx=(c,P,a0,b0,a1,b1,z0,z1,top,l,r)=>dl?box(c,P,a0,b0,a1,b1,z0,z1,top,l,r):box(c,P,b0,a0,b1,a1,z0,z1,top,l,r),X=dl?0:-1.45;
- const bar=(c,a,b,col,w)=>{ln(c,a,b,OUT,w+LW*1.3);ln(c,a,b,col,w)},pole=(c,P,x,y,z0,z1,col,w)=>bar(c,P(x,y,z0),P(x,y,z1),col||wood,w||2);
- const puffs=(c,p,n,s)=>{if(!t&&t!==0)return;for(let k=0;k<n;k++){const q=(t*.28+k/n)%1;el(c,p[0]+Math.sin(t*.8+k*2)*3*q,p[1]-q*26*s,(3+q*7)*s,(2.4+q*5)*s,`rgba(255,255,255,${(.5*(1-q)).toFixed(2)})`,false)}};
- const cone=(c,p,r,h,col,rib,sn)=>{c.beginPath();c.moveTo(p[0]-r,p[1]);c.quadraticCurveTo(p[0],p[1]+r*.75,p[0]+r,p[1]);c.lineTo(p[0]+r*.12,p[1]-h);c.lineTo(p[0]-r*.12,p[1]-h);c.closePath();c.fillStyle=col;c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke();if(rib)for(const k of[-.6,-.2,.2,.6])ln(c,[p[0]+k*r,p[1]+r*.25],[p[0]+k*r*.15,p[1]-h+2],rib,LW*.7);if(sn)pf(c,[[p[0]-r*.42,p[1]-h*.62],[p[0]+r*.42,p[1]-h*.62],[p[0]+r*.12,p[1]-h],[p[0]-r*.12,p[1]-h]],'#f6f9fe')};
- const win=(a,b,z0,z1)=>[a,b,z0,z1,1];
- // Halme auf der vorderen Dachfläche, dazu ein First aus Stroh
- const thatch=(c,P,f,h,rh,ridge,col)=>{if(SN)return;const o=.12,R=ridge==='y'?(a,b,z)=>P(b,a,z):P,a0=ridge==='y'?f[1]:f[0],a1=ridge==='y'?f[3]:f[2],b0=ridge==='y'?f[0]:f[1],b1=ridge==='y'?f[2]:f[3],m=(b0+b1)/2;
-  for(let i=0;i<=11;i++){const a=a0-o+(a1-a0+2*o)*i/11;ln(c,R(a,m+(b1-m)*.12,h+rh*.88),R(a,b1+o,h-3),'rgba(70,45,10,.28)',LW*.7)}
-  bar(c,R(a0-o,m,h+rh+1),R(a1+o,m,h+rh+1),col,3.4)};
- switch(type){
- // Erdhügel mit gemauertem Portal: der Keller steckt im Hang
- case'eiskeller':return{f:[-.78,-.78,.78,.78],h:26,rh:16,wl:'#aeb4c0',wr:'#8a909e',dl:dl?[-.17,.17,18]:null,dr:dl?null:[-.17,.17,18],raw:(c,P)=>{const q=Q(P),m=P(-.08,-.08,0),g=SN?'#f1f6fc':mix(GRASS[SEA][1],'#3e6a3a',.22);
-   pf(c,[P(-1,-1,0),P(1.25,-1,0),P(1.25,1.05,0),P(-1,1.05,0)],'rgba(70,95,150,.13)',false);
-   c.beginPath();c.moveTo(m[0]-56,m[1]+3);c.bezierCurveTo(m[0]-50,m[1]-34,m[0]-26,m[1]-54,m[0],m[1]-54);c.bezierCurveTo(m[0]+26,m[1]-54,m[0]+50,m[1]-34,m[0]+56,m[1]+3);c.bezierCurveTo(m[0]+40,m[1]+30,m[0]-40,m[1]+30,m[0]-56,m[1]+3);c.closePath();c.fillStyle=g;c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke();
-   el(c,m[0]-14,m[1]-36,19,8,'rgba(255,255,255,.22)',false);c.strokeStyle=SN?'#b9cbe0':'#4f7a42';c.lineWidth=LW;for(const[x,y]of[[-34,-12],[-22,-30],[6,-44],[28,-26],[40,-6],[-42,4]]){c.beginPath();c.moveTo(m[0]+x-3,m[1]+y-4);c.lineTo(m[0]+x,m[1]+y);c.lineTo(m[0]+x+3,m[1]+y-5);c.stroke()}
-   const v=[m[0]+4,m[1]-50];pf(c,[[v[0]-4,v[1]],[v[0]+4,v[1]],[v[0]+4,v[1]-10],[v[0]-4,v[1]-10]],wood);pf(c,[[v[0]-8,v[1]-9],[v[0],v[1]-16],[v[0]+8,v[1]-9]],SN?'#fbfdff':dark);
-   if(!BACK){bx(c,P,-.46,.2,.46,.78,0,27,SN?'#fbfdff':'#c9ced8','#aeb4c0','#8a909e');bx(c,P,-.54,.16,.54,.84,27,31,SN?'#fbfdff':'#9aa1ae','#7c8391','#666d7b');
-    const F=(u,z)=>q(u,.785,z);for(const[u,z]of[[-.4,5],[-.4,14],[-.4,23],[.3,5],[.3,14],[.3,23]])pf(c,[F(u,z-2.5),F(u+.12,z-2.5),F(u+.12,z+2),F(u,z+2)],'rgba(60,70,90,.18)',false);
-    const A=(r,h)=>{const o=[F(-r,0),F(-r,h*.6)];for(let k=1;k<6;k++){const an=Math.PI*(1-k/6);o.push(F(Math.cos(an)*r,h*.6+Math.sin(an)*h*.4))}o.push(F(r,h*.6),F(r,0));return o};
-    pf(c,A(.27,24),'#dfe3ea');pf(c,A(.2,20.5),'#5b4636');for(const z of[5,13]){ln(c,F(-.19,z),F(.12,z),'#2b2f3a',LW*1.6)}const k=F(.12,9);el(c,k[0],k[1],1.4,1.4,'#e8b84a',false);
-    const l=F(.38,20);pf(c,[[l[0]-2,l[1]],[l[0]+2,l[1]],[l[0]+2,l[1]-6],[l[0]-2,l[1]-6]],lit>.05?'#ffe7a0':'#e8e0c6');if(L&&lit>.05)L.push([l[0],l[1]-3,58,lit])}
-   const I=(a,b,z)=>bx(c,P,a,b,a+.24,b+.24,z,z+9,'#e6f5fd','#b4dbf0','#93c4e2');I(.62,.12,0);I(.62,.4,0);I(.62,.68,0);I(.62,.24,9);I(.62,.52,9)}};
- // Drei gemauerte Becken als Treppe, eine Holzrinne bringt das Wasser vom Fall
- case'forellenteich':{const f=dl?[-1.38,-.8,-.32,.4]:[.32,-.8,1.38,.4];const feat=(c,P)=>{const wa=ICE?'#cfe6f4':'#5a96c8',wl=ICE?'#eef8fe':'#a8d4ee',B=(x0,y0,x1,y1,h,n)=>{x0+=X;x1+=X;box(c,P,x0,y0,x1,y1,0,h,SN?'#f4f8fd':'#b9bdc8','#9a9fac','#7c8290');pf(c,[P(x0+.09,y0+.09,h),P(x1-.09,y0+.09,h),P(x1-.09,y1-.09,h),P(x0+.09,y1-.09,h)],wa);
-    if(!ICE)for(let k=0;k<n;k++){const a=(t||0)*.35+k*2.4,x=(x0+x1)/2+Math.cos(a)*(x1-x0)*.27,y=(y0+y1)/2+Math.sin(a)*(y1-y0)*.25,p=P(x,y,h);el(c,p[0],p[1],3.6,1.5,'#d08a5e',false);pf(c,[[p[0]+3,p[1]],[p[0]+6,p[1]-1.8],[p[0]+6,p[1]+1.8]],'#b8704a',false)}};
-    const fall=(a,b)=>{pf(c,[a[0],a[1],b[1],b[0]],wl,false)};
-    for(const x of[.02,.3])pole(c,P,x+X,-.9,0,30,wood,2);
-    B(-.12,-.72,.52,-.08,17,2);const r0=P(.18+X,-1,33),r1=P(.18+X,-.62,27);bar(c,r0,r1,wood,6);bar(c,r0,r1,wl,2.4);ln(c,r1,[r1[0],P(.18+X,-.55,17)[1]],wl,4);
-    B(.6,-.72,1.38,-.08,10,2);fall([P(.52+X,-.5,17),P(.52+X,-.3,17)],[P(.66+X,-.5,10),P(.66+X,-.3,10)]);
-    B(-.12,.02,1.38,.82,5,4);fall([P(.85+X,-.08,10),P(1.1+X,-.08,10)],[P(.85+X,.12,5),P(1.1+X,.12,5)]);
-    const n=P(1.38+X,.45,5);bar(c,n,[n[0]+3,n[1]-24],wood,1.6);el(c,n[0]+3,n[1]-27,5,4,'rgba(255,255,255,.45)')};
-   return{f,h:20,wl:'#7a94b0',wr:'#62809c',pat:'vplank',pl:4,rh:24,rc:'#4f5f70',sh:'#33475a',cur:'#f2dca0',wl2:dl?[win(-1.26,-1.04,8,16)]:[win(.46,.68,8,16),win(1.02,1.24,8,16)],dl:dl?[-.82,-.56,17,'#4a3020']:null,wr2:dl?[]:[],dr:dl?null:[-.3,-.02,17,'#4a3020'],ch:[f[0]+.2,-.5],pre:dl?null:(c,P)=>feat(c,P),post:(QL,QR,c,P)=>{if(dl)feat(c,P)}}}
- // Haus mit Birkenrinde, davor der Kupferkessel, an den Birken hängen Eimer
- case'birkenzapferei':{const f=dl?[-.9,-.85,.2,.3]:[-.85,-.9,.3,.2],h=22;return{f,h,ridge:dl?'x':'y',wl:'#f1ece0',wr:'#d6cfbd',pl:3,rh:38,rc:'#6a8f52',sh:'#4a6a3a',cur:'#f2dca0',wl2:dl?[win(-.18,.06,8,17)]:[],dl:dl?[-.68,-.44,18,'#6a4a30']:null,wr2:dl?[]:[win(-.18,.06,8,17)],dr:dl?null:[-.68,-.44,18,'#6a4a30'],ch:null,
-   post:(QL,QR,c,P)=>{const q=Q(P),tree=(a,b,s)=>{const p=q(a,b,0);drawBirch(c,p[0],p[1],s,.3,1);ln(c,[p[0]-1,p[1]-15*s],[p[0]+5*s,p[1]-13*s],OUT,LW*1.4);cyl(c,p[0]+5*s,p[1]-5*s,3.6*s,7*s,'#a8744a','#e6dca8')};
-    for(const[u,z]of[[-.8,6],[-.3,12],[-.34,5],[.12,18],[-.78,16],[.1,5]]){const a=dl?P(u,f[3],z):P(f[2],u,z),b=dl?P(u+.09,f[3],z):P(f[2],u+.09,z);ln(c,a,b,'#4a4440',LW*1.3)}for(const[u,z]of[[-.7,7],[-.3,15],[0,9],[.1,18]]){const a=dl?P(f[2],u-.1,z):P(u-.1,f[3],z),b=dl?P(f[2],u,z):P(u,f[3],z);ln(c,a,b,'#4a4440',LW*1.2)}
-    tree(.55,-.72,1.05);const k=q(.62,.12,0);for(const d of[-9,0,9])ln(c,[k[0]+d,k[1]+(d?1:4)],[k[0],k[1]-32],OUT,LW*2.6);for(const d of[-9,0,9])ln(c,[k[0]+d,k[1]+(d?1:4)],[k[0],k[1]-32],wood,LW*1.2);
-    el(c,k[0],k[1]+1,8,3.5,'#4a4048');for(const d of[-3,1,4])pf(c,[[k[0]+d-2,k[1]+1],[k[0]+d+2,k[1]+1],[k[0]+d,k[1]-6-(Math.sin((t||0)*7+d)+1)*1.5]],d===1?'#ffd35a':'#ee7a34',false);
-    c.beginPath();c.moveTo(k[0]-9,k[1]-17);c.quadraticCurveTo(k[0]-9,k[1]-6,k[0],k[1]-6);c.quadraticCurveTo(k[0]+9,k[1]-6,k[0]+9,k[1]-17);c.closePath();c.fillStyle='#c8743c';c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke();el(c,k[0],k[1]-17,9,3.4,'#e8dca0');puffs(c,[k[0],k[1]-20],3,.8);if(L&&lit>.05)L.push([k[0],k[1]-4,54,lit]);
-    tree(.42,.86,.72)}}}
- // Rotes Fischerhaus und ein hohes Dreiecksgestell voller Fische, höher als das Haus
- case'stockfischgestell':{const f=dl?[-1.38,-.62,-.5,.5]:[.5,-.62,1.38,.5],feat=(c,P)=>{const H=50,W=.82,xs=[-.25,.28,.81,1.34].map(x=>x+X),y=(z,s)=>s*W*(1-z/H),zs=[12,23,34];
-    for(const z of zs)bar(c,P(xs[0]-.06,y(z,-1),z),P(xs[3]+.06,y(z,-1),z),'#7a5a3c',1.4);for(const x of xs)bar(c,P(x,-W,0),P(x,-.0,H+3),'#8a6a4a',2);bar(c,P(xs[0]-.1,0,H),P(xs[3]+.1,0,H),'#7a5a3c',2.2);
-    for(const z of[34,23,12]){bar(c,P(xs[0]-.06,y(z,1),z),P(xs[3]+.06,y(z,1),z),'#7a5a3c',1.4);for(let k=0;k<11;k++){const p=P(xs[0]+.04+k*.152,y(z,1),z),sw=Math.sin((t||0)*1.6+k+z)*.7;pf(c,[[p[0]-1.6,p[1]+1],[p[0]+1.6,p[1]+1],[p[0]+2.3+sw,p[1]+6],[p[0]+.6+sw,p[1]+9.5],[p[0]+2.2+sw,p[1]+12],[p[0]-2.2+sw,p[1]+12],[p[0]-.6+sw,p[1]+9.5],[p[0]-2.3+sw,p[1]+6]],k%3?'#d2b988':'#bda06c')}}
-    for(const x of xs)bar(c,P(x,W,0),P(x,0,H+3),'#8a6a4a',2);if(SN)ln(c,P(xs[0]-.1,0,H+2),P(xs[3]+.1,0,H+2),'#fbfdff',2)};
-   return{f,h:21,wl:'#c0443a',wr:'#9c342e',pat:'vplank',pl:5,rh:24,rc:'#46505c',sh:'#f4efe6',cur:'#f4efe6',wl2:dl?[win(-1.27,-1.07,9,17)]:[win(.62,.82,9,17),win(1.06,1.26,9,17)],dl:dl?[-.86,-.62,18,'#f4efe6']:null,wr2:dl?[[-.14,.1,9,17]]:[],dr:dl?null:[-.14,.12,18,'#f4efe6'],ch:null,pre:dl?null:(c,P)=>feat(c,P),post:(QL,QR,c,P)=>{for(const[a,b]of[[f[0],f[3]],[f[2],f[3]],[f[2],f[1]]])ln(c,P(a,b,5),P(a,b,20),'#f4efe6',LW*1.6);if(dl)feat(c,P)}}}
- // Offene Zimmermannshalle auf dicken Pfosten, daneben ein mächtiger Eichenstamm auf Böcken
- case'eichenhauer':{const s=dl?0:.05,f=dl?[-1.4,-.75,.12,.6]:[-.1,-.75,1.4,.6];const trunk=(c,P)=>{const xm=.82+X;for(const y of[-.5,.42]){const a=P(xm-.34,y,0),b=P(xm+.34,y,0),m=P(xm,y,11);bar(c,a,[m[0]+5,m[1]-3],dark,2.4);bar(c,b,[m[0]-5,m[1]-3],dark,2.4)}
-    const a=P(xm,-.85,20),b=P(xm,.78,20),r=11,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),nx=-dy/l*r,ny=dx/l*r;c.beginPath();c.moveTo(a[0]+nx,a[1]+ny);c.lineTo(b[0]+nx,b[1]+ny);c.lineTo(b[0]-nx,b[1]-ny);c.lineTo(a[0]-nx,a[1]-ny);c.closePath();c.fillStyle='#7a5438';c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke();
-    for(const k of[-.55,-.1,.4])ln(c,[a[0]+nx*k+dx*.08,a[1]+ny*k+dy*.08],[b[0]+nx*k-dx*.16,b[1]+ny*k-dy*.16],'rgba(40,20,10,.4)',LW*.9);if(SN)ln(c,[a[0],a[1]-r+2],[b[0],b[1]-r+2],'#fbfdff',3.4);
-    el(c,b[0],b[1],r*.92,r,'#d9ae76');el(c,b[0],b[1],r*.6,r*.66,'#c99a60');el(c,b[0],b[1],r*.25,r*.28,'#a8743f');
-    const m=P(xm,-.05,30);pf(c,[[m[0]-2,m[1]+8],[m[0]+3,m[1]+9],[m[0]+3,m[1]-24],[m[0]-2,m[1]-24]],'#c3ccd8');bar(c,[m[0]-8,m[1]-24],[m[0]+9,m[1]-24],wood,2)};
-   return{f,h:26,rh:26,wl:'#6a4a32',wr:'#523826',dl:dl?[-.78,-.5,18]:null,dr:dl?null:[-.1,.16,18],raw:(c,P,det)=>{const[x0,y0,x1,y1]=f,h=26;pf(c,[P(x0,y0,0),P(x1+.3,y0,0),P(x1+.3,y1+.2,0),P(x0,y1+.2,0)],'rgba(70,95,150,.2)',false);if(!dl)trunk(c,P);
-    pf(c,[P(x0,y0,0),P(x1,y0,0),P(x1,y1,0),P(x0,y1,0)],'#b08a5e');pf(c,[P(x0,y0,0),P(x1,y0,0),P(x1,y0,h),P(x0,y0,h)],'#5b3f2b');pf(c,[P(x0,y0,0),P(x0,y1,0),P(x0,y1,h),P(x0,y0,h)],'#4a3323');
-    for(let u=x0+.16;u<x1;u+=.16)ln(c,P(u,y0,0),P(u,y0,h),'rgba(0,0,0,.25)',LW*.7);
-    box(c,P,x0+.2,-.6,x1-.25,-.36,0,7,'#d2a86e','#a87a4a','#8a603a');box(c,P,x0+.2,-.32,x1-.25,-.08,0,7,'#dcb47c','#a87a4a','#8a603a');box(c,P,x0+.3,-.5,x1-.35,-.2,7,14,'#e2bd88','#b0824e','#8f653c');
-    for(const[a,b]of[[x1,y0],[x0,y1],[(x0+x1)/2,y1],[x1,y1]])box(c,P,a-.06,b-.06,a+.06,b+.06,0,h,null,'#8a5f3e','#6a4630');for(const[a,s2]of[[x0,1],[x1,-1]])bar(c,P(a,y1,14),P(a+s2*.26,y1,h-1),'#8a5f3e',2);
-    if(L&&lit>.05){const p=P((x0+x1)/2,0,18);L.push([p[0],p[1],70,lit])}
-    c._wl='#7a5438';c._wr='#6a4630';roof(c,P,f,h,26,'x','#4f5a3e',null,det,0);if(dl)trunk(c,P);
-    const q=P(dl?.3:-.35,.88,0);if(!BACK){cyl(c,q[0],q[1],5.5,7,'#7a5438',SN?'#f6f9fe':'#d9ae76');bar(c,[q[0]+1,q[1]-8],[q[0]+9,q[1]-20],wood,1.4);pf(c,[[q[0]-3,q[1]-7],[q[0]+3,q[1]-11],[q[0]+5,q[1]-7],[q[0],q[1]-4]],'#aab4c2')}}}}
- // Hohe Trockenscheune mit offenem Boden voller Flachs, davor Röstteich, Garben und blaue Blüten
- case'flachsroeste':{const f=dl?[-1.4,-.75,-.05,.45]:[.05,-.75,1.4,.45],h=33,feat=(c,P)=>{const R=.62,m=P(.72+X,-.32,0);if(!SN&&SEA!==0)for(let j=0;j<3;j++)for(let k=0;k<9;k++){const p=P(.08+k*.15+X,.56+j*.15,0);ln(c,p,[p[0],p[1]-7],'#6a9a4a',LW);if(SEA!==3)el(c,p[0],p[1]-8,1.8,1.6,'#6f8fe0',false)}
-    el(c,m[0],m[1],R*48,R*24,SN?'#dfe8f2':'#8f8a78');el(c,m[0],m[1],R*41,R*19.5,ICE?'#cfe6f4':'#6f9a9a');for(const[a,b]of[[-12,-3],[4,-6],[10,3],[-5,5]]){ln(c,[m[0]+a-7,m[1]+b],[m[0]+a+7,m[1]+b],OUT,6);ln(c,[m[0]+a-6.5,m[1]+b],[m[0]+a+6.5,m[1]+b],'#c2a85e',4);ln(c,[m[0]+a,m[1]+b-2],[m[0]+a,m[1]+b+2],dark,LW)}
-    for(const[a,b]of[[.12,.3],[.5,.42],[.9,.36],[1.3,.2]]){const p=P(a+X,b,0);cone(c,p,6.5,19,'#d6bc6c','rgba(110,80,20,.5)',SN);ln(c,[p[0]-3.6,p[1]-9],[p[0]+3.6,p[1]-9],'#8a5a30',LW*1.4);if(!SN)for(const d of[-3,0,3])el(c,p[0]+d,p[1]-20-Math.abs(d)*-.3,1.7,1.4,'#a8803c',false)}};
-   return{f,h,wl:'#b08a5a',wr:'#8e6c44',pat:'vplank',pl:3,rh:26,rc:'#c0a158',sh:'#6a4a30',cur:'#f2dca0',wl2:[],dl:dl?[-.9,-.56,15,'#5a3c28']:null,wr2:[],dr:dl?null:[-.3,.04,15,'#5a3c28'],ch:null,pre:dl?null:(c,P)=>feat(c,P),
-    post:(QL,QR,c,P)=>{const lo=(q,u0,u1)=>{pf(c,q(u0,u1,18,30),'#3a2a22');const n=Math.round((u1-u0)/.13);for(let k=0;k<n;k++){const u=u0+.065+k*(u1-u0)/n,a=q(u,u,29,29)[0];pf(c,[[a[0]-1.6,a[1]],[a[0]+1.6,a[1]],[a[0]+3,a[1]+10],[a[0]-3,a[1]+10]],k%2?'#d8c078':'#c8ac60')}const a=q(u0,u1,24,24);ln(c,a[0],a[1],'#6a4a30',LW*1.4)};lo(QL,f[0]+.1,f[2]-.1);lo(QR,f[1]+.14,f[3]-.14);thatch(c,P,f,h,26,'x','#8f7236');if(dl)feat(c,P)}}}
- // Reetdach fast bis zum Boden, daneben mannshohe Reetgarben
- case'reetschneider':{const f=dl?[-.92,-.85,.42,.36]:[-.85,-.92,.36,.42],h=17;return{f,h,ridge:dl?'x':'y',wl:'#f0e6d2',wr:'#d2c4a6',pl:3,rh:46,rc:'#c4a75e',sh:'#4a7a8a',cur:'#f2dca0',wl2:[],dl:null,wr2:[],dr:null,ch:null,
-   ...(dl?{dl:[-.4,-.12,16,'#3f6a7a']}:{dr:[-.4,-.12,16,'#3f6a7a']}),
-   post:(QL,QR,c,P)=>{const q=Q(P);thatch(c,P,f,h,46,dl?'x':'y','#8a7038');
-    if(!BACK){const g=(u0,u1,z0,z1)=>{const E=(u,z)=>{const k=(z-(h-3))/49;return q(u,.48-k*.725,z)};return[E(u0,z0),E(u1,z0),E(u1,z1),E(u0,z1)]};const a=g(-.36,-.12,20,33);pf(c,a,'#f7f1e6');pf(c,g(-.33,-.15,22,31),lit>.05?'#ffd57e':'#8fb6dd');c.beginPath();c.moveTo(a[0][0]-3,a[0][1]-9);c.quadraticCurveTo((a[2][0]+a[3][0])/2,a[2][1]-11,a[1][0]+4,a[1][1]-8);c.lineWidth=4.6;c.strokeStyle=OUT;c.stroke();c.lineWidth=2.8;c.strokeStyle=SN?'#f6f9fe':'#a88c48';c.stroke()}
-    for(const[a,b,s]of[[.78,-.62,1.05],[.8,-.05,1.15],[.74,.55,1]]){const p=q(a,b,0);cone(c,p,8.5*s,34*s,'#cdb267','rgba(100,75,20,.5)',SN);for(const z of[10,22])ln(c,[p[0]-8.5*s*(1-z/38),p[1]-z*s],[p[0]+8.5*s*(1-z/38),p[1]-z*s],'#7a5230',LW*1.7);if(!SN)for(const d of[-3,-1,1,3])ln(c,[p[0]+d*.5,p[1]-33*s],[p[0]+d*1.6,p[1]-42*s],'#8a6a3a',LW*1.2)}
-    const y=q(-.62,.72,0);if(!BACK){bar(c,y,[y[0]+4,y[1]-24],wood,1.5);c.beginPath();c.moveTo(y[0]+4,y[1]-24);c.quadraticCurveTo(y[0]-7,y[1]-27,y[0]-11,y[1]-17);c.lineWidth=LW*2.4;c.strokeStyle=OUT;c.stroke();c.lineWidth=LW*1.2;c.strokeStyle='#c3ccd8';c.stroke()}}}}
- // Siedehaus mit Dampfhaube, dickem Ziegelschlot und Salzkegeln
- case'salzsiederei':{const f=dl?[-1.4,-.75,.05,.6]:[-.05,-.75,1.4,.6],stack=(c,P)=>{const p=P(.5+X,-.52,0),r=11,H=74;c.beginPath();c.moveTo(p[0]-r,p[1]);c.quadraticCurveTo(p[0],p[1]+r,p[0]+r,p[1]);c.lineTo(p[0]+r*.62,p[1]-H);c.lineTo(p[0]-r*.62,p[1]-H);c.closePath();c.fillStyle='#b4604a';c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke();for(let z=8;z<H-4;z+=8){const w=r*(1-.38*z/H);c.beginPath();c.moveTo(p[0]-w,p[1]-z);c.quadraticCurveTo(p[0],p[1]-z+4,p[0]+w,p[1]-z);c.strokeStyle='rgba(70,20,10,.35)';c.lineWidth=LW*.8;c.stroke()}
-     el(c,p[0],p[1]-H,r*.82,4,SN?'#fbfdff':'#7a4034');el(c,p[0],p[1]-H-.5,r*.5,2.4,'#2b2238',false);if(c._smk)c._smk([p[0],p[1]-H-3])},
-    heaps=(c,P)=>{for(const[a,b,r]of[[1.05,-.55,11],[.68,.12,10],[1.2,.15,12],[.5,.66,8]]){const p=P(a+X,b,0);cone(c,p,r,r*1.75,'#fbfcff',null,false);pf(c,[[p[0]+r*.1,p[1]-r*1.7],[p[0]+r*.92,p[1]+1],[p[0]+r*.2,p[1]+r*.33]],'rgba(120,140,180,.28)',false)}const s=P(.98+X,.7,0);bar(c,[s[0]+1,s[1]],[s[0]+7,s[1]-22],wood,1.6);pf(c,[[s[0]-3,s[1]+3],[s[0]+3,s[1]+3],[s[0]+4,s[1]-6],[s[0]-2,s[1]-6]],'#aab4c2')};
-   return{f,h:21,wl:'#e8e4dc',wr:'#c9c2b6',pat:'stone',pl:4,rh:21,rc:'#96503e',sh:'#5a6a7a',cur:'#f2dca0',wl2:dl?[win(-1.22,-.98,8,16),win(-.34,-.1,8,16)]:[win(.12,.36,8,16),win(.98,1.22,8,16)],dl:dl?[-.8,-.5,17,'#4a3020']:null,wr2:dl?[[-.2,.1,8,16]]:[],dr:dl?null:[-.22,.08,17,'#4a3020'],ch:null,pre:(c,P)=>{stack(c,P);if(!dl)heaps(c,P)},
-    post:(QL,QR,c,P)=>{const m=(f[0]+f[2])/2,y=(f[1]+f[3])/2;box(c,P,m-.36,y-.13,m+.36,y+.17,36,47,null,'#5a4a42','#463a34');for(const u of[-.24,0,.24])ln(c,P(m+u,y+.17,38),P(m+u,y+.17,46),'#d8cfc0',LW*1.2);pf(c,[P(m-.44,y+.24,46),P(m+.44,y+.24,46),P(m+.44,y+.02,55),P(m-.44,y+.02,55)],SN?'#f6f9fe':'#96503e');pf(c,[P(m+.44,y+.24,46),P(m+.44,y-.2,46),P(m+.44,y+.02,55)],'#7a4034');puffs(c,P(m,y,54),4,1.05);if(dl)heaps(c,P)}}}
- }return null}
-{const o=specOf;specOf=function(c,type,v,face,t,lit,L){return KBAU.has(type)?kbau(type,face!=='R',t,lit,L):o.apply(this,arguments)}}

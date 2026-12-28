@@ -13,9 +13,9 @@ function kObs(ob,t,vis){const zz=animAsleep(),SN=SNO();for(const k of S.b){if(k.
   const posts=new Map();
   for(const e of E){if(GS.some(x=>kSame(x,e))){ob.push([kKey(e),()=>kGateDraw(k,e,t)]);continue}
    for(let q=0;q<4;q++){const a=[e[0]+(e[2]-e[0])*q/4,e[1]+(e[3]-e[1])*q/4],b2=[e[0]+(e[2]-e[0])*(q+1)/4,e[1]+(e[3]-e[1])*(q+1)/4];
-    ob.push([kCl(e,(a[0]+b2[0])/2+(a[1]+b2[1])/2-1),()=>{const p=Pw(a[0],a[1]),r=Pw(b2[0],b2[1]);for(const z of[7,3.5])ln(ctx,[p[0],p[1]-z],[r[0],r[1]-z],'#8a5236',LW*1.3)}])}
+    ob.push([kCl(e,(a[0]+b2[0])/2+(a[1]+b2[1])/2-1),()=>{tzRail(ctx,Pw(e[0],e[1]),Pw(e[2],e[3]),q/4,(q+1)/4,SN)}])}
    for(const c0 of[[e[0],e[1]],[e[2],e[3]]]){const kk=c0[0]+','+c0[1];if(!posts.has(kk))posts.set(kk,[c0,[]]);posts.get(kk)[1].push(e)}}
-  for(const[c0,es]of posts.values()){let v=c0[0]+c0[1]-1;for(const e of es)v=kCl(e,v);ob.push([v+.01,()=>{const p=Pw(c0[0],c0[1]);ln(ctx,p,[p[0],p[1]-10],OUT,LW*2.4);ln(ctx,p,[p[0],p[1]-10],'#8a5236',LW*1.1);ctx.fillStyle='#fbfdff';ctx.fillRect(p[0]-1.6,p[1]-12,3.2,2.2)}])}
+  for(const[c0,es]of posts.values()){let v=c0[0]+c0[1]-1;for(const e of es)v=kCl(e,v);ob.push([v+.01,()=>{tzPost(ctx,Pw(c0[0],c0[1]),SN)}])}
   const{list}=kAnimals(k),gi=g?kGateIn(g):[k.x+1.5,k.y+1];
   list.forEach(([a,j,F],n)=>{const D=DRV.get(F.id);let w=zz?[tX([...s][Math.floor(hsh(n,k.id)*s.size)])+.3+hsh(k.id,n)*.4,tY([...s][Math.floor(hsh(n,k.id)*s.size)])+.3+hsh(n,3)*.4,hsh(n,3)<.5?1:-1,false]:kWalk(k,kSeed(k,j,F),t*.9);
    // gerade angekommen: vom Tor aus auf die Weide verteilen

@@ -268,9 +268,9 @@ const KANG=new Map();
 const Pw=(a,b,z)=>{const w=W2(a,b);return[w[0],w[1]-(z||0)]};
 function kGateDraw(k,e,t){const now=performance.now(),gk=kGK(k,e),open=(KGATE.get(gk)||0)>now;let a=KANG.get(gk)||0;a+=((open?1:0)-a)*.12;if(Math.abs(a)<.01)a=0;KANG.set(gk,a);
  const h0=[e[0],e[1]],h1=[e[2],e[3]],inx=e[6]-e[4],iny=e[7]-e[5],L=.92,ang=a*1.45,dx=(h1[0]-h0[0]),dy=(h1[1]-h0[1]),ex=h0[0]+(dx*Math.cos(ang)+inx*Math.sin(ang))*L,ey=h0[1]+(dy*Math.cos(ang)+iny*Math.sin(ang))*L;
- for(const p of[h0,h1]){const q=Pw(p[0],p[1]);ln(ctx,q,[q[0],q[1]-12],OUT,LW*2.8);ln(ctx,q,[q[0],q[1]-12],'#6a4126',LW*1.5)}
- const A0=Pw(h0[0],h0[1]),B0=Pw(ex,ey);for(const z of[3,6.5,10]){ln(ctx,[A0[0],A0[1]-z],[B0[0],B0[1]-z],OUT,LW*2);ln(ctx,[A0[0],A0[1]-z],[B0[0],B0[1]-z],'#b8875a',LW*1.1)}
- ln(ctx,[A0[0],A0[1]-3],[B0[0],B0[1]-10],'#a8784e',LW*1.1);ln(ctx,[B0[0],B0[1]],[B0[0],B0[1]-10],OUT,LW*2);ln(ctx,[B0[0],B0[1]],[B0[0],B0[1]-10],'#b8875a',LW*1.1)}
+ for(const p of[h0,h1])tzPost(ctx,Pw(p[0],p[1]),SNO(),10);
+ const A0=Pw(h0[0],h0[1]),B0=Pw(ex,ey);for(const z of[2,4.8,7.6]){ln(ctx,[A0[0],A0[1]-z],[B0[0],B0[1]-z],OUT,LW*1.7);ln(ctx,[A0[0],A0[1]-z],[B0[0],B0[1]-z],TZP,LW*.95)}
+ ln(ctx,[A0[0],A0[1]-2],[B0[0],B0[1]-7.6],TZW,LW*1);ln(ctx,[B0[0],B0[1]-.8],[B0[0],B0[1]-8.6],OUT,LW*1.8);ln(ctx,[B0[0],B0[1]-.8],[B0[0],B0[1]-8.6],TZP,LW*1)}
 // Tiere wandern von Feld zu Feld (nur zu Nachbarfeldern, so bleiben sie auch in verwinkelten Koppeln drinnen)
 const KWK=new Map();
 function kWalk(k,seed,t){const s=kSet(k),arr=[...s],T=6.5,o=hsh(seed,1)*T,i=Math.floor((t+o)/T),f=(t+o)/T-i,key=k.id+':'+seed;let w=KWK.get(key);

@@ -20,7 +20,9 @@ const talCoastY=x=>Math.round(87+3*Math.sin(x*.028+.6)+1.6*Math.sin(x*.09+1));
 // Inseln: jede etwas anders in Lage, Größe und Form; dazu ein paar Schären dazwischen
 const TISL=[[46,53,37,31],[51,48,33,34],[47,52,39,30],[52,50,35,32]],TSKER=[[22,120,2.6],[118,108,2.2],[205,182,3],[300,186,2.4],[383,124,2.8],[96,180,2.2],[178,104,1.8],[374,104,2]];
 const talHX=c=>c*TALP+60,TISLE_Y=105;
-const TFERRY=[0,1,2,3].map(c=>[[talHX(c),talCoastY(talHX(c))+6],[talHX(c),TISLE_Y]]);
+// 6.85 (Finn): Stege sind höchstens PIERN Felder lang. TFERRY = äußere Stegenden [Festland, Insel], TPLAND = erstes Landfeld der Inselstraße; talPierCut (in talRoads) setzt beides.
+// TRCUT = weggefallene Stegfelder von früher, je Hafen von der See zum Land
+const PIERN=4,TFERRY=[0,1,2,3].map(c=>[[talHX(c),talCoastY(talHX(c))+6],[talHX(c),TISLE_Y]]),TPLAND=[0,1,2,3].map(()=>TISLE_Y+2),TRCUT=[];let TRCUTS=new Set();
 const talName=i=>TLx(...TALPL[i].n);
 // Fluss: vom Wasserfall (Platz 1, Nordrand) im Westband nach Süden, dann im Südband nach Osten bis in die Bucht
 const TRIV=[[106,8],[103,30],[108,56],[102,84],[105,98]];
@@ -118,7 +120,16 @@ function talRoads(){if(TRDM)return TRDM;const M=new Uint8Array(TALW*TALH),cr=(a,
   if(P[0][0]>0&&P[0][1]<TISLE_Y-20){const x=P[0][0];let y=P[0][1]-1;while(y>40&&!M[x+y*TALW])y--;if(y>40)for(let k=P[0][1]-1;k>=y;k--){const j=x+k*TALW;if(!M[j])M[j]=G.T[j]?2:1;O.unshift(j)}}
   if(!L.length){let x=P[P.length-1][0]+1;const y=P[P.length-1][1];while(x<TALW&&G.T[x+y*TALW]!==4){const j=x+y*TALW;M[j]=G.T[j]===1?2:1;O.push(j);x++}}
   L.push(O)}
- TRLIST=L;TRDM=M;return M}
+ for(let c=0;c<4;c++)talPierCut(M,G,L,c);TRCUTS=new Set(TRCUT.flat());TRLIST=L;TRDM=M;return M}
+function talPierCut(M,G,L,c){const hx=talHX(c),sea=j=>G.T[j]===4,Y=j=>j/TALW|0;
+ // Festland: vom Strand aus die ersten PIERN Felder behalten
+ {const O=L[1+c];let k=O.length;while(k&&sea(O[k-1]))k--;const cut=O.splice(Math.min(O.length,k+PIERN));for(const j of cut)M[j]=0;TRCUT.push(cut.reverse());if(O.length)TFERRY[c][0]=[O[O.length-1]%TALW,Y(O[O.length-1])]}
+ // Insel: gesucht wird vom Land her, damit zugeschüttetes Wasser den Steg nicht verschiebt. Der Steg steht gerade vor dem Strand, ein Straßenfeld verbindet ihn mit der Inselstraße
+ {const O=L[5+c];let k=O.length-1;while(k>=0&&!(Y(O[k])<TISLE_Y+18&&sea(O[k])))k--;if(k<0||k+1>=O.length){TRCUT.push([]);return}
+  const yL=Y(O[k+1]),xL=O[k+1]%TALW,col=[],arm=[];for(let y=yL-1;y>=yL-PIERN&&y>=TISLE_Y;y--){const j=hx+y*TALW;if(!sea(j))break;col.push(j)}
+  for(let x=hx;x!==xL;x+=xL>hx?1:-1)arm.push(x+yL*TALW);
+  const old=O.slice(0,k+1);let nw;if(col.length&&!arm.some(sea))nw=[...col.reverse(),...arm];else nw=old.slice(-PIERN);
+  const keep=new Set(nw);for(const j of old)if(!keep.has(j))M[j]=0;for(const j of nw)M[j]=sea(j)?2:1;L[5+c]=[...nw,...O.slice(k+1)];TRCUT.push(old.filter(j=>!keep.has(j)));TFERRY[c][1]=[nw[0]%TALW,Y(nw[0])];TPLAND[c]=yL}}
 // 6.76 Steht ein Haus auf der Landstraße, führt sie außen herum: blk = belegt, ok = begehbar, own = nur innerhalb dieses Ausschnitts, put = Feld wird Straße
 let TRLIST=[];
 function talDetour(blk,ok,isRd,put,own){talRoads();const M=new Set();TRLIST.forEach((P,n)=>{const set=j=>{put(j);if(!n)M.add(j)};let a=-1,f=-1;
@@ -151,7 +162,7 @@ let TALIMG=null,TALIK='',TALSEL=null;const TALS=3;
 let TALWD=null,TALWK='',TALWC=new Map(),TALWF=null;// TALWC: je Sicht (Karte, Nachbarland) eine fertige Welt, TALWF: die des laufenden Bildes
 function talWorld(ex){const t=talGet(),own=(t.tv||[]).filter(o=>o.vid!==ex).map(talOwn).filter(Boolean),nb=t.grp?t.grp.nb:[],key=JSON.stringify([ex,t.tv,nb.map(n=>[n.p,n.pop,(n.bl||[]).length,(n.rd||[]).length,n.at||0]),own.map(v=>[v.gx,v.gy,v.w,v.h,v.bs.length])]);if(!TALWD)TALWC.clear();{const c=TALWC.get(ex);if(c&&c.k===key){TALWK=key;return TALWD=c.w}}
  const G=talGrid(),T=new Uint8Array(G.T),E=new Uint8Array(G.E),R=new Uint8Array(G.R),RD=new Uint8Array(TALW*TALH),BL=[];for(let i=0;i<RD.length;i++)RD[i]=G.RM[i]?3:0;
- for(const v of own){for(let y=0;y<v.h;y++)for(let k=0;k<v.w;k++){const X=v.gx+k+v.ox,Y=v.gy+y+v.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)continue;const i=k+y*v.w,j=X+Y*TALW;const tt=v.tt(i);T[j]=tt===4?4:tt?(G.T[j]===4?4:1):G.T[j]===5?5:0;E[j]=v.el(i);R[j]=v.tr(i);RD[j]=v.rd(i)}
+ for(const v of own){for(let y=0;y<v.h;y++)for(let k=0;k<v.w;k++){const X=v.gx+k+v.ox,Y=v.gy+y+v.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)continue;const i=k+y*v.w,j=X+Y*TALW;const tt=v.tt(i);T[j]=tt===4?4:tt?(G.T[j]===4?4:1):G.T[j]===5?5:0;E[j]=v.el(i);R[j]=v.tr(i);RD[j]=T[j]===4&&TRCUTS.has(j)?0:v.rd(i)}
   for(const b of v.bs){const d=BT[b.type];if(!d)continue;BL.push({x:v.ox+b.x,y:v.oy+b.y,w:b.rot&1?d.h:d.w,h:b.rot&1?d.w:d.h,k:d.kind,type:b.type,rot:b.rot||0,v:b.v||0})}}
  for(const n of nb){const f=talFake(n);for(const[X,Y]of f.rd){const j=X+Y*TALW;RD[j]=RD[j]||1;R[j]=0;E[j]=0}
   for(const b of f.bs){BL.push(b);for(let y=-1;y<=b.h;y++)for(let k=-1;k<=b.w;k++){const j=b.x+k+(b.y+y)*TALW,inn=y>=0&&y<b.h&&k>=0&&k<b.w;if(j<0||j>=R.length)continue;if(inn||h2(43,b.x+k,b.y+y)>.45)R[j]=0;if(inn)E[j]=0}}}
@@ -241,7 +252,7 @@ function talRoom(k){if(!S||!S.tal)return 99;const[x0,y0,x1,y1]=talBounds(S.tal);
 function talFound(i){const t=talGet();if(!talOK()||talMineAt(t,i)||talNbAt(t,i)||window.TUT&&!window.TUTK||window.VISIT)return null;
  try{save()}catch(e){}const m=metaGet(),nid=m.nid||1,used=new Set(m.vs.map(v=>v.name)),name=vnRandom(used),keepNid=S.nid,pc=i%TALC,pr=i/TALC|0;
  const tl={p:i,ox:pc*TALP+48-START[0],oy:pr*TALP+48-START[1]};{const RM=talRoads(),gx=pc*TALP+48;let best=99,ry=-1;for(let y=pr*TALP+20;y<pr*TALP+76;y++)if(RM[gx+y*TALW]&&Math.abs(y-(pr*TALP+48))<best){best=Math.abs(y-(pr*TALP+48));ry=y}if(ry>=0)tl.oy=ry-START[1]-5}m.nid=nid+1;m.vs.push({id:nid,name,pop:3,max:MAXPOP0});metaSet(m);talSet(Object.assign(t,{p:null,tv:[...(t.tv||[]),{p:i,vid:nid}]}));
- TALNEW=tl;try{newGame({nid:keepNid})}finally{TALNEW=null}S.tal=tl;S.talRd=4;S.vid=nid;S.vname=name;S.seaDir=null;S.seaOK=null;
+ TALNEW=tl;try{newGame({nid:keepNid})}finally{TALNEW=null}S.tal=tl;S.talRd=5;S.vid=nid;S.vname=name;S.seaDir=null;S.seaOK=null;
  for(const b of S.b){const d=DB(b);for(let y=-1;y<=d.h;y++)for(let k=-1;k<=d.w;k++)if(inMap(b.x+k,b.y+y)){const j=ix(b.x+k,b.y+y);TREE[j]=0;if(y>=0&&k>=0&&y<d.h&&k<d.w){TT[j]=0;ELEV[j]=0;ROAD[j]=0;BRIDGE[j]=0}}}
  {const mk=new Uint8Array(NN);let any=0;for(let j=0;j<NN;j++)if(ROAD[j]>=2){mk[j]=1;any=1}const hb=S.b.find(b=>b.type==='bauernhaus'&&b.ent)||S.b.find(b=>b.ent);if(any&&hb)try{route(hb.ent,mk)}catch(e){}}
  A.clear();TRAF.length=0;DEER.length=0;CAREDAY=-1;rebuildNet();news(TLx(`${name} wird im ${talName(i)} gegründet. Bezahlt wird aus der Kasse deines Heimatdorfs.`,`${name} is founded in the ${talName(i)}. It is paid for from your home village’s treasury.`));save();metaTouch();TALIMG=null;TALCACHE={};try{centerCam()}catch(e){}updHud();return name}
@@ -269,7 +280,7 @@ function talStamp(){const t=S&&(S.tal||TALNEW);if(!t)return 0;const RM=talRoads(
  talDetour(q=>{const i=L(q);return !!OCC[i]&&!PLZ[i]},q=>{const i=L(q);return i>=0&&passable(tX(i),tY(i))&&!TT[i]},q=>ROAD[L(q)]>0,q=>{const i=L(q);if(ROAD[i]===3||PLZ[i])return;ROAD[i]=3;TREE[i]=0;n++},q=>L(q)>=0);return n}
 {const o=fillTiles;fillTiles=function(){const r=o.apply(this,arguments);try{if(S&&(S.tal||TALNEW))talStamp()}catch(e){}return r}}
 {const o=expandMap;expandMap=function(dir,n){const r=o(dir,n);try{if(S&&S.tal&&talStamp())rebuildNet()}catch(e){}TALWD=null;return r}}
-{const o=restore;restore=function(){const r=o.apply(this,arguments);try{if(S&&S.tal&&(S.talRd||0)<4)talUp680()}catch(e){}return r}}
+{const o=restore;restore=function(){const r=o.apply(this,arguments);try{if(S&&S.tal&&(S.talRd||0)<5)talUpRd()}catch(e){}return r}}
 // 6.80 Bestehende Küstendörfer einmal nachziehen: alter Straßenbogen an der Flussbrücke weg, neue gerade Straße hin,
 // und die zusätzlichen Bäume auf Feldern, auf denen nie einer stand (Gerodetes bleibt frei), mit Abstand zu Häusern und Wegen.
 const TRDOLD=[[55,57],[60,59],[62,60],[64,61],[65,62],[66,62],[68,63],[70,64],[72,65],[73,65],[75,66],[84,66],[85,66],[86,65],[86,66],[87,65],[88,65],[89,65],[90,64],[90,65],[91,64],[92,64],[93,63],[93,64],[94,63],[95,63],[96,62],[96,63],[97,62],[98,62],[99,61],[99,62],[100,61],[101,61],[102,60],[102,61],[103,60],[104,60],[105,60],[106,60],[109,58],[110,58],[111,58],[112,57],[112,58],[113,57],[114,57],[115,56],[115,57],[116,56],[117,56],[118,55],[118,56],[119,55],[120,55],[121,55],[122,54],[122,55],[123,54],[124,54],[125,53],[136,53]];
@@ -277,6 +288,10 @@ function talUp680(){const o=S.tal;for(const[X,Y]of TRDOLD){const x=X-o.ox,y=Y-o.
  talStamp();const G=talGrid(),X0=talGrid0().X,near=(x,y,d,f)=>{for(let b=-d;b<=d;b++)for(let a=-d;a<=d;a++)if(inMap(x+a,y+b)&&f(ix(x+a,y+b)))return true;return false};
  for(let i=0;i<NN;i++){const x=tX(i),y=tY(i),X=x+o.ox,Y=y+o.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)continue;const j=X+Y*TALW;if(!X0[j]||!G.R[j]||TREE[i]||ROAD[i]||TT[i]||ELEV[i]>1||yardAt(i)||near(x,y,2,k=>OCC[k]||PLZ[k])||near(x,y,1,k=>ROAD[k]||yardAt(k)))continue;TREE[i]=G.R[j]}
  S.talRd=4;rebuildNet()}
+// 6.85 Bestehende Küstendörfer: lange Stege kürzen. Hängt an einem alten Stegfeld ein eigener Weg oder ein Eingang, bleibt der Steg bis dorthin stehen.
+function talUpRd(){if((S.talRd||0)<4)talUp680();const RM=talRoads(),o=S.tal,at=j=>{const x=j%TALW-o.ox,y=(j/TALW|0)-o.oy;return inMap(x,y)?ix(x,y):-1},ent=new Set(S.b.filter(b=>b.ent&&inMap(b.ent[0],b.ent[1])).map(b=>ix(b.ent[0],b.ent[1])));
+ for(const C of TRCUT)for(const j of C){const i=at(j);if(i<0)continue;if(ent.has(i)||NB.some(([a,b])=>{const q=at(j+a+b*TALW);return q>=0&&ROAD[q]&&!RM[j+a+b*TALW]&&!C.includes(j+a+b*TALW)}))break;if(ROAD[i]===3&&TT[i]&&!OCC[i]&&!PLZ[i]){ROAD[i]=0;BRIDGE[i]=0}}
+ talStamp();S.talRd=5;rebuildNet()}
 // 6.80 Brücken aus Sicht der ganzen Karte (eigenes Gebiet und Nachbarland): Achse 1 = x, 2 = y, 0 = unklar. Wege docken nur an den Enden an.
 function talIsBr(x,y){if(inMap(x,y)){const i=ix(x,y);return !!BRIDGE[i]&&!talIsPier(x,y)}const X=x+S.tal.ox,Y=y+S.tal.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)return false;const W=TALWF||talWorld(S.vid||0),j=X+Y*TALW;return W.T[j]===1&&W.RD[j]>0}
 function talWet(x,y){if(inMap(x,y))return !!TT[ix(x,y)];const X=x+S.tal.ox,Y=y+S.tal.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)return false;const t=(TALWF||talWorld(S.vid||0)).T[X+Y*TALW];return t===1||t===4}
@@ -288,30 +303,3 @@ function talBrFull(r){let{sx,sy,ax}=r,ay=1-ax,n=r.t.length;while(talIsBr(sx-ax,s
 const TALM=999;
 {const o=clampCam;clampCam=function(){if(!(S&&S.tal))return o();const t=S.tal,x0=Math.max(-t.ox,GX0-TALM),y0=Math.max(-t.oy,GY0-TALM),x1=Math.min(TALW-t.ox,GX0+GW+TALM),y1=Math.min(TALH-t.oy,GY0+GH+TALM);
  const xs=[W2(x0,y1)[0],W2(x1,y0)[0]],ys=[W2(x0,y0)[1],W2(x1,y1)[1]];cam.x=clamp(cam.x,Math.min(...xs),Math.max(...xs));cam.y=clamp(cam.y,ys[0],ys[1])}}
-// Nachbarland: Boden (vor dem eigenen Boden gezeichnet) und Objekte (in die Tiefensortierung des Dorfs)
-function talView(vx0,vx1,vy0,vy1){const cs=[[vx0,vy0-80],[vx1,vy0-80],[vx0,vy1+40],[vx1,vy1+40]].map(([a,b])=>w2t(a,b)),t=S.tal;
- return{x0:Math.max(-t.ox,Math.min(...cs.map(c=>c[0]))-1),x1:Math.min(TALW-t.ox,Math.max(...cs.map(c=>c[0]))+2),y0:Math.max(-t.oy,Math.min(...cs.map(c=>c[1]))-1),y1:Math.min(TALH-t.oy,Math.max(...cs.map(c=>c[1]))+2)}}
-let TALVV=null;
-// 6.76 Wege im Küstendorf und im Nachbarland: A = angeschlossene Seiten [a,b,wie weit]. Genau zwei Seiten über Eck werden zur weichen Kurve,
-// dadurch laufen schräge Landstraßen glatt statt im Zickzack.
-function talArms(P,x,y,A,rd){const c=W2(x+.5,y+.5);if(rd&&rd(x+1,y)&&rd(x,y+1)&&rd(x+1,y+1)){const e=W2(x+1.5,y+1.5),f=W2(x+1.5,y+.5),g=W2(x+.5,y+1.5);P.moveTo(c[0],c[1]);P.lineTo(e[0],e[1]);P.moveTo(f[0],f[1]);P.lineTo(g[0],g[1])}if(A.length===2&&A[0][2]===.5&&A[1][2]===.5&&A[0][0]*A[1][0]+A[0][1]*A[1][1]===0){const p=W2(x+.5+A[0][0]*.5,y+.5+A[0][1]*.5),q=W2(x+.5+A[1][0]*.5,y+.5+A[1][1]*.5);P.moveTo(p[0],p[1]);const br=A.some(([a,b])=>talIsBr(x+a,y+b)),k=br?1:.3,m=(1-k)/2;P.quadraticCurveTo(c[0]*k+(p[0]+q[0])*m,c[1]*k+(p[1]+q[1])*m,q[0],q[1]);return}
- P.moveTo(c[0],c[1]);P.lineTo(c[0]+.01,c[1]);for(const[a,b,t]of A){const d=W2(x+.5+a*t,y+.5+b*t);P.moveTo(c[0],c[1]);P.lineTo(d[0],d[1])}}
-// Führt der Weg am Rand des eigenen Gebiets draußen weiter?
-function talRdOut(x,y){const X=x+S.tal.ox,Y=y+S.tal.oy;return X>=0&&Y>=0&&X<TALW&&Y<TALH&&(TALWF||talWorld(S.vid||0)).RD[X+Y*TALW]>0}
-function TALGROUND(c,vx0,vx1,vy0,vy1,SN,GPL,lo,t){const v=talView(vx0,vx1,vy0,vy1);TALVV=[vx0,vx1,vy0,vy1];const Wd=TALWF=talWorld(S.vid||0),SD=talSeaF(),o=S.tal,inOwn=(x,y)=>x>=GX0&&y>=GY0&&x<GX0+GW&&y<GY0+GH,ND=14;
- const GB=GPL.map(()=>new Path2D()),WA=[new Path2D(),new Path2D()],SA=new Path2D(),RDP=[null,new Path2D(),new Path2D(),new Path2D()],BR=[],SEB=[],PIER=[],WV=new Path2D(),LV=new Path2D(),FO=new Path2D(),IC=new Path2D(),ice=SN||SNOWV>.3,rim=!ice&&SNOWV>.05;for(let k=0;k<ND;k++)SEB.push(new Path2D());
- for(let y=v.y0;y<v.y1;y++)for(let x=v.x0;x<v.x1;x++){if(inOwn(x,y))continue;const sx=(x-y)*HW*MIRV,sy=(x+y)*HH;if(sx<vx0-HW||sx>vx1+HW||sy<vy0-60||sy>vy1+20)continue;const j=(x+o.ox)+(y+o.oy)*TALW,tt=Wd.T[j],w=tt===1||tt===4,tv=w?h2(S.seed+5,x,y):0;
-  const P=tt===4?SEB[Math.min(ND-1,Math.round(Math.max(0,SD[j])/7*(ND-1)))]:tt===1?WA[tv>.5?1:0]:tt===5?SA:GB[(hsh(x,y)*7.99)|0];P.moveTo(sx,sy);P.lineTo(sx+HW,sy+HH);P.lineTo(sx,sy+2*HH);P.lineTo(sx-HW,sy+HH);P.closePath();
-  // Wellen, Brandung, Eis: gleiche Zeichnung wie im eigenen Dorf
-  if(w&&!lo){if(tt===4){const u=((t*9+tv*50)%40)-20;WV.moveTo(sx-12+u*.3,sy+12+u*.12);WV.quadraticCurveTo(sx-4+u*.3,sy+9+u*.12,sx+4+u*.3,sy+12+u*.12)}
-   else if(ice){LV.moveTo(sx-12+tv*8,sy+12);LV.lineTo(sx+4+tv*8,sy+20)}else{const u=((t*6+tv*40)%40)-20;LV.moveTo(sx-10+u*.3,sy+14+u*.15);LV.lineTo(sx+6+u*.3,sy+22+u*.15)}
-   if(tt===4||rim)for(const[a,b]of NB){const X=x+a+o.ox,Y=y+b+o.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)continue;const q=Wd.T[X+Y*TALW];if(q===1||q===4)continue;const f=W2(x+.5+a*.45,y+.5+b*.45),Q=tt===4?FO:IC;Q.moveTo(f[0]+13,f[1]);Q.ellipse(f[0],f[1],13,4,0,0,6.283)}}
-  const r=Wd.RD[j];if(r&&tt===4)PIER.push([x,y]);else if(r){const A=[];for(const[a,b]of NB){const X=x+a+o.ox,Y=y+b+o.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)continue;const oi=inOwn(x+a,y+b)?ix(x+a,y+b):-1;if((oi>=0?ROAD[oi]:Wd.RD[X+Y*TALW])&&!talBrSide(x,y,a,b))A.push([a,b,.5])}talArms(RDP[Math.min(3,r)],x,y,A,talIsRd);if(tt===1)BR.push([x,y,r])}}
- for(let q=0;q<GPL.length;q++){c.fillStyle=GPL[q];c.fill(GB[q])}
- for(const k of[0,1]){c.fillStyle=ice?(k?'#bfe0f2':'#c9e6f5'):k?'#4f82b4':'#5a8cbd';c.fill(WA[k])}// 6.55: Meer wie im Heimatdorf, zur Tiefe hin dunkler
- for(let k=0;k<ND;k++){c.fillStyle=talSeaCol(k/(ND-1),SN);c.fill(SEB[k])}c.fillStyle=SNOWV>.5?'#eef0ec':'#e6d4a4';c.fill(SA);
- if(!lo){c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=1.3;c.stroke(WV);c.strokeStyle=ice?'rgba(255,255,255,.6)':'rgba(255,255,255,.35)';c.stroke(LV);c.strokeStyle=`rgba(255,255,255,${(.55+.3*Math.sin(t*2)).toFixed(2)})`;c.lineWidth=2;c.stroke(FO);if(rim){c.fillStyle=`rgba(232,243,251,${clamp((SNOWV-.05)/.6,0,1).toFixed(2)})`;c.fill(IC)}}
- c.lineCap='round';c.lineJoin='round';let sty=false;if(typeof roadStyled==='function'&&typeof ROADSTYLE!=='undefined'&&ROADSTYLE)try{roadStyled(c,RDP,!lo,lo);sty=true}catch(e){c.setLineDash&&c.setLineDash([])}
- if(!sty)for(const L of[1,2,3]){c.strokeStyle=RC[L][0];c.lineWidth=RW[L]+4;c.stroke(RDP[L]);c.strokeStyle=RC[L][1];c.lineWidth=RW[L];c.stroke(RDP[L])}
- {const done=new Set();for(const[x,y,r]of BR){if(done.has(x+','+y))continue;const q=talBrAx(x,y)||(talIsBr(x+1,y)||talIsBr(x-1,y)?1:2),R=talBrFull({t:[0],ax:q===1?1:0,sx:x,sy:y,lv:r>=3?3:2});let own=false;for(let k=0;k<R.t.length;k++){const X=R.sx+R.ax*k,Y=R.sy+R.ay*k;done.add(X+','+Y);if(inOwn(X,Y))own=true}if(!own)try{drawBridge(c,R,lo)}catch(e){}}}c.lineCap='butt';c.lineJoin='miter';
- try{talPiers(c,PIER,SN)}catch(e){}}

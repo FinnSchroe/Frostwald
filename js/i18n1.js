@@ -1,6 +1,7 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
 const I18N_A=`Rohstoffe|Raw materials
+Hof & Jagd|Farm & hunting
 Handwerk & Handel|Crafts & trade
 Land & Wege|Land & paths
 Freizeit|Leisure
@@ -124,12 +125,21 @@ Lagerhaus|Warehouse
 Lagerarbeiter|Warehouse worker
 Lagerarbeiterin|Warehouse worker
 Hafenkran|Harbour crane
-Bootswerft|Boatyard
+Schiffswerft|Shipyard
+Dampfer|Steamer
+Fähre|Ferry
+Fährmann|Ferryman
+Fährfrau|Ferrywoman
+Dampferfahrer|Steamer crew
+Dampferfahrerin|Steamer crew
+niemand an Bord|nobody on board
 Das Herz deines kleinen Hafens: Hier legen die Fähren an, hier wird jede Fracht aufgeschrieben. Über das Kontor baust du den Hafen aus.|The heart of your little harbour: the ferries dock here and every cargo is written down. You expand the harbour from the office.
 Offener Stand am Steg. Was die Boote frühmorgens bringen, ist mittags verkauft.|An open stall on the jetty. What the boats bring in at dawn is sold by noon.
 Hoher Speicher mit Lastbalken unter dem Giebel. Mehr Platz für Fracht: Das Hafenkontor verdient mehr.|A tall store with a hoist beam under the gable. More room for cargo: the harbour office earns more.
 Hölzerner Tretradkran am Steg. Schwere Fracht geht schneller von Bord: Kontor und Lagerhaus verdienen mehr.|A wooden treadwheel crane on the jetty. Heavy cargo comes off board faster: the office and the warehouse earn more.
-Offener Schuppen mit Helling. Hier entstehen Fischerboote und Fähren für die ganze Küste.|An open shed with a slipway. Fishing boats and ferries for the whole coast are built here.
+Offener Schuppen mit Helling. Hier baut der Bootsbauer Fischerboote, Fähren und ab 25 Einwohnern auch deinen Dampfer.|An open shed with a slipway. The boatbuilder makes fishing boats, ferries and, from 25 inhabitants, your steamer here.
+Das Boot am eigenen Steg. Es fährt nur an Tagen, an denen hier jemand arbeitet, und bringt Reisende zwischen Festland und Insel hin und her. Spät abends liegt es wieder am Steg, dann holst du die Einnahmen am Boot ab.|The boat at your own jetty. It only sails on days when someone works here, and carries travellers between the mainland and the island. Late in the evening it is back at the jetty, and you collect the takings at the boat.
+Schiff und Zuhause in einem: Eine Familie wohnt an Bord und fährt die Küste entlang. Auf eine Woche Fahrt folgt eine Woche Pause am Liegeplatz, dann holst du die Einnahmen ab.|Ship and home in one: a family lives on board and sails along the coast. After a week at sea comes a week of rest at the mooring, when you collect the takings.
 Händler|Trader
 Händlerin|Trader
 Wegstation|Coaching inn
@@ -139,7 +149,7 @@ Stationswirt|Innkeeper
 Stationswirtin|Innkeeper
 Holzknecht|Woodman
 Holzmagd|Woodwoman
-Dunkles Blockhaus mit steilem Schindeldach und Laterne an der Tür. Hier wohnen die Leute an der Küste.|Dark log hut with a steep shingle roof and a lantern by the door. This is where the coast folk live.
+Dunkles Blockhaus mit steilem Schindeldach. Hier wohnen die Leute an der Küste.|Dark log hut with a steep shingle roof. This is where the coast folk live.
 Rasthaus an der Landstraße. Reisende und Leute aus den Nachbardörfern kehren ein. Steht sie direkt an der Landstraße, verdient sie viel mehr.|Roadside inn on the country road. Travellers and people from the neighbouring villages stop by. Right on the country road it earns much more.
 Offener Schuppen mit Holzstapeln. Die Leute schlagen Holz im Wald ringsum und lagern es hier. Braucht Wald in der Nähe.|Open shed with log piles. People cut wood in the forest around and store it here. Needs forest nearby.
 Marktstand mit Brett für Aushänge. Hier wird getauscht und gehandelt. Mehr Nachbarn in der Gruppe bringen mehr Kundschaft.|Market stall with a notice board. People barter and trade here. More neighbours in the group bring more customers.
@@ -1118,11 +1128,4 @@ Expeditionen brechen immer vom Ursprungsdorf auf. Dafür braucht es dort mindest
 Einwohner, und jedes Nachbardorf, auch dieses hier, braucht mindestens| inhabitants there, and every neighbouring village, this one included, needs at least
 Hat das Dorf mindestens|If the village has at least
 Einwohner (jetzt|inhabitants (now
-) und jedes Nachbardorf mindestens|) and every neighbouring village at least
-, kannst du eine Expedition ausrüsten:|, you can equip an expedition:
-Einwohner bis zur nächsten Expedition.|inhabitants until the next expedition.
-Noch zu klein:|Still too small:
-In alle Richtungen gibt es schon Nachbardörfer.|There are already neighbouring villages in every direction.
-Das Dorf ist groß genug: Unter Bauen → Land & Wege kann jetzt eine Expedition ein neues Dorf gründen.|The village is big enough: under Build → Land & paths an expedition can now found a new village.
-Ab jetzt ist eine Expedition möglich.|An expedition is now possible.
-Einwohnern (jetzt|inhabitants (now`;
+) und jedes Nachbardorf mindestens|) and every neighbouring village at least`;

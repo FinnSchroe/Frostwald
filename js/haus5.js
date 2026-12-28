@@ -35,7 +35,7 @@ function wandState(w,g){if(w.m||g<w.arr||g>=w.dep){const r=WPOS0(w,g);if(r)retur
  return{in:'inn',where:wandWhere(w,g,bad)}}
 wandPos=function(w,g){const s=wandState(w,g);return s&&s.pos?s:null};
 // Wanderer im Laden: stehen als Kundschaft vor der Theke
-function wandShopDraw(c,R,u,b,t,add,ci){const g=gNow();for(const w of S.wand||[]){const s=wandState(w,g);if(!s||s.in!=='shop'||s.b!==b)continue;const C=CUST[b.type]||[[2.2,4.2],[3.2,4.3],[4.2,4.2]],q0=C[ci++%C.length],q=R(q0[0],q0[1],0);RHIT.push({p:w.p,x:q[0],y:q[1]-u});add(q0[0]+q0[1],()=>person(c,w.p,q[0],q[1],u/13,'chat',t,false,0,true))}}
+function wandShopDraw(c,R,u,b,t,add,ci){const g=gNow();for(const w of S.wand||[]){const s=wandState(w,g);if(!s||s.in!=='shop'||s.b!==b)continue;const C=CUST[b.type]||[[2.2,4.2],[3.2,4.3],[4.2,4.2]],q0=C[ci++%C.length],q=R(q0[0],q0[1],0);w.p.wtxt=wandTxt(w);RHIT.push({p:w.p,x:q[0],y:q[1]-u});add(q0[0]+q0[1],()=>person(c,w.p,q[0],q[1],u/13,'chat',t,false,0,true))}}
 // ===== 6.05 (Finn): Kinder, die mit zur Arbeit der Eltern kommen =====
 // Statt „ist unterwegs“ oder „ist in der Kirche“: wird abgeholt, begleitet Mama/Papa, wartet im Betrieb auf den Feierabend.
 function kidAdult(p,jid){const hm=byId(p.home);if(!hm)return null;const ad=aptMem(hm,p.apt||0).filter(q=>!q.kid&&!isTeen(q));return ad.find(q=>q.job===jid)||ad.find(q=>{const a=A.get(q.id);return a&&a.key==='w'+jid})||null}

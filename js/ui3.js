@@ -3,6 +3,8 @@ function collect(b,sx,sy){const amt=Math.round((b.pend||0)*10)/10;if(amt<.1){toa
  toast(`+${amt} Punkte abgeholt`);updHud();save()}
 $('rc').addEventListener('click',e=>{const r=$('rc').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,b=byId(roomB);
  if(rcDragged){rcDragged=false;return}
+ // Gäste gehen vor: antippen klappt auch, wenn gerade ein anderes Zimmer gewählt ist
+ {let g=null,gd=26;for(const h of RHIT)if(h.p.wtxt){const d=Math.hypot(h.x-x,h.y-y);if(d<gd){gd=d;g=h}}if(g){openCard(g.p);return}}
  {const pa=panelAt(x,y);if(pa&&pa.k!==RVIEW){cancelPreview();RVIEW=pa.k;if(pa.k==='kammer')roomTab='b';else if(roomTab!=='e')roomTab='e';renderRoomSide();return}}
  let best=null,bd=1e9;for(const h of RHIT){const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h}}if(best&&bd<60){openCard(best.p);return}
  if(b&&DB(b).kind==='house'){let bb=null,d3=1e9;for(const h of BHIT){const d=Math.hypot(h.x-x,h.y-y);if(d<d3){d3=d;bb=h}}if(bb&&d3<90)bedCard(b.beds.indexOf(bb.bd))}});
@@ -113,6 +115,7 @@ function tap(sx,sy){if(typeof tutTap==='function'&&tutTap(sx,sy))return;
   if(Math.abs(sx-sp[0])<hw&&sy>sp[1]-top&&sy<sp[1]+(d.w+d.h)/2*HH*zoom&&bKey(b)>bk){bk=bKey(b);best=b}}
  // Der Dorfplatz ist flach: Er zählt nur, wenn direkt auf eins seiner Felder getippt wird und kein Gebäude davor steht
  if(!best){const[tx,ty]=w2t(...s2w(sx,sy));if(inMap(tx,ty)&&PLZ[ix(tx,ty)]){const pb=byId(OCC[ix(tx,ty)]);if(pb)best=pb}}
+ if(!best&&typeof nbTap==='function'&&nbTap(sx,sy))return;// 6.87: Gebäude der Mitspieler
  if(best){if(best.burn){closeCard();roomB=best.id;openPanel('bld')}else if(!built(best))toast(`${DB(best).n} wird noch gebaut.`);else{closeCard();openRoom(best)}return}
  const[tx,ty]=w2t(...s2w(sx,sy));if(inMap(tx,ty)&&ROAD[ix(tx,ty)]){segTap=ix(tx,ty);selSeg=segment(segTap);segPart=false;panel='weg';railOn(null);$('panel').hidden=false;wegPanel();return}
  if(cardP)closeCard();else if(panel)closePanel()}

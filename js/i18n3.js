@@ -1,4 +1,7 @@
-const I18N_C=`Kasperletheater|Punch and Judy show
+const I18N_C=`Eisbahn auf dem Dorfplatz|Ice rink on the square
+Wanderzirkus|Travelling circus
+Kegelbahn im Freien|Outdoor skittle alley
+Kasperletheater|Punch and Judy show
 Der Platz wird geflutet und friert zu. Zwei Wochen Schlittschuhlaufen bei Laternenlicht.|The square is flooded and freezes over. Two weeks of skating by lantern light.
 Ein bunter Zirkus schlägt sein Zelt auf: Gaukler, Pferde und ein Tanzbär.|A colourful circus pitches its tent: jugglers, horses and a dancing bear.
 Eine Holzbahn mit Kegeln am Rand des Platzes. Für Jung und Alt.|A wooden lane with skittles at the edge of the square. For young and old.
@@ -398,7 +401,7 @@ Brach, wird gepflügt|Fallow, being ploughed
 Gepflügt, wartet auf Aussaat|Ploughed, waiting for sowing
 Wächst|Growing
 Reif, wird geerntet|Ripe, being harvested
-Noch keine Felder. Baue welche unter Bauen → Rohstoffe in die Nähe (bis 8 Felder entfernt).|No fields yet. Build some nearby under Build → Raw materials (up to 8 tiles away).
+Noch keine Felder. Baue welche unter Bauen → Hof & Jagd in die Nähe (bis 8 Felder entfernt).|No fields yet. Build some nearby under Build → Farm & hunting (up to 8 tiles away).
 gehört zum Ackerhof|belongs to the arable farm
 kein Ackerhof in der Nähe|no arable farm nearby
 kein Hof in der Nähe|no farm nearby
@@ -491,7 +494,7 @@ Koppeln|pastures
 in|in
 Unterständen|shelters
 Im Sommer reicht die Koppel. Im Winter müssen alle unter Dach: in den Stall|In summer the pasture is enough. In winter all animals need a roof: in the stable
-schafft Platz) oder in einen Unterstand direkt an der Koppel (4 Tiere, unter Bauen → Rohstoffe).|makes room) or in a shelter right by the pasture (4 animals, under Build → Raw materials).
+schafft Platz) oder in einen Unterstand direkt an der Koppel (4 Tiere, unter Bauen → Hof & Jagd).|makes room) or in a shelter right by the pasture (4 animals, under Build → Farm & hunting).
 Für den Winter fehlen|For the winter there are missing
 Plätze.|places.
 Tiere ohne Dach überleben nur vier Winterwochen.|Animals without a roof only survive four winter weeks.

@@ -48,7 +48,7 @@ const fPost=(p,h,SN,ball,c)=>{const ctx=c||FCTX,w=1.6;if(ball){el(ctx,p[0],p[1]-
 function picket(a,b,n,H,SN,inside,seed){fenceRun(a,b,0,1,n,H,SN,!!inside,seed||1)}
 function fenceObs(ob,vis){if(typeof YPL!=='undefined'&&YPL&&YPL.fence){const h=byId(YPL.h);if(h){const F=fenceTiles(h),d=DB(h);ob.push([-1e9,()=>{for(let y=h.y-3;y<h.y+d.h+3;y++)for(let x=h.x-3;x<h.x+d.w+3;x++){if(!inMap(x,y))continue;const i=ix(x,y),inG=F.tiles.has(i),cut=!inG&&(YPL.ft||[]).includes(i);if(!inG&&!cut&&fenceCand(h,x,y))continue;const s=W2(x,y);ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(s[0]+HW*MIRV,s[1]+HH);ctx.lineTo(s[0],s[1]+2*HH);ctx.lineTo(s[0]-HW*MIRV,s[1]+HH);ctx.closePath();ctx.fillStyle=inG?'rgba(120,220,120,.38)':cut?'rgba(230,90,80,.36)':'rgba(255,255,255,.14)';ctx.fill()}}])}}
  // 5.94: Holz-Lattenzaun, geschlossen. Die Latten zeigen nach außen: Wer von innen draufschaut, sieht die Rückseite mit den Querlatten davor.
-for(const h of S.b){const pv=YPL&&YPL.fence&&YPL.h===h.id;if(!(h.fence||pv)||DB(h).kind!=='house'&&!isCare(h)||!built(h))continue;if(!vis(h.x+1,h.y+1,140))continue;const F=fenceTiles(h),SN=SNO(),d=DB(h);
+for(const h of S.b){const pv=YPL&&YPL.fence&&YPL.h===h.id;if(!(h.fence||pv)||DB(h).kind!=='house'&&!isCare(h)||!built(h))continue;const F=fenceTiles(h);if(!vis(h.x+1,h.y+1,140)&&![...F.tiles].some(i=>vis(tX(i),tY(i),40)))continue;const SN=SNO(),d=DB(h);
   const inRg=(x,y)=>x>=h.x&&x<h.x+d.w&&y>=h.y&&y<h.y+d.h||inMap(x,y)&&F.tiles.has(ix(x,y));
   // Vorne liegt das Feld mit größerem x bzw. y: Ist dort der Garten, sieht man den Zaun von innen
   const ins=e=>inRg(e[0],e[1]);
@@ -138,6 +138,24 @@ function inPlay(b,g){const h=g%24,dow=Math.floor(g/24)%7;if(dow>=5||!b||!b.ent||
  if(r&&r.hide&&typeof r.key==='string'&&r.key[0]==='w'){const b=byId(+r.key.slice(1));if(isCare(b)&&inPlay(b,g)&&(b.pt||b.ft)&&S.p.some(k=>CAREB.get(k.id)===b.id))return{key:'hp'+b.id,tile:b.ent,anim:'chat',roam:hofSpots(b)}}return r}}
 // Versetzen: Hof neu suchen, Spielgeräte außerhalb fallen weg
 {const o=moveB;moveB=function(b,x,y,rot){o(b,x,y,rot);if(isCare(b)){b.pt=hofCalc(b.type,b.x,b.y,b.rot,b.ent,b.id);b.yard=(b.yard||[]).filter(q=>b.pt.includes(ix(q.x,q.y)));b.fg=null;hofSet(b)}}}
+// 6.84 (Finn): b.pt (Hof) und b.ft (angepasster Zaun) sind gespeicherte Feldnummern (ix). Wächst die Karte, bekommen alle Felder neue Nummern.
+// Vorher blieben die alten stehen: Der Hofzaun verschwand am Gebäude und stand mitten im Wald, auch nach dem Neuladen.
+function hofRemap(ox,oy,ow){const m=i=>ix(i%ow+ox,Math.floor(i/ow)+oy);for(const b of S.b)for(const k of['pt','ft'])if(b[k])b[k]=b[k].map(m);FCACHE.clear();FBK='';FBT=-1}
+// Alte Spielstände reparieren: die Kartengröße suchen, mit der die Nummern wieder rund ums Gebäude liegen (Karten wachsen in Schritten von 12)
+const hofNear=(b,x,y)=>{const d=DB(b);return Math.max(b.x-x,x-(b.x+d.w-1),b.y-y,y-(b.y+d.h-1))<=4&&!(x>=b.x&&x<b.x+d.w&&y>=b.y&&y<b.y+d.h)};
+function hofFind(b,L){const xs=new Set([GX0]),ys=new Set([GY0]),ws=new Set([GW]);for(let v=0;v>GX0;v-=12)xs.add(v);for(let v=0;v>GY0;v-=12)ys.add(v);for(let v=N;v<GW;v+=12)ws.add(v);
+ let best=[],top=0;for(const w of ws)for(const x0 of xs)for(const y0 of ys){const r=[];for(const i of L){const x=i%w+x0,y=Math.floor(i/w)+y0;if(hofNear(b,x,y)&&inMap(x,y))r.push(ix(x,y))}if(r.length>top){top=r.length;best=r}}return best}
+function hofRepair(b){const care=isCare(b);if(!care&&DB(b).kind!=='house')return false;if(!care&&b.fence&&b.ft&&!b.ft.length)b.ft=null;const bad=k=>b[k]&&b[k].some(i=>!(i>=0&&i<GW*GH)||!hofNear(b,tX(i),tY(i)));let ch=false;
+ for(const k of['pt','ft'])if(bad(k)){const n=b[k].length,r=hofFind(b,b[k]);b[k]=r.length>=Math.max(2,n*.6)?r:null;ch=true}
+ if(!ch)return false;
+ // Inzwischen bebaute oder vergebene Felder fallen weg; reicht der Hof dann nicht mehr, wird er neu gesucht
+ const free=i=>!OCC[i]&&!ROAD[i]&&!PLZ[i]&&!TT[i]&&!ELEV[i]&&!(yardAt(i)&&yardAt(i).h!==b)&&!S.b.some(o=>o!==b&&(o.ft||o.pt||[]).includes(i));
+ for(const k of['pt','ft'])if(b[k])b[k]=b[k].filter(free);if(b.ft&&!b.ft.length)b.ft=null;
+ if(care){if(!b.ent)return true;if(hofTiles(b).length<HOFN[b.type]){b.ft=null;b.pt=hofCalc(b.type,b.x,b.y,b.rot,b.ent,b.id);for(const q of b.yard||[]){const i=ix(q.x,q.y);if(inMap(q.x,q.y)&&!b.pt.includes(i)&&hofNear(b,q.x,q.y))b.pt.push(i)}}
+  else if(!b.pt)b.pt=[...b.ft];
+  for(const i of hofTiles(b))TREE[i]=0;b.fence=true}
+ FCACHE.clear();FBK='';FBT=-1;return true}
+function hofFixAll(){for(const b of S.b)try{hofRepair(b)}catch(e){console.error(e)}}
 // Alte Spielstände: Hof nachrüsten, überzählige Räume und Stellen zurücknehmen
 function careFix(){for(const b of S.b){if(!isCare(b))continue;if((b.cl||0)>CLMAX){let r=0;for(let c=CLMAX+1;c<=b.cl;c++)r+=Math.round((b.type==='schule'?180:120)*c*priceI());S.pts+=r;b.cl=CLMAX;news(`${DB(b).n}: Es gibt jetzt höchstens zwei Gruppenräume. ${r} Punkte für die übrigen Ausbauten kamen zurück.`)}
   const ws=workers(b).sort((a,c)=>a.id-c.id);for(const p of ws.slice(careRooms(b))){p.job=null;news(`${pName(p)} hat im ${DB(b).n} keine eigene Gruppe mehr und sucht eine neue Arbeit.`)}

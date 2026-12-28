@@ -1,4 +1,4 @@
-const FWVER='6.83 · 28. Dezember';
+const FWVER='6.87 · 28. Dezember';
 // ---------- Konstanten & Kataloge (um 1900) ----------
 // Betreuung: Kinder bis einschließlich 6 brauchen immer jemanden (Kindergarten 0–6, Kindergruppe), ab 7 Schule und allein unterwegs
 const CAREMAX=7;
@@ -208,12 +208,16 @@ const HDECO=[
  {id:'laub',s:3,sl:0,n:'Laubgirlande',p:20,d:'Bunte Blätter unter dem Dach.'},{id:'erntekranz',s:3,sl:1,n:'Erntekranz',p:15,d:'Ähren und Hagebutten an der Tür.'},{id:'vogelscheuche',s:3,sl:2,n:'Vogelscheuche',p:25,d:'Mit Strohhut und Flickenjacke.'},{id:'kuerbisse',s:3,sl:3,n:'Kürbisse',p:15,d:'Ein Haufen Kürbisse.'},{id:'martinslaterne',s:3,sl:4,n:'Martinslaternen',p:20,d:'Papierlaternen an einer Stange.'}];
 const EAVE={villa:[-.85,-.75,.85,.3,42],kate:[-.65,-.55,.65,.55,24],bauernhaus:[-.85,-.6,.75,.6,38],fachwerk:[-.72,-.62,.72,.62,44],gutshaus:[-1.25,-1.15,1.25,1.15,48]};
 // 6.71 (Finn): Reiter im Baumenü. Nur Anzeige; die Spiellogik hängt weiter an BT[..].kind. Neue Gebäude hier eintragen, sonst entscheidet kind.
-const BCATS=[['house','Wohnen','Housing'],['farm','Rohstoffe','Raw materials'],['craft','Handwerk & Handel','Crafts & trade'],['civic','Gemeinde','Community'],['fun','Freizeit','Leisure'],['land','Land & Wege','Land & paths']];
+const BCATS=[['house','Wohnen','Housing'],['farm','Rohstoffe','Raw materials'],['hof','Hof & Jagd','Farm & hunting'],['civic','Gemeinde','Community'],['craft','Handwerk & Handel','Crafts & trade'],['fun','Freizeit','Leisure'],['land','Land & Wege','Land & paths']];
 const BCAT={};
 for(const[c,ks]of Object.entries({
- farm:'hof ackerhof feld koppel unterstand schaefer imker holzf jaeger fischer fischerei koehler steinbruch holzlager eiskeller forellenteich birkenzapferei stockfischgestell eichenhauer flachsroeste reetschneider saatspeicher aufzucht',
- craft:'muehle baecker saege schreiner schmiede toepfer kontor kraemer raeucherei bootsbauer weberei brauerei papiermuehle post zeitung abriss flusshafen wegstation tauschstand salzsiederei hafenkontor fischmarkt lagerhaus bootswerft',
+ // 6.87 (Finn): Rohstoffe = genau die Gewerbe, deren Ware in der Lagerliste steht (RES[..].src, geprüft in s236)
+ farm:'holzf saege steinbruch toepfer schmiede koehler muehle schaefer imker papiermuehle eiskeller forellenteich birkenzapferei stockfischgestell eichenhauer flachsroeste reetschneider salzsiederei saatspeicher aufzucht',
+ hof:'hof koppel unterstand ackerhof feld jaeger fischer fischerei',
+ craft:'baecker schreiner kontor kraemer raeucherei bootsbauer weberei brauerei post zeitung abriss flusshafen holzlager wegstation tauschstand hafenkontor fischmarkt lagerhaus bootswerft',
  civic:'kindergarten schule spielplatz feuerwehr arzt apotheke pfarrhaus friedhof kirche rathaus',
  fun:'dorfplatz gasthaus hackplatz eislauf biergarten rodelhang bootsverleih hafenschenke tanzsaal stockbahn rennbahn liederhalle talherberge',
  land:'laterne steg leuchtturm hafenkran'}))for(const k of ks.split(' '))BCAT[k]=c;
+// Gehört direkt zu einem Betrieb und steht im Baumenü eingerückt darunter (6.87, Finn)
+const BSUB={koppel:'hof',unterstand:'koppel',feld:'ackerhof'};
 const bcat=k=>BCAT[k]||({house:'house',work:'craft',meet:'fun'}[BT[k]&&BT[k].kind]||'land');

@@ -210,9 +210,9 @@ function innKeeper(b,t,guests){let ty=null;for(const p of guests){if(hsh(p.id,3)
 function innGuests(b,g){return(S.wand||[]).filter(w=>w.inn===b.id&&g>=w.arr&&g<w.dep).sort((a,c)=>a.id-c.id)}
 function innStube(b,g){return innGuests(b,g).filter(w=>{const s=wandState(w,g);return s&&s.in==='inn'&&s.where==='stube'})}
 // In der Gaststube sitzen Wanderer beim Frühstück, mittags, bei schlechtem Wetter und abends
-function innEvening(c,R,u,b,t,add,hr,SEATS,used){if(!SEATS)return;const ws=innStube(b,gNow());ws.forEach((w,k)=>{const s2=SEATS[(used+k)%20];if(!s2)return;const q=R(s2[0],s2[1],0);RHIT.push({p:w.p,x:q[0],y:q[1]-u});add(s2[0]+s2[1],()=>person(c,w.p,q[0],q[1],u/13,'sit',t,false,0,true))})}
+function innEvening(c,R,u,b,t,add,hr,SEATS,used){if(!SEATS)return;const ws=innStube(b,gNow());ws.forEach((w,k)=>{const s2=SEATS[(used+k)%20];if(!s2)return;const q=R(s2[0],s2[1],0);w.p.wtxt=wandTxt(w);RHIT.push({p:w.p,x:q[0],y:q[1]-u});add(s2[0]+s2[1],()=>person(c,w.p,q[0],q[1],u/13,'sit',t,false,0,true))})}
 // Gästekammer: Bett, Waschtisch mit Krug, Stuhl, Kleiderhaken
-function innRoom(c,R,u,b,t,add,L,k,hr){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R,x0,y0,x1,y1,z0,z1,tp,l,r),w=innGuests(b,gNow())[k]||null,ws=w&&wandState(w,gNow()),wh=ws&&ws.in==='inn'?ws.where:'out',sleep=w&&wh==='bed',away=w&&wh!=='room'&&wh!=='bed',P=w&&w.p;
+function innRoom(c,R,u,b,t,add,L,k,hr){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R,x0,y0,x1,y1,z0,z1,tp,l,r),w=innGuests(b,gNow())[k]||null,ws=w&&wandState(w,gNow()),wh=ws&&ws.in==='inn'?ws.where:'out',sleep=w&&wh==='bed',away=w&&wh!=='room'&&wh!=='bed',P=w&&w.p;if(w)P.wtxt=wandTxt(w);if(sleep){const q=R(.72,1.2,.6);RHIT.push({p:P,x:q[0],y:q[1]})}
  add(.5,()=>pf(c,[R(1.7,1.5,.01),R(3.7,1.5,.01),R(3.7,3.2,.01),R(1.7,3.2,.01)],'#9a3e3a'));
  // Kleiderhaken an der Rückwand, mit Mantel wenn jemand da ist
  if(!(PLANO&&PLANO.partB))add(0,()=>{ln(c,R(3.7,0,1.75),R(4.6,0,1.75),'#6a4126',LW*1.6);for(let j=0;j<3;j++){const q=R(3.85+j*.3,0,1.75);el(c,q[0],q[1]+u*.04,u*.04,u*.04,'#3a3640',false)}if(w&&!away){const q=R(3.85,0,1.65);el(c,q[0],q[1]+u*.25,u*.12,u*.28,P.look.c)}});

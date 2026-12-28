@@ -115,15 +115,19 @@ function sack(c,x,y){c.beginPath();c.moveTo(x-4,y);c.quadraticCurveTo(x-5,y-7,x-
 function logs(c,P,a0,b0,a1,b1,rows){for(let i=0;i<rows;i++)for(let j=0;j<rows-i;j++){const bb=b0+(j+.5+i*.5)*(b1-b0)/rows,z=2.8+i*5.2,p=P(a0,bb,z),q=P(a1,bb,z);
  c.fillStyle='#8a5a38';c.strokeStyle=OUT;c.lineWidth=LW;c.beginPath();c.moveTo(p[0],p[1]-2.8);c.lineTo(q[0],q[1]-2.8);c.lineTo(q[0],q[1]+2.8);c.lineTo(p[0],p[1]+2.8);c.fill();c.stroke();el(c,q[0],q[1],2.6,2.8,'#e0b57c')}
  pf(c,[P(a0,b0,rows*5.2+.5),P(a1,b0,rows*5.2+.5),P(a1,b1,3),P(a0,b1,3)],'rgba(246,249,254,.0)',false)}
-// Alter Riegelzaun, nur noch für die Koppel-Vorschau (passt zum gebauten Koppelzaun in haus.js kObs)
-function railFence(c,P,pts){for(let k=0;k<pts.length;k++){const p=P(pts[k][0],pts[k][1],0);ln(c,p,[p[0],p[1]-10],OUT,LW*2.4);ln(c,p,[p[0],p[1]-10],'#8a5236',LW*1.1);c.fillStyle='#fbfdff';c.fillRect(p[0]-1.6,p[1]-12,3.2,2.2);
- if(k){const q=P(pts[k-1][0],pts[k-1][1],0);ln(c,[q[0],q[1]-7],[p[0],p[1]-7],'#8a5236',LW*1.3);ln(c,[q[0],q[1]-3.5],[p[0],p[1]-3.5],'#8a5236',LW*1.3)}}}
+// Weidezaun (6.84, Finn): niedriger und leichter als der Lattenzaun an Gärten und Kindergarten, für Koppel und Schäferei.
+// Kurze runde Pfosten, zwei dünne, leicht durchhängende Stangen aus hellem Holz. Ein Teilstück t0..t1 der Strecke a-b schließt nahtlos an das nächste an.
+const TZH=7.8,TZR=[5.9,2.8],TZW='#c09a6c',TZP='#a07a50';
+function tzPost(c,p,SN,h){h=h||TZH;c.lineCap='round';ln(c,p,[p[0],p[1]-h],OUT,LW*2.4);ln(c,p,[p[0],p[1]-h],TZP,LW*1.35);if(SN)el(c,p[0],p[1]-h-.5,1.3,.8,'#fbfdff',false)}
+function tzRail(c,a,b,t0,t1,SN){const n=Math.max(1,Math.round((t1-t0)*4)),q=(t,z)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-z+Math.sin(t*Math.PI)*.8],run=(z,col,w)=>{c.beginPath();for(let i=0;i<=n;i++){const p=q(t0+(t1-t0)*i/n,z);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])}c.strokeStyle=col;c.lineWidth=w;c.stroke()};
+ c.lineCap='butt';for(const z of TZR){run(z,OUT,LW*1.75);run(z,TZW,LW*1)}if(SN)run(TZR[0]+.7,'#fbfdff',LW*.45)}
+function railFence(c,P,pts){const SN=SNO(),Q=pts.map(p=>P(p[0],p[1],0));for(let k=1;k<Q.length;k++)tzRail(c,Q[k-1],Q[k],0,1,SN);for(const p of Q)tzPost(c,p,SN)}
 // Zaun an Gewerben (Finn): derselbe Lattenzaun wie am Garten (fenceRun, fPost in plus.js). mid = Mitte der eingezäunten Fläche, draw = Inhalt:
 // Zaunstücke dahinter (von innen gesehen, mit Querlatten) kommen vor dem Inhalt, die vorderen danach.
-function fence(c,P,pts,mid,draw){const SN=SNO(),m=mid||[0,0],Q=pts.map(p=>P(p[0],p[1],0)),sum=p=>p[0]+p[1],E=[];
+function fence(c,P,pts,mid,draw,tier){const SN=SNO(),m=mid||[0,0],Q=pts.map(p=>P(p[0],p[1],0)),sum=p=>p[0]+p[1],E=[];
  for(let k=1;k<pts.length;k++){const s=(sum(pts[k-1])+sum(pts[k]))/2;E.push([s,k,s<sum(m)])}E.sort((a,b)=>a[0]-b[0]);
- const run=ins=>{const it=[];for(const[s,k,i]of E){if(i!==ins)continue;const n=Math.max(2,Math.round(Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1])*6)),e=.36/n;it.push([s,()=>fenceRun(Q[k-1],Q[k],e,1-e,n,9.4,SN,ins,k*31+7,null,c)])}
-  pts.forEach((p,k)=>{const f=E.some(e=>!e[2]&&(e[1]===k||e[1]===k+1));if(f!==ins)it.push([sum(p)+.02,()=>fPost(Q[k],11.5,SN,0,c)])});it.sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]())};
+ const run=ins=>{const it=[];for(const[s,k,i]of E){if(i!==ins)continue;const n=Math.max(2,Math.round(Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1])*6)),e=.36/n;it.push([s,tier?()=>{const m=Math.max(1,Math.round(n/6));for(let i=0;i<m;i++){const at=t=>[Q[k-1][0]+(Q[k][0]-Q[k-1][0])*t,Q[k-1][1]+(Q[k][1]-Q[k-1][1])*t];tzRail(c,at(i/m),at((i+1)/m),0,1,SN);if(i)tzPost(c,at(i/m),SN)}}:()=>fenceRun(Q[k-1],Q[k],e,1-e,n,9.4,SN,ins,k*31+7,null,c)])}
+  pts.forEach((p,k)=>{const f=E.some(e=>!e[2]&&(e[1]===k||e[1]===k+1));if(f!==ins)it.push([sum(p)+.02,()=>tier?tzPost(c,Q[k],SN,TZH+.6):fPost(Q[k],11.5,SN,0,c)])});it.sort((a,b)=>a[0]-b[0]).forEach(x=>x[1]())};
  run(true);if(draw)draw();run(false)}
 function skep(c,x,y,sn){// 6.57: Schneehaube nur bei Schnee und nie drinnen (sn=false)
  c.beginPath();c.moveTo(x-6,y);c.quadraticCurveTo(x-6,y-11,x,y-12);c.quadraticCurveTo(x+6,y-11,x+6,y);c.closePath();c.fillStyle='#d9a848';c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke();
@@ -219,7 +223,7 @@ function specOf(c,type,v,face,t,lit,L){const hv=HV[v%HV.length],dl=face!=='R';co
    c.beginPath();c.ellipse(m[0],m[1]-9,13,6,0,Math.PI,0);c.closePath();c.fillStyle=SNO()?'#f6f9fe':'#6a5a48';c.fill();if(c._smk)c._smk([m[0],m[1]-16]);
    el(c,m[0]+10,m[1]-4,2,1.4,'#ff8a3a',false);if(lit>.05&&L)L.push([m[0]+10,m[1]-4,40,lit,'#ff8040'])}};
  case'schaefer':return{f:[-1.3,-.7,-.1,.55],h:26,wl:'#a8784e',wr:'#835a38',pat:'vplank',pl:3,rh:24,rc:'#6b5040',ridge:'y',wl2:[[-1.1,-.85,8,16]],dl:[-.6,-.25,20],
-  post:(QL,QR,c,P)=>{fence(c,P,[[.1,-.75],[1.4,-.75],[1.4,.75],[.1,.75]],[.75,0],()=>schPen(c,P,t))}};
+  post:(QL,QR,c,P)=>{fence(c,P,[[.1,-.75],[1.4,-.75],[1.4,.75],[.1,.75]],[.75,0],()=>schPen(c,P,t),true)}};
  case'abriss':return{f:[-.75,-.65,.15,.25],h:22,wl:'#9a8a78',wr:'#7a6a5a',pat:'plank',pl:3,rh:16,rc:'#5a5060',wl2:[[-.55,-.3,7,15]],dl:[-.12,.05,16],
   post:(QL,QR,c,P)=>{for(let k=0;k<6;k++){const p=P(.4+hsh(k,2)*.4,-.5+hsh(2,k)*.9,0);el(c,p[0],p[1]-2,4+hsh(k,3)*3,2.6,k%2?'#b45a42':'#9a94a0')}const w=P(.3,.55,0);pf(c,[[w[0]-6,w[1]-6],[w[0]+6,w[1]-3],[w[0]+5,w[1]-9],[w[0]-7,w[1]-11]],'#7a8090');el(c,w[0]-8,w[1]-3,2.4,2.4,'#5b3a26');ln(c,[w[0]+5,w[1]-6],[w[0]+12,w[1]-9],'#5b3a26',LW*1.4)}};
  case'schmiede':return{f:[-.72,-.62,.62,.6],h:30,wl:'#b0a89a',wr:'#8c8476',pat:'stone',pl:4,rh:24,rc:'#5a4a4a',wr2:[[-.35,-.1,10,20]],ch:[.15,-.35],

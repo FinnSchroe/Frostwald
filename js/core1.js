@@ -48,6 +48,7 @@ function expandMap(dir,n){const o={TT,ELEV,TREE,ROAD,BRIDGE},ox=GX0,oy=GY0,ow=GW
  for(let y=GY0;y<GY0+GH;y++)for(let x=GX0;x<GX0+GW;x++){const i=ix(x,y);TV[i]=h2(S.seed+5,x,y);
   if(x>=ox&&y>=oy&&x<ox+ow&&y<oy+oh){const j=(x-ox)+(y-oy)*ow;TT[i]=o.TT[j];ELEV[i]=o.ELEV[j];TREE[i]=o.TREE[j];ROAD[i]=o.ROAD[j];BRIDGE[i]=o.BRIDGE[j]}
   else{const g=genTile(x,y);TT[i]=g[0];ELEV[i]=g[1];TREE[i]=g[2]}}
+ hofRemap(ox,oy,ow); // 6.84: Hof- und Gartenfelder sind Feldnummern und müssen mitwandern
  for(const b of S.b)occupy(b,true);S.bounds=[GX0,GY0,GW,GH];rebuildNet()}
 // 6.29 (Finn): Land erschließen wächst mit den Baupreisen (priceT wie bei Gewerben), sonst kostet es später weniger als eine Kate
 const expCost=()=>Math.round(150*Math.pow(1.4,S.exp||0)*Math.max(1,priceT()));
@@ -288,7 +289,7 @@ function tryFriend(prob,where){where=where||'im Dorf';const ad=S.p.filter(p=>!p.
 const WHERE={bootsverleih:'beim Rudern',rennbahn:'an der Rennbahn',friedhof:'auf dem Friedhof',hafenschenke:'in der Hafenschenke',spielplatz:'auf dem Spielplatz',pfarrhaus:'im Pfarrhaus',biergarten:'im Biergarten',hackplatz:'am Hackplatz',rodelhang:'am Rodelhang',stockbahn:'an der Eisstockbahn',liederhalle:'im Gesangverein',dorfplatz:'am Brunnen',gasthaus:'im Gasthaus',eislauf:'am Weiher',tanzsaal:'beim Tanzen',kirche:'nach der Messe'};
 const bedBonus=p=>{const bd=bedOf(p);return bd?[0,.15,.3,.45][bd.lvl]+(bd.o.length>1?.3:0):0};
 function sickDays(p,sev){return(2+sev*2+rnd()*3)*(arztOn()?.55:1)*Math.max(.5,1-.1*spzSum('heal'))}
-function unlockCheck(){const p=pop();if(S.unlU==null){S.unlU=p;return}if(p<=S.unlU)return;const nu=BUILDABLE.filter(k=>BT[k].u>S.unlU&&BT[k].u<=p);const ex=isMain()&&S.unlU<EXP_MAIN&&p>=EXP_MAIN&&canExped();S.unlU=p;if(ex){news('Das Dorf ist groß genug: Unter Bauen → Land & Wege kann jetzt eine Expedition ein neues Dorf gründen.');if(S.simGh==null)toast('Ab jetzt ist eine Expedition möglich.')}if(!nu.length)return;const t=nu.map(k=>BT[k].n).join(', ');news(`Das Dorf wächst: Ab jetzt kannst du bauen: ${t}.`);if(S.simGh==null)toast(`Neu baubar: ${t}`)}
+function unlockCheck(){const p=pop();if(S.unlU==null){S.unlU=p;return}if(p<=S.unlU)return;const nu=bauList().filter(k=>BT[k].u>S.unlU&&BT[k].u<=p);const ex=isMain()&&S.unlU<EXP_MAIN&&p>=EXP_MAIN&&canExped();S.unlU=p;if(ex){news('Das Dorf ist groß genug: Unter Bauen → Land & Wege kann jetzt eine Expedition ein neues Dorf gründen.');if(S.simGh==null)toast('Ab jetzt ist eine Expedition möglich.')}if(!nu.length)return;const t=nu.map(k=>BT[k].n).join(', ');news(`Das Dorf wächst: Ab jetzt kannst du bauen: ${t}.`);if(S.simGh==null)toast(`Neu baubar: ${t}`)}
 // Tägliche Änderung der Zufriedenheit (auch für die Vorschau in der Laune-Ansicht)
 function satDelta(p,dow,st,MB,HDB){const w=worksOn(p,dow,st)||!p.sick&&(dutyOn(p,dow)||icWork(p,dow)),t=tol(p),hh0=byId(p.home);let dlt=(w?-(7-t):t)+MB+(HDB[p.home]||0)+(p.job?(HDB[p.job]||0)*.6:0)+relSat(p)+(hh0?yardBonus(hh0)+homeBonus(p,hh0):0)+mournEff(p)+(S.b.some(b=>b.type==='leuchtturm'&&built(b))?.05:0);
  const hi=hh0&&((p.apt||0)===1?hh0.items2:hh0.items);if(SEA===0&&!(hi&&hi.ofen))dlt-=.6;if(SEA===1)dlt+=.2;if(SEA===2)dlt+=.4;if(p.sick)dlt-=1;return dlt}
@@ -347,4 +348,3 @@ const festActive=()=>S.fest&&S.fest.until>gNow();
 // Auf dem Dorfplatz geht immer nur eine Sache: ein Fest, ein Markttag, ein Wettkampf oder ein Feiertag auf dem Platz
 function plazaBusy(){const EN=LANG==='en';if(festActive()){const f=festById(S.fest.id);return EN?`${tr(f?f.n:'Fest')} is on right now.`:`Gerade läuft: ${f?f.n:'ein Fest'}.`}
  const hol=typeof holG==='function'&&holG(gNow());if(hol&&hol.pz&&plazaB())return EN?`Today is ${tr(hol.n)}, the square is taken.`:`Heute ist ${hol.n}, der Platz ist belegt.`;return null}
-const festBonus=f=>{const raw=f.b+spzSum('fest')+S.decor.reduce((s,id)=>s+(typeof decorOn!=='function'||decorOn(id)?DECOR.find(d=>d.id===id).b:0),0),c=plazaCap();return Math.round(raw*Math.min(1,c/Math.max(1,pop())))};

@@ -13,7 +13,7 @@ const HSN={kate:{G:'Holzkate',B:'Putzkate',M:'Ziegelkate',H:'Steinkate',E:'Küns
 const isHouseT=t=>!!HSN[t];
 const hsOf=b=>b&&b.hs||HSNAT[b.type]||'G',hvOf=b=>0;
 const hsNameT=(t,s)=>(HSN[t]||{})[s]||BT[t].n;
-const hsName=b=>HSN[b.type]?hsNameT(b.type,hsOf(b),hvOf(b)):DB(b).n;
+const hsName=b=>b.type==='dampfer'?damName(b):HSN[b.type]?hsNameT(b.type,hsOf(b),hvOf(b)):DB(b).n;
 // Farben, Wandmuster und Form je Stil: Wand links/rechts, Dach, Läden, Vorhänge, Zierfarbe (tr), Akzent (ac), Veranda (vw), Dachhöhe (rk)
 const HSPAL={
  G:{wl:'#f1e4c8',wr:'#d3c09c',pat:'fach',rc:'#9a4a3a',sh:'#3e7a4f',cur:'#b8433a',tr:'#f7f1e6',ac:'#d9473e',vw:'#a8784e',log:['#a8784e','#835a38'],rk:1},

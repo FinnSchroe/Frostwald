@@ -2,7 +2,7 @@ const andList=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' and '+a[a.leng
 // ---------- Oberfläche, Eingabe, Spielschleife ----------
 const $=id=>document.getElementById(id);
 let panel=null,roomB=null,roomTab='a',openP=null,leuteTab='b',toastT=0,cardP=null,delArm=null,bauTab='house';
-function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200)}
+function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200+Math.max(0,s.length-60)*45)}
 const fmt=n=>String(Math.round(n*10)/10).replace('.',',');
 const fmtS=n=>{const a=Math.abs(n),s=a>=10?String(Math.round(n)):a>=1?(Math.round(n*10)/10).toFixed(1):(Math.round(n*100)/100).toFixed(2);return LANG==='en'?s:s.replace('.',',')};
 const satCol=s=>s>=65?'#3e9a86':s>=40?'#e3a32b':'#e0483e';
@@ -35,15 +35,15 @@ const bauList=()=>S.tal&&typeof talBauList==='function'?talBauList():BUILDABLE;
 // Reiter mit dem günstigsten Gewerbe, das gerade baubar ist (für „Gewerbe bauen“ ohne festes Gebäude)
 function bauWorkTab(){let best=null,bc=1/0;for(const k of bauList()){if(BT[k].kind!=='work'||!(BT[k].rate>0)||reqMsg(k)||unique(k)&&S.b.some(b=>b.type===k))continue;const c=costOf(k)+(resMissing(k).length?1e6:0);if(c<bc){bc=c;best=k}}return best?bcat(best):'craft'}
 function buildPanel(){$('pT').textContent='Bauen';const all=bauList(),tabs=BCATS.filter(([k])=>k==='land'||all.some(t=>bcat(t)===k));if(!tabs.some(([k])=>k===bauTab))bauTab='house';
- let h=`<div class="tabs">${tabs.map(([k,l])=>`<button data-btab="${k}" class="${bauTab===k?'on':''}">${l}</button>`).join('')}</div>`+resHtml();
+ let h=`<div class="tabs btabs">${tabs.map(([k,l])=>`<button data-btab="${k}" class="${bauTab===k?'on':''}">${l}</button>`).join('')}</div>`+resHtml();
  if(bauTab==='land'){h+=`<button class="opt" data-bridge><canvas width="152" height="128" data-k="bruecke"></canvas><div><b>Brücke</b><span>Führt Wege über Fluss, Weiher, Flussarm oder Bach. Tippe danach aufs Wasser. 12 Punkte pro Feld.</span><span class="pr">ab 24 Punkte</span></div></button>`}
  const list=all.filter(k=>bcat(k)===bauTab).map((k,i)=>[k,i]).sort((a,c)=>(BT[a[0]].u||0)-(BT[c[0]].u||0)||a[1]-c[1]).map(a=>a[0]);let lastU=-1;
- for(const k of list){const d=BT[k];if((d.u||0)>pop()&&d.u!==lastU){lastU=d.u;h+=`<h3 class="bu">Ab ${d.u} Einwohnern</h3>`}const lk=reqMsg(k),ex=unique(k)&&S.b.some(b=>b.type===k),c=costOf(k),rc=resCost(k),no=S.pts<c||resMissing(k).length>0;
-  h+=`<button class="opt${lk||ex?' lock':''}${no?' no':''}" data-k="${k}"><canvas width="152" height="128" data-k="${k}"></canvas><div><b>${d.n}</b>${d.kind!=='house'&&d.d?`<span class="ib" data-info="${k}" role="button" aria-label="Info">i</span>`:''}<span>${esc(kindTxt(k))}${d.qual?' · braucht Ausbildung':''}</span><span class="pr">${ex?'gibt es schon':lk?esc(lk):`${S.tal&&typeof talPriceTxt==='function'?talPriceTxt(k,c):c+' Punkte'}${rc?' + '+Object.entries(rc).map(([r,n])=>`${n} ${RES[r].n}`).join(' + '):''}`}</span></div></button>`}
+ for(const s in BSUB){const i=list.indexOf(s);if(i>=0&&list.includes(BSUB[s])){list.splice(i,1);list.splice(list.indexOf(BSUB[s])+1,0,s)}}
+ for(const k of list){const d=BT[k],sub=BSUB[k]&&list.includes(BSUB[k])?(BSUB[BSUB[k]]?2:1):0;if(!sub&&(d.u||0)>pop()&&d.u!==lastU){lastU=d.u;h+=`<h3 class="bu">Ab ${d.u} Einwohnern</h3>`}const lk=reqMsg(k),ex=unique(k)&&S.b.some(b=>b.type===k),c=costOf(k),rc=resCost(k),no=S.pts<c||resMissing(k).length>0;
+  h+=`<button class="opt${sub?' sub s'+sub:''}${lk||ex?' lock':''}${no?' no':''}" data-k="${k}"><canvas width="152" height="128" data-k="${k}"></canvas><div><b>${d.n}</b>${d.kind!=='house'&&d.d?`<span class="ib" data-info="${k}" role="button" aria-label="Info">i</span>`:''}<span>${esc(kindTxt(k))}${d.qual?' · braucht Ausbildung':''}</span><span class="pr">${ex?'gibt es schon':lk?esc(lk):`${S.tal&&typeof talPriceTxt==='function'?talPriceTxt(k,c):c+' Punkte'}${rc?' + '+Object.entries(rc).map(([r,n])=>`${n} ${RES[r].n}`).join(' + '):''}`}</span></div></button>`}
  if(bauTab==='land'){const c=expCost();h+=`<h3>Land erschließen</h3><p>Die Karte ist ${GW}×${GH} Felder groß. Jede Erschließung macht 12 Reihen in eine Richtung sichtbar und bebaubar. Kosten: ${c} Punkte.</p><div class="row">${[['nw','Nordwesten'],['ne','Nordosten'],['sw','Südwesten'],['se','Südosten']].filter(([k])=>k!==S.seaDir&&(typeof talRoom!=='function'||talRoom(k)>0)).map(([k,l])=>`<button class="btn light" data-exp="${k}"${S.pts<c?' disabled':''}>${l}</button>`).join('')}</div>`+villageHtml()}
- if(S.tal&&typeof talBauNext==='function'&&talBauNext())h+=`<p class="lt">${TLx(`Im Küstendorf gibt es erst wenige Gebäude. Ab ${talBauNext()} Einwohnern kommen weitere dazu.`,`A coastal village starts with only a few buildings. More arrive at ${talBauNext()} inhabitants.`)}</p>`;
  if(bauTab==='house')h+='<p>Neue Häuser ziehst du auf eine freie Stelle. Bäume musst du vorher roden. Ein Pfad zum Dorf entsteht von selbst.</p>';
- if(bauTab==='farm'||bauTab==='craft')h+='<p>Jedes Gewerbe braucht eine Mindestzahl an Leuten. Mit weniger steht es still, nach vier Wochen schließt es und beginnt zu verfallen. Manche Gewerbe brauchen andere Gewerbe im Dorf, bevor du sie bauen kannst.</p>';
+ if(bauTab==='farm'||bauTab==='hof'||bauTab==='craft')h+='<p>Jedes Gewerbe braucht eine Mindestzahl an Leuten. Mit weniger steht es still, nach vier Wochen schließt es und beginnt zu verfallen. Manche Gewerbe brauchen andere Gewerbe im Dorf, bevor du sie bauen kannst.</p>';
  $('pB').innerHTML=h;
  for(const cv2 of $('pB').querySelectorAll('canvas')){const k=cv2.dataset.k,c=cv2.getContext('2d'),d=BT[k];const o=LW;LW=1.8;
   if(k==='bruecke'){c.setTransform(1,0,0,1,0,0);const P=isoP(76,74);
@@ -60,7 +60,7 @@ $('pB').addEventListener('click',e=>{const bt=e.target.closest('[data-btab]');if
  if(e.target.closest('[data-bridge]')){closePanel();mode='bridge';BRP=null;showBar('Tippe auf das Wasser, wo die Brücke hin soll.',false,null);return}
  const o=e.target.closest('.opt[data-k]');if(o&&panel==='bauen'){const k=o.dataset.k,d=BT[k];
   {const lk=reqMsg(k);if(lk){toast(`${d.n}: ${lk}.`);return}}if(unique(k)&&S.b.some(b=>b.type===k)){toast(`${d.n} gibt es schon im Dorf.`);return}
-  if(S.pts<costOf(k)){toast(`Dafür fehlen noch ${fmtP(costOf(k)-S.pts)} Punkte.`);return}{const mr=resMissing(k);if(mr.length){toast('Dafür fehlen noch '+mr.map(([r,n])=>`${n} ${RES[r].n}`).join(', ')+'.');return}}startPlace(k,null);return}
+  if(S.pts<costOf(k)){toast(`Dafür fehlen noch ${fmtP(costOf(k)-S.pts)} Punkte.`);return}{const mr=resMissing(k);if(mr.length){toast('Dafür fehlen noch '+mr.map(([r,n])=>`${n} ${RES[r].n}`).join(', ')+'.');return}}if(d.hafen){hafBuild(k);return}startPlace(k,null);return}
  sideClick(e,'p')});
 $('pB').addEventListener('change',e=>sideChange(e));
 

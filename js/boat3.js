@@ -24,7 +24,7 @@ function wandPos(w,g){const inn=byId(w.inn);if(!inn||!inn.ent||g<w.a0||g>=w.d1)r
 // Gastboot am Anleger, solange der Gast da ist (beim Steg sichtbar, beim Flusshafen im Gästeschuppen)
 function wandObs(ob,t,vis){const g=gNow();for(const w of S.wand||[]){const r=wandPos(w,g);
   if(w.via==='steg'&&g>=w.arr-.7&&g<w.dep+.7&&(!r||!r.boat)){const st=byId(w.dock);if(st){const bp=berthPos(st,guestBerthK(st));if(!vis||vis(bp[0],bp[1],60)){const c=W2(...bp);ob.push([bp[0]+bp[1],()=>drawRentBoat(ctx,c[0],c[1],t,w.id,0)])}}}
-  if(!r)continue;const[x,y]=r.pos;if(vis&&!vis(x,y,40))continue;const c=W2(x,y),P=w.p;P.wtxt=w.m?`${P.first} ${P.sur} · ${tr('Kaufmann aus')} ${w.from}`:`${P.first} ${P.sur} · ${tr('auf Wanderschaft, aus')} ${w.from}`;if(r.txt)P.wtxt+=' · '+r.txt;
+  if(!r)continue;const[x,y]=r.pos;if(vis&&!vis(x,y,40))continue;const c=W2(x,y),P=w.p;P.wtxt=wandTxt(w,r.txt||(g>=w.dep?TLx('auf dem Heimweg','on the way home'):g<w.arr?TLx('auf dem Weg ins Gasthaus','on the way to the inn'):TLx('schaut sich im Dorf um','is out exploring the village')));
   if(r.boat){ob.push([x+y,()=>w.via==='hafen'?drawRiverBoat(ctx,c[0],c[1],t,w.id,1):drawRentBoat(ctx,c[0],c[1],t,w.id,1)]);continue}
   ob.push([x+y-1,()=>{if(w.m&&r.stand){pf(ctx,[[c[0]+8,c[1]-2],[c[0]+20,c[1]+4],[c[0]+14,c[1]+7],[c[0]+2,c[1]+1]],'#a8784e');ctx.fillStyle='#e8c25a';ctx.fillRect(c[0]+7,c[1]-4,4,3);ctx.fillStyle='#c4442e';ctx.fillRect(c[0]+12,c[1]-2,4,3)}
    person(ctx,P,c[0],c[1],1,r.stand?'chat':null,t,!!r.mv,w.id,true);if(!w.m)ln(ctx,[c[0]-6,c[1]-20],[c[0]-8,c[1]+1],'#7a4b2e',LW*1.3);else{ctx.fillStyle='#8a6440';ctx.fillRect(c[0]-9,c[1]-19,5,8)}const s=w2s(c[0],c[1]);PHIT.push({p:P,x:s[0],y:s[1]})}])}
@@ -34,7 +34,7 @@ function wandObs(ob,t,vis){const g=gNow();for(const w of S.wand||[]){const r=wan
 // Lichtkammern im Gasthaus: Gäste zählen bei der Ansicht mit
 function wandHtml(b){if(b.type!=='gasthaus')return'';const g=gNow(),ws=(S.wand||[]).filter(w=>w.inn===b.id&&g<w.dep&&g>=w.a0-24),R=wandRates();
  let h=`<div class="kasse"><b>Gästekammern: ${ws.filter(w=>wandIn(w,g)).length} von ${WROOMS} belegt</b><p>Ab und zu machen Wanderer für ein paar Tage Rast, manchmal sind es Kaufleute. Gäste bringen dem Gasthaus mehr Geld. Solange ein Kaufmann da ist, verkaufen die Gewerbe 15 % mehr, und ein Markttag bringt 70 % statt 40 % mehr. ${!R?'Gäste kommen erst, wenn jemand im Gasthaus bedient.':`Gäste kommen ${R.hafen?'oft: zu Fuß, übers Meer und mit dem Boot den Fluss herauf':R.steg?'gelegentlich: zu Fuß und mit dem Boot am Gästeanleger des Stegs':'selten, zu Fuß. Ein Steg am Meer oder ein Flusshafen mit Gästeschuppen bringt mehr'}.`}</p>`;
- for(const w of ws)h+=`<div class="lt"><b>${esc(w.p.first)} ${esc(w.p.sur)}</b> · ${w.m?'Kaufmann':'Wanderer'} aus ${esc(w.from)} · ${wandIn(w,g)?`${LANG==='en'?'stays about':'bleibt noch etwa'} ${Math.max(1,Math.round((w.dep-g)/24))} ${Math.round((w.dep-g)/24)<=1?'Tag':'Tage'}`:'ist unterwegs hierher'}</div>`;return h+'</div>'}
+ for(const w of ws)h+=`<div class="lt"><b>${esc(w.p.first)} ${esc(w.p.sur)}</b> · ${w.m?'Kaufmann':'Wanderer'} aus ${esc(w.from)} · <span data-notr>${esc(wandInfo(w))}</span> · ${wandIn(w,g)?`${LANG==='en'?'stays about':'bleibt noch etwa'} ${Math.max(1,Math.round((w.dep-g)/24))} ${Math.round((w.dep-g)/24)<=1?'Tag':'Tage'}`:'ist unterwegs hierher'}</div>`;return h+'</div>'}
 
 // ---------- Personal der Freizeitplätze arbeitet sichtbar draußen ----------
 // Biergarten: bedienen zwischen den Tischen; Bootsverleih: an den Liegeplätzen helfen; Spielplatz: aufpassen; Eisweiher, Rodelhang, Hackplatz, Eisstockbahn, Rennbahn: Platz pflegen
@@ -179,8 +179,9 @@ try{pacMig()}catch(e){}
 // ---------- Kontor: mit Buchhalter sammelst du alle Kassen auf einmal ein (über die Münze am Kontor). Nichts passiert von allein. ----------
 function kontorB(){return S.b.find(b=>b.type==='kontor'&&built(b)&&!b.dec)||null}
 function kontorOK(){const k=kontorB();return k&&workers(k).length?k:null}
-const pendAll=()=>S.b.reduce((s,b)=>s+(b.pend||0),0);
-function collectAll(sx,sy){const amt=Math.round(pendAll()*10)/10;if(amt<.1){toast(LANG==='en'?'All tills are empty.':'Alle Kassen sind leer.');return}for(const b of S.b)b.pend=0;S.pts+=amt;S.kgot=(S.kgot||0)+amt;
+// 6.86: Kassen auf Schiffen, die gerade unterwegs sind, bleiben zu (shipLock in schiffe.js)
+const pendOpen=b=>typeof shipLock==='function'&&S.tal&&shipLock(b)?0:b.pend||0,pendAll=()=>S.b.reduce((s,b)=>s+pendOpen(b),0);
+function collectAll(sx,sy){const amt=Math.round(pendAll()*10)/10;if(amt<.1){toast(LANG==='en'?'All tills are empty.':'Alle Kassen sind leer.');return}for(const b of S.b)if(pendOpen(b))b.pend=0;S.pts+=amt;S.kgot=(S.kgot||0)+amt;
  const r=$('hPts').getBoundingClientRect();for(let i=0;i<Math.min(14,4+amt/10|0);i++)parts.push({k:1,x:sx+(rnd()-.5)*36,y:sy+(rnd()-.5)*24,tx:r.left+6,ty:r.top+r.height/2,l:-i*.05,ml:.9});
  toast(LANG==='en'?`+${amt} points collected from all businesses`:`+${amt} Punkte aus allen Betrieben eingesammelt`);updHud();save()}
 function kontorTxt(){const k=kontorB();if(!k)return'';const EN=LANG==='en';

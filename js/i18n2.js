@@ -1,4 +1,11 @@
-const I18N_B=`kannst du eine Expedition ausrüsten:|you can equip an expedition:
+const I18N_B=`, kannst du eine Expedition ausrüsten:|, you can equip an expedition:
+Einwohner bis zur nächsten Expedition.|inhabitants until the next expedition.
+Noch zu klein:|Still too small:
+In alle Richtungen gibt es schon Nachbardörfer.|There are already neighbouring villages in every direction.
+Das Dorf ist groß genug: Unter Bauen → Land & Wege kann jetzt eine Expedition ein neues Dorf gründen.|The village is big enough: under Build → Land & paths an expedition can now found a new village.
+Ab jetzt ist eine Expedition möglich.|An expedition is now possible.
+Einwohnern (jetzt|inhabitants (now
+kannst du eine Expedition ausrüsten:|you can equip an expedition:
 Schließt in|Closes in
 Tagen und beginnt zu verfallen.|days and starts to decay.
 Tag und beginnt zu verfallen.|day and starts to decay.
@@ -172,7 +179,7 @@ KB). Auf dem neuen Handy im Menü unter Importieren wieder laden.|KB). Load it o
 in einer Datei|in one file
 Kopieren ging nicht|Copying didn't work
 Lädt einen exportierten Spielstand.|Loads an exported save game.
-Noch keine Koppel in der Nähe (Bauen → Rohstoffe).|No paddock nearby yet (Build → Raw materials).
+Noch keine Koppel in der Nähe (Bauen → Hof & Jagd).|No paddock nearby yet (Build → Farm & hunting).
 Oder den kopierten Text hier einfügen:|Or paste the copied text here:
 Plätze|Places
 Punkte täglich von den Tieren|points a day from the animals
@@ -1120,7 +1127,4 @@ Großer Krach|Big row
 streiten über|are arguing about
 liegen sich in den Haaren. Der Grund:|are at each other's throats. The reason:
 Man hofft auf baldige Versöhnung.|Everyone hopes they make up soon.
-haben sich wieder vertragen.|have made up again.
-Eisbahn auf dem Dorfplatz|Ice rink on the square
-Wanderzirkus|Travelling circus
-Kegelbahn im Freien|Outdoor skittle alley`;
+haben sich wieder vertragen.|have made up again.`;

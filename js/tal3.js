@@ -1,6 +1,66 @@
+function tspec(dl,o,post){const w=o.w||[-.62,-.55,.62,.55];return{f:w,h:o.h||22,wl:o.wl,wr:o.wr,pat:o.pat||'plank',pl:3,rh:o.rh||26,rc:o.rc,sh:o.sh||o.rc,cur:'#f2dca0',
+ wl2:dl?[[w[0]+.15,w[0]+.4,8,16,1],[w[2]-.4,w[2]-.15,8,16,1]]:[[-.4,-.14,8,16,1]],dl:dl?[-.12,.12,18,'#4a3020']:null,wr2:dl?[[-.14,.12,8,16]]:[[w[1]+.15,w[1]+.4,8,16]],dr:dl?null:[-.12,.12,18,'#4a3020'],ch:o.ch,post}}
+{const o=specOf;specOf=function(c,type,v,face,t,lit,L){const dl=face!=='R',SN=SNO(),W3=[-1.25,-.62,1.25,.62];
+ const stick=(P,x,y,h,col)=>{const a=P(x,y,0),b=P(x,y,h);ln(c,a,b,OUT,LW*2.2);ln(c,a,b,col||'#6a4a30',LW)};
+ switch(type){
+ case'saatspeicher':return tspec(dl,{wl:'#c99a66',wr:'#a87a4e',rc:'#6a5a3a',rh:28,h:24},(QL,QR,c,P)=>{for(const[x,y]of[[.78,-.3],[.78,.1],[.92,.42]]){const q=P(x,y,0);el(c,q[0],q[1]-6,6,7,'#d8c08a',false);c.strokeStyle=OUT;c.lineWidth=LW*.8;c.beginPath();c.ellipse(q[0],q[1]-6,6,7,0,0,6.283);c.stroke();ln(c,[q[0]-3,q[1]-12],[q[0]+3,q[1]-12],'#8a6a4a',LW)}});
+ case'aufzucht':return tspec(dl,{w:[-1.25,-.62,.2,.62],wl:'#b8433a',wr:'#963630',rc:'#5a4030',ch:null},(QL,QR,c,P)=>{for(const[x,y]of[[.4,-.55],[1.2,-.55],[1.2,.55],[.4,.55]])stick(P,x,y,9);for(const z of[4,8]){for(const[a,b]of[[[.4,-.55],[1.2,-.55]],[[1.2,-.55],[1.2,.55]],[[1.2,.55],[.4,.55]]])ln(c,P(a[0],a[1],z),P(b[0],b[1],z),'#6a4a30',LW)}const q=P(.8,0,0);el(c,q[0],q[1]-5,6,4,'#e8d8c0',false);el(c,q[0]+5,q[1]-8,2.6,2.4,'#e8d8c0',false)});
+ }return o.apply(this,arguments)}}
+
+// 6.49 Zur Küste leichter finden (Finn): eigener Abschnitt „Die Nordküste“ ganz oben im Menü und im Heimatdorf ein Knopf „Zur Küste“ unten links.
+function talMenuHtml(){const t=talGet(),cur=S.vid||0,vs=villages(),nm=id=>(vs.find(v=>v.id===id)||{}).name||'';let b='';
+ if(S.tal)b+=`<button class="btn" data-trvgo="0">⌂ ${TLx('Nach Hause','Home')}: ${esc(nm(0))}</button>`;
+ for(const o of t.tv||[])if(o.vid!==cur&&nm(o.vid))b+=`<button class="btn" data-trvgo="${o.vid}">⚓ ${TLx('Zur Küste','To the coast')}: ${esc(nm(o.vid))}</button>`;
+ b+=`<button class="btn ${b?'light':''}" data-talopen>${TLx('Gemeinsame Karte','Shared map')}</button>`;
+ const hint=(t.tv||[]).length?'':talOK()?TLx('Such dir auf der gemeinsamen Karte einen Platz aus und gründe dort ein Küstendorf.','Pick a plot on the shared map and found a coastal village there.'):TLx(`Die Nordküste öffnet sich ab ${TALMIN} Einwohnern.`,`The North Coast opens up from ${TALMIN} inhabitants.`);
+ return`<h3>${TLx('Die Nordküste','The North Coast')}</h3><div class="row" style="flex-wrap:wrap">${b}</div>${hint?`<p style="margin-top:4px">${hint}</p>`:''}`}
+{const o=intro;intro=function(){const r=o.apply(this,arguments);try{if(!window.VISIT&&(!window.TUT||window.TUTK)){const c=$('mC'),f=c&&c.querySelector('.row');if(f&&!c.querySelector('.talmenu')){const d=document.createElement('div');d.className='talmenu';d.innerHTML=talMenuHtml();f.after(d)}}}catch(e){}return r}}
+let TVGO=null;
+// 6.76 (Finn): „Zur Küste“ geht ohne Rückfrage dorthin, wo man zuletzt war (sonst ins Online-Dorf). Die zuletzt gezeigte Karte merkt sich meta.tal.cur.
+function talToCoast(){const m=metaGet(),t=m.tal||{},id=[m.talLV,t.ov&&t.ov.vid,...(talGet().tv||[]).map(o=>o.vid)].find(q=>q&&villages().some(v=>v.id===q));if(id)goVillage(id)}
+function talMarkLast(){if(!S||!S.tal||window.VISIT||window.TUT)return;const m=metaGet(),v=S.vid||0;if(m.talLV!==v){m.talLV=v;metaSet(m)}}
+{const o=updHud;updHud=function(){o.apply(this,arguments);try{talMarkLast()}catch(e){}}}
+function talGoBtn(){const t=talGet(),tv=(t.tv||[]).filter(o=>villages().some(v=>v.id===o.vid)),show=!S.tal&&tv.length&&!window.TUT&&!window.VISIT&&!(typeof panel!=='undefined'&&panel);
+ if(!show){if(TVGO)TVGO.hidden=true;return}
+ if(!TVGO){TVGO=document.createElement('button');TVGO.id='tvGo';TVGO.className='btn pan';document.body.appendChild(TVGO);const st=document.createElement('style');
+  st.textContent=`#tvGo{position:fixed;left:calc(var(--sl) + 92px);bottom:calc(var(--sb) + 8px);z-index:6;background:#3f8f6a;color:#fff;font-weight:600;box-shadow:0 3px 0 #2b2238}#tvGo[hidden]{display:none}@media (orientation:portrait){#tvGo{left:8px;bottom:calc(var(--sb) + 96px)}}`;document.head.appendChild(st);
+  TVGO.onclick=e=>{e.stopPropagation();talToCoast()}}
+ TVGO.hidden=false;const lbl='⚓ '+TLx('Zur Küste','To the coast');if(TVGO.textContent!==lbl)TVGO.textContent=lbl}
+{const o=updHud;updHud=function(){o.apply(this,arguments);try{talGoBtn()}catch(e){}}}
+
+// ---------- 6.50 (Finn) ----------
+// Innenleben: eigene Räume statt geliehener (room.js). Die Arbeitsplätze bleiben aus TALINT kopiert, nur das Zeichnen nimmt den eigenen Fall.
+const TALWALL={saatspeicher:'hof',aufzucht:'hof',forellenteich:'fischer',eiskeller:'fischer',birkenzapferei:'imker',reetschneider:'schreiner',talherberge:'gasthaus'};
+for(const k of['saatspeicher','aufzucht','forellenteich','eiskeller','birkenzapferei','reetschneider'])delete TALINT[k];
+Object.assign(WST,{saatspeicher:[[4.3,3.7,'work'],[1.7,2.7,'work']],aufzucht:[[2.0,1.15,'fork'],[4.3,2.0,'work']],forellenteich:[[2.8,2.1,'work'],[3.05,3.45,'work']],eiskeller:[[3.3,2.3,'work'],[1.7,3.4,'work']],birkenzapferei:[[2.5,2.9,'work'],[4.1,2.9,'work']],reetschneider:[[4.3,3.8,'work'],[2.9,1.7,'work']],talherberge:[[1.1,3.6,'work'],[3.9,2.5,'work'],[2.9,3.9,'chat']]});
+// Die Wegstation hat den Gastraum der Gasthäuser, also auch dessen Größe (vorher standen Tische außerhalb des Raums)
+HALLS.add('wegstation');
+// Hotel an der Küste: Fährherberge. Reisende auf der Landstraße übernachten hier; je näher an der Landstraße und je mehr Nachbarn, desto voller.
+BT.talherberge={n:'Fährherberge',kind:'work',w:3,h:2,job:['Herbergswirt','Herbergswirtin'],slots:3,min:1,rate:3.2,cost:150,u:0,tal:1,d:'Gasthof mit vier Gästezimmern an der Landstraße. Reisende übernachten hier und zahlen gut. Du kannst mehrere bauen.'};
+TALSTUFEN[1][1].push('talherberge');
+{const o=prodInfo;prodInfo=function(b){const r=o.apply(this,arguments);if(!r||!r.m||!b||b.type!=='talherberge')return r;
+ if(talNearRoad(b)){r.m*=1.3;r.f.push(TLx('an der Landstraße: +30 %','on the country road: +30 %'))}else{r.m*=.4;r.f.push(TLx('abseits der Landstraße: nur 40 %','away from the country road: only 40 %'))}
+ const n=talNbN();if(n){r.m*=1+n*.05;r.f.push(TLx(`${n} Nachbardörfer: +${n*5} %`,`${n} neighbouring villages: +${n*5} %`))}return r}}
+{const o=specOf;specOf=function(c,type,v,face,t,lit,L){if(type!=='talherberge')return o.apply(this,arguments);const s=o.call(this,c,'wegstation',v,face,t,lit,L);if(!s)return s;
+ const up=a=>a.map(w=>[w[0],w[1],w[2]+15,w[3]+15,1]);return Object.assign({},s,{h:42,wl:'#d8c6a6',wr:'#b6a282',pat:'plank',rc:'#3e5a7a',sh:'#2e4560',wl2:[...s.wl2,...up(s.wl2)],wr2:[...(s.wr2||[]),...up(s.wr2||[])]})}}
+// Zwei Währungen (Finn): Im Küstendorf gilt eine eigene Kasse, die Küstentaler. Das Küstendorf verdient sie selbst, sie gehen nie ins Heimatdorf.
+// Jedes neue Gebäude kostet zusätzlich Geld aus dem Heimatdorf (an der Kate daheim geankert). Alles andere (Wege, Einrichtung, Roden) nur Küstentaler.
+const TALSTART=250;
+talBankIn=function(){};talBankOut=function(){};
+function talHomePts(){const h=vLoad(0);return h?+h.pts||0:0}
+function talKPsync(){if(S&&S.tal){const h=vLoad(0);if(h&&h.kateP)S.talKP=h.kateP;if(h)S.talHP=h.homeP!=null?h.homeP:(h.p||[]).length}}
+// 6.77 (Finn): Der Heimat-Anteil richtet sich nur nach dem Heimatdorf (nicht mehr Küstenpreis × Kate-Faktor, das ergab z. B. 18.000 statt 1.500).
+// Er ist TALHS (30 %) dessen, was ein Gebäude mit demselben Grundpreis daheim beim jetzigen Stand kostet: Häuser wie eine Kate daheim, alles andere wie ein Gewerbe daheim (ohne Aufschlag für Mehrfache).
+const TALHS=.3;
+function talHomeEq(t){const d=BT[t];if(!d)return 0;if(d.kind==='house'&&S.talKP)return S.talKP*d.cost/BT.kate.cost;const hp=S.talHP||0;return d.cost*(1+hp/12)*EF0(hp)}
+function talHomeCost(t){return Math.max(1,Math.round(talHomeEq(t)*TALHS))}
+function talHomePay(n){const h=vLoad(0);if(!h||(+h.pts||0)<n)return false;h.pts=Math.round(((+h.pts||0)-n)*10)/10;vStore(h);THP=null;return true}
 function talMig(){talKPsync();if(S&&S.tal&&!S.tal2){S.pts=TALSTART;S.tal2=1;delete S.talB}}
 // costOf im Küstendorf: Küstentaler = normaler Preis; der Heimat-Anteil kommt über talHomeCost dazu
 {const o=reqMsg;reqMsg=function(t){const m=o(t);if(m||!(S&&S.tal))return m;const n=talHomeCost(t),h=talHomePts();return h<n?TLx(`daheim fehlen noch ${Math.ceil(n-h)} Punkte`,`your home village still needs ${Math.ceil(n-h)} points`):''}}
+// 6.85 (Finn): Der Anfänger-Rabatt fällt an der Küste kleiner aus (15 % statt 40 %, beide laufen bis 30 Einwohner aus). Nur Küstentaler, der Heimat-Anteil bleibt.
+const TALEF=n=>n>=30?1:.85+.15*Math.max(0,n-4)/26;
+{const o=costOf;costOf=function(t){const c=o.apply(this,arguments);if(!(S&&S.tal))return c;const n=pop();return Math.round(c/EF0(n)*TALEF(n))}}
 function talPriceTxt(k,c){return TLx(`${Math.round(c)} Küstentaler + ${talHomeCost(k)} Punkte daheim`,`${Math.round(c)} coast thalers + ${talHomeCost(k)} home points`)}
 {const o=restore;restore=function(){const r=o.apply(this,arguments);try{talMig()}catch(e){}return r}}
 {const o=talFound;talFound=function(i){const n=o(i);if(n&&S.tal){talKPsync();S.pts=TALSTART;S.tal2=1;delete S.talB;try{save();updHud()}catch(e){}}return n}}
@@ -81,20 +141,20 @@ function talTopBtn(){const h=$('hud'),v=$('hVil');let b=$('hTrv');const t=talGet
 
 // ===== 6.57 (Finn): Hafen als Ensemble. Jedes Küstendorf hat am eigenen Steg ein Hafenkontor; darüber wird der Hafen Stück für Stück ausgebaut. =====
 // Beim Gründen (und einmal für bestehende Küstendörfer) wird das Land bis zum Steg frei erschlossen und das Kontor gesetzt.
-// Ausbau nur über das Kontor: Fischmarkt, Lagerhaus, Hafenkran, Bootswerft. Jedes Stück kostet Küstentaler + Punkte daheim und macht das Kontor einträglicher.
+// Ausbau nur über das Kontor: Fischmarkt, Lagerhaus, Hafenkran, Schiffswerft. Jedes Stück kostet Küstentaler + Punkte daheim und macht das Kontor einträglicher.
 Object.assign(BT,{
  hafenkontor:{n:'Hafenkontor',kind:'work',w:3,h:2,job:['Hafenmeister','Hafenmeisterin'],slots:2,min:1,rate:2.0,cost:0,u:0,tal:1,hafen:1,d:'Das Herz deines kleinen Hafens: Hier legen die Fähren an, hier wird jede Fracht aufgeschrieben. Über das Kontor baust du den Hafen aus.'},
  fischmarkt:{n:'Fischmarkt',kind:'work',w:2,h:2,job:['Fischhändler','Fischhändlerin'],slots:2,min:1,rate:1.9,cost:90,u:0,tal:1,hafen:1,d:'Offener Stand am Steg. Was die Boote frühmorgens bringen, ist mittags verkauft.'},
  lagerhaus:{n:'Lagerhaus',kind:'work',w:3,h:2,job:['Lagerarbeiter','Lagerarbeiterin'],slots:2,min:1,rate:1.6,cost:140,u:0,tal:1,hafen:1,d:'Hoher Speicher mit Lastbalken unter dem Giebel. Mehr Platz für Fracht: Das Hafenkontor verdient mehr.'},
  hafenkran:{n:'Hafenkran',kind:'deco',w:1,h:1,cost:120,u:0,tal:1,hafen:1,d:'Hölzerner Tretradkran am Steg. Schwere Fracht geht schneller von Bord: Kontor und Lagerhaus verdienen mehr.'},
- bootswerft:{n:'Bootswerft',kind:'work',w:3,h:2,job:['Bootsbauer','Bootsbauerin'],slots:3,min:1,rate:2.6,cost:200,u:0,tal:1,hafen:1,d:'Offener Schuppen mit Helling. Hier entstehen Fischerboote und Fähren für die ganze Küste.'}});
+ bootswerft:{n:'Schiffswerft',kind:'work',w:3,h:2,job:['Bootsbauer','Bootsbauerin'],slots:3,min:1,rate:2.6,cost:200,u:0,tal:1,hafen:1,d:'Offener Schuppen mit Helling. Hier baut der Bootsbauer Fischerboote, Fähren und ab 25 Einwohnern auch deinen Dampfer.'}});
 const HAFST=[['fischmarkt',0],['lagerhaus',8],['hafenkran',12],['bootswerft',16]];// [Gebäude, ab Einwohnern]
 Object.assign(TALINT,{hafenkontor:'kontor',fischmarkt:'fischer',lagerhaus:'flusshafen',bootswerft:'bootsbauer'});
 for(const k of['hafenkontor','fischmarkt','lagerhaus','bootswerft']){const a=TALINT[k];if(typeof WST!=='undefined'&&WST[a]&&!WST[k])WST[k]=WST[a];if(typeof CUST!=='undefined'&&CUST[a]&&!CUST[k])CUST[k]=CUST[a]}
-const HAFNM={hafenkontor:'Harbour office',fischmarkt:'Fish market',lagerhaus:'Warehouse',hafenkran:'Harbour crane',bootswerft:'Boatyard'};
+const HAFNM={hafenkontor:'Harbour office',fischmarkt:'Fish market',lagerhaus:'Warehouse',hafenkran:'Harbour crane',bootswerft:'Shipyard'};
 const hafN=k=>LANG==='en'?HAFNM[k]:BT[k].n;
 // Steg dieses Küstendorfs in Dorf-Koordinaten (landseitiges Ende)
-function hafAnchor(){if(!S.tal)return null;const c=S.tal.p%TALC,r=S.tal.p/TALC|0,hx=talHX(c);return r?[hx-S.tal.ox,TISLE_Y+2-S.tal.oy]:[hx-S.tal.ox,talCoastY(hx)-2-S.tal.oy]}
+function hafAnchor(){if(!S.tal)return null;const c=S.tal.p%TALC,r=S.tal.p/TALC|0,hx=talHX(c);if(r)talRoads();return r?[hx-S.tal.ox,TPLAND[c]-S.tal.oy]:[hx-S.tal.ox,talCoastY(hx)-2-S.tal.oy]}
 function hafTileOK(x,y){if(!inMap(x,y))return false;const k=ix(x,y);return!ELEV[k]&&!TT[k]&&!OCC[k]&&!ROAD[k]&&!BRIDGE[k]&&!(typeof yardAt==='function'&&yardAt(k))}
 function hafSpot(type,near,maxR){near=[Math.round(near[0]),Math.round(near[1])];const best=[];for(let y=near[1]-maxR;y<=near[1]+maxR;y++)for(let x=near[0]-maxR;x<=near[0]+maxR;x++)for(let rot=0;rot<4;rot++){const d=DT(type,rot);let ok=true;
   for(let j=-1;j<=d.h&&ok;j++)for(let i=-1;i<=d.w;i++){const inn=j>=0&&i>=0&&j<d.h&&i<d.w;if(inn&&!hafTileOK(x+i,y+j)){ok=false;break}if(!inn&&inMap(x+i,y+j)&&OCC[ix(x+i,y+j)]){ok=false;break}}
@@ -104,8 +164,8 @@ function hafSpot(type,near,maxR){near=[Math.round(near[0]),Math.round(near[1])];
   if(!canPlace(type,x,y,null,rot))return[x,y,rot];for(const[k,t]of keep)TREE[k]=t}return null}
 function hafKontor(){return S.b.find(b=>b.type==='hafenkontor')}
 function hafInit(){if(!S||!S.tal||window.VISIT||window.TUT&&!window.TUTK||hafKontor())return;const a0=hafAnchor();if(!a0)return;const r=S.tal.p/TALC|0;
- if(!inMap(a0[0],a0[1]+(r?-3:3))){try{expandMap(r?'ne':'sw',12)}catch(e){}}const a=hafAnchor();if(!inMap(a[0],a[1]))return;
- const sp=hafSpot('hafenkontor',[a[0]+2,a[1]+(r?3:-3)],9);if(!sp)return;const b=placeB('hafenkontor',sp[0],sp[1],sp[2]);b.done=now();b.dur=1;S.hafen={st:0};rebuildNet();TALIMG=null;TALWD=null}
+ if(!inMap(a0[0],a0[1]+(r?-5:3))){try{expandMap(r?'ne':'sw',12)}catch(e){}}const a=hafAnchor();if(!inMap(a[0],a[1]))return;
+ const sp=hafSpot('hafenkontor',[a[0]+2,a[1]+(r?2:-3)],9);if(!sp)return;const b=placeB('hafenkontor',sp[0],sp[1],sp[2]);b.done=now();b.dur=1;S.hafen={st:0};rebuildNet();TALIMG=null;TALWD=null}
 {const o=talFound;talFound=function(i){const n=o(i);if(n){try{hafInit();save()}catch(e){}}return n}}
 {const o=restore;restore=function(){const r=o.apply(this,arguments);try{if(S&&S.tal&&!hafKontor()){hafInit();if(hafKontor())save()}}catch(e){}return r}}
 function hafLevel(){return S.b.filter(b=>DB(b).hafen&&b.type!=='hafenkontor').length}
@@ -168,8 +228,11 @@ document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest
  const j=P(1.35,-1.1,48);ln(c,P(.1,-.1,50),j,OUT,LW*2.6);ln(c,P(.1,-.1,50),j,'#8a6a4a',LW*1.4);ln(c,P(.1,-.1,30),P(.55,-.5,47),'#6a4a30',LW*1.4);
  const sw=Math.sin(t*1.1)*2.5,cr=[j[0]+sw,j[1]+24];ln(c,j,cr,'#3a3030',LW*.7);pf(c,[[cr[0]-5,cr[1]],[cr[0]+5,cr[1]],[cr[0]+5,cr[1]+7],[cr[0]-5,cr[1]+7]],'#c9a46a');ln(c,[cr[0]-5,cr[1]+3.5],[cr[0]+5,cr[1]+3.5],'#8a6038',LW*.6);
  if(SN)el(c,m1[0],m1[1]+1,3,1.4,'#fbfdff')}}
-// Hafenstücke tauchen in der Bauliste nicht auf (nur über das Kontor)
-{const o=talBauList;talBauList=function(){return o().filter(k=>!BT[k].hafen)}}
+// 6.85: Hafenstücke stehen mit in der Bauliste. Antippen baut sie wie im Kontor am Hafen (hafBuild), der Reihe nach.
+{const o=talBauList;talBauList=function(){return[...o().filter(k=>!BT[k].hafen),...HAFST.map(q=>q[0])]}}
+for(const[u,ks]of TALSTUFEN)for(const k of ks)if(BT[k].tal)BT[k].u=u;
+for(const[k,u]of HAFST){BT[k].u=u;BT[k].one=1}
+{const o=reqMsg;reqMsg=function(t){if(S&&S.tal&&BT[t].hafen&&t!=='hafenkontor'&&pop()>=BT[t].u&&!S.b.some(b=>b.type===t)){const nx=HAFST.find(([q])=>!S.b.some(b=>b.type===q));if(nx&&nx[0]!==t)return TLx(`erst nach: ${BT[nx[0]].n}`,`only after: ${hafN(nx[0])}`)}return o(t)}}
 // Im Raum des Kontors (Übersicht) steht der Hafenausbau ganz oben
 {const o=renderRoomSide;renderRoomSide=function(){const r=o.apply(this,arguments);try{const b=byId(roomB);if(b&&b.type==='hafenkontor'&&S.tal&&roomTab==='a'){const B=$('rB'),tb=B.querySelector('.tabs'),d=document.createElement('div');d.className='card hafbox';d.style.cssText='padding:8px 12px;margin:8px 0';d.innerHTML=hafHtml();tb?tb.after(d):B.prepend(d)}}catch(e){}return r}}
 {const o=hafBuild;hafBuild=function(k){const r=o(k);try{if(roomB&&!$('room').hidden)renderRoomSide()}catch(e){}return r}}
@@ -194,7 +257,7 @@ function gastAt(b){return(S.gast||[]).filter(g=>g.b===b.id)}
 function gastHour(H){if(!S.tal)return;S.gast=(S.gast||[]).filter(g=>S.b.some(b=>b.id===g.b));const h=((H%24)+24)%24;
  if(h===7){let sum=0;for(const g of S.gast){let p=Math.round(GPREIS*(talK()==='bucht'?1.25:1));const fk=(S.res.forelle||0)>=(S.res.stockfisch||0)?'forelle':'stockfisch';if((S.res[fk]||0)>=1){S.res[fk]-=1;p=Math.round(p*1.5);g.fish=(g.fish||0)+1}S.pts+=p;sum+=p;g.n2=(g.n2||0)+1}S.gast=S.gast.filter(g=>g.out>H+3);if(sum){const w=Math.floor(H/168);if(S.gastW!==w){S.gastW=w;S.gastSum=0}S.gastSum=(S.gastSum||0)+sum}}
  if(h>=18&&h<=21)for(const b of S.b){if(b.type!=='talherberge'||!built(b)||b.dec||!workers(b).length)continue;const used=gastAt(b).map(g=>g.bed);if(used.length>=GBEDS)continue;
-  const p=.3*(talNearRoad(b)?1:.4)*(1+talNbN()*.05)*(talK()==='bucht'?1.25:1);if(Math.random()>p)continue;let bed=0;while(used.includes(bed))bed++;
+  const p=.3*(typeof ferMul==='function'?ferMul(Math.floor(H/24)%7):1)*(talNearRoad(b)?1:.4)*(1+talNbN()*.05)*(talK()==='bucht'?1.25:1);if(Math.random()>p)continue;let bed=0;while(used.includes(bed))bed++;
   const f=Math.random()<.5,nm=(f?F_NAMES:M_NAMES)[Math.random()*(f?F_NAMES:M_NAMES).length|0],nights=1+(Math.random()*3|0);
   S.gast.push({b:b.id,bed,nm,f,c:GLOOK[Math.random()*GLOOK.length|0],h:GHAIR[Math.random()*GHAIR.length|0],out:H-h+24*nights+9,from:['Bergen','Lübeck','Ribe','Visby','Aalborg','Kiel'][Math.random()*6|0]})}}
 function gastCatch(){if(!S||!S.tal)return;const H=Math.floor(gNow());if(S.gastH==null){S.gastH=H;return}if(H<=S.gastH)return;const from=Math.max(S.gastH+1,H-14*24);for(let x=from;x<=H;x++)gastHour(x);S.gastH=H}
@@ -203,7 +266,7 @@ function gastCatch(){if(!S||!S.tal)return;const H=Math.floor(gNow());if(S.gastH=
 function gastHtml(b){const gs=gastAt(b),w=workers(b).length,p=Math.round(GPREIS*(talK()==='bucht'?1.25:1)),wk=Math.floor(gNow()/168);
  let h=`<h3>${TLx('Gäste','Guests')} · ${gs.length}/${GBEDS} ${TLx('Zimmer belegt','rooms taken')}</h3>`;
  if(!w)h+=`<p>${TLx('Ohne Personal nimmt die Herberge keine Gäste auf.','Without staff the inn takes no guests.')}</p>`;
- if(gs.length)h+='<p>'+gs.map(g=>{const n=Math.max(1,Math.round((g.out-gNow())/24));return`<b>${esc(g.nm)}</b> ${TLx('aus','from')} ${esc(g.from)} · ${TLx(`noch ${n} ${n===1?'Nacht':'Nächte'}`,`${n} more ${n===1?'night':'nights'}`)}`}).join('<br>')+'</p>';
+ if(gs.length)h+='<p>'+gs.map(g=>{const n=Math.max(1,Math.round((g.out-gNow())/24));return`<b>${esc(g.nm)} ${esc(herbSur(g))}</b> ${TLx('aus','from')} ${esc(g.from)} · ${esc(herbInfo(g))} · ${TLx(`noch ${n} ${n===1?'Nacht':'Nächte'}`,`${n} more ${n===1?'night':'nights'}`)}`}).join('<br>')+'</p>';
  else if(w)h+=`<p>${TLx('Gerade keine Gäste. Reisende kommen abends zwischen 18 und 21 Uhr.','No guests right now. Travellers arrive in the evening between 6 and 9 pm.')}</p>`;
  h+=`<p>${TLx(`Jeder Gast zahlt morgens <b>${p} Küstentaler</b> pro Nacht. Diese Woche eingenommen: <b>${S.gastW===wk?S.gastSum||0:0}</b>.`,`Every guest pays <b>${p} coast thalers</b> per night in the morning. Taken this week: <b>${S.gastW===wk?S.gastSum||0:0}</b>.`)}</p>`;return h}
 {const o=renderRoomSide;renderRoomSide=function(){const r=o.apply(this,arguments);try{const b=byId(roomB);if(b&&S.tal&&roomTab==='a'&&(b.type==='talherberge'||b.type==='tauschstand')){const B=$('rB'),tb=B.querySelector('.tabs'),d=document.createElement('div');d.className='card';d.style.cssText='padding:8px 12px;margin:8px 0';
@@ -254,53 +317,3 @@ $('mC').addEventListener('click',e=>{const G=s=>e.target.closest(s);
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#rB [data-brett]')){e.stopPropagation();brettModal()}else if(e.target.closest&&e.target.closest('#rB [data-sello],#pB [data-sello]')){e.stopPropagation();sellModal()}},true);
 {const o=talMenuHtml;talMenuHtml=function(){let h=o();if(S.tal)h=h.replace('</div>',`<button class="btn light" data-brett>${TLx('Aushangbrett','Notice board')}</button></div>`);return h}}
 {const o=updTraffic;let T0=0;updTraffic=function(dt){o(dt);const n=performance.now();if(S&&S.tal&&n-T0>5000){T0=n;try{brettTick()}catch(e){}}}}
-
-// ===== 6.64 (Finn): neu starten an der Küste, Spezialitäten verkaufen, echte Gruppen mit Code und Leiter, mehrere Gruppen =====
-// Speicher: meta.tal = {cur, G:{[code]:{grp,tv,p}}}. TEST = Testkarte mit erfundenen Nachbarn (nur auf diesem Gerät).
-// Echte Gruppen laufen über Supabase (SQL in SUPABASE.md, Funktionen fw_g_* und fw_o_*), Zugang = eigene Id + Geheimnis wie bei der Rangliste.
-function talStore(){const m=metaGet();let T=m.tal||{},ch=false;
- if(!T.G){const code=T.grp&&T.grp.code||'TEST';T={cur:code,G:{[code]:{grp:T.grp,tv:T.tv||[],p:T.p}}};ch=true}
- if(!T.G.TEST){T.G.TEST={tv:[]};ch=true}const X=T.G.TEST;if(!X.grp){X.grp={code:'TEST',name:TALTEST.name,nb:TALTEST.nb.filter(n=>!(X.tv||[]).some(o=>o.p===n.p)).map(n=>Object.assign({},n))};ch=true}
- if(!T.cur||!T.G[T.cur]){T.cur='TEST';ch=true}if(ch){m.tal=T;metaSet(m)}return[m,T]}
-function talCode(T){T=T||talStore()[1];if(S&&S.tal){for(const k in T.G)if((T.G[k].tv||[]).some(o=>o.vid===(S.vid||0)))return k}return T.cur}
-talGet=function(){const[m,T]=talStore(),c=talCode(T),t=T.G[c];t.tv=(t.tv||[]).filter(o=>m.vs.some(v=>v.id===o.vid));return t};
-talSet=function(o){const[m,T]=talStore();T.G[talCode(T)]=o;m.tal=T;metaSet(m);TALIMG=null;TALCACHE={};TALWD=null;TISK=null};
-function talTvAll(){const[m,T]=talStore(),out=[];for(const k in T.G)for(const o of(T.G[k].tv||[]))if(m.vs.some(v=>v.id===o.vid))out.push(Object.assign({g:k},o));return out}
-talIsTv=function(id){return talTvAll().some(t=>t.vid===id)};
-wandTargets=function(){const cur=S.vid||0,ids=[0,...talTvAll().map(o=>o.vid)];return ids.filter(id=>id!==cur&&villages().some(v=>v.id===id))};
-talJoin=function(code){code=String(code||'').trim().toUpperCase();const[m,T]=talStore();if(!T.G[code])return false;T.cur=code;m.tal=T;metaSet(m);TALIMG=null;TALWD=null;TISK=null;return true};
-talLeave=function(){};
-const talReal=()=>{const g=talGet().grp;return!!(g&&g.real)};
-
-// Einmal neu starten (Finn, 19.12.): alle bisherigen Küstendörfer weg, sie hatten noch Gebäude aus dem Heimatdorf
-function talResetOnce(){const m=metaGet();if(m.talRS)return;const ids=new Set();
- for(const v of m.vs)if(v.id!==0){const s=v.id===(S.vid||0)?S:vLoad(v.id);if(s&&s.tal)ids.add(v.id)}
- if(ids.has(S.vid||0)){try{switchVillage(0)}catch(e){}}if(ids.has(S.vid||0))return;
- const m2=metaGet();m2.vs=m2.vs.filter(v=>!ids.has(v.id));for(const id of ids){try{localStorage.removeItem(vKey(id))}catch(e){}}
- m2.wand=(m2.wand||[]).filter(w=>!ids.has(w.from)).map(w=>ids.has(w.to)?Object.assign(w,{to:0}):w);delete m2.tal;delete m2.brett;delete m2.tsend;m2.talRS=1;metaSet(m2);
- TALIMG=null;TALWD=null;TISK=null;if(ids.size){try{news(TLx('Die Nordküste startet neu: Die alten Küstendörfer sind abgebaut. Such dir einen Platz und gründe frisch.','The North Coast starts afresh: the old coastal villages are gone. Pick a plot and found a new one.'))}catch(e){}try{save();updHud()}catch(e){}}}
-try{if(S&&!window.VISIT)talResetOnce()}catch(e){}
-{const o=restore;restore=function(){const r=o.apply(this,arguments);try{if(!window.VISIT)setTimeout(()=>{try{talResetOnce()}catch(e){}},0)}catch(e){}return r}}
-
-// ---------- 6.65 (Finn): feste Preise je Spieler, wachsen mit dem Spielstand ----------
-// Jeder Preis = Küstentaler (fest) + Punkte daheim (× Fortschritt PF, an der Kate daheim geankert).
-// Mitspieler sind in beide Richtungen günstiger als der Händler: Verkauf an Spieler bringt mehr, Kauf bei Spielern kostet weniger.
-// Wer weit ist, bekommt beim Verkauf viele Punkte; wer am Anfang steht, kauft für wenig. Punkte daheim aus Verkäufen: gedeckelt pro Woche über alle Gruppen.
-function PF(){const h=(S.vid||0)===0?S:vLoad(0),kp=h&&h.kateP;return kp?Math.max(1,kp/BT.kate.cost):S&&S.talKP?Math.max(1,S.talKP/BT.kate.cost):1}
-const PR={pcSell:[4,1.2],plSell:[6,1.8],plBuy:[7,2],pcBuy:[10,3]};
-function price(k,kind,n){const v=RES[k].v,[a,b]=PR[kind];n=n||1;return{kt:Math.round(a*v)*n,hp:Math.round(b*v*PF()*10)/10*n}}
-const prTxt=p=>`${p.kt} ${TLx('Taler','thalers')} + ${fmtP(Math.round(p.hp*10)/10)} ${TLx('Pkt. daheim','home pts')}`;
-function sellCap(){return Math.round(BT.kate.cost*PF())}
-function sellLeft(){const m=metaGet(),w=Math.floor(gNow()/168),q=m.hsell;return Math.max(0,Math.round((sellCap()-(q&&q.w===w?q.n:0))*10)/10)}
-function homeAdd(n){if((S.vid||0)===0){S.pts=Math.round((S.pts+n)*10)/10}else{const h=vLoad(0);if(!h)return;h.pts=Math.round(((+h.pts||0)+n)*10)/10;vStore(h)}THP=null}
-function homeEarn(n){const got=Math.min(n,sellLeft());if(got<=0)return 0;homeAdd(got);const m=metaGet(),w=Math.floor(gNow()/168);m.hsell={w,n:Math.round(((m.hsell&&m.hsell.w===w?m.hsell.n:0)+got)*10)/10};metaSet(m);return got}
-function sellNow(k,n){if(!S.tal||!RES[k]||!RES[k].tal)return null;n=Math.min(n|0,Math.floor(S.res[k]||0));if(n<1)return null;const p=price(k,'pcSell',n);S.res[k]-=n;S.pts+=p.kt;const hp=homeEarn(p.hp);save();metaTouch();updHud();return{kt:p.kt,hp}}
-function buyNow(k,n){if(!S.tal||!RES[k])return null;const p=price(k,'pcBuy',n);if(S.pts<p.kt||talHomePts()<p.hp)return null;if(!talHomePay(p.hp))return null;S.pts-=p.kt;S.res[k]=(S.res[k]||0)+n;save();metaTouch();updHud();return p}
-{const st=document.createElement('style');st.textContent='@media (max-width:480px){#mC .opt:has(>[data-sell]),#mC .opt:has(>[data-buy]),#mC .opt:has(>[data-rbok]){grid-template-columns:minmax(0,1fr)!important}}';document.head.appendChild(st)}// 6.79: schmale Handys: Preis unter die Ware statt in eine zerquetschte Spalte
-function sellModal(){const ks=BGOODS.filter(k=>(S.res[k]||0)>=1),stand=S.b.some(b=>b.type==='tauschstand'&&built(b)),left=sellLeft();
- let h=`<h1>${TLx('Handel am Tauschstand','Trading at the stall')}</h1><p>${TLx(`Feste Preise, passend zu deinem Spielstand. Beim <b>Händler</b> geht es immer, bei <b>Mitspielern</b> am Aushangbrett ist es in beide Richtungen günstiger. Punkte daheim aus Verkäufen gibt es diese Woche noch <b>${fmtP(left)} von ${fmtP(sellCap())}</b>, für alle Gruppen zusammen.`,`Fixed prices that match your progress. The <b>trader</b> always buys and sells; with <b>fellow players</b> at the notice board it is cheaper both ways. Home points from sales left this week: <b>${fmtP(left)} of ${fmtP(sellCap())}</b>, for all groups together.`)}</p>`;
- if(!stand)h+=`<p><b>${TLx('Handeln geht am Tauschstand. Bau zuerst einen.','Trading happens at the trading stall. Build one first.')}</b></p>`;
- else{h+=`<h3>${TLx('An den Händler verkaufen','Sell to the trader')}</h3>`;if(!ks.length)h+=`<p>${TLx('Im Lager liegt nichts zum Verkaufen.','Nothing to sell in store.')}</p>`;
-  for(const k of ks){const a=Math.floor(S.res[k]),n=Math.min(5,a);h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(rn(k))}</b><span>${a} ${TLx('im Lager','in store')} · ${TLx('Mitspieler zahlen','players pay')} ${prTxt(price(k,'plSell',n))}</span></div><button class="btn" data-sell="${k},${n}">${n} → ${prTxt(price(k,'pcSell',n))}</button></div>`}
-  h+=`<h3>${TLx('Beim Händler kaufen','Buy from the trader')}</h3>`;for(const k of BGOODS){const p=price(k,'pcBuy',5),can=S.pts>=p.kt&&talHomePts()>=p.hp;h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(rn(k))}</b><span>${TLx('bei Mitspielern','from players')} ${prTxt(price(k,'plBuy',5))}</span></div><button class="btn light" data-buy="${k},5"${can?'':' disabled'}>5 ${TLx('für','for')} ${prTxt(p)}</button></div>`}}
- h+=`<div class="row"><button class="btn light" data-brett>${TLx('Zum Aushangbrett','Notice board')}</button><button class="btn light" data-close>${TLx('Fertig','Done')}</button></div>`;modal(h)}

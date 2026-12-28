@@ -1,6 +1,35 @@
+// Nachbarland: Boden (vor dem eigenen Boden gezeichnet) und Objekte (in die Tiefensortierung des Dorfs)
+function talView(vx0,vx1,vy0,vy1){const cs=[[vx0,vy0-80],[vx1,vy0-80],[vx0,vy1+40],[vx1,vy1+40]].map(([a,b])=>w2t(a,b)),t=S.tal;
+ return{x0:Math.max(-t.ox,Math.min(...cs.map(c=>c[0]))-1),x1:Math.min(TALW-t.ox,Math.max(...cs.map(c=>c[0]))+2),y0:Math.max(-t.oy,Math.min(...cs.map(c=>c[1]))-1),y1:Math.min(TALH-t.oy,Math.max(...cs.map(c=>c[1]))+2)}}
+let TALVV=null;
+// 6.76 Wege im Küstendorf und im Nachbarland: A = angeschlossene Seiten [a,b,wie weit]. Genau zwei Seiten über Eck werden zur weichen Kurve,
+// dadurch laufen schräge Landstraßen glatt statt im Zickzack.
+function talArms(P,x,y,A,rd){const c=W2(x+.5,y+.5);if(rd&&rd(x+1,y)&&rd(x,y+1)&&rd(x+1,y+1)){const e=W2(x+1.5,y+1.5),f=W2(x+1.5,y+.5),g=W2(x+.5,y+1.5);P.moveTo(c[0],c[1]);P.lineTo(e[0],e[1]);P.moveTo(f[0],f[1]);P.lineTo(g[0],g[1])}if(A.length===2&&A[0][2]===.5&&A[1][2]===.5&&A[0][0]*A[1][0]+A[0][1]*A[1][1]===0){const p=W2(x+.5+A[0][0]*.5,y+.5+A[0][1]*.5),q=W2(x+.5+A[1][0]*.5,y+.5+A[1][1]*.5);P.moveTo(p[0],p[1]);const br=A.some(([a,b])=>talIsBr(x+a,y+b)),k=br?1:.3,m=(1-k)/2;P.quadraticCurveTo(c[0]*k+(p[0]+q[0])*m,c[1]*k+(p[1]+q[1])*m,q[0],q[1]);return}
+ P.moveTo(c[0],c[1]);P.lineTo(c[0]+.01,c[1]);for(const[a,b,t]of A){const d=W2(x+.5+a*t,y+.5+b*t);P.moveTo(c[0],c[1]);P.lineTo(d[0],d[1])}}
+// Führt der Weg am Rand des eigenen Gebiets draußen weiter?
+function talRdOut(x,y){const X=x+S.tal.ox,Y=y+S.tal.oy;return X>=0&&Y>=0&&X<TALW&&Y<TALH&&(TALWF||talWorld(S.vid||0)).RD[X+Y*TALW]>0}
+function TALGROUND(c,vx0,vx1,vy0,vy1,SN,GPL,lo,t){const v=talView(vx0,vx1,vy0,vy1);TALVV=[vx0,vx1,vy0,vy1];const Wd=TALWF=talWorld(S.vid||0),SD=talSeaF(),o=S.tal,inOwn=(x,y)=>x>=GX0&&y>=GY0&&x<GX0+GW&&y<GY0+GH,ND=14;
+ const GB=GPL.map(()=>new Path2D()),WA=[new Path2D(),new Path2D()],SA=new Path2D(),RDP=[null,new Path2D(),new Path2D(),new Path2D()],BR=[],SEB=[],PIER=[],WV=new Path2D(),LV=new Path2D(),FO=new Path2D(),IC=new Path2D(),ice=SN||SNOWV>.3,rim=!ice&&SNOWV>.05;for(let k=0;k<ND;k++)SEB.push(new Path2D());
+ for(let y=v.y0;y<v.y1;y++)for(let x=v.x0;x<v.x1;x++){if(inOwn(x,y))continue;const sx=(x-y)*HW*MIRV,sy=(x+y)*HH;if(sx<vx0-HW||sx>vx1+HW||sy<vy0-60||sy>vy1+20)continue;const j=(x+o.ox)+(y+o.oy)*TALW,tt=Wd.T[j],w=tt===1||tt===4,tv=w?h2(S.seed+5,x,y):0;
+  const P=tt===4?SEB[Math.min(ND-1,Math.round(Math.max(0,SD[j])/7*(ND-1)))]:tt===1?WA[tv>.5?1:0]:tt===5?SA:GB[(hsh(x,y)*7.99)|0];P.moveTo(sx,sy);P.lineTo(sx+HW,sy+HH);P.lineTo(sx,sy+2*HH);P.lineTo(sx-HW,sy+HH);P.closePath();
+  // Wellen, Brandung, Eis: gleiche Zeichnung wie im eigenen Dorf
+  if(w&&!lo){if(tt===4){const u=((t*9+tv*50)%40)-20;WV.moveTo(sx-12+u*.3,sy+12+u*.12);WV.quadraticCurveTo(sx-4+u*.3,sy+9+u*.12,sx+4+u*.3,sy+12+u*.12)}
+   else if(ice){LV.moveTo(sx-12+tv*8,sy+12);LV.lineTo(sx+4+tv*8,sy+20)}else{const u=((t*6+tv*40)%40)-20;LV.moveTo(sx-10+u*.3,sy+14+u*.15);LV.lineTo(sx+6+u*.3,sy+22+u*.15)}
+   if(tt===4||rim)for(const[a,b]of NB){const X=x+a+o.ox,Y=y+b+o.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)continue;const q=Wd.T[X+Y*TALW];if(q===1||q===4)continue;const f=W2(x+.5+a*.45,y+.5+b*.45),Q=tt===4?FO:IC;Q.moveTo(f[0]+13,f[1]);Q.ellipse(f[0],f[1],13,4,0,0,6.283)}}
+  const r=Wd.RD[j];if(r&&tt===4)PIER.push([x,y]);else if(r){const A=[];for(const[a,b]of NB){const X=x+a+o.ox,Y=y+b+o.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)continue;const oi=inOwn(x+a,y+b)?ix(x+a,y+b):-1;if((oi>=0?ROAD[oi]:Wd.RD[X+Y*TALW])&&!talBrSide(x,y,a,b))A.push([a,b,.5])}talArms(RDP[Math.min(3,r)],x,y,A,talIsRd);if(tt===1)BR.push([x,y,r])}}
+ for(let q=0;q<GPL.length;q++){c.fillStyle=GPL[q];c.fill(GB[q])}
+ for(const k of[0,1]){c.fillStyle=ice?(k?'#bfe0f2':'#c9e6f5'):k?'#4f82b4':'#5a8cbd';c.fill(WA[k])}// 6.55: Meer wie im Heimatdorf, zur Tiefe hin dunkler
+ for(let k=0;k<ND;k++){c.fillStyle=talSeaCol(k/(ND-1),SN);c.fill(SEB[k])}c.fillStyle=SNOWV>.5?'#eef0ec':'#e6d4a4';c.fill(SA);
+ if(!lo){c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=1.3;c.stroke(WV);c.strokeStyle=ice?'rgba(255,255,255,.6)':'rgba(255,255,255,.35)';c.stroke(LV);c.strokeStyle=`rgba(255,255,255,${(.55+.3*Math.sin(t*2)).toFixed(2)})`;c.lineWidth=2;c.stroke(FO);if(rim){c.fillStyle=`rgba(232,243,251,${clamp((SNOWV-.05)/.6,0,1).toFixed(2)})`;c.fill(IC)}}
+ c.lineCap='round';c.lineJoin='round';let sty=false;if(typeof roadStyled==='function'&&typeof ROADSTYLE!=='undefined'&&ROADSTYLE)try{roadStyled(c,RDP,!lo,lo);sty=true}catch(e){c.setLineDash&&c.setLineDash([])}
+ if(!sty)for(const L of[1,2,3]){c.strokeStyle=RC[L][0];c.lineWidth=RW[L]+4;c.stroke(RDP[L]);c.strokeStyle=RC[L][1];c.lineWidth=RW[L];c.stroke(RDP[L])}
+ {const done=new Set();for(const[x,y,r]of BR){if(done.has(x+','+y))continue;const q=talBrAx(x,y)||(talIsBr(x+1,y)||talIsBr(x-1,y)?1:2),R=talBrFull({t:[0],ax:q===1?1:0,sx:x,sy:y,lv:r>=3?3:2});let own=false;for(let k=0;k<R.t.length;k++){const X=R.sx+R.ax*k,Y=R.sy+R.ay*k;done.add(X+','+Y);if(inOwn(X,Y))own=true}if(!own)try{drawBridge(c,R,lo)}catch(e){}}}c.lineCap='butt';c.lineJoin='miter';
+ try{talPiers(c,PIER,SN)}catch(e){}}
 const talSeaCol=(dp,SN)=>{const C=SN?[[176,198,214],[150,176,200]]:[[98,160,200],[52,98,150]];return`rgb(${C[0].map((a,i)=>Math.round(a+(C[1][i]-a)*dp)).join(',')})`};
 // 6.56 Holzsteg am Hafen: schmaler Plankensteg auf Pfählen. 6.76: schließt lückenlos an (auch um Ecken, an den Strand und über die Dorfgrenze)
-const talIsPier=(x,y)=>{const X=x+S.tal.ox,Y=y+S.tal.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)return false;const j=X+Y*TALW;if(inMap(x,y)){const i=ix(x,y);return !!ROAD[i]&&talOpenSea(i)&&talRoads()[j]===2}const W=TALWF||talWorld(S.vid||0);return W.T[j]===4&&W.RD[j]>0};
+const talIsPier=(x,y)=>{const X=x+S.tal.ox,Y=y+S.tal.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)return false;const j=X+Y*TALW;if(inMap(x,y)){const i=ix(x,y);return !!ROAD[i]&&talOpenSea(i)&&(talRoads()[j]===2||TRCUTS.has(j))}const W=TALWF||talWorld(S.vid||0);return W.T[j]===4&&W.RD[j]>0};
+// 6.87 Reicht der Steg über die Grenze des eigenen Gebiets, werden die äußeren Felder mitgezeichnet. Sonst übermalt das eigene Wasser ihren Rand und der Steg hat eine Stufe
+function talPierOut(P){const k=(x,y)=>x+','+y,D=new Set(P.map(p=>k(...p)));for(let i=0;i<P.length;i++)for(const[a,b]of NB){const x=P[i][0]+a,y=P[i][1]+b;if(!inMap(x,y)&&!D.has(k(x,y))&&talIsPier(x,y)){D.add(k(x,y));P.push([x,y])}}return P}
 const talIsRd=(x,y)=>inMap(x,y)?ROAD[ix(x,y)]>0:talRdOut(x,y);
 function talPiers(c,P,SN){const L=-5,z=(q,d=0)=>[q[0],q[1]+L+d],w=.24,top=SN?'#d9d2c6':'#b08458';P=P.slice().sort((a,b)=>a[0]+a[1]-b[0]-b[1]);
  for(const[x,y]of P){const S4=NB.map(([a,b])=>talIsPier(x+a,y+b)?.5:talIsRd(x+a,y+b)?.8:0),e=k=>S4[NB.findIndex(q=>q[0]===k[0]&&q[1]===k[1])];
@@ -60,7 +89,7 @@ function talBankOut(){if(!S||!S.tal||S.talB==null||window.VISIT)return;const d=S
 
 // ===== 6.45 Eigene Küsten-Häuser (Finn): Küstendörfer bauen mit eigenen Gebäuden, am Anfang nur wenige =====
 Object.assign(BT,{
- talhuette:{n:'Blockhütte',kind:'house',w:2,h:2,cap:3,cost:60,u:0,tal:1,d:'Dunkles Blockhaus mit steilem Schindeldach und Laterne an der Tür. Hier wohnen die Leute an der Küste.'},
+ talhuette:{n:'Blockhütte',kind:'house',w:2,h:2,cap:3,cost:60,u:0,tal:1,d:'Dunkles Blockhaus mit steilem Schindeldach. Hier wohnen die Leute an der Küste.'},
  wegstation:{n:'Wegstation',kind:'work',w:3,h:2,job:['Stationswirt','Stationswirtin'],slots:2,min:1,rate:2.4,cost:110,u:0,tal:1,d:'Rasthaus an der Landstraße. Reisende und Leute aus den Nachbardörfern kehren ein. Steht sie direkt an der Landstraße, verdient sie viel mehr.'},
  holzlager:{n:'Holzlager',kind:'work',w:2,h:2,job:['Holzknecht','Holzmagd'],slots:2,min:1,rate:2.2,cost:70,u:0,need:'forest',out:'chop',tal:1,d:'Offener Schuppen mit Holzstapeln. Die Leute schlagen Holz im Wald ringsum und lagern es hier. Braucht Wald in der Nähe.'},
  tauschstand:{n:'Tauschstand',kind:'work',w:2,h:2,job:['Händler','Händlerin'],slots:1,min:1,rate:1.7,cost:80,u:0,tal:1,d:'Marktstand mit Brett für Aushänge. Hier wird getauscht und gehandelt. Mehr Nachbarn in der Gruppe bringen mehr Kundschaft.'}});
@@ -68,9 +97,9 @@ if(typeof WST!=='undefined'){WST.holzlager=WST.holzf;if(WST.gasthaus)WST.wegstat
 if(typeof CUST!=='undefined'){if(CUST.kraemer)CUST.tauschstand=CUST.kraemer;if(CUST.gasthaus)CUST.wegstation=CUST.gasthaus}
 // Was das Küstendorf bauen kann: anfangs nur die eigenen Häuser, mit mehr Einwohnern kommt mehr dazu
 // 6.57 (Finn): an der Küste nur eigene Küsten-Gebäude, keine Gebäude aus dem Heimatdorf. Schon gebaute bleiben stehen.
-const TALSTUFEN=[[0,['talhuette','holzlager','wegstation','tauschstand','kindergarten']],[12,[]]];
-function talBauList(){const out=[],n=pop();for(const[u,ks]of TALSTUFEN)if(n>=u)for(const k of ks)if(BT[k])out.push(k);return out}
-function talBauNext(){const n=pop();const x=TALSTUFEN.find(([u])=>u>n);return x?x[0]:0}
+const TALSTUFEN=[[0,['talhuette','holzlager','wegstation','tauschstand','kindergarten','laterne']],[12,[]]];
+// 6.85 (Finn): wie daheim stehen alle Gebäude in der Liste, noch gesperrte grau mit der nötigen Einwohnerzahl (BT[k].u, gesetzt am Ende der Hafenstücke)
+function talBauList(){const out=[];for(const[,ks]of TALSTUFEN)for(const k of ks)if(BT[k])out.push(k);return out}
 function talBauMin(k){for(const[u,ks]of TALSTUFEN)if(ks.includes(k))return u;return 999}
 // Wegstation: an der Landstraße viel Kundschaft, abseits kaum; Nachbardörfer bringen etwas dazu. Tauschstand: je Nachbar mehr.
 function talNearRoad(b){if(!S.tal)return false;const RM=talRoads(),d=DB(b);for(let y=b.y-2;y<b.y+d.h+2;y++)for(let x=b.x-2;x<b.x+d.w+2;x++){const X=x+S.tal.ox,Y=y+S.tal.oy;if(X>=0&&Y>=0&&X<TALW&&Y<TALH&&RM[X+Y*TALW])return true}return false}
@@ -83,7 +112,7 @@ function talNbN(){const g=talGet().grp;return g&&g.nb?g.nb.length:0}
 {const o=specOf;specOf=function(c,type,v,face,t,lit,L){const dl=face!=='R',SN=SNO();
  if(type==='talhuette')return{f:[-.62,-.55,.62,.55],h:22,wl:'#6a4a36',wr:'#4f3626',pat:'log',pl:3,rh:38,rc:'#41505f',sh:'#2e3a46',cur:'#f2dca0',
   wl2:dl?[[-.48,-.24,8,16,1],[.24,.46,8,16,1]]:[[-.4,-.14,8,16,1],[.16,.4,8,16,1]],dl:dl?[-.1,.12,18,'#3a2a20']:null,wr2:dl?[[-.14,.12,8,16]]:[],dr:dl?null:[-.1,.12,18,'#3a2a20'],ch:[-.3,.3],
-  post:(QL,QR,c,P)=>{const p=dl?P(.2,.72,0):P(.72,.2,0);lantern(c,p[0],p[1],lit,L);box(c,P,dl?-.5:.66,dl?.62:-.45,dl?-.12:.8,dl?.76:.05,0,6,SN?'#fbfdff':'#8a6a4a','#6a4a30','#4f3626')}};
+  post:(QL,QR,c,P)=>{box(c,P,dl?-.5:.66,dl?.62:-.45,dl?-.12:.8,dl?.76:.05,0,6,SN?'#fbfdff':'#8a6a4a','#6a4a30','#4f3626')}};
  if(type==='wegstation')return{f:[-1.3,-.72,1.3,.72],h:28,wl:'#b98a5a',wr:'#946a42',pat:'plank',pl:4,rh:30,rc:'#8a3a2e',sh:'#6a2a22',cur:'#f5e2b0',
   wl2:dl?[[-1.1,-.85,9,18,1],[-.55,-.3,9,18,1],[.35,.6,9,18,1],[.85,1.1,9,18,1]]:[[-.5,-.2,9,18,1],[.2,.5,9,18,1]],dl:dl?[-.14,.14,20,'#5a2e1e']:null,wr2:dl?[[-.3,0,9,18]]:[[-1,-.7,9,18],[.7,1,9,18]],dr:dl?null:[-.14,.14,20,'#5a2e1e'],ch:[.8,-.3],
   post:(QL,QR,c,P)=>{// Schild am Arm, Anbindebalken und Tränke
@@ -136,7 +165,7 @@ function talMiniDraw(force){const t=S&&S.tal;if(!t||window.TUT||window.VISIT){if
 {const o=weather;weather=function(g){const w=o(g);try{if(S&&S.tal&&TALPL[S.tal.p]&&TALPL[S.tal.p].k==='fjord'){const e=.85*aurEnv(Math.floor((g-12)/24),g);if(e>(w.aur||0))return Object.assign({},w,{aur:e})}}catch(e){}return w}}
 
 // 6.47: Der Spielstand wird schon vor tal.js geladen. Darum hier einmal nachholen, was die restore-Wrapper sonst tun (Landstraße hochstufen, Kasse abgleichen).
-try{if(typeof S!=='undefined'&&S&&S.tal){if((S.talRd||0)<4)talUp680();talBankIn();try{updHud()}catch(e){}}}catch(e){}
+try{if(typeof S!=='undefined'&&S&&S.tal){if((S.talRd||0)<5)talUpRd();talBankIn();try{updHud()}catch(e){}}}catch(e){}
 
 // 6.47 Große Karte (Finn): Minimap auf Vollbild, mit Zoomen (Zwei-Finger/Mausrad) und Verschieben. Kurz antippen springt dorthin.
 let TBIG=null;
@@ -175,7 +204,21 @@ function talBigDraw(){const w=$('tbig');if(!w||w.hidden||!TBIG)return;const cv=w
  for(const n of(t.grp&&t.grp.nb)||[]){const pc=n.p%TALC,pr=n.p/TALC|0;lab((pc+.5)*TALP,(pr+.5)*TALP-14,n.name,`${n.owner} · ${n.pop} ${TLx('Einw.','pop.')}`)}
  for(const v of t.tv||[]){const pc=v.p%TALC,pr=v.p/TALC|0,vv=villages().find(q=>q.id===v.vid);if(vv)lab((pc+.5)*TALP,(pr+.5)*TALP-14,vv.name,TLx('dein Küstendorf','your coastal village'),'#8a5a00')}
  for(let p=0;p<TALPL.length;p++){const pc=p%TALC,pr=p/TALC|0;if(B.z>=B.zmin*1.3){const P0=T(pc*TALP+6,pr*TALP+6);c.font='600 12px Fredoka,sans-serif';c.textAlign='left';c.fillStyle='rgba(43,34,56,.75)';c.fillText(talName(p),P0[0],P0[1]+10)}}}
-{const o=talMiniEl;talMiniEl=function(){const had=!!TMM,w=o();if(!had){const b=document.createElement('button');b.className='btn light';b.id='tmmBig';b.textContent='⤢';b.title=TLx('Große Karte','Big map');b.style.cssText='position:absolute;left:4px;top:4px;min-height:30px;width:34px;padding:0;font-size:18px;pointer-events:auto';w.style.position='fixed';w.appendChild(b);b.onclick=e=>{e.stopPropagation();talBigOpen()}}return w}}
+{const o=talMiniEl;talMiniEl=function(){const had=!!TMM,w=o();if(!had){const b=document.createElement('button');b.className='btn light';b.id='tmmBig';b.textContent='⤢';b.title=TLx('Große Karte','Big map');b.style.cssText='position:absolute;left:4px;top:4px;min-height:30px;width:34px;padding:0;font-size:18px;pointer-events:auto';w.style.position='fixed';w.appendChild(b);b.onclick=e=>{e.stopPropagation();talBigOpen()};tmmInit(w)}return w}}
+// 6.85 (Finn): Karte einklappbar. Zu = kleiner Knopf unten links (gemerkt in fw_tmm). Ist unten eine Leiste offen (Gelände, Bauen, Garten), klappt sie von selbst ein
+// und sitzt über der Leiste; dort antippen öffnet sie nur für diesmal.
+let TMMB=false,TMMF=1e3;
+const tmmBar=()=>$('mbar').classList.contains('on'),tmmShut=()=>tmmBar()?!TMMB:localStorage.getItem('fw_tmm')==='0';
+function tmmInit(w){const x=document.createElement('button'),o=document.createElement('button');x.className='btn light';x.id='tmmX';x.textContent='–';x.title=x.ariaLabel=TLx('Karte einklappen','Fold the map away');
+ o.className='btn light';o.id='tmmO';o.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#cfe3c0" stroke="#2b2238" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="#2b2238" stroke-width="1.5"/></svg><span>${TLx('Karte','Map')}</span>`;w.append(x,o);
+ const st=document.createElement('style');st.textContent=`#tmmX{position:absolute;left:158px;top:4px;min-height:30px;width:34px;padding:0;font-size:18px;pointer-events:auto}#tmmO{display:none;pointer-events:auto;min-height:44px;padding:0 12px;gap:6px;align-items:center;font-size:14px}
+#tmmW.zu #tmm,#tmmW.zu #tmmBig,#tmmW.zu #tmmX{display:none!important}#tmmW.zu #tmmO{display:inline-flex}#tmmW.weg #tmmO{display:none}@media (orientation:portrait){#tmmX{left:138px}}`;document.head.appendChild(st);
+ const set=v=>{if(tmmBar())TMMB=v;else try{localStorage.setItem('fw_tmm',v?'1':'0')}catch(e){}tmmPos();if(v)talMiniDraw(true)};x.onclick=e=>{e.stopPropagation();set(false)};o.onclick=e=>{e.stopPropagation();if(TMMF<104)talBigOpen();else set(true)};
+ new MutationObserver(tmmPos).observe($('mbar'),{attributes:true,childList:true,subtree:true,characterData:true});addEventListener('resize',tmmPos);tmmPos()}
+function tmmPos(){const w=TMM;if(!w)return;const on=tmmBar();if(!on)TMMB=false;let b='',fr=1e3;if(on){const r=$('mbar').getBoundingClientRect(),l=w.getBoundingClientRect().left;if(r.height){b=Math.round(innerHeight-r.top+8)+'px';
+  // Platz zwischen Leiste und oberer Anzeige: auf sehr flachen Handys passt die Karte dort nicht hin, dann öffnet der Knopf die große Karte, zur Not fällt er weg
+  let hb=0;for(const e of $('hud').children)if(e.offsetWidth){const q=e.getBoundingClientRect();if(q.left<l+200&&q.right>l)hb=Math.max(hb,q.bottom)}fr=r.top-8-hb}}
+ TMMF=fr;const z=tmmShut()||fr<104;w.classList.toggle('zu',z);w.classList.toggle('weg',fr<50);if(w.style.bottom!==b)w.style.bottom=b}
 
 // 6.47 Wanderschaft (Finn): Leute ziehen zwischen Heimatdorf und Küstendorf um. Partner und Kinder des Haushalts gehen mit.
 // Unterwegs 2 Spielwochen, im Meta-Speicher m.wand=[{to,from,arr,ps:[Personen]}]. Nur wenn im Zieldorf genug freie Betten sind.
@@ -229,60 +272,3 @@ for(const[k,a]of Object.entries(TALINT)){if(typeof WST!=='undefined'&&WST[a]&&!W
 TALSTUFEN[0][1].push('eiskeller','forellenteich','birkenzapferei','stockfischgestell','eichenhauer','flachsroeste','reetschneider','salzsiederei');TALSTUFEN[1][1].push('saatspeicher','aufzucht');
 {const o=talBauList;talBauList=function(){const k=S.tal&&TALPL[S.tal.p]?TALPL[S.tal.p].k:null;return o().filter(t=>!BT[t].spez||BT[t].spez===k)}}
 // Aussehen: gemeinsamer Bauplan, je Gebäude eigene Farben und ein typisches Stück vor der Tür
-function tspec(dl,o,post){const w=o.w||[-.62,-.55,.62,.55];return{f:w,h:o.h||22,wl:o.wl,wr:o.wr,pat:o.pat||'plank',pl:3,rh:o.rh||26,rc:o.rc,sh:o.sh||o.rc,cur:'#f2dca0',
- wl2:dl?[[w[0]+.15,w[0]+.4,8,16,1],[w[2]-.4,w[2]-.15,8,16,1]]:[[-.4,-.14,8,16,1]],dl:dl?[-.12,.12,18,'#4a3020']:null,wr2:dl?[[-.14,.12,8,16]]:[[w[1]+.15,w[1]+.4,8,16]],dr:dl?null:[-.12,.12,18,'#4a3020'],ch:o.ch,post}}
-{const o=specOf;specOf=function(c,type,v,face,t,lit,L){const dl=face!=='R',SN=SNO(),W3=[-1.25,-.62,1.25,.62];
- const stick=(P,x,y,h,col)=>{const a=P(x,y,0),b=P(x,y,h);ln(c,a,b,OUT,LW*2.2);ln(c,a,b,col||'#6a4a30',LW)};
- switch(type){
- case'saatspeicher':return tspec(dl,{wl:'#c99a66',wr:'#a87a4e',rc:'#6a5a3a',rh:28,h:24},(QL,QR,c,P)=>{for(const[x,y]of[[.78,-.3],[.78,.1],[.92,.42]]){const q=P(x,y,0);el(c,q[0],q[1]-6,6,7,'#d8c08a',false);c.strokeStyle=OUT;c.lineWidth=LW*.8;c.beginPath();c.ellipse(q[0],q[1]-6,6,7,0,0,6.283);c.stroke();ln(c,[q[0]-3,q[1]-12],[q[0]+3,q[1]-12],'#8a6a4a',LW)}});
- case'aufzucht':return tspec(dl,{w:[-1.25,-.62,.2,.62],wl:'#b8433a',wr:'#963630',rc:'#5a4030',ch:null},(QL,QR,c,P)=>{for(const[x,y]of[[.4,-.55],[1.2,-.55],[1.2,.55],[.4,.55]])stick(P,x,y,9);for(const z of[4,8]){for(const[a,b]of[[[.4,-.55],[1.2,-.55]],[[1.2,-.55],[1.2,.55]],[[1.2,.55],[.4,.55]]])ln(c,P(a[0],a[1],z),P(b[0],b[1],z),'#6a4a30',LW)}const q=P(.8,0,0);el(c,q[0],q[1]-5,6,4,'#e8d8c0',false);el(c,q[0]+5,q[1]-8,2.6,2.4,'#e8d8c0',false)});
- }return o.apply(this,arguments)}}
-
-// 6.49 Zur Küste leichter finden (Finn): eigener Abschnitt „Die Nordküste“ ganz oben im Menü und im Heimatdorf ein Knopf „Zur Küste“ unten links.
-function talMenuHtml(){const t=talGet(),cur=S.vid||0,vs=villages(),nm=id=>(vs.find(v=>v.id===id)||{}).name||'';let b='';
- if(S.tal)b+=`<button class="btn" data-trvgo="0">⌂ ${TLx('Nach Hause','Home')}: ${esc(nm(0))}</button>`;
- for(const o of t.tv||[])if(o.vid!==cur&&nm(o.vid))b+=`<button class="btn" data-trvgo="${o.vid}">⚓ ${TLx('Zur Küste','To the coast')}: ${esc(nm(o.vid))}</button>`;
- b+=`<button class="btn ${b?'light':''}" data-talopen>${TLx('Gemeinsame Karte','Shared map')}</button>`;
- const hint=(t.tv||[]).length?'':talOK()?TLx('Such dir auf der gemeinsamen Karte einen Platz aus und gründe dort ein Küstendorf.','Pick a plot on the shared map and found a coastal village there.'):TLx(`Die Nordküste öffnet sich ab ${TALMIN} Einwohnern.`,`The North Coast opens up from ${TALMIN} inhabitants.`);
- return`<h3>${TLx('Die Nordküste','The North Coast')}</h3><div class="row" style="flex-wrap:wrap">${b}</div>${hint?`<p style="margin-top:4px">${hint}</p>`:''}`}
-{const o=intro;intro=function(){const r=o.apply(this,arguments);try{if(!window.VISIT&&(!window.TUT||window.TUTK)){const c=$('mC'),f=c&&c.querySelector('.row');if(f&&!c.querySelector('.talmenu')){const d=document.createElement('div');d.className='talmenu';d.innerHTML=talMenuHtml();f.after(d)}}}catch(e){}return r}}
-let TVGO=null;
-// 6.76 (Finn): „Zur Küste“ geht ohne Rückfrage dorthin, wo man zuletzt war (sonst ins Online-Dorf). Die zuletzt gezeigte Karte merkt sich meta.tal.cur.
-function talToCoast(){const m=metaGet(),t=m.tal||{},id=[m.talLV,t.ov&&t.ov.vid,...(talGet().tv||[]).map(o=>o.vid)].find(q=>q&&villages().some(v=>v.id===q));if(id)goVillage(id)}
-function talMarkLast(){if(!S||!S.tal||window.VISIT||window.TUT)return;const m=metaGet(),v=S.vid||0;if(m.talLV!==v){m.talLV=v;metaSet(m)}}
-{const o=updHud;updHud=function(){o.apply(this,arguments);try{talMarkLast()}catch(e){}}}
-function talGoBtn(){const t=talGet(),tv=(t.tv||[]).filter(o=>villages().some(v=>v.id===o.vid)),show=!S.tal&&tv.length&&!window.TUT&&!window.VISIT&&!(typeof panel!=='undefined'&&panel);
- if(!show){if(TVGO)TVGO.hidden=true;return}
- if(!TVGO){TVGO=document.createElement('button');TVGO.id='tvGo';TVGO.className='btn pan';document.body.appendChild(TVGO);const st=document.createElement('style');
-  st.textContent=`#tvGo{position:fixed;left:calc(var(--sl) + 92px);bottom:calc(var(--sb) + 8px);z-index:6;background:#3f8f6a;color:#fff;font-weight:600;box-shadow:0 3px 0 #2b2238}#tvGo[hidden]{display:none}@media (orientation:portrait){#tvGo{left:8px;bottom:calc(var(--sb) + 96px)}}`;document.head.appendChild(st);
-  TVGO.onclick=e=>{e.stopPropagation();talToCoast()}}
- TVGO.hidden=false;const lbl='⚓ '+TLx('Zur Küste','To the coast');if(TVGO.textContent!==lbl)TVGO.textContent=lbl}
-{const o=updHud;updHud=function(){o.apply(this,arguments);try{talGoBtn()}catch(e){}}}
-
-// ---------- 6.50 (Finn) ----------
-// Innenleben: eigene Räume statt geliehener (room.js). Die Arbeitsplätze bleiben aus TALINT kopiert, nur das Zeichnen nimmt den eigenen Fall.
-const TALWALL={saatspeicher:'hof',aufzucht:'hof',forellenteich:'fischer',eiskeller:'fischer',birkenzapferei:'imker',reetschneider:'schreiner',talherberge:'gasthaus'};
-for(const k of['saatspeicher','aufzucht','forellenteich','eiskeller','birkenzapferei','reetschneider'])delete TALINT[k];
-Object.assign(WST,{saatspeicher:[[4.3,3.7,'work'],[1.7,2.7,'work']],aufzucht:[[2.0,1.15,'fork'],[4.3,2.0,'work']],forellenteich:[[2.8,2.1,'work'],[3.05,3.45,'work']],eiskeller:[[3.3,2.3,'work'],[1.7,3.4,'work']],birkenzapferei:[[2.5,2.9,'work'],[4.1,2.9,'work']],reetschneider:[[4.3,3.8,'work'],[2.9,1.7,'work']],talherberge:[[1.1,3.6,'work'],[3.9,2.5,'work'],[2.9,3.9,'chat']]});
-// Die Wegstation hat den Gastraum der Gasthäuser, also auch dessen Größe (vorher standen Tische außerhalb des Raums)
-HALLS.add('wegstation');
-// Hotel an der Küste: Fährherberge. Reisende auf der Landstraße übernachten hier; je näher an der Landstraße und je mehr Nachbarn, desto voller.
-BT.talherberge={n:'Fährherberge',kind:'work',w:3,h:2,job:['Herbergswirt','Herbergswirtin'],slots:3,min:1,rate:3.2,cost:150,u:0,tal:1,d:'Gasthof mit vier Gästezimmern an der Landstraße. Reisende übernachten hier und zahlen gut. Du kannst mehrere bauen.'};
-TALSTUFEN[1][1].push('talherberge');
-{const o=prodInfo;prodInfo=function(b){const r=o.apply(this,arguments);if(!r||!r.m||!b||b.type!=='talherberge')return r;
- if(talNearRoad(b)){r.m*=1.3;r.f.push(TLx('an der Landstraße: +30 %','on the country road: +30 %'))}else{r.m*=.4;r.f.push(TLx('abseits der Landstraße: nur 40 %','away from the country road: only 40 %'))}
- const n=talNbN();if(n){r.m*=1+n*.05;r.f.push(TLx(`${n} Nachbardörfer: +${n*5} %`,`${n} neighbouring villages: +${n*5} %`))}return r}}
-{const o=specOf;specOf=function(c,type,v,face,t,lit,L){if(type!=='talherberge')return o.apply(this,arguments);const s=o.call(this,c,'wegstation',v,face,t,lit,L);if(!s)return s;
- const up=a=>a.map(w=>[w[0],w[1],w[2]+15,w[3]+15,1]);return Object.assign({},s,{h:42,wl:'#d8c6a6',wr:'#b6a282',pat:'plank',rc:'#3e5a7a',sh:'#2e4560',wl2:[...s.wl2,...up(s.wl2)],wr2:[...(s.wr2||[]),...up(s.wr2||[])]})}}
-// Zwei Währungen (Finn): Im Küstendorf gilt eine eigene Kasse, die Küstentaler. Das Küstendorf verdient sie selbst, sie gehen nie ins Heimatdorf.
-// Jedes neue Gebäude kostet zusätzlich Geld aus dem Heimatdorf (an der Kate daheim geankert). Alles andere (Wege, Einrichtung, Roden) nur Küstentaler.
-const TALSTART=250;
-talBankIn=function(){};talBankOut=function(){};
-function talHomePts(){const h=vLoad(0);return h?+h.pts||0:0}
-function talKPsync(){if(S&&S.tal){const h=vLoad(0);if(h&&h.kateP)S.talKP=h.kateP;if(h)S.talHP=h.homeP!=null?h.homeP:(h.p||[]).length}}
-// 6.77 (Finn): Der Heimat-Anteil richtet sich nur nach dem Heimatdorf (nicht mehr Küstenpreis × Kate-Faktor, das ergab z. B. 18.000 statt 1.500).
-// Er ist TALHS (30 %) dessen, was ein Gebäude mit demselben Grundpreis daheim beim jetzigen Stand kostet: Häuser wie eine Kate daheim, alles andere wie ein Gewerbe daheim (ohne Aufschlag für Mehrfache).
-const TALHS=.3;
-function talHomeEq(t){const d=BT[t];if(!d)return 0;if(d.kind==='house'&&S.talKP)return S.talKP*d.cost/BT.kate.cost;const hp=S.talHP||0;return d.cost*(1+hp/12)*EF0(hp)}
-function talHomeCost(t){return Math.max(1,Math.round(talHomeEq(t)*TALHS))}
-function talHomePay(n){const h=vLoad(0);if(!h||(+h.pts||0)<n)return false;h.pts=Math.round(((+h.pts||0)-n)*10)/10;vStore(h);THP=null;return true}
