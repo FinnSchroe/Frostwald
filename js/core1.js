@@ -125,7 +125,7 @@ function needOK(type,x,y,rot){const d=DT(type,rot||0);if(!d.need)return'';
 function canPlace(type,x,y,self,rot){const d=DT(type,rot||0);
  for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++){if(!inMap(x+i,y+j))return'Außerhalb der Karte.';const k=ix(x+i,y+j);
   if(ELEV[k]&&type!=='steinbruch')return'Am Berg kann man nicht bauen.';if(typeof yardAt==='function'&&yardAt(k))return'Hier steht etwas im Garten.';if(TT[k])return BRIDGE[k]?'Auf der Brücke kann man nicht bauen.':TT[k]===2?'Hier fließt ein Bach.':'Nicht aufs Wasser.';
-  if(OCC[k]&&OCC[k]!==self)return'Hier steht schon etwas.';if(TREE[k])return'Hier stehen noch Bäume oder Felsen. Erst roden.';if(ROAD[k]>=3&&!d.plaza)return'Hier verläuft eine Fahrstraße. Erst zurückbauen.'}
+  if(OCC[k]&&OCC[k]!==self)return'Hier steht schon etwas.';if(TREE[k])return'Hier stehen noch Bäume oder Felsen. Erst roden.';if(S.tal&&ROAD[k]===3)return'Hier verläuft die Straße der Nordküste. Sie bleibt frei.';if(ROAD[k]>=3&&!d.plaza)return'Hier verläuft eine Fahrstraße. Erst zurückbauen.'}
  for(const o of S.b){if(o.id===self||!o.ent)continue;const[ex,ey]=o.ent;if(ex>=x&&ex<x+d.w&&ey>=y&&ey<y+d.h)return`Hier ist der Eingang von ${DB(o).n}.`}
  if(d.kind!=='deco'&&!entOf(type,x,y,self,rot))return'Kein Platz für einen Eingang.';return needOK(type,x,y,rot)}
 
@@ -209,7 +209,7 @@ const bedOf=p=>{const h=byId(p.home);return h&&h.beds?h.beds.find(bd=>bd.o.inclu
 function removePerson(p,why){S.p=S.p.filter(q=>q!==p);for(const q of S.p){q.friends=q.friends.filter(id=>id!==p.id);if(q.partner===p.id)q.partner=null}A.delete(p.id);if(S.mayor===p.id)S.mayor=null;if(S.council)S.council=S.council.filter(id=>id!==p.id);if(S.wl)S.wl=S.wl.filter(e=>S.p.some(q=>q.fam===e.fam));ensureBeds();if(why)news(why);fixOrphans()}
 
 // Zufriedenheit & Arbeit
-function tolParts(p){const b=p.job&&byId(p.job),h=byId(p.home);const job=b&&b.type===p.fav?.6:0,n=h?Object.values(((p.apt||0)===1?h.items2:h.items)||{}).filter(id=>ITEM[id]&&ITEM[id].s===p.style).length:0;
+function tolParts(p){const b=p.job&&byId(p.job),h=byId(p.home);const job=b&&b.type===p.fav?.6:0,n=h?Object.values(((p.apt||0)===1?h.items2:h.items)||{}).filter(id=>ITEM[id]&&ITEM[id].s===pStil(p)).length:0;
  const soc=p.social==='Familie'?((p.partner||S.p.some(q=>q!==p&&q.fam===p.fam&&q.home===p.home))?.4:0):Math.min(.4,.4*p.friends.length/Math.min(3,frCap(p)));
  const edu=b&&p.edu&&p.edu===b.type?.4:0,bd=bedOf(p),bed=bd?[0,.2,.4,.6][bd.lvl]+(bd.o.length>1?.2:0):0,int=Math.min(.6,n*.15);
  const sp=spaceBonus(p),com=Math.min(2,job+int+soc+edu+bed+sp);return{job,int,n,soc,edu,bed,sp,com,fest:Math.min(1,p.fb||0)}}

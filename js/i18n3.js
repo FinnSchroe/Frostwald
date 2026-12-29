@@ -1,4 +1,33 @@
-const I18N_C=`Eisbahn auf dem Dorfplatz|Ice rink on the square
+const I18N_C=`den gemeinsamen Brunnen|the shared well
+das Erbe der Großeltern|the grandparents' inheritance
+die Erziehung der Kinder|how to raise the children
+den Abwasch|the washing-up
+eine vergessene Geburtstagsfeier|a forgotten birthday
+die Ersparnisse|the savings
+den Platz am Ofen|the seat by the stove
+den Sonntagsbraten|the Sunday roast
+alte Geschichten, die wieder aufgewärmt wurden|old stories dug up again
+die Verwandtschaft|the in-laws
+einen verlegten Familienring|a misplaced family ring
+Spielschulden beim Kartenspiel|card game debts
+Gerede hinter dem Rücken|talk behind their backs
+ein geplatztes Versprechen|a broken promise
+verliehenes Geld|lent money
+einen Wettkampf, bei dem geschummelt worden sein soll|a contest where someone supposedly cheated
+einen Tanz beim Tanzabend|a dance at the ball
+ein verpatztes Ständchen|a botched serenade
+eine Wette um ein Fass Bier|a bet over a barrel of beer
+Ansichten, die im Gasthaus aufeinanderprallten|views that clashed at the inn
+einen nicht erwiderten Gruß|a greeting not returned
+Familie und Freunde haben Partei ergriffen, das halbe Dorf redet mit.|Family and friends took sides, half the village is joining in.
+Kleiner Streit|Small quarrel
+Heftiger Streit|Fierce quarrel
+Großer Krach|Big row
+streiten über|are arguing about
+liegen sich in den Haaren. Der Grund:|are at each other's throats. The reason:
+Man hofft auf baldige Versöhnung.|Everyone hopes they make up soon.
+haben sich wieder vertragen.|have made up again.
+Eisbahn auf dem Dorfplatz|Ice rink on the square
 Wanderzirkus|Travelling circus
 Kegelbahn im Freien|Outdoor skittle alley
 Kasperletheater|Punch and Judy show
@@ -53,6 +82,7 @@ Sortieren:|Sort:
 nach Haus|by house
 nach Laune|by mood
 nach Traumberuf|by dream job
+nach Ausbildung|by training
 Unzufriedene zuerst.|Least happy first.
 ✓ heißt: arbeitet schon im Traumberuf.|✓ means: already works in their dream job.
 Im Dorf zeigen|Show in village
@@ -211,7 +241,7 @@ Pflanzen|Plant
 Bach|Stream
 Flussarm|River arm
 Zuschütten|Fill in
-Bäume oder Felsen antippen. Baum 1, Fels 3 Punkte.|Tap trees or rocks. Tree 1, rock 3 points.
+Bäume, Felsen oder Hügel antippen. Baum 1, Fels 3, Hügel 5 Punkte.|Tap trees, rocks or hills. Tree 1, rock 3, hill 5 points.
 Freie Wiese antippen. Wald hilft Holzfällern.|Tap open meadow. Forest helps woodcutters.
 Freies Feld neben Wasser oder Bach antippen. Wege dürfen drüber.|Tap a free tile next to water or a stream. Paths may cross it.
 Bach am Wasser antippen. Am Flussarm gehen Fischer, Mühle und Co.|Tap a stream next to water. Fishers, mills and the like can be built by a river arm.
@@ -355,7 +385,7 @@ Ackerhof|Arable farm
 Ackerbauer|Farmer
 Ackerbäuerin|Farmer
 Bestellt die Felder ringsum und lagert die Ernte im Kornspeicher. Solange der Speicher gefüllt ist, kostet das Essen im Dorf weniger.|Works the fields around it and stores the harvest in the granary. As long as the granary has food, eating costs the village less.
-Ein Acker für einen Ackerhof in der Nähe, höchstens 4 je Hof. Wähle, was angebaut wird. Die Leute vom Ackerhof pflügen, säen und ernten.|A field for a nearby arable farm, at most 4 per farm. Choose what to grow. The farm's workers plough, sow and harvest.
+Ein Acker für einen Ackerhof in der Nähe, höchstens 3 je Hof. Wähle, was angebaut wird. Die Leute vom Ackerhof pflügen, säen und ernten.|A field for a nearby arable farm, at most 3 per farm. Choose what to grow. The farm's workers plough, sow and harvest.
 Kartoffeln|Potatoes
 Roggen|Rye
 Kohl|Cabbage

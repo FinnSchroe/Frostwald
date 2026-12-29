@@ -59,6 +59,8 @@ function rentHtml(b){if(!RENTOK.includes(b.type))return'';const tot=horseCount()
  return`<div class="kasse">${LANG==='en'?`<b>Horses from the farm: ${n} borrowed</b><p>A draught horse pulls carts and loads: +${Math.round(RENTBOOST*100)} % output per horse, at most 2. Rent: ${fmtP(RENTFEE)} points per horse and day, paid into the farm's till. During the day the horse stands tied up at the entrance or drives goods to customers. Evenings and days off it is back on the farm, so the farm keeps half of its horse bonus. There are only as many horses as stand on the farms: ${tot} in the village, ${fr} free right now.</p>`:`<b>Pferde vom Bauernhof: ${n} geliehen</b><p>Ein Zugpferd zieht Fuhrwerk und Lasten: +${Math.round(RENTBOOST*100)} % Leistung je Pferd, höchstens 2. Miete: ${fmtP(RENTFEE)} Punkte pro Pferd und Tag, sie geht in die Kasse des Hofs. Tagsüber steht das Pferd angebunden am Eingang oder fährt mit zur Kundschaft. Abends und an freien Tagen ist es auf dem Hof, deshalb behält der Hof die Hälfte seines Pferde-Vorteils. Es gibt nur so viele Pferde, wie auf den Höfen stehen: ${tot} im Dorf, ${fr} gerade frei.</p>`}<div class="row" style="margin:0"><button class="btn light" data-rent="-1"${n?'':' disabled'}>Eins zurückgeben</button><button class="btn" data-rent="1"${n>=2||fr<1?' disabled':''}>Pferd leihen</button></div>${!tot?'<p>Noch hat kein Hof ein Pferd. Pferde kaufst du am Bauernhof unter Tiere.</p>':''}</div>`}
 function rentCart(b){if(!b.rent||!b.ent||!built(b))return null;const h=gNow()%24,dow=Math.floor(gNow()/24)%7;if(h<7||h>=17.5||!workers(b).some(p=>worksOn(p,dow,CARE)))return null;return{x:b.ent[0]+.5,y:b.ent[1]+.5}}
 
+// Beim Wettkampf reiten auch Leute von auswärts mit, sonst sitzen die Trainierenden aus dem Dorf im Sattel
+const JOCKEY=['#b8433a','#3f6fb5','#3e7a52','#c98f2b'].map((c,i)=>({id:-6001-i,sex:i%2?'f':'m',kid:false,look:{c,h:'#5a4636',r:'#6b4a2e',hs:i%2?1:0}}));
 // Rennbahn: ovale Bahn, Reiterinnen und Reiter drehen beim Training Runden
 function drawTrack(c,b,cx,cy,t){const P=isoP(cx,cy),SN=SNO();pf(c,[P(-1.95,-1.45,0),P(1.95,-1.45,0),P(1.95,1.45,0),P(-1.95,1.45,0)],SN?GRASS[0][0]:GRASS[SEA][0],false);
  const ring=(rx,ry,z)=>{const o=[];for(let k=0;k<40;k++){const a=k/40*6.283;o.push(P(Math.cos(a)*rx,Math.sin(a)*ry,z||0))}return o};
@@ -70,7 +72,7 @@ function drawTrack(c,b,cx,cy,t){const P=isoP(cx,cy),SN=SNO();pf(c,[P(-1.95,-1.45
  if(b){const fe=festActive&&festActive()&&S.fest&&S.fest.id==='wettkampf',here=(b.tr||[]).map(id=>S.p.find(p=>p.id===id)).filter(p=>{const a=p&&A.get(p.id);return a&&a.hide&&a.key==='t'+b.id&&!a.path.length});
   const n=Math.min(4,fe?4:here.length,Math.max(1,horseCount())),cols=['#8a5a36','#5a3a24','#c9a46a','#3a2a22'];const rs=[];
   for(let k=0;k<n;k++){const a=t*(.45+k*.05)+k*1.6,wx=Math.cos(a)*1.45,wy=Math.sin(a)*.97,q=P(wx,wy,0),q2=P(Math.cos(a+.05)*1.45,Math.sin(a+.05)*.97,0),sx=q2[0]-q[0],sy=q2[1]-q[1],dir=sx*MIRV>0?0:2;rs.push([wy+wx,q,dir,k])}
-  rs.sort((x,y)=>x[0]-y[0]);for(const[,q,dir,k]of rs){horse(c,q[0],q[1],dir,t*1.6,cols[k%4],false);const r=here[k],sd=(dir===0?-2:2)*MIRV;el(c,q[0]+sd,q[1]-24,4,5,r?r.look.c:'#b8433a');el(c,q[0]+sd,q[1]-31,3,3,'#f2c9a5');el(c,q[0]+sd,q[1]-33,3.4,1.6,r?r.look.h:'#2b2238')}}
+  rs.sort((x,y)=>x[0]-y[0]);for(const[,q,dir,k]of rs){horse(c,q[0],q[1],dir,t*1.6,cols[k%4],false,true,here[k]||JOCKEY[k%4])}}
  fence(front)}
 
 // ---------- Jäger: Hochsitze im Wald ----------
@@ -232,11 +234,11 @@ function homeAct(p,g){const h=g%24,a=A.get(p.id),k=a&&a.key||'';const home=byId(
  // 6.57 (Finn): Einrichtung wird benutzt: abends Musik, Gebet vor dem Schlafen, im Bücherregal lesen, tagsüber am Schrank
  {const IT=home&&home.id===p.home&&DB(home).kind==='house'?(p.apt===1?home.items2:home.items)||{}:{},day=Math.floor(g/24);if(!p.kid&&!isTeen(p)&&h>=5){const ist=sl=>IT[sl]&&ITEM[IT[sl]]&&ITEM[IT[sl]].s;
   if(hm>=19.1&&hm<20.3&&ist('musik')&&hsh((p.home||0)*5+(p.apt||0),day)<.65){const ms=ist('musik'),ad=hhOf(p).filter(q=>!q.kid&&!isTeen(q)&&!q.sick&&A.get(q.id)&&A.get(q.id).key===k).sort((x,y)=>x.id-y.id),pl=rotPick(ad,g+72,p.home);
-   if(pl===p){if(ms==='B'||ms==='M')return hm<19.5?{a:'musicw',t:ms==='B'?'zieht die Spieluhr auf':'legt eine Platte auf'}:{a:'sit',t:ms==='B'?'hört der Spieluhr zu':'hört Grammophon'};return{a:'music',t:{G:'spielt Zither',H:'spielt Klavier',E:'spielt Harfe'}[ms]}}
+   if(pl===p){if(ms==='B'||ms==='M')return hm<19.5?{a:'musicw',t:ms==='B'?'zieht die Spieluhr auf':'legt eine Platte auf'}:{a:'sit',t:ms==='B'?'hört der Spieluhr zu':'hört Grammophon'};return{a:'music',t:{G:'spielt Zither',H:'spielt Klavier',E:'spielt Harfe',F:'spielt Akkordeon',K:'spielt Klavier',D:'spielt Harmonium'}[ms]}}
    if(pl)return{a:'sit',t:'hört Musik in der Stube'}}
   if(hm>=20.4&&hm<20.75&&ist('glaube'))return{a:'pray',t:'betet vor dem Schlafengehen'};
   if(hm>=19&&ist('schrank')==='M'&&hsh(p.id*3+1,day)<.5)return{a:'read',t:'liest ein Buch'};
-  if(hm<16.5&&ist('schrank')&&hsh(p.id*11+Math.floor(h),day)<.2){const ss=ist('schrank');return{a:'shelf',t:{G:'räumt den Bauernschrank ein',B:'räumt die Kommode ein',M:'sucht ein Buch aus',H:'staubt die Vitrine ab',E:'schreibt einen Brief am Sekretär'}[ss]}}}}
+  if(hm<16.5&&ist('schrank')&&hsh(p.id*11+Math.floor(h),day)<.2){const ss=ist('schrank');return{a:'shelf',t:{G:'räumt den Bauernschrank ein',B:'räumt die Kommode ein',M:'sucht ein Buch aus',H:'staubt die Vitrine ab',E:'schreibt einen Brief am Sekretär',F:'räumt das Bootsregal ein',K:'poliert die Buddelschiffe',D:'räumt den Tellerschrank ein'}[ss]}}}}
  if(hm>=19||h<5)return p.kid?{a:'play',t:'spielt auf dem Teppich'}:{a:'sit',t:'sitzt in der Stube'};
  if(p.kid)return{a:'play',t:'spielt zu Hause'};return{a:'stand',t:'ist zu Hause'}}
 // 5.99: Plätze genau auf den gezeichneten Stühlen (gleiche Rechnung wie room.js chairs), abwechselnd hinten und vorn, dann die Stirnseiten
@@ -246,13 +248,13 @@ function tableChairs(b,it){const pos=b[IK()[1]]||{},tp=pos.tisch||DEFPOS.tisch,d
  // Wer keinen Stuhl mehr hat, steht mit dem Teller nah am Tisch
  const st=[[x1+1.05,y0+.1],[x0-1.0,y1+.15],[(x0+x1)/2-.35,y1+1.15],[(x0+x1)/2+.45,y1+1.1],[x1+1.0,y1+.5],[x0-1.0,y0-.15],[(x0+x1)/2,y0-1.1],[x1+1.6,cy]].map(q=>[q[0]+dx,q[1]+dy,'chat']).filter(q=>q[0]>.45&&q[1]>.45&&q[0]<(typeof RX!=='undefined'?RX:7)-.4&&q[1]<(typeof RY!=='undefined'?RY:6)-.35);
  return{seats:o,stand:st}}
-function roomPlaces(b,hr,it,shown,g){const pos=b[IK()[1]]||{},P=sl=>pos[sl]||DEFPOS[sl],tp=P('tisch');
+function roomPlaces(b,hr,it,shown,g){const pos=b[IK()[1]]||{},P=sl=>pos[sl]||defPos(sl,it),tp=P('tisch');
  const TC=it.tisch?tableChairs(b,it):{seats:[],stand:[]},seats=TC.seats;
  const IS=sl=>it[sl]&&ITEM[it[sl]],RXm=(typeof RX!=='undefined'?RX:7)-.35,RYm=(typeof RY!=='undefined'?RY:6)-.3,cl=(q)=>[Math.max(.45,Math.min(RXm,q[0])),Math.max(.45,Math.min(RYm,q[1])),...q.slice(2)];
  const sofa=[];if(it.sitz){const sp=P('sitz');sofa.push([sp[0]+.45,sp[1]+.45,'sit'],[sp[0]+.45,sp[1]+1.25,'sit'])}for(const k of Object.keys(it))if(k.startsWith('sitz#')){const q=pos[k];if(q)sofa.push([q[0]+.45,q[1]+.55,'sit'])}
  // 6.57: am Ofen nur mit Ofenbank sitzen (vorher saßen sie in der Luft), sonst stehen und Hände wärmen
  if(it.ofen){const op=P('ofen'),O=IS('ofen'),dx=op[0]-ORG.ofen[0],dy=op[1]-ORG.ofen[1];if(O&&O.v===2){if(O.s==='H')sofa.push([1.19+dx,.75+dy,'sit'],[1.19+dx,1.3+dy,'sit']);else sofa.push([.45+dx,1.41+dy,'sit'],[1.0+dx,1.41+dy,'sit'])}else sofa.push([op[0]+1,op[1]+.9,'chat'])}
- const MU=IS('musik'),mp=P('musik'),mdx=mp[0]-ORG.musik[0],mdy=mp[1]-ORG.musik[1],music=MU?[cl(MU.s==='G'?[5.3+mdx,2.6+mdy,'music',MU.v===2?'':'stool']:MU.s==='H'?[6.25+mdx,1.7+mdy,'music',MU.v===2?'':'stool']:MU.s==='E'?[5.9+mdx,2.3+mdy,'music',MU.v===2?'':'stool']:[5.3+mdx,2.45+mdy,'work'])]:[];
+ const MU=IS('musik'),mp=P('musik'),mdx=mp[0]-ORG.musik[0],mdy=mp[1]-ORG.musik[1],music=MU?[cl(MU.s==='G'||MU.s==='F'?[5.3+mdx,2.6+mdy,'music',MU.v===2?'':'stool']:MU.s==='H'||MU.s==='K'||MU.s==='D'?[6.25+mdx,1.7+mdy,'musick',MU.v===2?'':'stool']:MU.s==='E'?[5.9+mdx,2.3+mdy,'musick',MU.v===2?'':'stool']:[5.3+mdx,2.45+mdy,'work'])]:[];
  const SR=IS('schrank'),sr=P('schrank'),shelf=SR?[cl([3.85+sr[0]-ORG.schrank[0],1.25+sr[1]-ORG.schrank[1],'work'])]:[];
  const GL=IS('glaube'),pray=[];if(GL){const gp=pos.glaube,ws=!gp?(GL.s==='M'||GL.s==='E'?['B',1.2]:['L',GL.s==='B'?.35:GL.s==='G'?1.2:1.3]):gp[0]===0?['L',gp[1]]:['B',gp[0]];for(const o of[0,.55,-.55]){const a=ws[1]+.5+o;pray.push(cl(ws[0]==='L'?[1.25,a,'pray']:[a,1.25,'pray']))}}
  const hp=herdHere(b)?P('herd'):null,cook=hp?[[hp[0]+.1,hp[1]+.95,'chat'],[hp[0]+.75,hp[1]+1.1,'chat']]:it.ofen?[[P('ofen')[0]+.9,P('ofen')[1]+.6,'chat']]:[];
@@ -285,14 +287,4 @@ function fenceMain(h,set){if(set.size<2)return set;const seen=new Set(),comps=[]
  if(comps.length<2)return set;const t=h.ent||[h.x,h.y],dist=c=>Math.min(...c.map(i=>Math.abs(tX(i)-t[0])+Math.abs(tY(i)-t[1])));
  comps.sort((a,b)=>b.length-a.length||dist(a)-dist(b));return new Set(comps[0])}
 const ekey=e=>e.join(',');
-function fenceEdges(h,set,fg){const d=DB(h),inFoot=(x,y)=>x>=h.x&&x<h.x+d.w&&y>=h.y&&y<h.y+d.h;
- const inR=(x,y)=>inFoot(x,y)||inMap(x,y)&&set.has(ix(x,y)),edges=[];
- for(const i of set){const x=tX(i),y=tY(i);if(!inR(x,y-1))edges.push([x,y,x+1,y]);if(!inR(x,y+1))edges.push([x,y+1,x+1,y+1]);if(!inR(x-1,y))edges.push([x,y,x,y+1]);if(!inR(x+1,y))edges.push([x+1,y,x+1,y+1])}
- const ks=new Set(edges.map(ekey));let gk=new Set((fg||[]).filter(k=>ks.has(k)));
- if(!gk.size&&edges.length){let g=0,bd=1e9;const t=h.ent||[h.x+d.w/2,h.y+d.h];edges.forEach((e,j)=>{const mx=(e[0]+e[2])/2,my=(e[1]+e[3])/2,dd=Math.hypot(mx-(t[0]+.5),my-(t[1]+.5));if(dd<bd){bd=dd;g=j}});gk=new Set([ekey(edges[g])])}
- const gates=edges.filter(e=>gk.has(ekey(e)));
- // Zaunenden am Haus bis an die Hauswand führen (das Haus steht etwas eingerückt auf seinen Feldern)
- const deg=new Map(),dk=(x,y)=>x+','+y;for(const e of edges){deg.set(dk(e[0],e[1]),(deg.get(dk(e[0],e[1]))||0)+1);deg.set(dk(e[2],e[3]),(deg.get(dk(e[2],e[3]))||0)+1)}
- const stubs=[],I=.3;for(const[k,n]of deg){if(n%2===0)continue;const[x,y]=k.split(',').map(Number);if(x<h.x||x>h.x+d.w||y<h.y||y>h.y+d.h)continue;if(x>h.x&&x<h.x+d.w&&y>h.y&&y<h.y+d.h)continue;
-  stubs.push([x,y,clamp(x,h.x+I,h.x+d.w-I),clamp(y,h.y+I,h.y+d.h-I)])}
- return{tiles:set,edges:edges.filter(e=>!gk.has(ekey(e))),gates,gate:gates[0]||null,stubs}}
+// 6.89: Das vorgegebene Tor nicht vor Haus, Wasser, Hang oder Baum setzen, sonst kommt niemand hinein

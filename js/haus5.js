@@ -1,3 +1,4 @@
+function rentAt(b,g){const h=g%24;return b.rent&&b.ent&&built(b)&&h>=7&&h<17.5&&rentWorkers(b,g).length>0||b.rent&&b.ent&&built(b)&&h>=7&&h<17.5&&workers(b).some(p=>worksOn(p,Math.floor(g/24)%7,CARE))}
 function rentTie(b,k){const d=DB(b),cx=b.x+d.w/2,cy=b.y+d.h/2,ex=b.ent[0]+.5,ey=b.ent[1]+.5;let dx=ex-cx,dy=ey-cy;const L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;const px=-dy,py=dx,s=k?-1:1;return[ex+px*.42*s-dx*.05,ey+py*.42*s-dy*.05]}
 function rentOnTrip(p){const a=A.get(p.id);if(!a||typeof a.key!=='string'||a.key[0]!=='w')return null;const b=byId(+a.key.slice(1));if(!b||!b.rent)return null;const g=gNow();for(let k=0;k<b.rent;k++){const r=rentTrip(b,g,k);if(r&&r.p===p)return r}return null}
 function rentObs(ob,t,vis){const g=gNow();for(const b of S.b){if(!b.rent||!rentAt(b,g))continue;for(let k=0;k<Math.min(2,b.rent);k++){const r=rentTrip(b,g,k);
@@ -35,7 +36,10 @@ function wandState(w,g){if(w.m||g<w.arr||g>=w.dep){const r=WPOS0(w,g);if(r)retur
  return{in:'inn',where:wandWhere(w,g,bad)}}
 wandPos=function(w,g){const s=wandState(w,g);return s&&s.pos?s:null};
 // Wanderer im Laden: stehen als Kundschaft vor der Theke
-function wandShopDraw(c,R,u,b,t,add,ci){const g=gNow();for(const w of S.wand||[]){const s=wandState(w,g);if(!s||s.in!=='shop'||s.b!==b)continue;const C=CUST[b.type]||[[2.2,4.2],[3.2,4.3],[4.2,4.2]],q0=C[ci++%C.length],q=R(q0[0],q0[1],0);w.p.wtxt=wandTxt(w);RHIT.push({p:w.p,x:q[0],y:q[1]-u});add(q0[0]+q0[1],()=>person(c,w.p,q[0],q[1],u/13,'chat',t,false,0,true))}}
+// 6.85/6.89: an der Küste ebenso die Reisenden, die hier Halt machen. ci = Plätze, die schon Kundschaft aus dem Dorf hat
+function wandShopDraw(c,R,u,b,t,add,ci){if(b.type==='wegstation'||b.type==='talherberge')return;const g=gNow(),L=[],C=(CUST[b.type]||[[2.2,4.2],[3.2,4.3],[4.2,4.2]]).map(q=>[q[0],q[1],'chat']);
+ for(const w of S.wand||[]){const s=wandState(w,g);if(!s||s.in!=='shop'||s.b!==b)continue;w.p.wtxt=wandTxt(w);L.push({id:w.id,p:w.p})}
+ for(const v of reiInside(b))L.push({id:v.p.id,p:reiTap(v)});gastWalk(c,R,u,b,t,add,L,C,{k:'k',busy:[...Array(Math.min(C.length,ci)).keys()]})}
 // ===== 6.05 (Finn): Kinder, die mit zur Arbeit der Eltern kommen =====
 // Statt „ist unterwegs“ oder „ist in der Kirche“: wird abgeholt, begleitet Mama/Papa, wartet im Betrieb auf den Feierabend.
 function kidAdult(p,jid){const hm=byId(p.home);if(!hm)return null;const ad=aptMem(hm,p.apt||0).filter(q=>!q.kid&&!isTeen(q));return ad.find(q=>q.job===jid)||ad.find(q=>{const a=A.get(q.id);return a&&a.key==='w'+jid})||null}
@@ -92,7 +96,7 @@ function farmInside(p,b,g){const h=g%24,sl=Math.floor(g/.75),an=(b.animals||[]).
 {const o=targetOf;targetOf=function(p,g){const r=o(p,g);try{if(r&&r.roam&&typeof r.key==='string'&&r.key[0]==='w'){const b=byId(+r.key.slice(1));if(b&&FARMT.includes(b.type)&&farmInside(p,b,g))return{key:r.key,tile:b.ent,hide:true}}}catch(e){}return r}}
 const ANIMWK={kuh:'milk',huhn:'work',pferd:'work',schaf:'work',ziege:'milk',schwein:'work'};
 // 6.54: Stallplatz eines Tiers (sl = Tiere im Stall in Zeichenreihenfolge). Bauernhof: Kuh, Pferd, Ziege stehen in den drei Boxen an der Krippe, der Rest frei im Stall.
-function animSlot(b,sl,k){if(b.type==='hof'&&sl[k]&&sl[k].t!=='huhn'){let j=0;for(let i=0;i<k;i++)if(sl[i]&&sl[i].t!=='huhn')j++;if(j<3)return[3.75+j*1.25,1.5,1]}if(b.type==='schaefer'&&k<6)return[3.65+(k>>1)*1.2+(k%2)*.45,.7+(k%2)*.35,1];return[1.3+(k%5)*1.25,2.6+Math.floor(k/5)*1.5,0]}
+function animSlot(b,sl,k){if(b.type==='hof'&&sl[k]&&sl[k].t!=='huhn'){let j=0;for(let i=0;i<k;i++)if(sl[i]&&sl[i].t!=='huhn')j++;if(j<3)return[3.75+j*1.25,1.5,1]}if(b.type==='schaefer'&&k<6)return[3.55+(k>>1)*1.2+(k%2?0:.5),k%2?1.0:.5,1];/* 6.89 (Finn: ein Schaf stand immer auf dem Zaun): das zweite Schaf einer Bucht stand mit x+.45 auf der Trennwand; jetzt hinten rechts und vorn links in der Bucht */return[1.3+(k%5)*1.25,2.6+Math.floor(k/5)*1.5,0]}
 function wstOf(b){const B=WST[b.type];if(!FARMT.includes(b.type))return B;const an=b.animals||[];if(!an.length)return B;const st=[],sl=animIn(b);sl.forEach((a,k)=>{if(st.length>=4)return;const[x0,y0,bx]=animSlot(b,sl,k);st.push(bx?[x0+.15,y0+.65,ANIMWK[a.t]||'work']:[x0+.5,y0-.45,ANIMWK[a.t]||'work'])});
  if(!st.length)return B;const r=[B[0],...st,B[1]].filter(Boolean);r.D=8;return r}
 function farmDoing(p,b){const ST=wstOf(b);if(!ST||ST===WST[b.type])return null;return true}
@@ -186,8 +190,7 @@ function lagerHtml(){const EN=LANG==='en',mul=mktMul(),fmt1=v=>fmt(Math.round(v*
 // ===== 6.10 (Finn): Rathaus =====
 // Ab 250 Einwohnern im Hauptdorf, ab 180 in einem Nachbardorf. Drinnen: Amtszimmer (hier arbeitet die Bürgermeisterin oder der Bürgermeister ab dann ganztags), Ratssaal (Gemeinderatssitzungen) und Ballsaal (Empfänge).
 // Als Treffpunkt ohne Freizeitbesuch (sea 0): abends kommt niemand einfach so vorbei, nur zur Sitzung oder zum Empfang.
-BT.rathaus={req:['dorfplatz'],n:'Rathaus',kind:'meet',job:['Bürgermeister','Bürgermeisterin'],slots:1,staff:1,w:3,h:3,cost:1400,u:250,f:.1,c:.04,sea:[0,0,0,0],one:true,d:'Prächtiges Rathaus mit Uhrturm: Amtszimmer, Ratssaal und Ballsaal für Empfänge.'};
-Object.defineProperty(BT.rathaus,'u',{get:()=>typeof isMain==='function'&&!isMain()?180:250,configurable:true});
+// BT.rathaus steht seit 6.97 in data.js: Gebäudetypen des Heimatdorfs müssen vor load() (ui.js) da sein
 RCOST.rathaus={stein:120,ziegel:60,bretter:40,eisen:10};
 BUILDABLE.push('rathaus');
 const rhB=()=>S.b.find(b=>b.type==='rathaus'&&built(b)&&!b.dec)||null;

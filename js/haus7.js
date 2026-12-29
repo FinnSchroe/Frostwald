@@ -1,3 +1,10 @@
+// Tiere wandern von Feld zu Feld (nur zu Nachbarfeldern, so bleiben sie auch in verwinkelten Koppeln drinnen)
+const KWK=new Map();
+function kWalk(k,seed,t){const s=kSet(k),arr=[...s],T=6.5,o=hsh(seed,1)*T,i=Math.floor((t+o)/T),f=(t+o)/T-i,key=k.id+':'+seed;let w=KWK.get(key);
+ if(!w||!s.has(w.a)||!s.has(w.b)||i<w.i||i>w.i+20){const st=arr[Math.floor(hsh(seed,i)*arr.length)];w={i,a:st,b:st}}
+ while(w.i<i){w.i++;w.a=w.b;const x=tX(w.a),y=tY(w.a),nb=[[0,0],...NB].map(([a,b])=>[x+a,y+b]).filter(([u,v])=>inMap(u,v)&&s.has(ix(u,v)));const q=nb[Math.floor(hsh(seed*3+w.i,7)*nb.length)];w.b=ix(q[0],q[1])}
+ KWK.set(key,w);const pt=(c,j)=>[tX(c)+.3+hsh(seed+j,3)*.4,tY(c)+.3+hsh(seed,j*5+1)*.4],A=pt(w.a,i-1),B=pt(w.b,i);
+ let x=B[0],y=B[1],mv=false,ph=0;if(f<.45){const e=f/.45,sm=e*e*(3-2*e);x=A[0]+(B[0]-A[0])*sm;y=A[1]+(B[1]-A[1])*sm;mv=true;const a=W2(A[0],A[1]),b=W2(B[0],B[1]);ph=Math.hypot(b[0]-a[0],b[1]-a[1])*sm+i*7}const sx=((B[0]-A[0])-(B[1]-A[1]))*MIRV;return[x,y,sx>=0?1:-1,mv&&Math.hypot(B[0]-A[0],B[1]-A[1])>.05,ph]}
 const kSeed=(k,j,F)=>k.id*31+j*7+F.id*13;
 function kAnimals(k){const list=[];let farm=null;for(const f of S.b){if(!f.animals||!f.animals.length)continue;f.animals.forEach((a,j)=>{if(animOn(f,j)!==k.id)return;farm=farm||f;if(!(typeof inHerd==='function'&&inHerd(f,j))&&!kDriving(f,j))list.push([a,j,f])})}return{farm,list}}
 {const o=drawKoppel;drawKoppel=function(c,b,cx,cy,t){if(!b||!built(b))return o(c,b,cx,cy,t)}}// gezeichnet wird in kObs
@@ -140,3 +147,7 @@ function govPick(kind,label,cand){const op=GOVDD===kind,L=cand.slice().sort((a,b
 for(const id of['pB','pcB'])$(id).addEventListener('click',e=>{const x=e.target.closest('[data-govdd]');if(x){GOVDD=GOVDD===x.dataset.govdd?null:x.dataset.govdd;rerender();setTimeout(()=>{const q=$('govQ');if(q){q.closest('.dd').scrollIntoView({block:'nearest',behavior:'smooth'});if(matchMedia('(pointer:fine)').matches)q.focus()}},30);return}
  const y=e.target.closest('[data-govsel]');if(y){const[k,v]=y.dataset.govsel.split(':');GOVDD=null;sideChange({target:{closest:s=>s==='[data-gov]'?{value:v,dataset:{gov:k}}:null}})}},true);
 document.addEventListener('input',e=>{if(e.target.id!=='govQ')return;const q=e.target.value.trim().toLowerCase();const box=e.target.closest('.dd');if(!box)return;for(const b of box.querySelectorAll('[data-govsel]'))b.style.display=!q||b.dataset.n.includes(q)?'':'none'});
+
+// 6.89 (Finn): Hofpause: vor der Tür noch nicht spielen, sondern gleich durchs Tor. Kommt man zu Fuß nicht hinein (Tor zugebaut), geht es durch die Hintertür in den Hof.
+{const o=updAgents;updAgents=function(dt,g){o.apply(this,arguments);try{for(const[,a]of A){if(a.hide||typeof a.key!=='string'||!/^hp\d/.test(a.key)||a.path.length||a.rp||!a.goal||!a.goal.roam||!a.goal.roam.length)continue;const b=byId(+a.key.slice(2));if(!b||hofIn(b,Math.floor(a.x),Math.floor(a.y)))continue;
+  a.anim=null;a.sp=null;if(a.rt>.8)a.rt=.8*rnd();const r=a.goal.roam[(rnd()*a.goal.roam.length)|0];if(!roamPath([Math.floor(a.x),Math.floor(a.y)],[Math.floor(r[0]),Math.floor(r[1])])){a.x=r[0];a.y=r[1];a.tx=Math.floor(r[0]);a.ty=Math.floor(r[1]);a.anim=a.goal.anim||null;a.rt=3+rnd()*6}}}catch(e){}}}

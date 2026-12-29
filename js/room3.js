@@ -9,7 +9,8 @@ function workExtras(c,R,u,b,t,add,L){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R
  for(let k=0;k<lg;k++)add(RX-.9+.6+k*.1,()=>{const x0=RX-1.05+k*.04;B(x0,.15,x0+.75,.75,k*.55,k*.55+.55,'#c9a46a','#b08050','#8a6038');ln(c,R(x0,.75,k*.55),R(x0+.75,.75,k*.55+.55),'rgba(0,0,0,.25)',LW*.6)});
  for(let k=0;k<li;k++){const x=1.2+k*1.6,p=R(x,1.2,RZ-.7);add(9,()=>{ln(c,R(x,1.2,RZ),p,OUT,LW);pf(c,[[p[0]-u*.12,p[1]],[p[0]+u*.12,p[1]],[p[0]+u*.08,p[1]+u*.25],[p[0]-u*.08,p[1]+u*.25]],'#ffe7a0')});L.push([p[0],p[1]+u*.12,70,.8])}
  const an=b.animals||[],sl=animIn(b).slice(0,20);if(an.length&&!sl.length&&onPasture(b)){add(20,()=>{c.font=`500 ${Math.max(12,u*.3)}px Fredoka,sans-serif`;c.textAlign='center';c.fillStyle='rgba(43,34,56,.75)';const p=R(3.4,3.9,0);c.fillText(tr('Die Tiere grasen draußen auf der Koppel'),p[0],p[1]);c.textAlign='left'})}
- else{const zz=animAsleep();sl.forEach((a,k)=>{const[x0,y0,bx]=animSlot(b,sl,k),wr=bx?.06:.3,w=zz?[x0,y0,1,false]:wanderPos(b.id*17+k*5,t*.8,x0-wr,x0+wr,y0-wr,y0+wr),x=w[0],y=w[1];add(x+y+(bx?1:0),()=>{if(bx){R(x-.45,y-.2,0);R(x+.45,y+.2,1)}const p=R(x,y,0);if(a.t==='kuh'){cow(c,R,u,x,y,zz?0:t+k)}else animal(c,a.t,p[0],p[1],u/26,zz?0:t,k,(RMIR?-w[2]:w[2]),w[3]);if(a.n){c.font=`500 ${Math.max(10,u*.22)}px Fredoka,sans-serif`;c.textAlign='center';c.fillStyle='rgba(43,34,56,.8)';c.fillText(a.n,p[0],p[1]+u*.35);c.textAlign='left'}})})}}
+ else{const zz=animAsleep();sl.forEach((a,k)=>{const[x0,y0,bx]=animSlot(b,sl,k),wr=bx?.06:.3,w=zz?[x0,y0,1,false]:wanderPos(b.id*17+k*5,t*.8,x0-wr,x0+wr,y0-wr,y0+wr),x=w[0],y=w[1];add(x+y+(bx?(b.type==='schaefer'?.55:1):0),()=>{if(bx){R(x-.45,y-.2,0);R(x+.45,y+.2,1)}const p=R(x,y,0);animal(c,a.t,p[0],p[1],a.t==='kuh'?u/21:u/26,zz?0:t,k,(RMIR?-w[2]:w[2]),w[3]);// 6.89 (Finn): Kuh drinnen wie draußen (vorher eine eckige eigene Kuh)
+if(a.n){c.font=`500 ${Math.max(10,u*.22)}px Fredoka,sans-serif`;c.textAlign='center';c.fillStyle='rgba(43,34,56,.8)';c.fillText(a.n,p[0],p[1]+u*.35);c.textAlign='left'}})})}}
 
 // Zusätzliche Details
 function houseDecor(c,R,u,b,t,add,L){const v=b.v||0;
@@ -144,6 +145,8 @@ const panelAt=(x,y)=>RPANELS&&RPANELS.find(p=>p.poly?pip(x,y,p.poly):x>=p.x&&x<p
 
 // ---------- Kindergarten und Schule: Gruppenräume und Küche ----------
 let CARESH=-1;
+// 6.95: Schrift auf einer Wand: a,b = Bildpunkte der Grundlinie (Weltpunkte per R), immer von links nach rechts lesbar, passt in die Breite
+function wTxt(c,a,b,txt,col,px,wt){if(b[0]<a[0])[a,b]=[b,a];const dx=b[0]-a[0];if(dx<2)return;c.save();c.translate((a[0]+b[0])/2,(a[1]+b[1])/2);c.transform(1,(b[1]-a[1])/dx,0,1,0,0);c.font=`${wt||400} ${px}px Fredoka,sans-serif`;c.fillStyle=col;c.textAlign='center';c.fillText(txt,0,0,dx*.94);c.restore()}
 function careRoom(c,R,u,b,t,n,add,L,hr){const fpR=(x0,y0,x1,y1,z0,z1)=>{R(x0,y0,z0);R(x1,y1,z1)},B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R,x0,y0,x1,y1,z0,z1,tp,l,r),kg=b.type==='kindergarten',dow=Math.floor(gNow()/24)%7,meal=dow<5&&hr>=12&&hr<12.75,SN=SNO();
  const lamp=(x,y)=>{const p=R(x,y,RZ-.6);ln(c,R(x,y,RZ),p,OUT,LW);pf(c,[[p[0]-u*.14,p[1]],[p[0]+u*.14,p[1]],[p[0]+u*.1,p[1]+u*.3],[p[0]-u*.1,p[1]+u*.3]],'#ffe7a0');L.push([p[0],p[1]+u*.15,90,.9])};
  if(RV==='kueche'){kitchen(c,R,u,b,t,n,add,L,kg);const cook=dow<5&&hr>=10.5&&hr<12.3;
@@ -155,7 +158,8 @@ function careRoom(c,R,u,b,t,n,add,L,hr){const fpR=(x0,y0,x1,y1,z0,z1)=>{R(x0,y0,
  const gi=RV==='g2'?1:0,G=careGroups(b)[gi],per=CAREPER[b.type],hereP=p=>{const a=A.get(p.id);return!!(a&&a.hide&&!a.path.length&&(a.key===(kg?'kg'+b.id:'s')||a.key==='kj'+b.id))};
  // Wand: Bilder bzw. Tafel, Regal, Garderobe (Raum 9 × 7)
  const WB=!(PLANO&&PLANO.partB);
- if(kg){if(WB)add(0,()=>{for(let k=0;k<5;k++){const x=1.4+k*1.45,W=(dx,dz)=>R(x+dx,.01,1.4+dz),S=(a,b2,col,w)=>ln(c,W(...a),W(...b2),col,LW*(w||1.3));pf(c,[R(x,0,1.4),R(x+.8,0,1.4),R(x+.8,0,2.1),R(x,0,2.1)],'#fbfdff');el(c,...R(x+.4,.01,2.1),u*.035,u*.035,'#d9473e',false);// 6.83: echte Kindermalereien statt eines Farbpunkts
+ if(kg){if(WB)add(0,()=>{for(let k=0;k<5;k++){const x=3.3+k*1.1,// 6.95 (Finn: nichts vor dem Fenster): Kinderbilder erst rechts vom Fenster (x 1.5 bis 3.0)
+  W=(dx,dz)=>R(x+dx,.01,1.4+dz),S=(a,b2,col,w)=>ln(c,W(...a),W(...b2),col,LW*(w||1.3));pf(c,[R(x,0,1.4),R(x+.8,0,1.4),R(x+.8,0,2.1),R(x,0,2.1)],'#fbfdff');el(c,...R(x+.4,.01,2.1),u*.035,u*.035,'#d9473e',false);// 6.83: echte Kindermalereien statt eines Farbpunkts
   const g=(k+(b.id||0))%5;S([.06,.08],[.74,.1],'#5f9f46',1.6);
   if(g===0){pf(c,[W(.2,.1),W(.55,.1),W(.55,.36),W(.2,.36)],'#e8945a',false);pf(c,[W(.15,.36),W(.6,.36),W(.38,.56)],'#d9473e',false);pf(c,[W(.33,.1),W(.42,.1),W(.42,.24),W(.33,.24)],'#7a4b2e',false);el(c,...W(.66,.58),u*.06,u*.06,'#e8b84a',false)}
   else if(g===1){const q=W(.4,.42);el(c,q[0],q[1],u*.13,u*.13,'#e8b84a',false);for(let i=0;i<8;i++){const a2=i*.785;S([.4+Math.cos(a2)*.14,.42+Math.sin(a2)*.14],[.4+Math.cos(a2)*.24,.42+Math.sin(a2)*.24],'#e8b84a',1.1)}}
@@ -173,7 +177,8 @@ function careRoom(c,R,u,b,t,n,add,L,hr){const fpR=(x0,y0,x1,y1,z0,z1)=>{R(x0,y0,
    add(8.75+3.75,()=>{fpR(7.95,3.2,8.75,3.75,0,.55);B(7.95,3.2,8.75,3.75,.12,.3,'#c98fb0','#b07a9a','#8a5a78');for(const[x0,x1]of[[7.95,8.03],[8.67,8.75]])B(x0,3.2,x1,3.75,0,x0<8?.55:.42,'#e8c9d8','#c98fb0','#b07a9a');pf(c,[R(8.03,3.25,.31),R(8.67,3.25,.31),R(8.67,3.7,.31),R(8.03,3.7,.31)],'#fbfdff');pf(c,[R(8.25,3.25,.33),R(8.67,3.25,.33),R(8.67,3.7,.33),R(8.25,3.7,.33)],'#e8b84a');ln(c,R(8.25,3.3,.34),R(8.25,3.65,.34),'#c98f2b',LW*.7);const h=R(8.13,3.47,.38);el(c,h[0],h[1],u*.08,u*.08,'#f2c9a5');c.beginPath();c.ellipse(h[0],h[1]-u*.03,u*.085,u*.05,0,Math.PI,0);c.fillStyle='#c98f2b';c.fill()});
    add(4.6+6.85,()=>{fpR(4.0,6.5,4.6,6.85,0,.55);B(4.0,6.5,4.6,6.85,0,.38,'#a8784e','#8a5a38','#7a4b2e');const cl=['#8a2a26','#2f4a6a','#3e6a3a','#c98f2b','#5a3a5a','#d9473e'];for(let k=0;k<6;k++){const q=R(4.08+k*.085,6.6,.38);pf(c,[[q[0],q[1]],[q[0]+u*.07,q[1]+u*.035],[q[0]+u*.07,q[1]-u*.2],[q[0],q[1]-u*.24]],cl[k])}})}
   add(12.6,()=>{const left=5-Math.ceil(kgMatN(hr)/2);for(let k=0;k<left;k++){B(8.35,4+k*.5,8.85,4.4+k*.5,0,.12,'#e8dcc0','#c9bca0','#a89c80')}})}
- else{if(WB)add(0,()=>{pf(c,[R(1.6,0,1),R(6.8,0,1),R(6.8,0,2.5),R(1.6,0,2.5)],'#2f4a3a');c.font=`${u*.3}px Fredoka`;c.fillStyle='#fbfdff';const p=R(2,0,2);c.save();c.translate(p[0],p[1]);c.transform(1,.5,0,1,0,0);c.fillText(gi?'Diktat: Der Winter ist kalt.':'A B C   2 + 3 = 5',0,0);c.restore()});
+ else{if(WB)add(0,()=>{// 6.95: Tafel rechts vom Fenster statt davor, Schrift in der Wandebene
+  pf(c,[R(3.3,0,1),R(8.5,0,1),R(8.5,0,2.5),R(3.3,0,2.5)],'#7a4b2e');pf(c,[R(3.4,.01,1.1),R(8.4,.01,1.1),R(8.4,.01,2.4),R(3.4,.01,2.4)],'#2f4a3a',false);wTxt(c,R(3.6,.02,1.85),R(8.2,.02,1.85),gi?'Diktat: Der Winter ist kalt.':'A B C   2 + 3 = 5','#fbfdff',u*.3,400)});
   add(1.9,()=>{B(7.3,.5,8.4,1.2,0,.9,'#8a5a38','#7a4b2e','#6a4126');const p=R(7.85,.85,.9);pf(c,[[p[0]-u*.15,p[1]],[p[0]+u*.15,p[1]],[p[0]+u*.15,p[1]-u*.05],[p[0]-u*.15,p[1]-u*.05]],'#fbfdff')});
   add(14,()=>{const p=R(8.5,6,0);ln(c,p,[p[0],p[1]-u*.8],OUT,LW*1.6);el(c,p[0],p[1]-u*1.05,u*.25,u*.25,'#3f6596')})}
  // Tisch für die ganze Gruppe: Kindergarten ein langer niedriger Tisch, Schule zwei lange Pultreihen
@@ -248,7 +253,7 @@ function fwRoom(c,R,u,b,t,n,add,L){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R,x
  const wa=R(0,2.2,2.35),we=R(.42,2.2,2.35),p=R(.42,2.2,2.05);add(.3,()=>{ln(c,wa,we,OUT,LW*1.6);ln(c,we,p,OUT,LW);pf(c,[[p[0]-u*.14,p[1]],[p[0]+u*.14,p[1]],[p[0]+u*.1,p[1]+u*.3],[p[0]-u*.1,p[1]+u*.3]],'#ffe7a0');pf(c,[[p[0]-u*.2,p[1]],[p[0],p[1]-u*.15],[p[0]+u*.2,p[1]]],'#3a3040')});L.push([p[0],p[1]+u*.15,80,.9])}
 // Freie Stelle im Raum für Dinge, die von selbst auftauchen (Weihnachtsbaum, Geschenke): nicht auf Möbeln, Betten oder vor der Tür (Teppich ist erlaubt)
 const FURNR={tisch:1.5,sitz:1.0,sitz2:1.0,herd:1.0,ofen:.9,schrank:1.1,musik:1.0,licht:.6,spiel:.9};
-function roomFreeSpot(b,w,h){const it=roomItems(b),pos=b[IK()[1]]||{},obs=[];for(const sl in FURNR){if(!it[sl])continue;const p=pos[sl]||DEFPOS[sl],o=ORG[sl];obs.push([p[0]+(o?.35:0),p[1]+(o?.3:0),FURNR[sl]])}
+function roomFreeSpot(b,w,h){const it=roomItems(b),pos=b[IK()[1]]||{},obs=[];for(const sl in FURNR){if(!it[sl])continue;const p=pos[sl]||defPos(sl,it),o=ORG[sl];obs.push([p[0]+(o?.35:0),p[1]+(o?.3:0),FURNR[sl]])}
  let best=null,bs=-1e9;const xmax=Math.min(FURNMAX,BEDX<90?BEDX-.4:FURNMAX)-w;
  for(let y=.35;y<=RY-h-.3;y+=.25)for(let x=.4;x<=xmax;x+=.25){if(x<1.3&&y+h>RY-2.4)continue;const cx=x+w/2,cy=y+h/2;let md=1e9;for(const[ox,oy,r]of obs){const d=Math.hypot(cx-ox,cy-oy)-r-Math.max(w,h)*.38;if(d<md)md=d}if(md<0)continue;const sc=Math.min(md,1.2)-y*.35-x*.05;if(sc>bs){bs=sc;best=[x,y]}}return best}
 // Weihnachtsbaum mit Kerzen (24. Dezember bis 6. Januar), Geschenke ab der Bescherung, Geburtstagskuchen

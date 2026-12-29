@@ -1,4 +1,4 @@
-const FWVER='6.87 · 28. Dezember';
+const FWVER='7.02 · 29. Dezember';
 // ---------- Konstanten & Kataloge (um 1900) ----------
 // Betreuung: Kinder bis einschließlich 6 brauchen immer jemanden (Kindergarten 0–6, Kindergruppe), ab 7 Schule und allein unterwegs
 const CAREMAX=7;
@@ -21,7 +21,7 @@ const BT={
  fachwerk:{req:['schreiner'],n:'Fachwerkhaus',kind:'house',w:2,h:2,cap:8,cost:180,u:25,d:'Stattliches Fachwerkhaus mit zwei Wohnungen für je 4 Personen.'},
  gutshaus:{req:['steinbruch', 'fachwerk'],n:'Gutshaus',kind:'house',w:3,h:3,cap:9,cost:420,u:70,d:'Herrschaftliches Gutshaus aus Stein für 9 Personen. Lässt sich in zwei Wohnungen teilen.'},
  ackerhof:{req:['hof'],n:'Ackerhof',kind:'work',w:3,h:2,job:['Ackerbauer','Ackerbäuerin'],slots:4,min:1,rate:2.14,cost:140,u:15,out:'fork',d:'Bestellt die Felder ringsum und lagert die Ernte im Kornspeicher. Solange der Speicher gefüllt ist, kostet das Essen im Dorf weniger.'},
- feld:{req:['ackerhof'],n:'Feld',kind:'deco',w:3,h:3,cost:25,u:0,d:'Ein Acker für einen Ackerhof in der Nähe, höchstens 4 je Hof. Wähle, was angebaut wird. Die Leute vom Ackerhof pflügen, säen und ernten.'},
+ feld:{req:['ackerhof'],n:'Feld',kind:'deco',w:3,h:3,cost:25,u:0,d:'Ein Acker für einen Ackerhof in der Nähe, höchstens 3 je Hof. Wähle, was angebaut wird. Die Leute vom Ackerhof pflügen, säen und ernten.'},
  hof:{n:'Bauernhof',kind:'work',w:3,h:2,job:['Bauer','Bäuerin'],slots:3,min:1,rate:1.96,cost:120,u:0,out:'fork',d:'Stall und Scheune. Kühe melken, Heu schleppen.'},
  holzf:{n:'Holzfällerhütte',kind:'work',w:2,h:2,job:['Holzfäller','Holzfällerin'],slots:2,min:1,rate:2.16,cost:60,u:0,need:'forest',out:'chop',d:'Fällt Bäume im Wald ringsum. Braucht viel Wald in der Nähe.'},
  fischer:{n:'Fischerhütte',kind:'work',w:2,h:2,job:['Fischer','Fischerin'],slots:2,min:1,rate:2.16,cost:80,u:3,need:'water',out:'fish',d:'Fischt am Fluss oder See. Im Winter hacken die Fischer morgens erst ein Loch ins Eis, über Nacht friert es wieder zu. Muss an Fluss oder See stehen, nicht am Meer (dort steht die Fischerei).'},
@@ -126,6 +126,20 @@ const VFX={tapete:[['mit Bordüre'],['mit Holzsockel',{M:'mit Bilderleiste'}]],b
 const vfxName=(sl,s,v)=>{const f=VFX[sl]&&VFX[sl][v-1];return f?(f[1]&&f[1][s])||f[0]:String(v+1)};
 const ITEMS={};for(const[sl]of SLOTS)ITEMS[sl]=STYK.flatMap((s,k)=>[0,1,2].map(v=>({id:sl+'_'+s+(v?v+1:''),n:v?INAMES[sl][k]+' '+vfxName(sl,s,v):INAMES[sl][k],s,v,p:Math.round(IPRICE[sl]*(1+k*.22))})));
 const ITEM={};for(const k in ITEMS)for(const it of ITEMS[k]){it.slot=k;ITEM[it.id]=it}
+// 6.96 (Finn): Das Küstendorf hat eigene Einrichtungsstile (Zeichnung in kstil.js), die fünf Stile oben gibt es dort nicht: F Fischerstube, seit 7.01 auch K Kapitänszimmer und D Kachelstube (Zeichnung in kstil2.js).
+// Neuer Stil: Schlüssel in KSTYK, Name in STY, Stücke in KIT, Zeichnung in kstil.js. Id wie daheim (sitz_F, sitz_F2, sitz_F3). Keine Tapete: Blockhütte und Dampfer haben eigene Wände.
+const KSTYK=['F','K','D'];STY.F={n:'Fischerstube',c:'#3f7390'};STY.K={n:'Kapitänszimmer',c:'#8a4630'};STY.D={n:'Kachelstube',c:'#3464a8'};
+// Wer daheim welchen Stil mag, mag an der Küste diesen (auch für den kostenlosen Tausch alter Stücke, kstMig)
+const KMAG={G:'F',B:'D',M:'K',H:'K',E:'D'};
+const KIT={F:{boden:['Tauteppich','mit Schlaufenrand','mit Ankerbild'],vorhang:['Segeltuchvorhänge','mit Tauhaltern','mit Fischernetz'],sitz:['Bootsbank','mit Kissen','mit Wolldecke'],tisch:['Fasstisch','mit Segeltuchläufer','mit Muschelschale'],licht:['Sturmlaterne','mit Wandlaterne','mit Glaskugeln'],
+ ofen:['Bullerofen','mit Holzkorb','mit Ofenbank'],musik:['Akkordeon','mit Notenständer','mit Hocker'],schrank:['Bootsregal','mit Fischkiste','mit Aalreuse'],wand:['Fischernetz','mit Rettungsring','mit Rudern'],glaube:['Votivschiff','mit Kerzen','mit Anker'],spiel:['Spielzeugkutter','mit Holzfischen','mit Muscheleimer']},
+ K:{boden:['Kompassteppich','mit Goldfransen','mit Taubordüre'],vorhang:['Kajütvorhänge','mit Goldkordeln','mit Signalflaggen'],sitz:['Kapitänssofa','mit Kissen','mit Wolldecke'],tisch:['Kartentisch','mit Sextant','mit Kerzenleuchter'],licht:['Kajütlampe','mit Wandlampe','mit Steuerradkranz'],
+  ofen:['Kajütofen','mit Holzkorb','mit Ofenbank'],musik:['Kajütklavier','mit Noten','mit Klavierbank'],schrank:['Kapitänsschrank','mit Globus','mit Fernrohr'],wand:['Steuerrad','mit Barometer','mit Seekarte'],glaube:['Bibelbord','mit Kerzen','mit Schiffsglocke'],spiel:['Spielzeugdampfer','mit Zinnmatrosen','mit Schatzkiste']},
+ D:{boden:['Rautenteppich','mit Fransen','mit Blütenrand'],vorhang:['Klöppelgardinen','mit Schleifen','mit Volant'],sitz:['Blumenbank','mit Kissen','mit Wolldecke'],tisch:['Teetisch','mit Häkeldecke','mit Tulpenvase'],licht:['Porzellanlampe','mit Wandlampe','mit Porzellanvögeln'],
+  ofen:['Fliesenofen','mit Holzkorb','mit Ofenbank'],musik:['Harmonium','mit Noten','mit Hocker'],schrank:['Tellerschrank','mit Krügen','mit Milchkanne'],wand:['Fliesenbild','mit Wandtellern','mit Löffelbrett'],glaube:['Kreuzfliesen','mit Kerzen','mit Blumenvase'],spiel:['Puppenwiege','mit Puppe','mit Bauklötzen']}};
+const KITEMS={};KSTYK.forEach((s,k)=>{for(const sl in KIT[s])(KITEMS[sl]=KITEMS[sl]||[]).push(...[0,1,2].map(v=>{const N=KIT[s][sl],x={id:sl+'_'+s+(v?v+1:''),n:v?N[0]+' '+N[v]:N[0],s,v,p:Math.round(IPRICE[sl]*(1+k*.22)),slot:sl,kue:1};ITEM[x.id]=x;return x}))});
+// Was gibt es im gerade offenen Dorf? Bewohner behalten ihren Geschmack von daheim, an der Küste zählt dafür der Küstenstil.
+const isKst=()=>typeof S!=='undefined'&&!!S&&!!S.tal,stykHier=()=>isKst()?KSTYK:STYK,itemsHier=sl=>isKst()?KITEMS[sl]||[]:ITEMS[sl],pStil=p=>isKst()?KMAG[p.style]||KSTYK[0]:p.style;
 const DECOR=[
  {id:'tanne',n:'Christbaum mit Kerzen',p:50,b:3,u:0,s:'w',per:1},
  {id:'schneemann',n:'Schneemann-Familie',p:20,b:1,u:0,s:'w',per:1},
@@ -213,7 +227,7 @@ const BCAT={};
 for(const[c,ks]of Object.entries({
  // 6.87 (Finn): Rohstoffe = genau die Gewerbe, deren Ware in der Lagerliste steht (RES[..].src, geprüft in s236)
  farm:'holzf saege steinbruch toepfer schmiede koehler muehle schaefer imker papiermuehle eiskeller forellenteich birkenzapferei stockfischgestell eichenhauer flachsroeste reetschneider salzsiederei saatspeicher aufzucht',
- hof:'hof koppel unterstand ackerhof feld jaeger fischer fischerei',
+ hof:'hof koppel unterstand ackerhof feld jaeger fischer fischerei kfischerei',
  craft:'baecker schreiner kontor kraemer raeucherei bootsbauer weberei brauerei post zeitung abriss flusshafen holzlager wegstation tauschstand hafenkontor fischmarkt lagerhaus bootswerft',
  civic:'kindergarten schule spielplatz feuerwehr arzt apotheke pfarrhaus friedhof kirche rathaus',
  fun:'dorfplatz gasthaus hackplatz eislauf biergarten rodelhang bootsverleih hafenschenke tanzsaal stockbahn rennbahn liederhalle talherberge',
@@ -221,3 +235,6 @@ for(const[c,ks]of Object.entries({
 // Gehört direkt zu einem Betrieb und steht im Baumenü eingerückt darunter (6.87, Finn)
 const BSUB={koppel:'hof',unterstand:'koppel',feld:'ackerhof'};
 const bcat=k=>BCAT[k]||({house:'house',work:'craft',meet:'fun'}[BT[k]&&BT[k].kind]||'land');
+// Rathaus (6.10), hier statt in haus.js, damit ein Dorf mit Rathaus beim Neuladen erkannt wird (6.97)
+BT.rathaus={req:['dorfplatz'],n:'Rathaus',kind:'meet',job:['Bürgermeister','Bürgermeisterin'],slots:1,staff:1,w:3,h:3,cost:1400,u:250,f:.1,c:.04,sea:[0,0,0,0],one:true,d:'Prächtiges Rathaus mit Uhrturm: Amtszimmer, Ratssaal und Ballsaal für Empfänge.'};
+Object.defineProperty(BT.rathaus,'u',{get:()=>typeof isMain==='function'&&!isMain()?180:250,configurable:true});

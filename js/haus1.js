@@ -232,7 +232,7 @@ function doorAt(w){const k=netVer+':'+S.b.length;if(k!==DOORK){DOORK=k;DOORM=new
  return DOORM.get(w[0]+','+w[1])||null}
 // Klo: Kate und Bauernhaus brauchen das Klohäuschen. Landvilla, Fachwerkhaus und Gutshaus haben ein Klo im Haus; neu gebaut stehen sie ohne Häuschen da (b.noKlo),
 // ein Gäste-Plumpsklo lässt sich kaufen und wieder abbauen. Wer ausbaut oder ein älteres Haus hat, behält sein Häuschen, darf es aber abbauen.
-const INDOOR=new Set(['villa','fachwerk','gutshaus']);
+const INDOOR=new Set(['villa','fachwerk','gutshaus','talkapitaen']);
 const kloIndoor=h=>!!(h&&(INDOOR.has(h.type)||h.kloIn));
 const kloName=(h,lv)=>kloIndoor(h)?(LANG==='en'?'Guest ':'Gäste-')+KLO[lv].n:KLO[lv].n;
 const kloPrice=()=>Math.round(25*priceI());

@@ -116,7 +116,7 @@ function fixOrphans(){for(const k of S.p){if(!(k.kid||isTeen(k)))continue;if(hhO
 // Ansehen
 function statusOf(p){if(p.kid)return 0;let s=Math.min(15,p.friends.length*3);s+=Math.min(20,Math.max(0,...DISCK.map(k=>abil(p,k)))/5);s+=Math.min(15,(p.wins||0)*5);
  const b=p.job&&byId(p.job);if(b&&DB(b).qual)s+=8;if(S.b.some(x=>x.ffam===p.fam&&built(x)))s+=15;if(S.mayor===p.id)s+=20;else if((S.council||[]).includes(p.id))s+=10;
- const h=byId(p.home);if(h)s+={kate:0,bauernhaus:4,villa:6,fachwerk:7,gutshaus:12}[h.type]||0;return Math.round(Math.min(100,s))}
+ const h=byId(p.home);if(h)s+={kate:0,bauernhaus:4,villa:6,fachwerk:7,gutshaus:12,talkapitaen:6}[h.type]||0;return Math.round(Math.min(100,s))}
 function setFounder(b,p){if(b&&!b.founder&&DB(b).kind==='work'){b.founder=p.id;b.ffam=p.fam;b.fname=pName(p);news(`${pName(p)} gründet ${DB(b).n} und führt sie mit der Familie.`);press(`Neu gegründet: ${DB(b).n}`,`${pName(p)} führt den Betrieb. Die Familie ${p.sur} gewinnt an Ansehen.`)}}
 
 // Streit: selten, legt sich immer wieder

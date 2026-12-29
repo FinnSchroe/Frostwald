@@ -1,3 +1,32 @@
+function talUp680(){const o=S.tal;for(const[X,Y]of TRDOLD){const x=X-o.ox,y=Y-o.oy;if(!inMap(x,y))continue;const i=ix(x,y);if(ROAD[i]===3&&!OCC[i]&&!PLZ[i]){ROAD[i]=0;BRIDGE[i]=0}}
+ talStamp();const G=talGrid(),X0=talGrid0().X,near=(x,y,d,f)=>{for(let b=-d;b<=d;b++)for(let a=-d;a<=d;a++)if(inMap(x+a,y+b)&&f(ix(x+a,y+b)))return true;return false};
+ for(let i=0;i<NN;i++){const x=tX(i),y=tY(i),X=x+o.ox,Y=y+o.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)continue;const j=X+Y*TALW;if(!X0[j]||!G.R[j]||TREE[i]||ROAD[i]||TT[i]||ELEV[i]>1||yardAt(i)||near(x,y,2,k=>OCC[k]||PLZ[k])||near(x,y,1,k=>ROAD[k]||yardAt(k)))continue;TREE[i]=G.R[j]}
+ S.talRd=4;rebuildNet()}
+// 6.85/6.88 Bestehende Küstendörfer: lange Stege kürzen. Seit 6.88 auch dann, wenn am alten Steg ein eigener Weg oder ein Eingang hängt:
+// Der Eingang wandert an Land, Wege ins Leere verschwinden. Nur wenn dadurch ein Haus den Anschluss verlöre, bleibt der Steg, wie er war.
+function talUpRd(){if((S.talRd||0)<4)talUp680();const RM=talRoads(),o=S.tal,at=j=>{const x=j%TALW-o.ox,y=(j/TALW|0)-o.oy;return inMap(x,y)?ix(x,y):-1};S.talRd=6;
+ const L=[];for(const C of TRCUT)for(const j of C){const i=at(j);if(i>=0&&ROAD[i]&&TT[i]&&!OCC[i]&&!PLZ[i])L.push(i)}if(!L.length){talStamp();rebuildNet();return}
+ const R0=ROAD.slice(),B0=BRIDGE.slice(),T0=TREE.slice(),E0=S.b.map(b=>[b,b.ent,b.face,b.cut]),conn=()=>{rebuildNet();return S.b.filter(b=>b.ent&&!b.cut).length},n0=conn(),gone=new Set(L);
+ const kill=i=>{ROAD[i]=0;BRIDGE[i]=0;gone.add(i)};L.forEach(kill);
+ // Eigene Planken auf offener See, die jetzt im Leeren enden
+ for(let again=true;again;){again=false;for(let i=0;i<NN;i++){if(!ROAD[i]||!talOpenSea(i)||RM[tX(i)+o.ox+(tY(i)+o.oy)*TALW]===2)continue;const x=tX(i),y=tY(i),nb=NB.filter(([a,b])=>inMap(x+a,y+b)&&walkable(ix(x+a,y+b)));if(nb.length<2){kill(i);again=true}}}
+ for(const b of S.b){if(!b.ent||!inMap(...b.ent)||!gone.has(ix(...b.ent)))continue;const e=entOf(b.type,b.x,b.y,b.id,b.rot||0);if(e){b.ent=e.e;b.face=e.face}}
+ talStamp();if(conn()>=n0)return;
+ ROAD.set(R0);BRIDGE.set(B0);TREE.set(T0);for(const[b,e,f,c]of E0){b.ent=e;b.face=f;b.cut=c}rebuildNet()}
+// 6.88 (Finn): Die Stege für Fähre und Dampfer sind nicht ausbaubar. Auch keine Brücke darf an ihnen anfangen oder enden.
+const talPierNear=i=>NB.some(([a,b])=>{const x=tX(i)+a,y=tY(i)+b;return inMap(x,y)&&talIsPier(x,y)});
+{const o=bridgeAt;bridgeAt=function(x,y){const r=o(x,y);return r&&S.tal&&r.t.some(i=>talOpenSea(i)&&talPierNear(i))?null:r}}
+// 6.80 Brücken aus Sicht der ganzen Karte (eigenes Gebiet und Nachbarland): Achse 1 = x, 2 = y, 0 = unklar. Wege docken nur an den Enden an.
+function talIsBr(x,y){if(inMap(x,y)){const i=ix(x,y);return !!BRIDGE[i]&&!talIsPier(x,y)}const X=x+S.tal.ox,Y=y+S.tal.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)return false;const W=TALWF||talWorld(S.vid||0),j=X+Y*TALW;return W.T[j]===1&&W.RD[j]>0}
+function talWet(x,y){if(inMap(x,y))return !!TT[ix(x,y)];const X=x+S.tal.ox,Y=y+S.tal.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)return false;const t=(TALWF||talWorld(S.vid||0)).T[X+Y*TALW];return t===1||t===4}
+function talBrAx(x,y){return brAxOf(x,y,talIsBr,talWet,talIsRd)}
+function talBrSide(x,y,a,b){const p=talIsBr(x,y),q=talIsBr(x+a,y+b);if(p===q)return false;const k=p?talBrAx(x,y):talBrAx(x+a,y+b);return k!==0&&k!==(a?1:2)}
+// Brücke über die Grenze des eigenen Gebiets hinaus: als eine ganze Brücke zeichnen
+function talBrFull(r){let{sx,sy,ax}=r,ay=1-ax,n=r.t.length;while(talIsBr(sx-ax,sy-ay)){sx-=ax;sy-=ay;n++}while(talIsBr(sx+ax*n,sy+ay*n))n++;return{t:Array(n),ax,ay,sx,sy,lv:r.lv}}
+// Kamera darf im Küstendorf ein Stück ins Nachbarland
+const TALM=999;
+{const o=clampCam;clampCam=function(){if(!(S&&S.tal))return o();const t=S.tal,x0=Math.max(-t.ox,GX0-TALM),y0=Math.max(-t.oy,GY0-TALM),x1=Math.min(TALW-t.ox,GX0+GW+TALM),y1=Math.min(TALH-t.oy,GY0+GH+TALM);
+ const xs=[W2(x0,y1)[0],W2(x1,y0)[0]],ys=[W2(x0,y0)[1],W2(x1,y1)[1]];cam.x=clamp(cam.x,Math.min(...xs),Math.max(...xs));cam.y=clamp(cam.y,ys[0],ys[1])}}
 // Nachbarland: Boden (vor dem eigenen Boden gezeichnet) und Objekte (in die Tiefensortierung des Dorfs)
 function talView(vx0,vx1,vy0,vy1){const cs=[[vx0,vy0-80],[vx1,vy0-80],[vx0,vy1+40],[vx1,vy1+40]].map(([a,b])=>w2t(a,b)),t=S.tal;
  return{x0:Math.max(-t.ox,Math.min(...cs.map(c=>c[0]))-1),x1:Math.min(TALW-t.ox,Math.max(...cs.map(c=>c[0]))+2),y0:Math.max(-t.oy,Math.min(...cs.map(c=>c[1]))-1),y1:Math.min(TALH-t.oy,Math.max(...cs.map(c=>c[1]))+2)}}
@@ -17,6 +46,9 @@ function TALGROUND(c,vx0,vx1,vy0,vy1,SN,GPL,lo,t){const v=talView(vx0,vx1,vy0,vy
    else if(ice){LV.moveTo(sx-12+tv*8,sy+12);LV.lineTo(sx+4+tv*8,sy+20)}else{const u=((t*6+tv*40)%40)-20;LV.moveTo(sx-10+u*.3,sy+14+u*.15);LV.lineTo(sx+6+u*.3,sy+22+u*.15)}
    if(tt===4||rim)for(const[a,b]of NB){const X=x+a+o.ox,Y=y+b+o.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)continue;const q=Wd.T[X+Y*TALW];if(q===1||q===4)continue;const f=W2(x+.5+a*.45,y+.5+b*.45),Q=tt===4?FO:IC;Q.moveTo(f[0]+13,f[1]);Q.ellipse(f[0],f[1],13,4,0,0,6.283)}}
   const r=Wd.RD[j];if(r&&tt===4)PIER.push([x,y]);else if(r){const A=[];for(const[a,b]of NB){const X=x+a+o.ox,Y=y+b+o.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)continue;const oi=inOwn(x+a,y+b)?ix(x+a,y+b):-1;if((oi>=0?ROAD[oi]:Wd.RD[X+Y*TALW])&&!talBrSide(x,y,a,b))A.push([a,b,.5])}talArms(RDP[Math.min(3,r)],x,y,A,talIsRd);if(tt===1)BR.push([x,y,r])}}
+ // 6.99 Stück vom Wegfeld bis zur Haustür, wie im eigenen Dorf
+ for(const b of Wd.BL){if(!b.e)continue;const x=b.e[0]-o.ox,y=b.e[1]-o.oy,j=b.e[0]+b.e[1]*TALW,r=Wd.RD[j];if(!r||Wd.T[j]===4||inOwn(x,y)||x<v.x0-1||x>v.x1||y<v.y0-1||y>v.y1)continue;
+  const L={type:b.type,x:b.x-o.ox,y:b.y-o.oy,rot:b.rot,face:b.face},p=W2(x+.5,y+.5),d=doorPt(L)||[x+.5+(x<L.x?.55:x>=L.x+b.w?-.55:0),y+.5+(y<L.y?.55:y>=L.y+b.h?-.55:0)],q=W2(d[0],d[1]),P=RDP[Math.min(3,r)];P.moveTo(p[0],p[1]);P.lineTo(q[0],q[1])}
  for(let q=0;q<GPL.length;q++){c.fillStyle=GPL[q];c.fill(GB[q])}
  for(const k of[0,1]){c.fillStyle=ice?(k?'#bfe0f2':'#c9e6f5'):k?'#4f82b4':'#5a8cbd';c.fill(WA[k])}// 6.55: Meer wie im Heimatdorf, zur Tiefe hin dunkler
  for(let k=0;k<ND;k++){c.fillStyle=talSeaCol(k/(ND-1),SN);c.fill(SEB[k])}c.fillStyle=SNOWV>.5?'#eef0ec':'#e6d4a4';c.fill(SA);
@@ -47,7 +79,7 @@ function TALOB(ob,vis,det,SN,t){if(!TALVV)return;const[vx0,vx1,vy0,vy1]=TALVV,v=
   if(!tr||!vis(x+.5,y+.5,40))continue;const c=W2(x+.5,y+.5),vv=h2(S.seed+5,x,y),vq=Math.round(vv*7)/7;
   if(tr===4)ob.push([x+y,()=>drawRock(ctx,c[0],c[1],vv)]);else ob.push([x+y,tr===2?()=>sprDraw('b'+vq+SN+SEA+det,56,84,26,72,c,g=>drawBirch(g,0,0,.9+vq*.3,vq,det)):tr===3?()=>sprDraw('o'+vq+SN+SEA+det,72,84,34,72,c,g=>drawOak(g,0,0,.85+vq*.25,vq,det)):()=>sprDraw('t'+vq+SN+det,68,82,32,66,c,g=>drawTree(g,0,0,.9+vq*.35,vq,det))])}
  for(const b of Wd.BL){const x=b.x-o.ox,y=b.y-o.oy;if(inOwn(x,y)||!BT[b.type])continue;if(!vis(x+b.w/2,y+b.h/2,160))continue;const c=W2(x+b.w/2,y+b.h/2);
-  ob.push([x+y+(b.w+b.h-2)/2,()=>{try{drawBldg(ctx,b.type,b.v||0,c[0],c[1],0,null,t,det,null,null,0,b.rot||0)}catch(e){}}])}}
+  ob.push([x+y+(b.w+b.h-2)/2,()=>{try{drawBldg(ctx,b.type,b.v||0,c[0],c[1],0,null,t,det,null,b.face||null,0,b.rot||0)}catch(e){}}])}}
 
 // ---------- 6.76 (Finn): Bewuchs für die leeren Flächen ----------
 // 6.43 Abgespecktes Küstendorf: weniger Gebäude, Ausbau nur eine Stufe, Wege bis Reitweg
@@ -90,14 +122,15 @@ function talBankOut(){if(!S||!S.tal||S.talB==null||window.VISIT)return;const d=S
 // ===== 6.45 Eigene Küsten-Häuser (Finn): Küstendörfer bauen mit eigenen Gebäuden, am Anfang nur wenige =====
 Object.assign(BT,{
  talhuette:{n:'Blockhütte',kind:'house',w:2,h:2,cap:3,cost:60,u:0,tal:1,d:'Dunkles Blockhaus mit steilem Schindeldach. Hier wohnen die Leute an der Küste.'},
- wegstation:{n:'Wegstation',kind:'work',w:3,h:2,job:['Stationswirt','Stationswirtin'],slots:2,min:1,rate:2.4,cost:110,u:0,tal:1,d:'Rasthaus an der Landstraße. Reisende und Leute aus den Nachbardörfern kehren ein. Steht sie direkt an der Landstraße, verdient sie viel mehr.'},
+ talkapitaen:{n:'Kapitänshaus',kind:'house',w:2,h:2,cap:5,cost:110,u:8,tal:1,d:'Rotes Holzhaus mit Aussichtsplattform auf dem Dach. Eine Wohnung mit Stube und Kammer für 5 Personen.'},
+ wegstation:{n:'Wegstation',kind:'work',w:3,h:2,job:['Stationswirt','Stationswirtin'],slots:2,min:1,rate:2.4,cost:110,u:0,tal:1,d:'Rasthaus an der Landstraße. Reisende und Leute aus den Nachbardörfern kehren ein, aber nur an Tagen, an denen hier jemand arbeitet. Steht sie direkt an der Landstraße, verdient sie viel mehr.'},
  holzlager:{n:'Holzlager',kind:'work',w:2,h:2,job:['Holzknecht','Holzmagd'],slots:2,min:1,rate:2.2,cost:70,u:0,need:'forest',out:'chop',tal:1,d:'Offener Schuppen mit Holzstapeln. Die Leute schlagen Holz im Wald ringsum und lagern es hier. Braucht Wald in der Nähe.'},
  tauschstand:{n:'Tauschstand',kind:'work',w:2,h:2,job:['Händler','Händlerin'],slots:1,min:1,rate:1.7,cost:80,u:0,tal:1,d:'Marktstand mit Brett für Aushänge. Hier wird getauscht und gehandelt. Mehr Nachbarn in der Gruppe bringen mehr Kundschaft.'}});
 if(typeof WST!=='undefined'){WST.holzlager=WST.holzf;if(WST.gasthaus)WST.wegstation=WST.gasthaus}
 if(typeof CUST!=='undefined'){if(CUST.kraemer)CUST.tauschstand=CUST.kraemer;if(CUST.gasthaus)CUST.wegstation=CUST.gasthaus}
 // Was das Küstendorf bauen kann: anfangs nur die eigenen Häuser, mit mehr Einwohnern kommt mehr dazu
 // 6.57 (Finn): an der Küste nur eigene Küsten-Gebäude, keine Gebäude aus dem Heimatdorf. Schon gebaute bleiben stehen.
-const TALSTUFEN=[[0,['talhuette','holzlager','wegstation','tauschstand','kindergarten','laterne']],[12,[]]];
+const TALSTUFEN=[[0,['talhuette','holzlager','wegstation','tauschstand','kindergarten','laterne']],[12,[]],[8,['talkapitaen']]];
 // 6.85 (Finn): wie daheim stehen alle Gebäude in der Liste, noch gesperrte grau mit der nötigen Einwohnerzahl (BT[k].u, gesetzt am Ende der Hafenstücke)
 function talBauList(){const out=[];for(const[,ks]of TALSTUFEN)for(const k of ks)if(BT[k])out.push(k);return out}
 function talBauMin(k){for(const[u,ks]of TALSTUFEN)if(ks.includes(k))return u;return 999}
@@ -113,6 +146,19 @@ function talNbN(){const g=talGet().grp;return g&&g.nb?g.nb.length:0}
  if(type==='talhuette')return{f:[-.62,-.55,.62,.55],h:22,wl:'#6a4a36',wr:'#4f3626',pat:'log',pl:3,rh:38,rc:'#41505f',sh:'#2e3a46',cur:'#f2dca0',
   wl2:dl?[[-.48,-.24,8,16,1],[.24,.46,8,16,1]]:[[-.4,-.14,8,16,1],[.16,.4,8,16,1]],dl:dl?[-.1,.12,18,'#3a2a20']:null,wr2:dl?[[-.14,.12,8,16]]:[],dr:dl?null:[-.1,.12,18,'#3a2a20'],ch:[-.3,.3],
   post:(QL,QR,c,P)=>{box(c,P,dl?-.5:.66,dl?.62:-.45,dl?-.12:.8,dl?.76:.05,0,6,SN?'#fbfdff':'#8a6a4a','#6a4a30','#4f3626')}};
+ // 6.98 Kapitänshaus: rotes Bretterhaus, weiße Eckbretter und Fensterrahmen, oben die Aussichtsplattform mit Geländer
+ if(type==='talkapitaen'){const f=[-.82,-.64,.82,.6],h=40,rh=29,W='#f4f1e8',U=[[-.62,-.38],[.38,.62]],V=[[-.46,-.22],[.18,.42]],win=(us,zs)=>zs.flatMap(z=>us.map(u=>[u[0],u[1],z,z+10]));
+  const bar=(c,a,b,col,w)=>{ln(c,a,b,OUT,w+LW*1.4);ln(c,a,b,col,w)};
+  return{f,h,wl:'#a8443a',wr:'#87342d',pat:'plank',pl:4,rh,rc:'#3f4a5a',cur:'#cfe0ea',wl2:[...win(dl?U:[...U,[-.12,.12]],[9]),...win([...U,[-.12,.12]],[26])],dl:dl?[-.15,.15,21,'#2f5f7a']:null,wr2:[...win(dl?V:[],[9]),...win(V,[26])],dr:dl?null:[-.17,.13,21,'#2f5f7a'],ch:[.5,-.3],
+   mid0:(QL,QR)=>{for(const[Q,a,b]of[[QL,f[0],f[2]],[QR,f[1],f[3]]]){pf(c,Q(a,a+.06,4,h),W,false);pf(c,Q(b-.06,b,4,h),W,false);pf(c,Q(a,b,21.6,23),W,false);pf(c,Q(a,b,h-2.2,h),W,false)}},
+   post:(QL,QR,c,P)=>{const m=(f[1]+f[3])/2,z0=h+rh-5,z1=h+rh+3,z2=z1+8,x0=-.36,x1=.22,y0=m-.24,y1=m+.24;box(c,P,x0,y0,x1,y1,z0,z1,SN?'#fbfdff':'#c9b08a',W,'#d5d0c2');
+    const C=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],rail=(a,b)=>{const n=4;for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,y=a[1]+(b[1]-a[1])*k/n;ln(c,P(x,y,z1),P(x,y,z2),k%n?W:OUT,LW*(k%n?1:1.8))}bar(c,P(a[0],a[1],z2),P(b[0],b[1],z2),W,LW*1.2)};
+    rail(C[0],C[1]);rail(C[0],C[3]);const p=P(-.07,m,z1);bar(c,p,[p[0],p[1]-17],'#8a6a4a',LW*1.2);const w=Math.sin((t||0)*2)*1.2;pf(c,[[p[0],p[1]-17],[p[0]+11,p[1]-14.5+w],[p[0],p[1]-11.5]],'#3f7f9f');rail(C[3],C[2]);rail(C[1],C[2]);
+    if(BACK)return;const q=dl?P:(a,b,z)=>P(b+f[2]-f[3],a,z),e=f[3];// Tür: Stufe, Vordach, Laterne, Anker daneben
+    if(dl)box(c,P,-.22,e,.22,e+.16,0,2.4,SN?'#eef3fa':'#b9b4ac','#9a97a3','#76737f');else box(c,P,f[2],-.22,f[2]+.16,.2,0,2.4,SN?'#eef3fa':'#b9b4ac','#9a97a3','#76737f');
+    pf(c,[q(-.24,e,26),q(.24,e,26),q(.27,e+.2,22.5),q(-.27,e+.2,22.5)],SN?'#f6f9fe':'#3f4a5a');
+    const a=q(dl?-.52:.44,e+.2,0),I='#39424f';bar(c,[a[0],a[1]-1],[a[0]+3,a[1]-14],I,LW*1.7);ln(c,[a[0]-2,a[1]-11.5],[a[0]+7,a[1]-10.5],OUT,LW*2);c.beginPath();c.moveTo(a[0]-7,a[1]-6);c.quadraticCurveTo(a[0]-4,a[1]+2,a[0],a[1]);c.quadraticCurveTo(a[0]+6,a[1]+2,a[0]+8,a[1]-5);c.strokeStyle=OUT;c.lineWidth=LW*3.4;c.stroke();c.strokeStyle=I;c.lineWidth=LW*1.7;c.stroke();c.beginPath();c.arc(a[0]+3.4,a[1]-16,2,0,6.283);c.strokeStyle=OUT;c.lineWidth=LW*1.5;c.stroke();
+    const l=q(.3,e+.03,19);el(c,l[0],l[1],2.1,2.7,lit>.05?'#ffe7a0':'#e8e0c6');if(L&&lit>.05)L.push([l[0],l[1],55,lit])}}}
  if(type==='wegstation')return{f:[-1.3,-.72,1.3,.72],h:28,wl:'#b98a5a',wr:'#946a42',pat:'plank',pl:4,rh:30,rc:'#8a3a2e',sh:'#6a2a22',cur:'#f5e2b0',
   wl2:dl?[[-1.1,-.85,9,18,1],[-.55,-.3,9,18,1],[.35,.6,9,18,1],[.85,1.1,9,18,1]]:[[-.5,-.2,9,18,1],[.2,.5,9,18,1]],dl:dl?[-.14,.14,20,'#5a2e1e']:null,wr2:dl?[[-.3,0,9,18]]:[[-1,-.7,9,18],[.7,1,9,18]],dr:dl?null:[-.14,.14,20,'#5a2e1e'],ch:[.8,-.3],
   post:(QL,QR,c,P)=>{// Schild am Arm, Anbindebalken und Tränke
@@ -165,7 +211,7 @@ function talMiniDraw(force){const t=S&&S.tal;if(!t||window.TUT||window.VISIT){if
 {const o=weather;weather=function(g){const w=o(g);try{if(S&&S.tal&&TALPL[S.tal.p]&&TALPL[S.tal.p].k==='fjord'){const e=.85*aurEnv(Math.floor((g-12)/24),g);if(e>(w.aur||0))return Object.assign({},w,{aur:e})}}catch(e){}return w}}
 
 // 6.47: Der Spielstand wird schon vor tal.js geladen. Darum hier einmal nachholen, was die restore-Wrapper sonst tun (Landstraße hochstufen, Kasse abgleichen).
-try{if(typeof S!=='undefined'&&S&&S.tal){if((S.talRd||0)<5)talUpRd();talBankIn();try{updHud()}catch(e){}}}catch(e){}
+try{if(typeof S!=='undefined'&&S&&S.tal){if((S.talRd||0)<6)talUpRd();if(!S.talFj)talUpFj();if(!S.talFx)talUpFx();talBankIn();try{updHud()}catch(e){}}}catch(e){}
 
 // 6.47 Große Karte (Finn): Minimap auf Vollbild, mit Zoomen (Zwei-Finger/Mausrad) und Verschieben. Kurz antippen springt dorthin.
 let TBIG=null;
@@ -187,7 +233,7 @@ function talBigOpen(){const o=S.tal;if(!o)return;let w=$('tbig');if(!w){w=docume
  // Start: ganzes Tal, leicht auf den eigenen Platz gezoomt
  const z=zmin*1.6,pc=o.p%TALC,pr=o.p/TALC|0,cx=(pc+.5)*TALP,cy=(pr+.5)*TALP;TBIG={z,zmin,x:innerWidth/2-cx*z,y:innerHeight/2-cy*z};
  w.querySelector('.tbh').textContent=TLx('Die Nordküste · ziehen, zoomen, antippen zum Hinspringen','The North Coast · drag, zoom, tap to jump there');talBigDraw()}
-function talBigDraw(){const w=$('tbig');if(!w||w.hidden||!TBIG)return;const cv=w.querySelector('canvas'),dp=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(cv.width!==Math.round(W*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
+function talBigDraw(){const w=$('tbig');if(!w||w.hidden||!TBIG)return;if(!S||!S.tal){w.hidden=true;return}const cv=w.querySelector('canvas'),dp=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(cv.width!==Math.round(W*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
  const c=cv.getContext('2d'),B=TBIG,o=S.tal;c.setTransform(dp,0,0,dp,0,0);c.fillStyle='#1d2a40';c.fillRect(0,0,W,H);c.imageSmoothingEnabled=true;let img=null;try{img=talPaint(B.z*dp>3.5?TALSHI:TALS)}catch(e){}
  if(img)c.drawImage(img,B.x,B.y,TALW*B.z,TALH*B.z);
  const T=(X,Y)=>[B.x+X*B.z,B.y+Y*B.z];
@@ -240,35 +286,3 @@ function wandArrive(){const m=metaGet();if(!m.wand||!m.wand.length)return;const 
   try{ensureBeds()}catch(e){}const fn=(villages().find(v=>v.id===w.from)||{}).name||'';news(TLx(`${w.ps.map(p=>p.first).join(', ')} ${w.ps.length>1?'sind':'ist'} von der Wanderschaft aus ${fn} angekommen und ${w.ps.length>1?'wohnen':'wohnt'} jetzt hier.`,`${w.ps.map(p=>p.first).join(', ')} arrived from ${fn} after the journey and now live${w.ps.length>1?'':'s'} here.`));
   try{toast(TLx(`Willkommen: ${w.ps.map(p=>p.first).join(', ')} aus ${fn}!`,`Welcome: ${w.ps.map(p=>p.first).join(', ')} from ${fn}!`))}catch(e){}}
  save();metaTouch()}
-setInterval(()=>{try{if(typeof S!=='undefined'&&S&&!window.TUT&&!window.VISIT)wandArrive()}catch(e){}},3000);
-{const o=renderCard;renderCard=function(){o.apply(this,arguments);try{const p=S.p.find(q=>q.id===cardP);if(!p||p.kid||isTeen(p)||window.TUT||window.VISIT)return;const ts=wandTargets();if(!ts.length)return;const g=wandGroup(p);
- let h=`<h3>${TLx('Wanderschaft in dein anderes Dorf','Journey to your other village')}</h3><p class="lt">${TLx(`Zwei Wochen unterwegs, dann wohnt ${g.length>1?'die Familie':esc(p.first)} im anderen Dorf.`,`Two weeks on the road, then ${g.length>1?'the family lives':esc(p.first)+' lives'} in the other village.`)}${g.length>1?' '+TLx('Mit dabei: ','Going along: ')+esc(g.slice(1).map(q=>q.first).join(', '))+'.':''}</p><div class="row" style="flex-wrap:wrap">`;
- for(const id of ts){const v=villages().find(x=>x.id===id),fr=wandFree(id),ok=fr>=g.length;h+=`<button class="btn light" data-wand="${p.id},${id}"${ok?'':' disabled'}>${TLx('Nach','To')} ${esc(v.name)}${ok?'':` · ${TLx('kein Platz','no room')} (${fr})`}</button>`}
- h+='</div>';$('pcB').insertAdjacentHTML('beforeend',h)}catch(e){fwErr&&fwErr(e,'wand')}}}
-$('pcB').addEventListener('click',e=>{const b=e.target.closest('[data-wand]');if(!b)return;const[pid,to]=b.dataset.wand.split(',').map(Number),p=S.p.find(q=>q.id===pid);if(!p)return;const g=wandGroup(p),v=villages().find(x=>x.id===to);
- cfAsk(TLx(`${esc(g.map(q=>q.first).join(', '))} auf Wanderschaft nach <b>${esc(v.name)}</b> schicken? ${g.length>1?'Sie sind':'Er oder sie ist'} zwei Wochen unterwegs und wohnt danach dort.`,`Send ${esc(g.map(q=>q.first).join(', '))} on a journey to <b>${esc(v.name)}</b>? Two weeks on the road, then they live there.`),()=>{if(wandSend(p,to)){closeCard();toast(TLx('Gute Reise!','Safe travels!'))}else toast(TLx('Dort ist gerade kein Platz.','There is no room there right now.'))})});
-
-// ===== 6.48 Platz-Spezialitäten, Saatgut und Jungtiere (Finn): neue Rohstoffe mit eigenen Gebäuden im Küstendorf =====
-// Jede Spezialität gibt es nur auf ihrem Platz. Innen leihen sich die Gebäude die Einrichtung eines ähnlichen Betriebs (TALINT, room.js).
-const TALSPEZ={see:['seeeis','eiskeller'],fall:['forelle','forellenteich'],birke:['birkensaft','birkenzapferei'],fjord:['stockfisch','stockfischgestell'],eiche:['eichenholz','eichenhauer'],aue:['flachs','flachsroeste'],weiher:['reet','reetschneider'],bucht:['salz','salzsiederei']};
-Object.assign(RES,{seeeis:{n:'Seeeis',src:'eiskeller',v:2.2,c:'#8fc3e0',tal:1},forelle:{n:'Bergforelle',src:'forellenteich',v:2.4,c:'#c98a6a',tal:1},birkensaft:{n:'Birkensaft',src:'birkenzapferei',v:2.2,c:'#d8cf9a',tal:1},stockfisch:{n:'Stockfisch',src:'stockfischgestell',v:2.6,c:'#b9a27a',tal:1},
- eichenholz:{n:'Eichenholz',src:'eichenhauer',v:2.4,c:'#8a5a36',tal:1},flachs:{n:'Flachs',src:'flachsroeste',v:2.2,c:'#c9b06a',tal:1},reet:{n:'Reet',src:'reetschneider',v:2,c:'#b8a35a',tal:1},salz:{n:'Meersalz',src:'salzsiederei',v:2.6,c:'#dfe3e8',tal:1},
- saat:{n:'Saatgut',src:'saatspeicher',v:1.8,c:'#9aa85a',tal:1},jungtier:{n:'Jungtiere',src:'aufzucht',v:2.8,c:'#d9a07a',tal:1}});
-for(const k of['seeeis','forelle','birkensaft','stockfisch','eichenholz','flachs','reet','salz','saat','jungtier'])if(!RESK.includes(k))RESK.push(k);
-const TJOB=(m,f)=>[m,f];
-Object.assign(BT,{
- eiskeller:{n:'Eiskeller',kind:'work',w:2,h:2,job:TJOB('Eisschneider','Eisschneiderin'),slots:2,min:1,rate:2.3,cost:120,u:0,tal:1,spez:'see',d:'Sägt klares Eis aus dem Bergsee und lagert es im kühlen Erdkeller. Seeeis gibt es nur am Bergsee.'},
- forellenteich:{n:'Forellenzucht',kind:'work',w:3,h:2,job:TJOB('Fischzüchter','Fischzüchterin'),slots:2,min:1,rate:2.4,cost:120,u:0,tal:1,spez:'fall',d:'Teiche unter dem Wasserfall, in denen Bergforellen im kalten Wasser wachsen. Gibt es nur am Wasserfall.'},
- birkenzapferei:{n:'Birkenzapferei',kind:'work',w:2,h:2,job:TJOB('Zapfer','Zapferin'),slots:2,min:1,rate:2.2,cost:110,u:0,tal:1,spez:'birke',d:'Zapft süßen Birkensaft aus den Birken des Hains und kocht ihn ein. Gibt es nur im Birkenhain.'},
- stockfischgestell:{n:'Stockfischtrocknerei',kind:'work',w:3,h:2,job:TJOB('Fischer','Fischerin'),slots:2,min:1,rate:2.5,cost:130,u:0,tal:1,spez:'fjord',d:'Auf hohen Holzgestellen trocknet Fjordfisch im kalten Wind zu Stockfisch. Gibt es nur am Fjord.'},
- eichenhauer:{n:'Eichenhauerei',kind:'work',w:3,h:2,job:TJOB('Eichenhauer','Eichenhauerin'),slots:2,min:1,rate:2.4,cost:120,u:0,need:'forest',out:'chop',tal:1,spez:'eiche',d:'Schlägt hartes Eichenholz im Urwald, langsam und mit Bedacht. Gibt es nur im Eichenurwald.'},
- flachsroeste:{n:'Flachsröste',kind:'work',w:3,h:2,job:TJOB('Flachsbauer','Flachsbäuerin'),slots:2,min:1,rate:2.2,cost:110,u:0,tal:1,spez:'aue',d:'Baut Flachs auf den Auwiesen an und röstet ihn am Altarm. Gibt es nur in der Flussaue.'},
- reetschneider:{n:'Reetschneiderei',kind:'work',w:2,h:2,job:TJOB('Reetschneider','Reetschneiderin'),slots:2,min:1,rate:2.1,cost:100,u:0,tal:1,spez:'weiher',d:'Schneidet Reet an den zugefrorenen Weihern und bindet es zu Bündeln für Dächer. Gibt es nur im Weiherland.'},
- salzsiederei:{n:'Salzsiederei',kind:'work',w:3,h:2,job:TJOB('Salzsieder','Salzsiederin'),slots:2,min:1,rate:2.5,cost:130,u:0,tal:1,spez:'bucht',d:'Kocht Meerwasser in großen Pfannen ein, bis Salz übrig bleibt. Gibt es nur an der Hafenbucht.'},
- saatspeicher:{n:'Saatspeicher',kind:'work',w:2,h:2,job:TJOB('Saatmeister','Saatmeisterin'),slots:1,min:1,rate:1.9,cost:90,u:0,tal:1,d:'Trocknet, sortiert und lagert Saatgut für die Felder. Begehrt bei allen, die Äcker anlegen.'},
- aufzucht:{n:'Aufzuchtstall',kind:'work',w:3,h:2,job:TJOB('Züchter','Züchterin'),slots:2,min:1,rate:2.2,cost:120,u:0,tal:1,d:'Zieht Kälber, Lämmer und Fohlen groß. Jungtiere sind wertvoll für jedes Dorf mit Hof oder Koppel.'}});
-const TALINT={wegstation:'gasthaus',holzlager:'holzf',tauschstand:'kraemer',eiskeller:'fischer',forellenteich:'fischer',birkenzapferei:'imker',stockfischgestell:'raeucherei',eichenhauer:'saege',flachsroeste:'weberei',reetschneider:'schreiner',salzsiederei:'brauerei',saatspeicher:'muehle',aufzucht:'hof'};
-for(const[k,a]of Object.entries(TALINT)){if(typeof WST!=='undefined'&&WST[a]&&!WST[k])WST[k]=WST[a];if(typeof CUST!=='undefined'&&CUST[a]&&!CUST[k])CUST[k]=CUST[a]}
-TALSTUFEN[0][1].push('eiskeller','forellenteich','birkenzapferei','stockfischgestell','eichenhauer','flachsroeste','reetschneider','salzsiederei');TALSTUFEN[1][1].push('saatspeicher','aufzucht');
-{const o=talBauList;talBauList=function(){const k=S.tal&&TALPL[S.tal.p]?TALPL[S.tal.p].k:null;return o().filter(t=>!BT[t].spez||BT[t].spez===k)}}
-// Aussehen: gemeinsamer Bauplan, je Gebäude eigene Farben und ein typisches Stück vor der Tür

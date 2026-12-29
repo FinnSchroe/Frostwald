@@ -1,3 +1,92 @@
+// 6.85: Hafenstücke stehen mit in der Bauliste. Antippen führt wie im Kontor zum Setzen auf die Karte (hafBuild), der Reihe nach.
+{const o=talBauList;talBauList=function(){return[...o().filter(k=>!BT[k].hafen),...HAFST.map(q=>q[0])]}}
+for(const[u,ks]of TALSTUFEN)for(const k of ks)if(BT[k].tal)BT[k].u=u;
+for(const[k,u]of HAFST){BT[k].u=u;BT[k].one=1}
+{const o=reqMsg;reqMsg=function(t){if(S&&S.tal&&BT[t].hafen&&t!=='hafenkontor'&&pop()>=BT[t].u&&!S.b.some(b=>b.type===t)){const nx=HAFST.find(([q])=>!S.b.some(b=>b.type===q));if(nx&&nx[0]!==t)return TLx(`erst nach: ${BT[nx[0]].n}`,`only after: ${hafN(nx[0])}`)}return o(t)}}
+// Im Raum des Kontors (Übersicht) steht der Hafenausbau ganz oben
+{const o=renderRoomSide;renderRoomSide=function(){const r=o.apply(this,arguments);try{const b=byId(roomB);if(b&&b.type==='hafenkontor'&&S.tal&&roomTab==='a'){const B=$('rB'),tb=B.querySelector('.tabs'),d=document.createElement('div');d.className='card hafbox';d.style.cssText='padding:8px 12px;margin:8px 0';d.innerHTML=hafHtml();tb?tb.after(d):B.prepend(d)}}catch(e){}return r}}
+// 6.61 (Finn: Innenansichten der Küstengebäude): eigene Räume (room.js), Arbeitsplätze an den neuen Möbeln
+for(const k of['hafenkontor','fischmarkt','lagerhaus','bootswerft','wegstation','holzlager','tauschstand','stockfischgestell','eichenhauer','flachsroeste','salzsiederei'])delete TALINT[k];
+Object.assign(TALWALL,{hafenkontor:'kontor',fischmarkt:'fischer',lagerhaus:'holzf',bootswerft:'schreiner',wegstation:'gasthaus',holzlager:'holzf',tauschstand:'kraemer',stockfischgestell:'fischer',eichenhauer:'saege',flachsroeste:'weberei',salzsiederei:'abriss'});
+HALLS.delete('wegstation');
+Object.assign(WST,{hafenkontor:[[2.6,1.95,'work'],[4.75,2.4,'work'],[1.3,3.0,'work']],fischmarkt:[[2.8,1.6,'work'],[4.4,1.6,'work'],[1.0,1.05,'work']],
+ lagerhaus:[[1.6,1.1,'sack'],[3.4,3.05,'work'],[2.3,3.6,'sack']],bootswerft:[[1.9,3.4,'chop'],[3.7,3.4,'chop'],[5.4,3.9,'work']],
+ wegstation:[[1.2,1.0,'work'],[5.0,2.9,'work']],holzlager:[[1.75,3.05,'chop'],[3.9,3.1,'work'],[2.6,.95,'sack']],
+ tauschstand:[[2.6,1.8,'work'],[4.0,1.8,'work'],[2.6,.75,'work']],stockfischgestell:[[1.8,1.95,'work'],[3.8,1.95,'work'],[2.0,3.4,'work']],
+ eichenhauer:[[2.4,3.25,'chop'],[3.8,1.95,'chop'],[1.8,1.0,'work']],flachsroeste:[[2.0,2.55,'work'],[4.6,2.2,'work'],[2.8,3.15,'chop']],
+ salzsiederei:[[2.4,3.0,'shovel'],[3.8,3.0,'shovel'],[4.8,2.0,'work']]});
+Object.assign(CUST,{fischmarkt:[[2.6,3.3],[3.6,3.35],[4.5,3.3]],tauschstand:[[2.5,3.4],[3.5,3.45],[4.4,3.4]],wegstation:[[1.0,2.5],[1.8,2.55]]});
+
+// ===== 6.63 (Finn): Gäste in der Fährherberge und das Aushangbrett zum Tauschen =====
+// Fährherberge: Reisende checken abends ein (18 bis 21 Uhr), bleiben 1 bis 3 Nächte in einem der drei Betten und zahlen jeden Morgen GPREIS Küstentaler.
+// Ohne Personal kommt niemand. An der Landstraße, mit Nachbarn und an der Hafenbucht kommen mehr. Verpasste Stunden (Spiel zu) werden beim Laden nachgeholt, höchstens 14 Tage.
+const GPREIS=8,GBEDS=4;
+const GLOOK=['#3f6fb5','#3e7a52','#b5473a','#8a5a9a','#c98f2b','#5a6a7a'],GHAIR=['#6a4a30','#2b2238','#c9a46a','#a8503a','#8a8a8a'];
+function gastAt(b){return(S.gast||[]).filter(g=>g.b===b.id)}
+function gastHour(H){if(!S.tal)return;S.gast=(S.gast||[]).filter(g=>S.b.some(b=>b.id===g.b));const h=((H%24)+24)%24;
+ if(h===7){let sum=0;for(const g of S.gast){let p=Math.round(GPREIS*(talK()==='bucht'?1.25:1));const fk=(S.res.forelle||0)>=(S.res.stockfisch||0)?'forelle':'stockfisch';if((S.res[fk]||0)>=1){S.res[fk]-=1;p=Math.round(p*1.5);g.fish=(g.fish||0)+1}S.pts+=p;sum+=p;g.n2=(g.n2||0)+1}S.gast=S.gast.filter(g=>g.out>H+3);if(sum){const w=Math.floor(H/168);if(S.gastW!==w){S.gastW=w;S.gastSum=0}S.gastSum=(S.gastSum||0)+sum}}
+ if(h>=18&&h<=21)for(const b of S.b){if(b.type!=='talherberge'||!built(b)||b.dec||!workers(b).length)continue;const used=gastAt(b).map(g=>g.bed);if(used.length>=GBEDS)continue;
+  const p=.3*(typeof ferMul==='function'?ferMul(Math.floor(H/24)%7):1)*(talNearRoad(b)?1:.4)*(1+talNbN()*.05)*(talK()==='bucht'?1.25:1);if(Math.random()>p)continue;let bed=0;while(used.includes(bed))bed++;
+  const f=Math.random()<.5,nm=(f?F_NAMES:M_NAMES)[Math.random()*(f?F_NAMES:M_NAMES).length|0],nights=1+(Math.random()*3|0);
+  S.gast.push({b:b.id,bed,nm,f,c:GLOOK[Math.random()*GLOOK.length|0],h:GHAIR[Math.random()*GHAIR.length|0],out:H-h+24*nights+9,from:['Bergen','Lübeck','Ribe','Visby','Aalborg','Kiel'][Math.random()*6|0]})}}
+function gastCatch(){if(!S||!S.tal)return;const H=Math.floor(gNow());if(S.gastH==null){S.gastH=H;return}if(H<=S.gastH)return;const from=Math.max(S.gastH+1,H-14*24);for(let x=from;x<=H;x++)gastHour(x);S.gastH=H}
+{const o=updTraffic;updTraffic=function(dt){o(dt);try{gastCatch()}catch(e){}}}
+{const o=restore;restore=function(){const r=o.apply(this,arguments);try{gastCatch()}catch(e){}return r}}
+function gastHtml(b){const gs=gastAt(b),w=workers(b).length,p=Math.round(GPREIS*(talK()==='bucht'?1.25:1)),wk=Math.floor(gNow()/168);
+ let h=`<h3>${TLx('Gäste','Guests')} · ${gs.length}/${GBEDS} ${TLx('Zimmer belegt','rooms taken')}</h3>`;
+ if(!w)h+=`<p>${TLx('Ohne Personal nimmt die Herberge keine neuen Gäste auf. Wer schon ein Zimmer hat, bleibt bis zur Abreise.','Without staff the inn takes no new guests. Those who already have a room stay until they leave.')}</p>`;
+ if(gs.length)h+='<p>'+gs.map(g=>{const n=Math.max(1,Math.round((g.out-gNow())/24));return`<b>${esc(g.nm)} ${esc(herbSur(g))}</b> ${TLx('aus','from')} ${esc(g.from)} · ${esc(herbInfo(g))} · ${TLx(`noch ${n} ${n===1?'Nacht':'Nächte'}`,`${n} more ${n===1?'night':'nights'}`)}`}).join('<br>')+'</p>';
+ else if(w)h+=`<p>${TLx('Gerade keine Gäste. Reisende kommen abends zwischen 18 und 21 Uhr.','No guests right now. Travellers arrive in the evening between 6 and 9 pm.')}</p>`;
+ h+=`<p>${TLx(`Jeder Gast zahlt morgens <b>${p} Küstentaler</b> pro Nacht. Diese Woche eingenommen: <b>${S.gastW===wk?S.gastSum||0:0}</b>.`,`Every guest pays <b>${p} coast thalers</b> per night in the morning. Taken this week: <b>${S.gastW===wk?S.gastSum||0:0}</b>.`)}</p>`;return h}
+{const o=renderRoomSide;renderRoomSide=function(){const r=o.apply(this,arguments);try{const b=byId(roomB);if(b&&S.tal&&roomTab==='a'&&(b.type==='talherberge'||b.type==='tauschstand')){const B=$('rB'),tb=B.querySelector('.tabs'),d=document.createElement('div');d.className='card';d.style.cssText='padding:8px 12px;margin:8px 0';
+  d.innerHTML=b.type==='talherberge'?gastHtml(b):`<h3>${TLx('Aushangbrett','Notice board')}</h3><p>${TLx('Hier hängen die Tauschangebote aller Dörfer deiner Gruppe.','The trade offers of every village in your group hang here.')}</p><button class="btn" data-brett>${TLx('Zum Aushangbrett','Open the notice board')}</button>`;tb?tb.after(d):B.prepend(d)}}catch(e){}return r}}
+
+// Aushangbrett (Finn): Tauschangebote der Gruppe. Nicht live: Die Liste ist der Stand vom letzten Hinschauen.
+// Annehmen fragt sofort beim Brett nach. Hat inzwischen jemand anders zugegriffen, gibt es „schon angenommen“ und niemand bekommt doppelt.
+// Testgruppe: Die erfundenen Nachbarn hängen jede Woche je ein Angebot mit ihrer Spezialität aus und greifen auch selbst zu.
+// Später mit Server: annehmen = ein Aufruf „setze by=ich, wenn by noch leer“; nur wer ihn gewinnt, bekommt die Ware.
+const BRETTMAX=3,BGOODS=['seeeis','forelle','birkensaft','stockfisch','eichenholz','flachs','reet','salz','saat','jungtier'];
+const rn=k=>typeof tr==='function'?tr(RES[k].n):RES[k].n;
+function brettGet(){const m=metaGet(),g=talGet().grp,w=Math.floor(gNow()/168);let B=m.brett||{w:-1,offers:[],mine:[],seen:0},ch=!m.brett;
+ if(g&&B.w!==w){B.w=w;B.offers=(g.nb||[]).map((n,i)=>{const P=TALPL[n.p],give=P&&TALSPEZ[P.k]?TALSPEZ[P.k][0]:'saat',pool=BGOODS.filter(k=>k!==give);return{id:w*10+i,who:n.owner,vil:n.name,give:[give,3+(Math.random()*5|0)],want:[pool[Math.random()*pool.length|0],2+(Math.random()*4|0)],takeAt:Math.random()<.45?gNow()+6+Math.random()*60:1e12,by:null}});B.seen=gNow();ch=true}
+ if(ch){m.brett=B;metaSet(m)}return B}
+function brettSet(B){const m=metaGet();m.brett=B;metaSet(m)}
+function brettGive(vid,k,n){if(vid===(S.vid||0)){S.res[k]=(S.res[k]||0)+n;return}const v=vLoad(vid);if(!v)return;v.res=v.res||{};v.res[k]=(v.res[k]||0)+n;vStore(v)}
+function brettTick(){const B=brettGet(),g=talGet().grp,now=gNow(),nbG=new Set((g&&g.nb||[]).map(n=>TALPL[n.p]&&TALSPEZ[TALPL[n.p].k]?TALSPEZ[TALPL[n.p].k][0]:null));let ch=false;
+ for(const o of B.mine){if(o.done||o.back)continue;if(o.acceptAt==null)o.acceptAt=nbG.has(o.want[0])?o.t0+12+Math.random()*48:1e12;if(now>=o.acceptAt){const nb=(g.nb||[]).find(n=>TALPL[n.p]&&TALSPEZ[TALPL[n.p].k]&&TALSPEZ[TALPL[n.p].k][0]===o.want[0]);o.done=nb?nb.owner:'?';brettGive(o.vid,o.want[0],o.want[1]);news(TLx(`${o.done} hat dein Angebot am Aushangbrett angenommen: ${o.want[1]} ${rn(o.want[0])} sind angekommen.`,`${o.done} took your offer on the notice board: ${o.want[1]} ${rn(o.want[0])} have arrived.`));ch=true}}
+ if(ch){brettSet(B);save()}return B}
+function brettModal(){const B=brettTick(),now=gNow(),hasStand=S.tal&&S.b.some(b=>b.type==='tauschstand'&&built(b));
+ const vis=B.offers.filter(o=>!o.by&&!(o.takeAt<=B.seen)),open=B.mine.filter(o=>!o.done&&!o.back);
+ let h=`<h1>${TLx('Aushangbrett','Notice board')}</h1><p>${TLx('Biete gegen Suche: Tauschangebote aller Dörfer deiner Gruppe. Die Zettel zeigen den Stand von','Offer for want: trade offers from every village in your group. The notes show the state of')} ${TLx('vorhin','earlier')} · <button class="btn light" data-brettre>${TLx('Neu anschauen','Look again')}</button></p>`;
+ if(!hasStand)h+=`<p><b>${TLx('Zum Annehmen und Aushängen braucht dieses Küstendorf einen Tauschstand.','To accept or post offers, this coastal village needs a trading stall.')}</b></p>`;
+ h+=`<h3>${TLx('Angebote der Nachbarn','Neighbours’ offers')}</h3>`;if(!vis.length)h+=`<p>${TLx('Gerade hängt nichts Neues.','Nothing new is up right now.')}</p>`;
+ for(const o of vis){const have=Math.floor(S.res[o.want[0]]||0);h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${o.give[1]} ${esc(rn(o.give[0]))}</b> ${TLx('gegen','for')} <b>${o.want[1]} ${esc(rn(o.want[0]))}</b><span>${esc(o.who)} · ${esc(o.vil)} · ${TLx(`du hast ${have}`,`you have ${have}`)}</span></div><button class="btn" data-brettok="${o.id}"${!hasStand||have<o.want[1]?' disabled':''}>${TLx('Annehmen','Accept')}</button></div>`}
+ h+=`<h3>${TLx('Deine Aushänge','Your notes')} · ${open.length}/${BRETTMAX}</h3>`;
+ for(const o of open)h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${o.give[1]} ${esc(rn(o.give[0]))}</b> ${TLx('gegen','for')} <b>${o.want[1]} ${esc(rn(o.want[0]))}</b><span>${esc((villages().find(v=>v.id===o.vid)||{}).name||'')} · ${TLx('wartet auf jemanden','waiting for someone')}</span></div><button class="btn light" data-brettback="${o.id}">${TLx('Abnehmen','Take down')}</button></div>`;
+ const mine=BGOODS.filter(k=>(S.res[k]||0)>=1);
+ if(hasStand&&open.length<BRETTMAX&&mine.length){const op=ks=>ks.map(k=>`<option value="${k}">${esc(rn(k))}</option>`).join('');
+  h+=`<div class="opt" style="grid-template-columns:1fr"><div><b>${TLx('Neuer Aushang','New note')}</b><span>${TLx('Was du anbietest, kommt sofort aus dem Lager und liegt beim Brett, bis jemand annimmt oder du den Zettel abnimmst.','What you offer leaves your store at once and waits at the board until someone accepts or you take the note down.')}</span></div>
+   <div class="row" style="flex-wrap:wrap;gap:6px;align-items:center">${TLx('Biete','Offer')} <input id="bgN" type="number" min="1" max="20" value="3" style="width:52px"> <select id="bgK">${op(mine)}</select> ${TLx('gegen','for')} <input id="bwN" type="number" min="1" max="20" value="3" style="width:52px"> <select id="bwK">${op(BGOODS)}</select> <button class="btn" data-brettpost>${TLx('Aushängen','Post')}</button></div></div>`}
+ else if(hasStand&&!mine.length)h+=`<p>${TLx('Zum Aushängen fehlt dir noch Ware: Spezialitäten, Saatgut oder Jungtiere.','You have no goods to offer yet: specialities, seed or young animals.')}</p>`;
+ h+=`<div class="row"><button class="btn light" data-close>${TLx('Fertig','Done')}</button></div>`;modal(h)}
+$('mC').addEventListener('click',e=>{const G=s=>e.target.closest(s);
+ if(G('[data-brettre]')){const B=brettGet();B.seen=gNow();for(const o of B.offers)if(!o.by&&o.takeAt<=B.seen){const g=talGet().grp,ot=(g&&g.nb||[]).filter(n=>n.owner!==o.who);o.by=ot.length?ot[Math.random()*ot.length|0].owner:'?'}brettSet(B);brettModal();return}
+ const ok=G('[data-brettok]');if(ok){const B=brettGet(),o=B.offers.find(x=>x.id===+ok.dataset.brettok);if(!o)return;
+  if(o.by||o.takeAt<=gNow()){if(!o.by){const g=talGet().grp,ot=(g&&g.nb||[]).filter(n=>n.owner!==o.who);o.by=ot.length?ot[Math.random()*ot.length|0].owner:'?'}brettSet(B);toast(TLx(`Geht nicht mehr: ${o.by} hat das Angebot schon angenommen.`,`Too late: ${o.by} has already accepted this offer.`));brettModal();return}
+  if((S.res[o.want[0]]||0)<o.want[1])return;
+  cfAsk(TLx(`<b>${o.want[1]} ${esc(rn(o.want[0]))}</b> gegen <b>${o.give[1]} ${esc(rn(o.give[0]))}</b> von ${esc(o.who)} tauschen?`,`Trade <b>${o.want[1]} ${esc(rn(o.want[0]))}</b> for <b>${o.give[1]} ${esc(rn(o.give[0]))}</b> from ${esc(o.who)}?`),()=>{
+   const B2=brettGet(),o2=B2.offers.find(x=>x.id===o.id);if(!o2||o2.by||o2.takeAt<=gNow()){toast(TLx('Geht nicht mehr: Jemand war schneller.','Too late: someone was quicker.'));brettModal();return}
+   if((S.res[o2.want[0]]||0)<o2.want[1])return;o2.by=LANG==='en'?'you':'dir';S.res[o2.want[0]]-=o2.want[1];S.res[o2.give[0]]=(S.res[o2.give[0]]||0)+o2.give[1];brettSet(B2);save();metaTouch();
+   toast(TLx(`Getauscht: ${o2.give[1]} ${rn(o2.give[0])} sind im Lager.`,`Traded: ${o2.give[1]} ${rn(o2.give[0])} are in your store.`));brettModal()});return}
+ const bk=G('[data-brettback]');if(bk){const B=brettGet(),o=B.mine.find(x=>x.id===+bk.dataset.brettback);if(!o||o.done||o.back)return;o.back=1;brettGive(o.vid,o.give[0],o.give[1]);brettSet(B);save();toast(TLx('Zettel abgenommen, die Ware ist zurück im Lager.','Note taken down, the goods are back in store.'));brettModal();return}
+ if(G('[data-brettpost]')){const gk=$('bgK').value,wk=$('bwK').value,gn=Math.max(1,Math.min(20,$('bgN').value|0)),wn=Math.max(1,Math.min(20,$('bwN').value|0));if(gk===wk){toast(TLx('Biete und Suche müssen verschieden sein.','Offer and want must differ.'));return}
+  if((S.res[gk]||0)<gn){toast(TLx(`Du hast nur ${Math.floor(S.res[gk]||0)} ${rn(gk)}.`,`You only have ${Math.floor(S.res[gk]||0)} ${rn(gk)}.`));return}
+  const B=brettGet();if(B.mine.filter(o=>!o.done&&!o.back).length>=BRETTMAX)return;S.res[gk]-=gn;B.mine.push({id:Date.now(),vid:S.vid||0,give:[gk,gn],want:[wk,wn],t0:gNow()});brettSet(B);save();metaTouch();toast(TLx('Dein Zettel hängt am Brett.','Your note is up on the board.'));brettModal();return}
+ if(G('[data-brett]')){brettModal();return}});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#rB [data-brett]')){e.stopPropagation();brettModal()}else if(e.target.closest&&e.target.closest('#rB [data-sello],#pB [data-sello]')){e.stopPropagation();sellModal()}},true);
+{const o=talMenuHtml;talMenuHtml=function(){let h=o();if(S.tal)h=h.replace('</div>',`<button class="btn light" data-brett>${TLx('Aushangbrett','Notice board')}</button></div>`);return h}}
+{const o=updTraffic;let T0=0;updTraffic=function(dt){o(dt);const n=performance.now();if(S&&S.tal&&n-T0>5000){T0=n;try{brettTick()}catch(e){}}}}
+
 // ===== 6.64 (Finn): neu starten an der Küste, Spezialitäten verkaufen, echte Gruppen mit Code und Leiter, mehrere Gruppen =====
 // Speicher: meta.tal = {cur, G:{[code]:{grp,tv,p}}}. TEST = Testkarte mit erfundenen Nachbarn (nur auf diesem Gerät).
 // Echte Gruppen laufen über Supabase (SQL in SUPABASE.md, Funktionen fw_g_* und fw_o_*), Zugang = eigene Id + Geheimnis wie bei der Rangliste.
@@ -66,7 +155,7 @@ let GSYNC={};
 async function gSync(code,quiet){if(!code||code==='TEST'||GSYNC[code])return null;GSYNC[code]=1;try{const r=await gRpc('fw_g_state',{p_code:code});const[m,T,E]=gEntry(code);if(!E)return null;const me=gAcc().id;
   if(!r){E.grp.gone=1;E.grp.nb=[];m.tal=T;metaSet(m);TALWD=null;TALIMG=null;return'gone'}
   E.grp=Object.assign(E.grp||{},{code,name:r.name,real:1,leader:r.leader,members:r.members,offers:r.offers,bans:r.bans||[],at:Date.now(),gone:0});
-  E.grp.nb=r.members.filter(x=>x.player!==me&&x.plot!=null&&!(E.tv||[]).some(o=>o.p===x.plot)).map(x=>{let inf={};try{inf=JSON.parse(x.info||'{}')}catch(e){}return{p:x.plot,owner:x.name||'?',name:x.vname||'…',pop:x.pop||0,seed:gSeed(x.player),bl:inf.bl,rd:inf.rd,fs:inf.fs,da:inf.da,li:typeof inf.li==='string'?inf.li:undefined,pl:x.player,real:1}});
+  E.grp.nb=r.members.filter(x=>x.player!==me&&x.plot!=null&&!(E.tv||[]).some(o=>o.p===x.plot)).map(x=>{let inf={};try{inf=JSON.parse(x.info||'{}')}catch(e){}return{p:x.plot,owner:x.name||'?',name:x.vname||'…',pop:x.pop||0,seed:gSeed(x.player),bl:inf.bl,rd:inf.rd,fs:inf.fs,da:inf.da,kf:inf.kf,li:typeof inf.li==='string'?inf.li:undefined,pl:x.player,real:1}});
   m.tal=T;metaSet(m);TALWD=null;TALIMG=null;TALCACHE={};
   for(const o of r.offers)if(o.seller===me&&o.taker&&!o.collected){try{if(await gRpc('fw_o_collect',{p_offer:o.id}))gDeliver(o)}catch(e){}}
   return'ok'}catch(e){if(!quiet)toast(gErr(e));return null}finally{GSYNC[code]=0}}
@@ -75,16 +164,18 @@ function gDeliver(o){const m=metaGet(),rec=(m.bown||{})[o.id]||{},vid=rec.vid!=n
  if(m.bown){delete m.bown[o.id];metaSet(m)}const what=k==='kt'?`${n} ${TLx('Küstentaler','coast thalers')}`:`${n} ${rn(k)}`;news(TLx(`${o.by||'Jemand'} hat dein Angebot am Aushangbrett angenommen: ${what} sind angekommen.`,`${o.by||'Someone'} accepted your offer on the notice board: ${what} arrived.`))}
 // Eigenen Platz und Dorf melden (Häuser und Wege fürs Bild der anderen)
 let GME={};
-function gInfo(){if(!S.tal)return'';const ox=S.tal.ox,oy=S.tal.oy,bl=S.b.filter(b=>BT[b.type]).map(b=>[b.type,b.x+ox,b.y+oy,b.rot||0,b.v||0]),rd=[];
+function gInfo(){if(!S.tal)return'';const ox=S.tal.ox,oy=S.tal.oy,bl=S.b.filter(b=>BT[b.type]).map(b=>[b.type,b.x+ox,b.y+oy,b.rot||0,b.v||0,...(b.ent?[b.ent[0]-b.x+1+(b.ent[1]-b.y+1)*10]:[])]),rd=[];// letzte Zahl: Eingangsfeld neben dem Haus
  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){if(ROAD[x+y*GW]){const X=GX0+x+ox,Y=GY0+y+oy;if(X>=0&&Y>=0&&X<TALW&&Y<TALH)rd.push(X+Y*TALW)}}return JSON.stringify({bl:bl.slice(0,300),rd:rd.slice(0,3000)})}
 async function gMe(code,plot,force){if(!code||code==='TEST')return'ok';const n=Date.now();if(!force&&n-(GME[code]||0)<10*60e3)return null;GME[code]=n;const a=gAcc();
  let I;if(S.tal&&talInOv()){I={vname:S.vname||'',pop:pop(),info:gInfo()};try{localStorage.setItem('fw_ovinfo',JSON.stringify(I))}catch(e){}}else{try{I=JSON.parse(localStorage.getItem('fw_ovinfo')||'null')}catch(e){}I=I||{vname:'',pop:0,info:''}}
  return gRpc('fw_g_me',{p_code:code,p_name:a.name||'',p_plot:plot==null?null:plot,p_vname:I.vname,p_pop:I.pop,p_info:I.info})}
 {const o=updTraffic;let T1=0;updTraffic=function(dt){o(dt);const n=performance.now();if(S&&S.tal&&!window.VISIT&&n-T1>60e3){T1=n;try{const c=talCode();if(talInOv()&&navigator.onLine!==false){for(const k of gRealCodes())gMe(k,S.tal.p).catch(()=>{});if(c!=='TEST'&&Date.now()-((talGet().grp||{}).at||0)>10*60e3)gSync(c,true)}}catch(e){}}}}
 // Nachbarn aus echten Gruppen: ihre echten Häuser und Wege statt erfundener
-{const o=talFake;talFake=function(n){if(!n.bl)return o(n);const pc=n.p%TALC,pr=n.p/TALC|0,RM=talRoads(),rd=(n.rd||[]).map(i=>[i%TALW,i/TALW|0]).filter(([x,y])=>RM[x+y*TALW]||!TRDOLD.some(q=>q[0]===x&&q[1]===y)),bs=[];// 6.80: Mitspieler mit altem Stand melden noch den alten Straßenbogen
+{const o=talFake;talFake=function(n){if(!n.bl)return o(n);const pc=n.p%TALC,pr=n.p/TALC|0,RM=talRoads(),RS=new Set(n.rd||[]),OD=TRDOLD.map(q=>q[0]+q[1]*TALW).filter(j=>!RM[j]&&(j%TALW/TALP|0)===pc&&((j/TALW|0)/TALP|0)===pr),
+ // 6.99 Nur wer den ganzen alten Bogen meldet, hat ihn noch; einzelne Felder davon sind eigene Wege und bleiben
+ old=new Set(OD.filter(j=>RS.has(j)).length>OD.length*.6?OD:[]),rd=(n.rd||[]).filter(j=>RM[j]||!old.has(j)&&!TRCUTS.has(j)).map(i=>[i%TALW,i/TALW|0]),bs=[];// 6.80: Mitspieler mit altem Stand melden noch den alten Straßenbogen
  
- for(const[type,x,y,rot,v]of n.bl){const d=BT[type];if(!d)continue;bs.push({x,y,w:rot&1?d.h:d.w,h:rot&1?d.w:d.h,k:d.kind,type,rot,v})}return{rd,bs,cx:pc*TALP+48,cy:pr*TALP+48}}}
+ for(const[type,x,y,rot,v,en]of n.bl){const d=BT[type];if(!d)continue;bs.push({x,y,w:rot&1?d.h:d.w,h:rot&1?d.w:d.h,k:d.kind,type,rot,v,e:en>=0?[x-1+en%10,y-1+(en/10|0)]:null})}return{rd,bs,cx:pc*TALP+48,cy:pr*TALP+48}}}
 // Gründen in einer echten Gruppe: erst den Platz beim Server sichern
 async function gFound(i){if(!gRealCodes().length)return true;try{const r=await gRpc('fw_g_claim',{p_plot:i});if(r==='ok')return true;if(String(r).startsWith('belegt')){const[m,T]=talStore(),bad=String(r).slice(7).split(',').filter(Boolean).map(k=>(T.G[k]&&T.G[k].grp&&T.G[k].grp.name)||k);
   toast(TLx(`Dieser Platz ist in einer deiner Gruppen schon besetzt${bad.length?': '+bad.join(', '):''}. Dein Küstendorf gilt für alle Karten, such dir einen Platz, der überall frei ist.`,`This plot is already taken in one of your groups${bad.length?': '+bad.join(', '):''}. Your coastal village counts for every map, so pick a plot that is free everywhere.`));for(const k of gRealCodes())gSync(k,true);return false}toast(TLx('Das hat nicht geklappt.','That did not work.'));return false}catch(e){toast(gErr(e));return false}}
@@ -142,81 +233,3 @@ gDeliver=function(o){const m=metaGet(),rec=(m.bown||{})[o.id]||{},vid=rec.vid!=n
 function tbGet(){const m=metaGet(),g=talGet().grp,w=Math.floor(gNow()/168);let B=m.tb||{w:-1,offers:[],mine:[]},ch=!m.tb;
  if(g&&B.w!==w){B.w=w;B.offers=(g.nb||[]).map((n,i)=>{const P=TALPL[n.p],k=P&&TALSPEZ[P.k]?TALSPEZ[P.k][0]:'saat';return{id:w*10+i,who:n.owner,vil:n.name,k,n:3+(Math.random()*5|0),takeAt:Math.random()<.4?gNow()+6+Math.random()*60:1e12,by:null}});ch=true}
  if(ch){m.tb=B;metaSet(m)}return B}
-function tbSet(B){const m=metaGet();m.tb=B;metaSet(m)}
-function tbTick(){if(!S||!S.tal||talReal())return;const B=tbGet(),now=gNow(),g=talGet().grp;let ch=false;
- for(const o of B.mine)if(!o.done&&o.sellAt<=now){const nb=(g&&g.nb||[]);o.by=nb.length?nb[Math.random()*nb.length|0].owner:'Reisende';o.done=1;ch=true;bPaidNews(o,bPay(o,o.vid!=null&&villages().some(v=>v.id===o.vid)?o.vid:(S.vid||0)))}
- if(ch){tbSet(B);save()}}
-brettTick=function(){try{tbTick()}catch(e){}return{offers:[],mine:[]}};
-function bList(){const me=gAcc().id;if(talReal()){const of=(talGet().grp||{}).offers||[];return{at:(talGet().grp||{}).at,
-  vis:of.filter(o=>!o.taker&&o.seller!==me&&o.want_k==='fix').map(o=>({id:o.id,who:o.who,vil:o.vil,k:o.give_k,n:o.give_n})),mine:of.filter(o=>o.seller===me&&!o.taker).map(o=>({id:o.id,k:o.give_k,n:o.give_n}))}}
- const B=tbGet();return{at:B.seen,vis:B.offers.filter(o=>!o.by&&!(o.takeAt<=(B.seen||0))),mine:B.mine.filter(o=>!o.done&&!o.back)}}
-brettModal=function(){const L=bList(),stand=S.tal&&S.b.some(b=>b.type==='tauschstand'&&built(b)),real=talReal();
- let h=`<h1>${TLx('Aushangbrett','Notice board')}</h1><p>${TLx('Verkaufszettel deiner Gruppe zu festen Preisen. Jeder zahlt und bekommt seinen eigenen Preis, passend zum Spielstand, und bei Mitspielern ist es günstiger als beim Händler. Stand:','Sale notes from your group at fixed prices. Everyone pays and gets their own price, matching their progress, and it is cheaper with players than with the trader. As of:')} ${real&&L.at?new Date(L.at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):TLx('vorhin','earlier')} · <button class="btn light" data-rbre>${TLx('Neu anschauen','Look again')}</button></p>`;
- if(!S.tal)h+=`<p><b>${TLx('Kaufen und Aushängen geht in deinem Küstendorf dieser Karte.','You can buy and post notes in your coastal village on this map.')}</b></p>`;else if(!stand)h+=`<p><b>${TLx('Zum Kaufen und Aushängen braucht dieses Küstendorf einen Tauschstand.','To buy or post notes, this coastal village needs a trading stall.')}</b></p>`;
- h+=`<h3>${TLx('Zettel der Mitspieler','Notes from fellow players')}</h3>`;if(!L.vis.length)h+=`<p>${TLx('Gerade hängt nichts.','Nothing is up right now.')}</p>`;
- for(const o of L.vis){const p=price(o.k,'plBuy',o.n),can=stand&&S.pts>=p.kt&&talHomePts()>=p.hp;h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(o.who||'?')}${o.vil?' · '+esc(o.vil):''}</b><span>${TLx('verkauft','sells')} <b>${o.n} ${esc(rn(o.k))}</b> · ${TLx('du zahlst','you pay')} ${prTxt(p)} <span class="lt">(${TLx('Händler','trader')}: ${prTxt(price(o.k,'pcBuy',o.n))})</span></span></div><button class="btn" data-rbok="${o.id}"${can?'':' disabled'}>${TLx('Kaufen','Buy')}</button></div>`}
- h+=`<h3>${TLx('Deine Zettel','Your notes')} · ${L.mine.length}/${BRETTMAX}</h3>`;for(const o of L.mine)h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div>${TLx('Du verkaufst','You sell')} <b>${o.n} ${esc(rn(o.k))}</b><span>${TLx('du bekommst','you get')} ${prTxt(price(o.k,'plSell',o.n))}</span></div><button class="btn light" data-rbback="${o.id}">${TLx('Abnehmen','Take down')}</button></div>`;
- if(stand&&L.mine.length<BRETTMAX){const ks=BGOODS.filter(k=>(S.res[k]||0)>=1);if(!ks.length)h+=`<p class="lt">${TLx('Für einen Zettel fehlen noch Waren im Lager.','You need goods in store to post a note.')}</p>`;
-  else{const k0=ks[0],n0=Math.min(5,Math.floor(S.res[k0]));h+=`<div class="kasse" style="padding:8px 10px"><b>${TLx('Neuer Zettel','New note')}</b><div class="row" style="flex-wrap:wrap;gap:6px;align-items:center"><span>${TLx('Ich verkaufe','I sell')}</span><button class="btn light rbs" data-rbn="-1" aria-label="${TLx('Weniger','Less')}">−</button><b id="rbNt" style="min-width:1.6em;text-align:center;font-size:18px">${n0}</b><button class="btn light rbs" data-rbn="1" aria-label="${TLx('Mehr','More')}">+</button><input id="rbGn" type="hidden" value="${n0}"><input id="rbGk" type="hidden" value="${k0}"></div>
-   <div class="rbw" role="radiogroup" aria-label="${TLx('Ware','Goods')}">${ks.map(k=>`<button class="rbk${k===k0?' on':''}" role="radio" aria-checked="${k===k0}" data-rbk="${k}">${resIco(k,22)}<span>${esc(rn(k))}</span><i>${Math.floor(S.res[k])}</i></button>`).join('')}</div>
-   <p class="lt" id="rbHint" style="margin:4px 0"></p><button class="btn" data-rbpost>${TLx('Aushängen','Post')}</button></div>`}}
- h+=`<div class="row"><button class="btn light" data-sello>${TLx('Händler','Trader')}</button><button class="btn light" data-close>${TLx('Fertig','Done')}</button></div>`;modal(h);rbHint()};
-function rbHint(){const H=$('rbHint'),K=$('rbGk'),N=$('rbGn');if(!H||!K||!N)return;const k=K.value,n=Math.max(1,Math.floor(+N.value||1));H.innerHTML=TLx(`Du bekommst ${prTxt(price(k,'plSell',n))}, sobald jemand kauft. Beim Händler wären es ${prTxt(price(k,'pcSell',n))}.`,`You get ${prTxt(price(k,'plSell',n))} once someone buys. The trader would pay ${prTxt(price(k,'pcSell',n))}.`)}
-// 6.76 (Finn): Warenauswahl als Knöpfe im Spielstil statt Auswahlliste des Browsers
-{const st=document.createElement('style');st.textContent=`.rbw{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px;margin:8px 0 6px}.rbk{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 8px;font:inherit;font-size:14px;font-weight:500;text-align:left;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;cursor:pointer}.rbk span{flex:1;min-width:0;line-height:1.15;overflow-wrap:anywhere}.rbk i{font-style:normal;font-weight:600;font-size:13px;opacity:.7}.rbk.on{background:#ffcf4a;box-shadow:2px 2px 0 var(--ink)}.btn.rbs{width:44px;min-height:44px;padding:0;font-size:20px}`;document.head.appendChild(st)}
-$('mC').addEventListener('click',e=>{const a=e.target.closest('[data-rbk]'),b=e.target.closest('[data-rbn]'),K=$('rbGk'),N=$('rbGn');if(!a&&!b||!K||!N)return;let n=+N.value||1;
- if(a){K.value=a.dataset.rbk;for(const q of $('mC').querySelectorAll('[data-rbk]')){const on=q===a;q.classList.toggle('on',on);q.setAttribute('aria-checked',on)}}else n+=+b.dataset.rbn;
- n=clamp(n,1,Math.max(1,Math.min(50,Math.floor(S.res[K.value]||0))));N.value=n;$('rbNt').textContent=n;rbHint()});
-$('mC').addEventListener('click',e=>{const G=s=>e.target.closest(s);let x;const c=talCode(),real=talReal();
- if(!G('[data-rbre],[data-rbok],[data-rbback],[data-rbpost]'))return;e.stopImmediatePropagation();
- if(G('[data-rbre]')){if(real)gSync(c).then(()=>brettModal());else{const B=tbGet();B.seen=gNow();for(const o of B.offers)if(!o.by&&o.takeAt<=B.seen){const ot=(talGet().grp.nb||[]).filter(n=>n.owner!==o.who);o.by=ot.length?ot[Math.random()*ot.length|0].owner:'?'}tbSet(B);brettModal()}return}
- if(x=G('[data-rbok]')){const id=+x.dataset.rbok,o=bList().vis.find(q=>q.id===id);if(!o)return;const p=price(o.k,'plBuy',o.n);
-  cfAsk(TLx(`Von <b>${esc(o.who)}</b> ${o.n} ${esc(rn(o.k))} kaufen für ${prTxt(p)}?`,`Buy ${o.n} ${esc(rn(o.k))} from <b>${esc(o.who)}</b> for ${prTxt(p)}?`),()=>{
-   const done=r=>{if(r==='ok'){if(!talHomePay(p.hp)){toast(TLx('Daheim fehlen Punkte.','Not enough home points.'));return}S.pts=Math.max(0,S.pts-p.kt);S.res[o.k]=(S.res[o.k]||0)+o.n;save();updHud();toast(TLx(`Gekauft: ${o.n} ${rn(o.k)} sind im Lager.`,`Bought: ${o.n} ${rn(o.k)} are in store.`))}
-    else if(String(r).startsWith('weg:'))toast(TLx(`Geht nicht mehr: ${r.slice(4)||'Jemand'} hat das Angebot schon angenommen.`,`Too late: ${r.slice(4)||'someone'} has already taken this offer.`));else toast(TLx('Der Zettel hängt nicht mehr.','The note is no longer up.'))};
-   if(S.pts<p.kt||talHomePts()<p.hp){toast(TLx('Dafür reicht das Geld nicht.','Not enough money.'));return}
-   if(real)gRpc('fw_o_take',{p_offer:id,p_name:gAcc().name||''}).then(r=>{done(r);return gSync(c,true)}).then(()=>{if(!$('modal').hidden)brettModal()}).catch(er=>toast(gErr(er)));
-   else{const B=tbGet(),q=B.offers.find(z=>z.id===id);let r='nein';if(q&&!q.by){if(q.takeAt<=gNow()){const ot=(talGet().grp.nb||[]).filter(n=>n.owner!==q.who);q.by=ot.length?ot[Math.random()*ot.length|0].owner:'?';r='weg:'+q.by}else{q.by=TLx('dir','you');r='ok'}}tbSet(B);done(r);brettModal()}});return}
- if(x=G('[data-rbback]')){const id=+x.dataset.rbback;
-  if(real){const o=((talGet().grp||{}).offers||[]).find(q=>q.id===id);if(!o)return;x.disabled=true;gRpc('fw_o_cancel',{p_offer:id}).then(ok=>{if(ok){const m=metaGet(),rec=(m.bown||{})[id]||{},vid=rec.vid!=null&&villages().some(v=>v.id===rec.vid)?rec.vid:(S.vid||0);if(vid===(S.vid||0))S.res[o.give_k]=(S.res[o.give_k]||0)+o.give_n;else{const s=vLoad(vid);if(s){s.res=s.res||{};s.res[o.give_k]=(s.res[o.give_k]||0)+o.give_n;vStore(s)}}if(m.bown){delete m.bown[id];metaSet(m)}save();toast(TLx('Zettel abgenommen, die Ware ist zurück im Lager.','Note taken down, the goods are back in store.'))}else toast(TLx('Zu spät: Jemand hat schon gekauft.','Too late: someone has already bought it.'));return gSync(c,true)}).then(()=>brettModal()).catch(er=>{x.disabled=false;toast(gErr(er))})}
-  else{const B=tbGet(),o=B.mine.find(q=>q.id===id);if(o&&!o.done){o.back=1;S.res[o.k]=(S.res[o.k]||0)+o.n;tbSet(B);save();toast(TLx('Zettel abgenommen, die Ware ist zurück im Lager.','Note taken down, the goods are back in store.'))}brettModal()}return}
- if(x=G('[data-rbpost]')){const k=($('rbGk')||{}).value,n=Math.floor(+($('rbGn')||{}).value||0);if(!RES[k]||n<1||n>50||n>(S.res[k]||0)){toast(TLx('So viel liegt nicht im Lager.','You do not have that much in store.'));return}
-  cfAsk(TLx(`Zettel aushängen: ${n} ${esc(rn(k))} für ${prTxt(price(k,'plSell',n))}? Die Ware geht dafür schon aus dem Lager.`,`Post a note: ${n} ${esc(rn(k))} for ${prTxt(price(k,'plSell',n))}? The goods leave your store now.`),()=>{S.res[k]-=n;save();
-   if(real)gRpc('fw_o_post',{p_code:c,p_name:gAcc().name||'',p_vname:S.vname||'',p_give_k:k,p_give_n:n,p_want_k:'fix',p_want_n:1}).then(id=>{if(!id){S.res[k]+=n;save();toast(TLx('Aushängen hat nicht geklappt.','Posting did not work.'));return}const m=metaGet();m.bown=m.bown||{};m.bown[id]={vid:S.vid||0};metaSet(m);toast(TLx('Der Zettel hängt.','Your note is up.'));return gSync(c,true)}).then(()=>brettModal()).catch(er=>{S.res[k]+=n;save();toast(gErr(er))});
-   else{const B=tbGet();B.mine.push({id:Date.now(),k,n,vid:S.vid||0,sellAt:gNow()+12+Math.random()*48});tbSet(B);toast(TLx('Der Zettel hängt.','Your note is up.'));brettModal()}});return}
-},true);
-// Neues Küstendorf startet mit Küstengebäuden statt Bauernhaus und Bauernhof (gleiche Größe)
-{const o=talFound;talFound=function(i){const n=o(i);if(n&&S.tal){for(const b of S.b){if(b.type==='bauernhaus')b.type='talhuette';else if(b.type==='hof'){b.type='wegstation';delete b.animals}}try{rebuildNet();save()}catch(e){}}return n}}
-
-// ===== 6.66 (Finn): Spezialitäten anderer Plätze als Baustoff an der Küste =====
-// Größere Küstengebäude und der Hafen-Ausbau brauchen Spezialitäten. Die kommen vom eigenen Platz, vom Aushangbrett oder vom Händler.
-const TALMAT={talherberge:{reet:4,eichenholz:2,salz:2},lagerhaus:{eichenholz:3,seeeis:2},hafenkran:{eichenholz:4,flachs:2},bootswerft:{eichenholz:4,birkensaft:2,flachs:2}};
-{const o=resCost;resCost=function(t){if(S&&S.tal&&TALMAT[t])return Object.assign({},TALMAT[t]);if(S&&S.tal&&t==='kindergarten')return null;return o(t)}}// 6.76: Holz gibt es an der Küste nicht, der Kindergarten kostet dort nur Geld
-const matTxt=t=>TALMAT[t]?Object.entries(TALMAT[t]).map(([k,n])=>{const have=Math.floor(S.res[k]||0);return`${n} ${rn(k)}${have<n?` <b style="color:#b5473a">(${TLx('hast','have')} ${have})</b>`:''}`}).join(', '):'';
-{const o=hafHtml;hafHtml=function(){let h=o();const nx=HAFST.find(([k])=>!S.b.some(b=>b.type===k));if(nx&&TALMAT[nx[0]]&&pop()>=nx[1]){const miss=resMissing(nx[0]).length;h+=`<p>${TLx('Baustoff','Materials')}: ${matTxt(nx[0])}</p>`;if(miss)h+=`<p class="lt">${TLx('Fehlende Spezialitäten bekommst du am Aushangbrett von Mitspielern oder teurer beim Händler.','Get missing specialities from fellow players at the notice board, or for more from the trader.')} <button class="btn light mini" data-brett>${TLx('Aushangbrett','Notice board')}</button> <button class="btn light mini" data-sello>${TLx('Händler','Trader')}</button></p>`}return h}}
-{const o=hafBuild;hafBuild=function(k){if(TALMAT[k]){const m=resMissing(k);if(m.length){toast(TLx(`Dafür fehlen noch: ${m.map(([r,n])=>n+' '+rn(r)).join(', ')}.`,`Still missing: ${m.map(([r,n])=>n+' '+rn(r)).join(', ')}.`));return}}
- const cf=window.cfAsk;window.cfAsk=function(msg,fn){return cf(msg+(TALMAT[k]?`<br>${TLx('Dazu','Plus')}: ${matTxt(k)}`:''),()=>{if(TALMAT[k]&&resMissing(k).length){toast(TLx('Dafür fehlen Spezialitäten.','Specialities are missing.'));return}const n0=S.b.length;fn();if(TALMAT[k]&&S.b.length>n0){payRes(k);save()}})};try{return o(k)}finally{window.cfAsk=cf}}}
-
-// ===== 6.72 (Finn): EIN Küstendorf auf festem Platz, dasselbe in allen Gruppen und auf der Testkarte =====
-// meta.tal.ov = {vid,p}. Beitreten nur, wenn dieser Platz in der Gruppe frei ist (fw_g_join2). Ein zweites Küstendorf gibt es nicht.
-// Wer schon mehrere hatte: das mit den meisten Einwohnern wird das Online-Dorf, die anderen bleiben als Dörfer ohne Gruppe erhalten.
-function talOvRaw(){const m=metaGet(),T=m.tal||{};if(T.ov&&m.vs.some(v=>v.id===T.ov.vid))return T.ov;return null}
-function talMigOv(){const m=metaGet();let T=m.tal;if(!T||!T.G||T.ovMig)return;const all=[];for(const k in T.G)for(const o of(T.G[k].tv||[]))if(m.vs.some(v=>v.id===o.vid)&&!all.some(x=>x.vid===o.vid))all.push(o);
- if(all.length&&!(T.ov&&m.vs.some(v=>v.id===T.ov.vid))){const popOf=o=>((m.vs.find(v=>v.id===o.vid)||{}).pop||0);all.sort((a,b)=>popOf(b)-popOf(a));T.ov={vid:all[0].vid,p:all[0].p}}
- for(const k in T.G){T.G[k].tv=[];T.G[k].p=null}T.ovMig=1;m.tal=T;metaSet(m)}
-const talOv=()=>{try{talStore()}catch(e){}return talOvRaw()};
-const talInOv=()=>{const ov=talOvRaw();return!!(S&&S.tal&&ov&&ov.vid===(S.vid||0))};
-const gRealCodes=()=>{const[m,T]=talStore();return Object.keys(T.G).filter(k=>k!=='TEST'&&T.G[k].grp&&T.G[k].grp.real&&!T.G[k].grp.gone)};
-{const o=talStore;talStore=function(){let r=o();if(!r[1].ovMig){talMigOv();r=o()}if(!r[1].G.__solo){r[1].G.__solo={tv:[],grp:null}}return r}}
-talCode=function(T){T=T||talStore()[1];if(S&&S.tal){const ov=T.ov;if(!ov||ov.vid!==(S.vid||0))return'__solo'}return T.cur&&T.cur!=='__solo'?T.cur:'TEST'};
-talGet=function(){const[m,T]=talStore(),c=talCode(T),t=T.G[c]||(T.G[c]={tv:[]}),ov=talOvRaw();t.tv=c!=='__solo'&&ov?[{p:ov.p,vid:ov.vid}]:[];
- if(c==='TEST'&&t.grp)t.grp.nb=TALTEST.nb.filter(n=>!ov||n.p!==ov.p).map(n=>Object.assign({},n));
- if(c!=='TEST'&&c!=='__solo'&&t.grp&&ov)t.grp.nb=(t.grp.nb||[]).filter(n=>n.p!==ov.p);return t};
-talSet=function(o){const[m,T]=talStore(),c=talCode(T),nv=(o.tv||[]).find(x=>!T.ov||x.vid!==T.ov.vid);if(nv&&!talOvRaw())T.ov={vid:nv.vid,p:nv.p};T.G[c]=Object.assign({},o,{tv:[]});m.tal=T;metaSet(m);TALIMG=null;TALCACHE={};TALWD=null;TISK=null};
-talTvAll=function(){const ov=talOvRaw();return ov?[Object.assign({g:talStore()[1].cur},ov)]:[]};
-{const o=talJoin;talJoin=function(code){const r=o(code);TALCACHE={};return r}}
-// kein zweites Küstendorf
-{const o=talFound;talFound=function(i){if(talOvRaw())return null;return o(i)}}
-// Kartenfenster: Platz-Knöpfe weg, sobald es das Online-Dorf gibt
-{const o=talInfoHtml;talInfoHtml=function(){let h=o();const ov=talOvRaw();if(ov&&TALSEL!=null&&TALSEL!==ov.p){h=h.replace(/<button class="btn"[^>]*data-tal(found|pick)="\d+"[^>]*>[\s\S]*?<\/button>/g,'').replace(/<p>Vorgemerkt\.[\s\S]*?<\/p>|<p>Reserved\.[\s\S]*?<\/p>/,'');
-  if(!talNbAt(talGet(),TALSEL))h=h.replace('</div></div>',`<p class="lt">${TLx(`Dein Küstendorf steht im ${esc(talName(ov.p))} und spielt auf allen Karten mit. Ein zweites gibt es nicht.`,`Your coastal village is in the ${esc(talName(ov.p))} and plays on every map. There is no second one.`)}</p></div></div>`)}return h}}

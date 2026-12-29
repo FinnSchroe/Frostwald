@@ -10,7 +10,7 @@ const TALPL=[
  {k:'see',n:['Bergsee','Mountain lake'],d:['Ein klarer See zwischen hohen Gipfeln. Im Winter friert er spiegelglatt zu.','A clear lake between high peaks. In winter it freezes as smooth as glass.']},
  {k:'fall',n:['Wasserfall','Waterfall'],d:['Hier stürzt der große Fluss von den Felsen. Er fließt hinab bis ins Meer.','Here the great river tumbles off the cliffs. It runs all the way down to the sea.']},
  {k:'birke',n:['Birkenhain','Birch grove'],d:['Helle Birkenwälder und ein alter Steinbruch auf dem Hügel.','Bright birch woods and an old quarry on the hill.']},
- {k:'fjord',n:['Fjord','Fjord'],d:['Ein schmaler Meeresarm zwischen steilen Klippen. Hier sieht man das Nordlicht am besten.','A narrow arm of the sea between steep cliffs. The best place to watch the northern lights.']},
+ {k:'fjord',n:['Fjord','Fjord'],d:['Ein schmaler Meeresarm zwischen steilen Klippen, mit flachen Buchten am Ufer. Hier sieht man das Nordlicht am besten.','A narrow arm of the sea between steep cliffs, with flat bays along the shore. The best place to watch the northern lights.']},
  {k:'eiche',n:['Eicheninsel','Oak island'],d:['Eine Insel voller uralter Eichen. Mittendrin steht die älteste Eiche der Küste. Die Fähre bringt dich vom Festland herüber.','An island full of ancient oaks, with the oldest oak on the coast in its midst. The ferry brings you over from the mainland.']},
  {k:'aue',n:['Wieseninsel','Meadow island'],d:['Flache, fruchtbare Insel mit einem stillen Altwasser. Guter Boden, wenig Wald.','A flat, fertile island with a quiet backwater. Good soil, little forest.']},
  {k:'weiher',n:['Schilfinsel','Reed island'],d:['Kleine Weiher und hohes Schilf. Im Winter ein Paradies für Eisläufer.','Small ponds and tall reeds. In winter a paradise for skaters.']},
@@ -36,6 +36,10 @@ const TALDM=[1,.8,.85,1,1.35,.5,1,1],TALB=16;
 function talBlend(x,y){const c=x/TALP|0,r=y/TALP|0,lx=x-c*TALP,ly=y-r*TALP,u=h2(TALSD+31,x,y),w=(d)=>d<TALB?.5*Math.pow(1-d/TALB,1.4):0;let p=r*TALC+c,acc=0;
  for(const[dc,dr,d]of[[-1,0,lx],[1,0,TALP-1-lx],[0,-1,ly],[0,1,TALP-1-ly]]){const C=c+dc,R=r+dr;if(C<0||R<0||C>=TALC||R>=TALR)continue;acc+=w(d+(vn(TALSD+33,x,y,5)-.5)*8);if(u<acc)return R*TALC+C}return p}
 const talRivD=(x,y)=>{const v=talRiv()[x+y*TALW];return v===1?0:v===2?2:9};
+// 6.89 (Finn): Zugang zum Fjord. An drei Stellen ist die Felswand offen: eine breite Bucht am Südufer (Dorfseite), eine kleine weiter draußen und eine am Nordufer.
+// Liefert die erlaubte Höhe (0 = flaches Ufer, 1 = Hügel am Rand der Öffnung), 9 = Fels bleibt. Das Wasser selbst ändert sich nicht.
+const talFjY=x=>30+Math.sin(x*.13)*3+Math.sin(x*.05)*2,TFJO=[[341,1,7],[363,1,3],[355,-1,4]];
+function talFjGap(x,y){if(x<318||y>=TALP)return 9;const d=y-talFjY(x),a=Math.abs(d);if(a>14)return 9;let r=9;for(const[cx,sd,hw]of TFJO){if(d*sd<0)continue;const q=(Math.abs(x-cx)+(vn(TALSD+71,x,y,4)-.5)*3)/(hw+a*.35);r=Math.min(r,q<1?0:q<1.3?1:9)}return r}
 function talTile(x,y){const sd=TALSD,c=x/TALP|0,r=y/TALP|0,pi=r*TALC+c,lx=x-c*TALP,ly=y-r*TALP,dC=Math.hypot(lx-48,ly-48),
  n1=vn(sd+1,x,y,9),n2=vn(sd+2,x,y,4),n3=vn(sd+3,x,y,6),n4=vn(sd+4,x,y,5);
  let tt=0,el=0,tr=0,spec=0;const bp=talBlend(x,y);let dm=TALDM[bp];
@@ -48,7 +52,7 @@ function talTile(x,y){const sd=TALSD,c=x/TALP|0,r=y/TALP|0,pi=r*TALC+c,lx=x-c*TA
  if(pi===0){const d=((lx-26)/14)**2+((ly-32)/9.5)**2+(n2-.5)*.5;if(d<1){tt=1;el=0}else if(d<1.9&&ly<36){el=Math.max(el,d<1.35?1:2)}else if(d<1.6)el=0;if(d<1)spec=1}
  if(pi===1){if(ly>=9&&ly<16&&Math.abs(lx-10)>2)el=Math.max(el,ly<13?3:2);}
  if(pi===2){const q=Math.hypot(lx-76,ly-22);if(q<7+n2*2){el=q<4?1:el;if(h2(sd+12,x,y)<.42)tr=4}}
- if(pi===3){const fy=30+Math.sin(x*.13)*3+Math.sin(x*.05)*2;if(lx>36&&Math.abs(y-fy)<1.6+(lx-36)/26){tt=4;el=0}else if(lx>30&&Math.abs(y-fy)<5+(lx-36)/22)el=Math.max(el,Math.abs(y-fy)<3.5+(lx-36)/26?2:1)}
+ if(pi===3){const fy=talFjY(x);if(lx>36&&Math.abs(y-fy)<1.6+(lx-36)/26){tt=4;el=0}else if(lx>30&&Math.abs(y-fy)<5+(lx-36)/22)el=Math.max(el,Math.abs(y-fy)<3.5+(lx-36)/26?2:1);if(!tt)el=Math.min(el,talFjGap(x,y))}
  if(pi===5){const q=Math.hypot(lx-30,ly-58);if(q>6.2&&q<8.4&&lx>27)tt=1;}
  if(pi===6){for(const[px,py,pr]of[[18,22,4.6],[76,16,5.2],[82,64,4],[14,70,3.4],[60,84,3]])if(Math.hypot(lx-px,ly-py)<pr+(n2-.5)*1.6){tt=1;el=0}}
  if(r===0&&y>talCoastY(x)+(n2-.5)*3){tt=4;el=0}
@@ -56,7 +60,7 @@ function talTile(x,y){const sd=TALSD,c=x/TALP|0,r=y/TALP|0,pi=r*TALC+c,lx=x-c*TA
  if(!tt&&talRivD(x,y)===0){tt=1;el=Math.min(el,pi===1&&ly<14?3:0)}
  if(!tt&&dC<5+n2*3)return[0,0,0];
  if(!tt&&el<2){let den=clamp(n3*1.5-.05,0,.94)*dm;if(el)den*=.35;if(talRivD(x,y)<3)den*=.4;if(h2(sd+9,x,y)<den)tr=bp===2?(n4>.75?1:2):bp===4?(n4>.7?1:3):n4>.7?2:1;else if(!tr&&h2(sd+11,x,y)<.015)tr=4}
- if(tt)tr=0;return[tt,el,tr]}
+ if(tt||pi===3&&tr&&talFjGap(x,y)===0&&Math.abs(y-talFjY(x))<5+(lx-36)/26&&h2(sd+72,x,y)<.75)tr=0;return[tt,el,tr]}
 // Bestehende Küstendörfer auf einem Inselplatz behalten ihr Land (Spielstände von vor 6.56)
 let TISK=null;function talIsleKeep(x,y){if(!TISK){TISK=[];try{for(const o of(talGet().tv||[]))if(o.p>=TALC){const v=o.vid===(S&&S.vid)?{bounds:[GX0,GY0,GW,GH],tal:S.tal}:vLoad(o.vid);if(v&&v.bounds&&v.tal)TISK.push([v.bounds[0]+v.tal.ox,v.bounds[1]+v.tal.oy,v.bounds[2],v.bounds[3],v.tt||Array.from(TT)])}}catch(e){}}
  // 6.76: nur wo dort wirklich Land ist. Vorher galt nach dem Neuladen auch das Wasser im Dorfgebiet als Land: Meer ohne Meerfarbe und ohne Strand
@@ -158,17 +162,25 @@ function talOwn(o){let s=null;if(o.vid===(S.vid||0))s={bounds:[GX0,GY0,GW,GH],tt
  const[a,b,w,h]=s.bounds,g=k=>typeof k==='string'?i=>+k[i]||0:i=>k[i]||0;return{gx:a,gy:b,w,h,tt:g(s.tt),el:g(s.el),tr:g(s.tree),rd:g(s.road),bs:s.b||[],name:s.vname,pop:(s.p||[]).length,ox:s.tal.ox,oy:s.tal.oy}}
 // Zeichnen: Landkarte von oben, einmal in ein Bild, Auswahl darüber
 let TALIMG=null,TALIK='',TALSEL=null;const TALS=3;
+// 6.99 (Finn): Wo ist bei einem Haus im Nachbarland der Eingang? Neuere Versionen melden das Feld mit (b.e). Sonst wird gesucht wie in entOf:
+// je Seite in der Reihenfolge der Drehung zuerst das Feld vor der gezeichneten Tür, dann die übrigen, jeweils nur mit Weg.
+const talFace=(b,e)=>e[1]===b.y+b.h?'L':e[0]===b.x+b.w?'R':'B';
+function talNbDoor(b,RD){const d=BT[b.type];if(!d||d.kind==='deco'||d.plaza)return;if(b.e){b.face=b.face||talFace(b,b.e);return}
+ const rot=b.rot||0,{x,y,w,h}=b,on=([X,Y])=>X>=0&&Y>=0&&X<TALW&&Y<TALH&&RD[X+Y*TALW]>0,row=(n,f)=>Array.from({length:n},(_,k)=>f(k)),pref=[['L','R','T','K'],['R','L','K','T'],['T','K','L','R'],['K','T','R','L']][rot&3];
+ const G={L:row(w,k=>[x+k,y+h]),R:row(h,k=>[x+w,y+k]),T:row(w,k=>[x+k,y-1]),K:row(h,k=>[x-1,y+k])},front=s=>{const u=s==='L'||s==='R'?doorU(b.type,rot,s):null;return u==null?null:s==='L'?G.L[Math.max(0,Math.min(w-1,Math.floor(w/2+u)))]:G.R[Math.max(0,Math.min(h-1,Math.floor(h/2+u)))]};
+ for(const s of pref){const f=front(s),e=f&&on(f)?f:G[s].find(on);if(e){b.e=e;b.face=talFace(b,e);return}}
+ b.face=pref.find(s=>s==='L'||s==='R')}
 // Welt fürs Zeichnen (Übersicht und Nachbarland im Küstendorf): Gelände + Straßen + Nachbarn + eigene Küstendörfer (außer ex)
 let TALWD=null,TALWK='',TALWC=new Map(),TALWF=null;// TALWC: je Sicht (Karte, Nachbarland) eine fertige Welt, TALWF: die des laufenden Bildes
 function talWorld(ex){const t=talGet(),own=(t.tv||[]).filter(o=>o.vid!==ex).map(talOwn).filter(Boolean),nb=t.grp?t.grp.nb:[],key=JSON.stringify([ex,t.tv,nb.map(n=>[n.p,n.pop,(n.bl||[]).length,(n.rd||[]).length,n.at||0]),own.map(v=>[v.gx,v.gy,v.w,v.h,v.bs.length])]);if(!TALWD)TALWC.clear();{const c=TALWC.get(ex);if(c&&c.k===key){TALWK=key;return TALWD=c.w}}
  const G=talGrid(),T=new Uint8Array(G.T),E=new Uint8Array(G.E),R=new Uint8Array(G.R),RD=new Uint8Array(TALW*TALH),BL=[];for(let i=0;i<RD.length;i++)RD[i]=G.RM[i]?3:0;
  for(const v of own){for(let y=0;y<v.h;y++)for(let k=0;k<v.w;k++){const X=v.gx+k+v.ox,Y=v.gy+y+v.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)continue;const i=k+y*v.w,j=X+Y*TALW;const tt=v.tt(i);T[j]=tt===4?4:tt?(G.T[j]===4?4:1):G.T[j]===5?5:0;E[j]=v.el(i);R[j]=v.tr(i);RD[j]=T[j]===4&&TRCUTS.has(j)?0:v.rd(i)}
-  for(const b of v.bs){const d=BT[b.type];if(!d)continue;BL.push({x:v.ox+b.x,y:v.oy+b.y,w:b.rot&1?d.h:d.w,h:b.rot&1?d.w:d.h,k:d.kind,type:b.type,rot:b.rot||0,v:b.v||0})}}
+  for(const b of v.bs){const d=BT[b.type];if(!d)continue;BL.push({x:v.ox+b.x,y:v.oy+b.y,w:b.rot&1?d.h:d.w,h:b.rot&1?d.w:d.h,k:d.kind,type:b.type,rot:b.rot||0,v:b.v||0,e:b.ent?[b.ent[0]+v.ox,b.ent[1]+v.oy]:null,face:b.ent?b.face:null})}}
  for(const n of nb){const f=talFake(n);for(const[X,Y]of f.rd){const j=X+Y*TALW;RD[j]=RD[j]||1;R[j]=0;E[j]=0}
   for(const b of f.bs){BL.push(b);for(let y=-1;y<=b.h;y++)for(let k=-1;k<=b.w;k++){const j=b.x+k+(b.y+y)*TALW,inn=y>=0&&y<b.h&&k>=0&&k<b.w;if(j<0||j>=R.length)continue;if(inn||h2(43,b.x+k,b.y+y)>.45)R[j]=0;if(inn)E[j]=0}}}
  // 6.76 Unter Häusern liegt keine Straße; ist die Landstraße dort unterbrochen, führt sie um das Haus herum
  {const B=new Uint8Array(TALW*TALH);for(const b of BL)for(let y=0;y<b.h;y++)for(let k=0;k<b.w;k++){const j=b.x+k+(b.y+y)*TALW;if(j>=0&&j<B.length){B[j]=1;RD[j]=0}}
-  talDetour(j=>B[j]===1,j=>!B[j]&&T[j]!==1&&T[j]!==4&&E[j]<2,j=>RD[j]>0,j=>{RD[j]=3;R[j]=0;E[j]=0});var BB=B}
+  talDetour(j=>B[j]===1,j=>!B[j]&&T[j]!==1&&T[j]!==4&&E[j]<2,j=>RD[j]>0,j=>{RD[j]=3;R[j]=0;E[j]=0});for(const b of BL)talNbDoor(b,RD);var BB=B}
  TALWD={T,E,R,RD,BL,B:BB};TALWK=key;TALWC.set(ex,{k:key,w:TALWD});return TALWD}
 // 6.49 Häuschen von oben: Satteldach in zwei Tönen, First, leichter Schatten (Karte, Minimap, große Karte)
 const TALHC={house:['#d0574a','#a63d31'],work:['#a57b52','#7d5a3a'],meet:['#f0b445','#c48a22'],x:['#9fae8c','#788868']};
@@ -234,8 +246,8 @@ function talZoom(){const z=$('talZ');if(!z||TALSEL==null)return;const img=talPai
 function talGrpHtml(){const t=talGet();if(t.grp)return`<div class="row" style="align-items:center"><span>${TLx('Gruppe','Group')}: <b>${esc(TLx(...t.grp.name))}</b> · ${t.grp.nb.length} ${TLx('Nachbarn','neighbours')}</span><button class="btn light mini" data-talleave>${TLx('Verlassen','Leave')}</button></div>`;
  return`<div class="row" style="align-items:center"><input id="talCode" placeholder="${TLx('Gruppen-Code','Group code')}" maxlength="12" style="font:inherit;font-size:15px;padding:7px 10px;border-radius:10px;border:2px solid #2b2238;width:9em;text-transform:uppercase"><button class="btn light mini" data-taljoin>${TLx('Beitreten','Join')}</button></div><p id="talE" class="lt" style="min-height:1em;margin:0"></p>`}
 function talModal(){if(window.VISIT||window.TUT&&!window.TUTK)return;const t=talGet();if(TALSEL==null){const m=talMineAt(t,-1);TALSEL=S.tal?S.tal.p:t.p!=null?t.p:null}
- modal(`<h1>${TLx('Gemeinsame Karte','Shared map')}</h1><div class="row" style="margin-top:0"><button class="btn light" data-close>${TLx('Zurück ins Dorf','Back to the village')}</button><button class="btn light mini" data-lbboard>${TLx('Rangliste','Leaderboard')}</button></div>
- <p>${TLx('Die Nordküste hat 8 Plätze: vier am Festland an der Landstraße, vier auf Inseln. Jeder hat einen kleinen Hafen, Fähren verbinden sie. Jeder Platz hat ein Wahrzeichen und einen eigenen Vorteil. Auf deinem Platz baut nur dein Dorf.','The North Coast has 8 plots: four on the mainland along the country road, four on islands. Each has a small harbour, and ferries connect them. Every plot has a landmark and a perk of its own. Only your village builds on your plot.')}</p>
+ LBTAB='karte';modal(`<h1>Online</h1><div class="row" style="margin-top:6px"><button class="btn light" data-close>${TLx('Zurück ins Dorf','Back to the village')}</button></div><div class="tabs" id="lbTabs" data-notr>${lbTabsHtml()}</div>
+ <p id="talIntro">${TLx('Die Nordküste hat 8 Plätze: vier am Festland an der Landstraße, vier auf Inseln. Jeder hat einen kleinen Hafen, Fähren verbinden sie. Jeder Platz hat ein Wahrzeichen und einen eigenen Vorteil. Auf deinem Platz baut nur dein Dorf.','The North Coast has 8 plots: four on the mainland along the country road, four on islands. Each has a small harbour, and ferries connect them. Every plot has a landmark and a perk of its own. Only your village builds on your plot.')}</p>
  <div id="talGrp">${talGrpHtml()}</div>
  <canvas id="talCv" style="width:100%;height:auto;aspect-ratio:${TALW}/${TALH};border-radius:12px;display:block;touch-action:manipulation;cursor:pointer"></canvas>
  <div id="talInfo">${talInfoHtml()}</div>
@@ -252,7 +264,7 @@ function talRoom(k){if(!S||!S.tal)return 99;const[x0,y0,x1,y1]=talBounds(S.tal);
 function talFound(i){const t=talGet();if(!talOK()||talMineAt(t,i)||talNbAt(t,i)||window.TUT&&!window.TUTK||window.VISIT)return null;
  try{save()}catch(e){}const m=metaGet(),nid=m.nid||1,used=new Set(m.vs.map(v=>v.name)),name=vnRandom(used),keepNid=S.nid,pc=i%TALC,pr=i/TALC|0;
  const tl={p:i,ox:pc*TALP+48-START[0],oy:pr*TALP+48-START[1]};{const RM=talRoads(),gx=pc*TALP+48;let best=99,ry=-1;for(let y=pr*TALP+20;y<pr*TALP+76;y++)if(RM[gx+y*TALW]&&Math.abs(y-(pr*TALP+48))<best){best=Math.abs(y-(pr*TALP+48));ry=y}if(ry>=0)tl.oy=ry-START[1]-5}m.nid=nid+1;m.vs.push({id:nid,name,pop:3,max:MAXPOP0});metaSet(m);talSet(Object.assign(t,{p:null,tv:[...(t.tv||[]),{p:i,vid:nid}]}));
- TALNEW=tl;try{newGame({nid:keepNid})}finally{TALNEW=null}S.tal=tl;S.talRd=5;S.vid=nid;S.vname=name;S.seaDir=null;S.seaOK=null;
+ TALNEW=tl;try{newGame({nid:keepNid})}finally{TALNEW=null}S.tal=tl;S.talRd=6;S.talFj=1;S.talFx=1;S.vid=nid;S.vname=name;S.seaDir=null;S.seaOK=null;
  for(const b of S.b){const d=DB(b);for(let y=-1;y<=d.h;y++)for(let k=-1;k<=d.w;k++)if(inMap(b.x+k,b.y+y)){const j=ix(b.x+k,b.y+y);TREE[j]=0;if(y>=0&&k>=0&&y<d.h&&k<d.w){TT[j]=0;ELEV[j]=0;ROAD[j]=0;BRIDGE[j]=0}}}
  {const mk=new Uint8Array(NN);let any=0;for(let j=0;j<NN;j++)if(ROAD[j]>=2){mk[j]=1;any=1}const hb=S.b.find(b=>b.type==='bauernhaus'&&b.ent)||S.b.find(b=>b.ent);if(any&&hb)try{route(hb.ent,mk)}catch(e){}}
  A.clear();TRAF.length=0;DEER.length=0;CAREDAY=-1;rebuildNet();news(TLx(`${name} wird im ${talName(i)} gegründet. Bezahlt wird aus der Kasse deines Heimatdorfs.`,`${name} is founded in the ${talName(i)}. It is paid for from your home village’s treasury.`));save();metaTouch();TALIMG=null;TALCACHE={};try{centerCam()}catch(e){}updHud();return name}
@@ -269,37 +281,27 @@ $('mC').addEventListener('click',e=>{const G=s=>e.target.closest(s);
  if(G('[data-taljoin]')){const c=$('talCode');if(talJoin(c&&c.value))talModal();else{const E=$('talE');if(E)E.textContent=TLx('Diesen Code gibt es nicht. Zum Ausprobieren: TEST','That code does not exist. To try it out: TEST')}return}
  if(G('[data-talleave]')){cfAsk(TLx('Die Gruppe verlassen? Deine Küstendörfer bleiben.','Leave the group? Your coastal villages stay.'),()=>{talLeave();talModal()});return}
  if(G('[data-talopen]')){talModal();return}});
-// Knopf in der Rangliste
-{const o=lbBoard;lbBoard=function(){const r=o.apply(this,arguments);try{if(!window.VISIT){const c=$('mC'),h=c&&c.querySelector('h1');if(h&&!c.querySelector('[data-talopen]')){const t=talGet(),d=document.createElement('div');d.className='row';d.innerHTML=`<button class="btn" data-talopen>${TLx('Gemeinsame Karte','Shared map')}</button><span>${t.tv.length?esc(TLx('Küstendörfer: ','Coastal villages: ')+t.tv.map(o=>talName(o.p)).join(', ')):talOK()?TLx('Such dir einen Platz aus.','Pick your plot.'):TLx(`Ab ${TALMIN} Einwohnern`,`From ${TALMIN} inhabitants`)}</span>`;h.after(d)}}}catch(e){}return r}}
 // ---------- 6.43: Landstraßen im Küstendorf, Nachbarland am Rand ----------
+// 6.93 (Finn): Die vorgefertigte Straße der Nordküste bleibt. Eigene Wege gehen an der Küste nur bis Stufe 2, also ist jede Fahrstraße dort die vorgegebene
+const talFixRd=i=>!!(S&&S.tal)&&ROAD[i]===3;
+// Wo die Straße früher entfernt wurde und jetzt ein Garten oder Hof liegt, bleibt dieser; die Straße führt außen herum
+const talRdHeld=i=>!ROAD[i]&&plazaYard(i);
 // Straßen aus talRoads() in das Küstendorf übernehmen (Stufe 2 = Kies, bleibt auch ohne Anschluss erhalten), auf Wasser als Brücke
 function talStamp(){const t=S&&(S.tal||TALNEW);if(!t)return 0;const RM=talRoads();let n=0;
- for(let i=0;i<NN;i++){const X=tX(i)+t.ox,Y=tY(i)+t.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)continue;const r=RM[X+Y*TALW];if(!r||OCC[i]||PLZ[i])continue;if(ROAD[i]===3)continue;if(ROAD[i]&&ROAD[i]!==2)continue;
+ for(let i=0;i<NN;i++){const X=tX(i)+t.ox,Y=tY(i)+t.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)continue;const r=RM[X+Y*TALW];if(!r||OCC[i]||PLZ[i])continue;if(ROAD[i]===3||talRdHeld(i))continue;if(ROAD[i]&&ROAD[i]!==2)continue;
   ROAD[i]=3;TREE[i]=0;ELEV[i]=0;if(TT[i])BRIDGE[i]=talGrid().T[X+Y*TALW]===4?1:3;n++;for(const[a,b]of NB){const x=tX(i)+a,y=tY(i)+b;if(inMap(x,y)){const j=ix(x,y);if(!OCC[j])TREE[j]=0}}}
  const L=q=>{const x=q%TALW-t.ox,y=(q/TALW|0)-t.oy;return inMap(x,y)?ix(x,y):-1};
- talDetour(q=>{const i=L(q);return !!OCC[i]&&!PLZ[i]},q=>{const i=L(q);return i>=0&&passable(tX(i),tY(i))&&!TT[i]},q=>ROAD[L(q)]>0,q=>{const i=L(q);if(ROAD[i]===3||PLZ[i])return;ROAD[i]=3;TREE[i]=0;n++},q=>L(q)>=0);return n}
+ talDetour(q=>{const i=L(q);return !!OCC[i]&&!PLZ[i]||i>=0&&talRdHeld(i)},q=>{const i=L(q);return i>=0&&passable(tX(i),tY(i))&&!TT[i]&&!talRdHeld(i)},q=>ROAD[L(q)]>0,q=>{const i=L(q);if(ROAD[i]===3||PLZ[i])return;ROAD[i]=3;TREE[i]=0;n++},q=>L(q)>=0);return n}
 {const o=fillTiles;fillTiles=function(){const r=o.apply(this,arguments);try{if(S&&(S.tal||TALNEW))talStamp()}catch(e){}return r}}
 {const o=expandMap;expandMap=function(dir,n){const r=o(dir,n);try{if(S&&S.tal&&talStamp())rebuildNet()}catch(e){}TALWD=null;return r}}
-{const o=restore;restore=function(){const r=o.apply(this,arguments);try{if(S&&S.tal&&(S.talRd||0)<5)talUpRd()}catch(e){}return r}}
+{const o=restore;restore=function(){const r=o.apply(this,arguments);try{if(S&&S.tal&&(S.talRd||0)<6)talUpRd()}catch(e){}return r}}
 // 6.80 Bestehende Küstendörfer einmal nachziehen: alter Straßenbogen an der Flussbrücke weg, neue gerade Straße hin,
 // und die zusätzlichen Bäume auf Feldern, auf denen nie einer stand (Gerodetes bleibt frei), mit Abstand zu Häusern und Wegen.
 const TRDOLD=[[55,57],[60,59],[62,60],[64,61],[65,62],[66,62],[68,63],[70,64],[72,65],[73,65],[75,66],[84,66],[85,66],[86,65],[86,66],[87,65],[88,65],[89,65],[90,64],[90,65],[91,64],[92,64],[93,63],[93,64],[94,63],[95,63],[96,62],[96,63],[97,62],[98,62],[99,61],[99,62],[100,61],[101,61],[102,60],[102,61],[103,60],[104,60],[105,60],[106,60],[109,58],[110,58],[111,58],[112,57],[112,58],[113,57],[114,57],[115,56],[115,57],[116,56],[117,56],[118,55],[118,56],[119,55],[120,55],[121,55],[122,54],[122,55],[123,54],[124,54],[125,53],[136,53]];
-function talUp680(){const o=S.tal;for(const[X,Y]of TRDOLD){const x=X-o.ox,y=Y-o.oy;if(!inMap(x,y))continue;const i=ix(x,y);if(ROAD[i]===3&&!OCC[i]&&!PLZ[i]){ROAD[i]=0;BRIDGE[i]=0}}
- talStamp();const G=talGrid(),X0=talGrid0().X,near=(x,y,d,f)=>{for(let b=-d;b<=d;b++)for(let a=-d;a<=d;a++)if(inMap(x+a,y+b)&&f(ix(x+a,y+b)))return true;return false};
- for(let i=0;i<NN;i++){const x=tX(i),y=tY(i),X=x+o.ox,Y=y+o.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)continue;const j=X+Y*TALW;if(!X0[j]||!G.R[j]||TREE[i]||ROAD[i]||TT[i]||ELEV[i]>1||yardAt(i)||near(x,y,2,k=>OCC[k]||PLZ[k])||near(x,y,1,k=>ROAD[k]||yardAt(k)))continue;TREE[i]=G.R[j]}
- S.talRd=4;rebuildNet()}
-// 6.85 Bestehende Küstendörfer: lange Stege kürzen. Hängt an einem alten Stegfeld ein eigener Weg oder ein Eingang, bleibt der Steg bis dorthin stehen.
-function talUpRd(){if((S.talRd||0)<4)talUp680();const RM=talRoads(),o=S.tal,at=j=>{const x=j%TALW-o.ox,y=(j/TALW|0)-o.oy;return inMap(x,y)?ix(x,y):-1},ent=new Set(S.b.filter(b=>b.ent&&inMap(b.ent[0],b.ent[1])).map(b=>ix(b.ent[0],b.ent[1])));
- for(const C of TRCUT)for(const j of C){const i=at(j);if(i<0)continue;if(ent.has(i)||NB.some(([a,b])=>{const q=at(j+a+b*TALW);return q>=0&&ROAD[q]&&!RM[j+a+b*TALW]&&!C.includes(j+a+b*TALW)}))break;if(ROAD[i]===3&&TT[i]&&!OCC[i]&&!PLZ[i]){ROAD[i]=0;BRIDGE[i]=0}}
- talStamp();S.talRd=5;rebuildNet()}
-// 6.80 Brücken aus Sicht der ganzen Karte (eigenes Gebiet und Nachbarland): Achse 1 = x, 2 = y, 0 = unklar. Wege docken nur an den Enden an.
-function talIsBr(x,y){if(inMap(x,y)){const i=ix(x,y);return !!BRIDGE[i]&&!talIsPier(x,y)}const X=x+S.tal.ox,Y=y+S.tal.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)return false;const W=TALWF||talWorld(S.vid||0),j=X+Y*TALW;return W.T[j]===1&&W.RD[j]>0}
-function talWet(x,y){if(inMap(x,y))return !!TT[ix(x,y)];const X=x+S.tal.ox,Y=y+S.tal.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)return false;const t=(TALWF||talWorld(S.vid||0)).T[X+Y*TALW];return t===1||t===4}
-function talBrAx(x,y){return brAxOf(x,y,talIsBr,talWet,talIsRd)}
-function talBrSide(x,y,a,b){const p=talIsBr(x,y),q=talIsBr(x+a,y+b);if(p===q)return false;const k=p?talBrAx(x,y):talBrAx(x+a,y+b);return k!==0&&k!==(a?1:2)}
-// Brücke über die Grenze des eigenen Gebiets hinaus: als eine ganze Brücke zeichnen
-function talBrFull(r){let{sx,sy,ax}=r,ay=1-ax,n=r.t.length;while(talIsBr(sx-ax,sy-ay)){sx-=ax;sy-=ay;n++}while(talIsBr(sx+ax*n,sy+ay*n))n++;return{t:Array(n),ax,ay,sx,sy,lv:r.lv}}
-// Kamera darf im Küstendorf ein Stück ins Nachbarland
-const TALM=999;
-{const o=clampCam;clampCam=function(){if(!(S&&S.tal))return o();const t=S.tal,x0=Math.max(-t.ox,GX0-TALM),y0=Math.max(-t.oy,GY0-TALM),x1=Math.min(TALW-t.ox,GX0+GW+TALM),y1=Math.min(TALH-t.oy,GY0+GH+TALM);
- const xs=[W2(x0,y1)[0],W2(x1,y0)[0]],ys=[W2(x0,y0)[1],W2(x1,y1)[1]];cam.x=clamp(cam.x,Math.min(...xs),Math.max(...xs));cam.y=clamp(cam.y,ys[0],ys[1])}}
+// 6.89 Bestehende Dörfer am Fjord: Die Felswand an den Öffnungen wird flach. Wasser, Häuser, Wege, Zäune und alles Gepflanzte bleiben, wie sie sind.
+function talUpFj(){S.talFj=1;const o=S.tal;let n=0;for(let i=0;i<NN;i++){const X=tX(i)+o.ox,Y=tY(i)+o.oy;if(X<318||Y<0||X>=TALW||Y>=TALP||!ELEV[i]||TT[i]||OCC[i]||ROAD[i])continue;const g=talFjGap(X,Y);if(ELEV[i]<=g)continue;ELEV[i]=g;TREE[i]=0;n++}if(n){TALIMG=null;TALWD=null;rebuildNet()}return n}
+{const o=restore;restore=function(){const r=o.apply(this,arguments);try{if(S&&S.tal&&!S.talFj&&!window.VISIT)talUpFj()}catch(e){fwErr(e,'fjord')}return r}}
+// 6.93 Bestehende Küstendörfer: entfernte oder zurückgebaute Stücke der Straße kommen einmal zurück
+function talUpFx(){S.talFx=1;const o=S.tal,RM=talRoads();for(let i=0;i<NN;i++){const X=tX(i)+o.ox,Y=tY(i)+o.oy;if(X<0||Y<0||X>=TALW||Y>=TALH||!RM[X+Y*TALW]||OCC[i]||PLZ[i])continue;if(ROAD[i]===1)ROAD[i]=2}
+ if(talStamp()){TALIMG=null;TALWD=null;rebuildNet()}}
+{const o=restore;restore=function(){const r=o.apply(this,arguments);try{if(S&&S.tal&&!S.talFx&&!window.VISIT)talUpFx()}catch(e){fwErr(e,'strasse')}return r}}

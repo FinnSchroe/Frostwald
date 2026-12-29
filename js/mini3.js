@@ -255,3 +255,161 @@
    ['Tap a dough on the baking table. It then lies on the peel.','Push the peel into the oven with your finger, left, middle or right and front or back. Let go to set the dough down.','With dough you only get to the back if the front of that column is free. To take bread out, a free spot next to it in front is enough: you reach past at an angle.','When the ring above a bread is green, slide the empty peel under it and let go. The peel pulls it out.','Tap the wood to keep the fire hot. Too cold bakes slowly, too hot burns easily. A round lasts 75 seconds.']],
   how:['Teig auf den Schieber, Schieber in den Ofen, im grünen Bereich wieder herausholen und das Feuer warm halten. 75 Sekunden.','Dough onto the peel, peel into the oven, take it out in the green and keep the fire hot. 75 seconds.']};
 })();
+(()=>{
+ // ===== 6.95 (Finn): Gefäße drehen in der Töpferei (aus dem Entwurf „Frostwald: Gefäße drehen“, danach leichter und großzügiger) =====
+ // Maße: 1 Einheit U = größte Gefäßhöhe. Ein Gefäß ist ein Profil aus N Radien von unten (0) nach oben (N-1) und einer Höhe h.
+ const OUT='#2b2238',ML=(de,en)=>mgL(de,en),lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const N=48,ROUND=90,H0=.3,HMAX=1.06,RMIN=.065,RMAX=.5;
+ const TUNE={vl:1.1,gain:.8,calm:.4,brush:.055,dry:20,mul:[1,1.1,1.2],fit0:.04,fit:.115,snap:.02,fall:.25};
+ const SHAPES={
+  becher:{n:['Becher','Mug'],lv:0,h:.6,handle:[.25,.8],p:[[0,.2],[.12,.225],[.5,.235],[1,.27]]},
+  schale:{n:['Schale','Bowl'],lv:0,h:.42,p:[[0,.17],[.14,.2],[.55,.36],[1,.45]]},
+  topf:{n:['Blumentopf','Flower pot'],lv:0,h:.6,p:[[0,.2],[.4,.25],[.74,.29],[.82,.345],[1,.355]]},
+  krug:{n:['Krug','Jug'],lv:1,h:.82,handle:[.42,.9],p:[[0,.2],[.15,.28],[.42,.34],[.72,.22],[.86,.2],[1,.25]]},
+  honig:{n:['Honigtopf','Honey pot'],lv:1,h:.68,p:[[0,.22],[.2,.33],[.55,.37],[.84,.25],[.92,.25],[1,.295]]},
+  vase:{n:['Vase','Vase'],lv:2,h:.95,p:[[0,.17],[.12,.2],[.42,.35],[.7,.2],[.84,.135],[1,.24]]},
+  flasche:{n:['Flasche','Bottle'],lv:2,h:.98,p:[[0,.23],[.1,.28],[.35,.31],[.56,.22],[.72,.115],[.9,.105],[1,.145]]},
+  amphore:{n:['Bauchvase','Belly vase'],lv:2,h:.93,p:[[0,.15],[.1,.16],[.46,.32],[.64,.35],[.82,.16],[.92,.145],[1,.21]]}};
+ // Glatte Kurve durch die Stützpunkte (kubisch, ohne Überschwingen)
+ const curve=P=>{const n=P.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((P[i+1][1]-P[i][1])/(P[i+1][0]-P[i][0]));m[0]=d[0];m[n-1]=d[n-2];
+  for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:2*d[i-1]*d[i]/(d[i-1]+d[i]);
+  return f=>{f=clamp(f,0,1);let i=0;while(i<n-2&&f>P[i+1][0])i++;const w=P[i+1][0]-P[i][0],t=(f-P[i][0])/w,t2=t*t,t3=t2*t;return P[i][1]*(2*t3-3*t2+1)+m[i]*w*(t3-2*t2+t)+P[i+1][1]*(3*t2-2*t3)+m[i+1]*w*(t3-t2)}};
+ for(const k in SHAPES)SHAPES[k].f=curve(SHAPES[k].p);
+ const at=(r,f)=>{const x=clamp(f,0,1)*(N-1),i=Math.min(N-2,Math.floor(x));return lerp(r[i],r[i+1],x-i)};
+ const pick=lv=>{const k=Object.keys(SHAPES).filter(s=>SHAPES[s].lv===lv);return k[Math.floor(Math.random()*k.length)]};
+ const lump=()=>Array.from({length:N},(_,i)=>{const f=i/(N-1);return .335-.03*f-.09*Math.pow(f,5)});
+ const GLAZE=['#3f7fa8','#4f9a86','#c9803a'];
+ let c=null,Q=null,L=null;
+
+ // ---- Regeln ----
+ function fresh(){const s=SHAPES[Q.list[Q.i]];Q.s=s;Q.h=H0;Q.r=lump();Q.wob=0;Q.moist=1;Q.st='work';Q.k=0;Q.touched=0;Q.drag=null;Q.v=0}
+ // Abweichung der Wand vom Ziel, bezogen auf die mittlere Weite. Fehlende oder zu viele Höhe zählt mit.
+ function fitOf(h,r,s){const top=Math.max(h,s.h),K=90;let e=0,m=0;for(let i=0;i<K;i++){const y=(i+.5)/K*top,a=y<=h?at(r,y/h):0,b=y<=s.h?s.f(y/s.h):0;e+=Math.abs(a-b);m+=b}return e/m}
+ function quality(){const e=fitOf(Q.h,Q.r,Q.s);return Math.exp(-Math.max(0,e-TUNE.fit0)/TUNE.fit)*(1-.35*Q.wob)}
+ function done(){if(Q.st!=='work'||!Q.touched)return;const q=quality();Q.drag=null;Q.pots.push({h:Q.h,r:Q.r.slice(),s:Q.s,q,g:GLAZE[Q.i%3]});Q.st='cut';Q.k=0;pop(Math.round(q*100)+' %',q>=.8?'#7be08a':q>=.5?'#ffe08a':'#ffb48a')}
+ function fall(){Q.drag=null;Q.st='fall';Q.k=0;Q.pots.push(null);Q.fr=Q.r.slice();Q.fh=Q.h;pop(ML('Zusammengesackt!','Collapsed!'),'#ff9a8a')}
+ const pop=(s,col)=>Q.pops.push({s,col,t:0});
+ function next(){Q.i++;if(Q.i>=3||Q.t>=ROUND){Q.i=Math.min(2,Q.i);Q.st='fire';Q.k=0}else fresh()}
+ function push(dt){const D=Q.drag,mv=Math.hypot((D.x-D.lx)*1.7,D.y-D.ly)/dt;D.lx=D.x;D.ly=D.y;Q.v+=(mv-Q.v)*Math.min(1,dt*12);
+  const dry=Q.moist<.25,rate=1-Math.exp(-dt*(dry?4:11));
+  if(D.pull){let nh=clamp(D.y-D.oy,.2,HMAX);if(Math.abs(nh-Q.s.h)<TUNE.snap)nh=Q.s.h;const h=lerp(Q.h,nh,rate),z=Math.sqrt(Q.h/h);for(let i=0;i<N;i++)Q.r[i]=clamp(Q.r[i]*z,RMIN,RMAX);Q.h=h;D.at=h}
+  else{const y=clamp(D.y,0,Q.h),cur=at(Q.r,y/Q.h),goal=Q.s.f(Math.min(1,y/Q.s.h));let want=clamp(D.x-D.ox,RMIN,RMAX);if(Math.abs(want-goal)<TUNE.snap)want=lerp(want,goal,.7);const d=(want-cur)*rate;D.at=y; // nahe an der Schablone hilft das Spiel mit
+  
+   for(let i=0;i<N;i++){const u=(i/(N-1)*Q.h-y)/TUNE.brush,w=Math.exp(-u*u*.5);if(w<.01)continue;Q.r[i]=clamp(Q.r[i]+d*w,RMIN,RMAX);
+    if(Q.wob>.35)Q.r[i]=clamp(Q.r[i]+w*Math.sin(Q.rot*1.7)*(Q.wob-.35)*.3*dt,RMIN,RMAX)}
+   for(let i=1;i<N-1;i++){const u=Math.abs(i/(N-1)*Q.h-y);if(u<.12)Q.r[i]+=((Q.r[i-1]+Q.r[i+1])/2-Q.r[i])*Math.min(.5,dt*5)}}
+  Q.touched=1;Q.moist=Math.max(0,Q.moist-dt/TUNE.dry);
+  const over=Math.max(0,Q.v/TUNE.vl-1),m=TUNE.mul[Q.i];Q.wob+=dt*m*((dry?1.7:1)*TUNE.gain*Math.min(3,over)+(dry?.22:0));
+  if(!over&&!dry)Q.wob-=dt*TUNE.calm*.6;
+  if(over>.25&&Q.wob>.3)mgTip('tz',ML('Langsamer! Sonst eiert das Gefäß.','Slower! Or the pot starts to wobble.'),2.2);
+  if(dry)mgTip('tw',ML('Der Ton ist trocken. Tipp auf die Wasserschüssel.','The clay is dry. Tap the water bowl.'),2.6)}
+ function step(R,dt){Q.rot+=dt*8.5;if(Q.dip>0)Q.dip-=dt;
+  if(Q.st!=='fire'){Q.t+=dt;if(Q.t>=ROUND&&Q.st==='work'){if(Q.touched)done();else next()}}
+  if(Q.st==='work'){if(Q.drag&&dt>0)push(dt);else{Q.v=0;Q.wob-=dt*TUNE.calm;Q.moist=Math.max(0,Q.moist-dt/(TUNE.dry*4))}Q.wob=Math.max(0,Q.wob);if(Q.wob>=1){Q.wob=1;fall()}}
+  else if(Q.st==='cut'){Q.k+=dt/1;if(Q.k>=1)next()}
+  else if(Q.st==='fall'){Q.k+=dt/1.3;const z=Math.min(1,Q.k*1.6),e=z*z;Q.h=lerp(Q.fh,.16,e);Q.wob=1-z;for(let i=0;i<N;i++){const f=i/(N-1);Q.r[i]=lerp(Q.fr[i],.38-.2*f*f+.02*Math.sin(f*17),e)}if(Q.k>=1)next()}
+  else{Q.k+=dt/2.4;if(Q.k>=1&&!Q.fin)finish()}}
+ function finish(){Q.fin=1;const ok=Q.pots.filter(Boolean),fl=Q.pots.filter(p=>p===null).length,s=(ok.reduce((a,p)=>a+p.q,0)+fl*TUNE.fall)/3,f=clamp(.1+s,0,1); // voller Lohn ab 90 % im Schnitt, ein zusammengesacktes Gefäß zählt noch ein Viertel
+
+  mgEnd(f>=.85?ML('Meisterstücke!','Masterpieces!'):f>=.6?ML('Schön gedreht','Nicely thrown'):f>=.3?ML('Brauchbar','Usable'):ML('Eher Scherben','Mostly shards'),f,
+   ok.map(p=>ML(...p.s.n)+' '+Math.round(p.q*100)+' %').concat(fl?[ML(fl+'× zusammengesackt',fl+'× collapsed')]:[]).join(' · ')||ML('Kein Gefäß fertig','No pot finished'))}
+
+ // ---- Zeichnen ----
+ const rr=(x,y,w,h,r,f,s=3)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=OUT;c.lineWidth=s;c.stroke()}};
+ const el=(x,y,rx,ry,f,s=3)=>{c.beginPath();c.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),0,0,6.2832);if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=OUT;c.lineWidth=s;c.stroke()}};
+ const font=(p,w=600)=>{c.font=`${w} ${p}px Fredoka,system-ui,sans-serif`};
+ const TI=.2; // Blick leicht von oben: Höhe zu Breite der Ringe
+ // Gefäß zeichnen. o: {rot, wob, wet, fired, glaze, q, handle}
+ function pot(cx,by,U,h,r,o){const M=30,lw=o.lw||3,off=f=>(o.wob||0)*.085*U*Math.pow(f,1.5)*Math.sin(o.rot||0),X=f=>cx+off(f),Y=f=>by-f*h*U,RR=f=>at(r,f)*U,R0=RR(0),R1=RR(1);
+  const C=o.fired?{b:'#c4714a',l:'#dc8f66',d:'#9c5236',i:'#6d3524'}:{b:mix('#c08a68','#a8694a',o.wet),l:mix('#d8a887','#c98a68',o.wet),d:mix('#9d6d50','#824a34',o.wet),i:'#5f3426'};
+  if(o.handle){const[a,b]=o.handle,xa=X(a)+RR(a)-4*U/230,xb=X(b)+RR(b)-4*U/230,o1=.2*U;for(const[w,col]of[[.075*U+lw*2,OUT],[.075*U,o.fired&&o.glaze?o.glaze:C.b]]){c.strokeStyle=col;c.lineWidth=w;c.lineCap='butt';c.beginPath();c.moveTo(xb,Y(b));c.bezierCurveTo(xb+o1,Y(b)-.02*U,xa+o1,Y(a),xa,Y(a));c.stroke()}}
+  const body=()=>{c.beginPath();c.moveTo(X(1)-R1,Y(1));for(let i=M;i>=0;i--)c.lineTo(X(i/M)-RR(i/M),Y(i/M));c.ellipse(cx,by,R0,R0*TI,0,Math.PI,0,true);for(let i=0;i<=M;i++)c.lineTo(X(i/M)+RR(i/M),Y(i/M));c.ellipse(X(1),Y(1),R1,R1*TI,0,0,Math.PI,true);c.closePath()};
+  body();c.fillStyle=C.b;c.fill();c.save();body();c.clip();
+  if(o.glaze){c.fillStyle=o.glaze;c.beginPath();c.moveTo(cx-U,by-h*U-U*.3);c.lineTo(cx+U,by-h*U-U*.3);const e0=.34;for(let k=24;k>=0;k--){const a=k/24;c.lineTo(cx+(a*2-1)*.55*U,Y(e0)+Math.sin(k*1.9)*.022*U+Math.sin(a*Math.PI)*.05*U)}c.closePath();c.fill()}
+  const band=(a,b,col)=>{c.fillStyle=col;c.beginPath();for(let i=0;i<=M;i++)c.lineTo(X(i/M)+a*RR(i/M),Y(i/M)+RR(i/M)*TI*Math.sqrt(1-a*a));for(let i=M;i>=0;i--)c.lineTo(X(i/M)+b*RR(i/M),Y(i/M)+RR(i/M)*TI*Math.sqrt(Math.max(0,1-b*b)));c.lineTo(cx+b*R0,by+R0);c.lineTo(cx+a*R0,by+R0);c.closePath();c.fill()};
+  if(o.glaze){band(.42,1.02,'rgba(30,20,50,.22)');band(-.76,-.56,'rgba(255,255,255,.35)')}else{band(.42,1.02,C.d);band(-.8,-.5,C.l)}
+  if(o.fired&&o.q>=.8){c.fillStyle='#fff3da';for(let k=-3;k<=3;k++){const a=k/3.6,f=.56;c.beginPath();c.arc(X(f)+Math.sin(a*1.45)*RR(f),Y(f)+Math.cos(a*1.45)*RR(f)*TI,.021*U,0,7);c.fill()}}
+  // Drehrillen und mitlaufende Spuren
+  if(!o.fired){c.lineCap='round';for(let j=1;j<11;j++){const f=j/11,R=RR(f);c.strokeStyle='rgba(70,30,20,.16)';c.lineWidth=1.6;c.beginPath();c.ellipse(X(f),Y(f),R,R*TI,0,0,Math.PI);c.stroke();
+   const a=((o.rot||0)+j*2.3)%6.2832;if(a<Math.PI){c.strokeStyle='rgba(255,226,200,.5)';c.lineWidth=2.4;c.beginPath();c.ellipse(X(f),Y(f),R,R*TI,0,Math.max(0,Math.PI-a-.3),Math.min(Math.PI,Math.PI-a+.3));c.stroke()}}
+   if(o.wet>.5){c.fillStyle=`rgba(255,255,255,${(o.wet-.5)*.5})`;band(-.68,-.6,c.fillStyle)}}
+  c.restore();body();c.strokeStyle=OUT;c.lineWidth=lw;c.lineJoin='round';c.stroke();
+  el(X(1),Y(1),R1,R1*TI,o.glaze||C.l,lw);const ri=Math.max(.6*R1,R1-.035*U);el(X(1),Y(1)+R1*TI*.06,ri,ri*TI,C.i,lw*.6)}
+ function lay(W,H){const land=W>H*1.05,VW=land?720:360,VH=land?330:590,k=Math.min(W/VW,H/VH);L={land,W,H,k,ox:(W-VW*k)/2,oy:(H-VH*k)/2};
+  Object.assign(L,land?{U:212,cx:350,by:262,win:[46,30,132,104],sh:[508,132,190],bowl:[136,268],btn:[566,232,132,54],ga:[480,60,196],fl:236}:{U:226,cx:176,by:446,win:[22,34,112,104],sh:[160,146,184],bowl:[72,536],btn:[212,508,130,54],ga:[326,222,204],fl:404});
+  L.x0=-L.ox/k;L.x1=(W-L.ox)/k;L.y0=-L.oy/k;L.y1=(H-L.oy)/k;return L}
+ // Fenster aus dem gemeinsamen Rahmen (Jahreszeit, Tageszeit, Wetter), 50 Punkte je Meter
+ function win(T){const[x,y,w,h]=L.win,o=MGV,m=50;MGV={W:L.x1,H:L.y1,s:m,ox:0,fy:L.fl};rr(x-4,y-4,w+8,h+8,2,'#f7f1e6');try{mgWindow(c,x/m,(L.fl-y-h)/m,(x+w)/m,(L.fl-y)/m,T,mgNight(),weather(gNow()))}finally{MGV=o}rr(x-9,y+h+4,w+18,8,2,'#f7f1e6',2.5)}
+ function room(T){const w=L.x1-L.x0;c.fillStyle='#e9d3ae';c.fillRect(L.x0,L.y0,w,L.y1-L.y0);
+  // Fachwerk: Balken und Pfosten
+  c.fillStyle='rgba(160,110,60,.13)';for(let i=0;i<26;i++)c.fillRect(L.x0+hsh(i,5)*w,L.y0+hsh(i,6)*(L.fl-L.y0),16,2.5);
+  const beam=(x,y,a,b)=>{c.fillStyle='#7a4b2e';c.fillRect(x,y,a,b);c.fillStyle='rgba(255,220,170,.14)';c.fillRect(x,y,a>b?a:3,a>b?3:b)};
+  beam(L.x0,L.y0,w,14+Math.max(0,-L.y0*.4));beam(L.x0,L.fl-14,w,14);const px=L.land?[8,218,L.x1-20]:[2,144,346];for(const x of px)beam(x,L.y0,12,L.fl-L.y0);
+  // Boden
+  c.fillStyle='#a9744a';c.fillRect(L.x0,L.fl,w,L.y1-L.fl);c.strokeStyle='rgba(60,30,15,.35)';c.lineWidth=2;for(let i=-9;i<=9;i++){c.beginPath();c.moveTo(L.cx+i*60,L.fl);c.lineTo(L.cx+i*150,L.fl+260);c.stroke()}c.fillStyle='#5a3424';c.fillRect(L.x0,L.fl-2,w,4);
+  win(T);
+  // Regal für die fertigen Stücke, beim Brennen glüht es
+  const[sx,sy,sw]=L.sh,g=Q.st==='fire'?Math.sin(Math.min(1,Q.k*1.15)*Math.PI):0;
+  if(g>0){const G=c.createRadialGradient(sx+sw/2,sy-30,8,sx+sw/2,sy-30,sw*.72);G.addColorStop(0,`rgba(255,140,40,${.85*g})`);G.addColorStop(1,'rgba(255,120,30,0)');c.fillStyle=G;c.fillRect(sx-sw,sy-30-sw,sw*3,sw*2)}
+  rr(sx+16,sy+8,9,18,2,'#6a4126');rr(sx+sw-25,sy+8,9,18,2,'#6a4126');rr(sx,sy,sw,11,3,'#b98352');
+  for(let i=0;i<3;i++){const p=Q.pots[i],x=slotX(i);if(p&&!(Q.st==='cut'&&i===Q.pots.length-1))shelfPot(p,x,sy-3,SU);else if(p===null)shards(x,sy-3);else if(!p){c.setLineDash([4,4]);c.strokeStyle='rgba(90,50,25,.4)';c.lineWidth=2;const s=SHAPES[Q.list[i]];outline(x,sy-3,SU,s,-1);outline(x,sy-3,SU,s,1);c.setLineDash([])}}}
+ const SU=68,slotX=i=>L.sh[0]+L.sh[2]*(i+.5)/3;
+ function shelfPot(p,x,y,U){const k=Q.st==='fire'?Q.k:0,f=k>.55;pot(x,y,U,p.h,p.r,{wet:.2,fired:f,glaze:f?p.g:null,q:p.q,handle:p.s.handle,lw:2,rot:4});
+  if(k>.05&&k<.75){c.globalAlpha=.55*Math.sin(clamp((k-.05)/.7,0,1)*Math.PI);el(x,y-p.h*U/2,.36*U,p.h*U*.62,'#ffb04a',0);c.globalAlpha=1}}
+ function shards(x,y){for(const[a,b,s]of[[-16,0,1],[2,-1,1.25],[16,0,.8]]){c.fillStyle='#b27a5a';c.beginPath();c.moveTo(x+a-9*s,y);c.lineTo(x+a-5*s,y-9*s+b);c.lineTo(x+a+4*s,y-6*s);c.lineTo(x+a+9*s,y);c.closePath();c.fill();c.strokeStyle=OUT;c.lineWidth=2;c.stroke()}}
+ function outline(x,y,U,s,d){c.beginPath();for(let i=0;i<=30;i++){const f=i/30;c.lineTo(x+d*s.f(f)*U,y-f*s.h*U)}c.stroke()}
+ function wheel(){const{cx,by,U}=L,y=by+5,R=.56*U;
+  // Gestell und Schwungrad
+  const yb=Math.min(L.y1+20,by+(L.land?92:104));rr(cx-11,y,22,yb-y,3,'#7a4b2e');el(cx,yb-14,R*.92,R*.2,'#8a5a38');el(cx,yb-20,R*.92,R*.2,'#a9744a');
+  for(let i=0;i<3;i++){const a=Q.rot+i*2.094;c.strokeStyle='rgba(60,30,15,.45)';c.lineWidth=4;c.beginPath();c.moveTo(cx,yb-20);c.lineTo(cx+Math.cos(a)*R*.85,yb-20+Math.sin(a)*R*.18);c.stroke()}
+  rr(cx-11,y+8,22,yb-y-34,3,'#7a4b2e');
+  c.beginPath();c.ellipse(cx,y+9,R,R*TI,0,0,Math.PI);c.ellipse(cx,y,R,R*TI,0,Math.PI,0,true);c.closePath();c.fillStyle='#6d5a58';c.fill();c.strokeStyle=OUT;c.lineWidth=3;c.stroke();
+  el(cx,y,R,R*TI,'#a89690');el(cx,y,R*.78,R*.78*TI,null,0);c.strokeStyle='rgba(50,35,50,.25)';c.lineWidth=2;c.stroke();
+  c.lineCap='round';for(let i=0;i<4;i++){const a=Q.rot+i*1.571;c.strokeStyle=i?'rgba(255,255,255,.35)':'rgba(255,255,255,.8)';c.lineWidth=3;c.beginPath();c.ellipse(cx,y,R*.9,R*.9*TI,0,a,a+.35);c.stroke()}
+  el(cx,y-3,.37*U,.37*U*TI,'rgba(120,65,40,.35)',0)}
+ // Holzschablone links: ihre ausgesägte Kante ist die Zielform
+ function board(){const{cx,by,U}=L,s=Q.s,x0=cx-RMAX*U-20,top=by-s.h*U-16,path=()=>{c.beginPath();c.moveTo(x0,by+2);c.lineTo(cx-s.f(0)*U-2,by+2);for(let i=0;i<=40;i++)c.lineTo(cx-s.f(i/40)*U-2,by-i/40*s.h*U);c.lineTo(cx-s.f(1)*U-2,top);c.lineTo(x0+8,top);c.quadraticCurveTo(x0,top,x0,top+8);c.closePath()};
+  path();c.fillStyle='#dcb27c';c.fill();c.save();c.clip();c.strokeStyle='rgba(130,80,35,.28)';c.lineWidth=2;for(let i=0;i<9;i++){c.beginPath();c.moveTo(x0+6+i*13,by+4);c.bezierCurveTo(x0+2+i*13,by-U*.3,x0+14+i*13,by-U*.6,x0+7+i*13,by-U*1.1);c.stroke()}c.restore();path();c.strokeStyle=OUT;c.lineWidth=3;c.lineJoin='round';c.stroke()}
+ function guide(){const{cx,by,U}=L,s=Q.s;c.save();c.setLineDash([7,6]);c.lineCap='round';for(const[w,col]of[[5,'rgba(43,34,56,.55)'],[2.6,'#fffaf0']]){c.strokeStyle=col;c.lineWidth=w;outline(cx,by,U,s,1);outline(cx,by,U,s,-1);const y=by-s.h*U;c.beginPath();c.moveTo(cx-s.f(1)*U,y);c.lineTo(cx+s.f(1)*U,y);c.stroke()}c.restore()}
+ function bowl(T){const[x,y]=L.bowl,low=Q.moist<.35&&Q.st==='work',p=low?.5+.5*Math.sin(T*7):0;if(low){c.globalAlpha=.35+.5*p;el(x,y-4,62,34,'#fff6c8',0);c.globalAlpha=1}
+  c.beginPath();c.moveTo(x-46,y-10);c.quadraticCurveTo(x-40,y+26,x-18,y+28);c.lineTo(x+18,y+28);c.quadraticCurveTo(x+40,y+26,x+46,y-10);c.closePath();c.fillStyle='#4f86a8';c.fill();c.strokeStyle=OUT;c.lineWidth=3;c.stroke();el(x,y-10,46,13,'#3c6c8a');el(x,y-8,38,9,'#a9dcf0',0);
+  if(Q.dip>0){const k=1-Q.dip/.5;for(let i=0;i<6;i++){const a=-Math.PI*(.15+.7*i/5);el(x+Math.cos(a)*40*k,y-10+Math.sin(a)*46*k+50*k*k,4*(1-k)+1,5*(1-k)+1,'#a9dcf0',1.5)}}
+  // Feuchte des Tons als Leiste auf der Schüssel
+  rr(x-29,y+7,58,11,5,'#24435a',2);const m=Q.moist;if(m>.03){c.fillStyle=m<.25?'#ff9a6a':'#bfeaff';c.beginPath();c.roundRect?c.roundRect(x-27,y+9,54*m,7,3.5):c.rect(x-27,y+9,54*m,7);c.fill()}
+  font(13);c.textAlign='center';c.textBaseline='alphabetic';label(ML('Wasser','Water'),x,y-30)}
+ const label=(s,x,y,col='#fffaf0')=>{c.lineJoin='round';c.strokeStyle=OUT;c.lineWidth=4;c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)};
+ function button(){const[x,y,w,h]=L.btn,on=Q.st==='work'&&Q.touched;c.globalAlpha=on?1:.55;rr(x+3,y+3,w,h,13,OUT,0);rr(x,y,w,h,13,'#ffcf4a');font(18);c.textAlign='center';c.textBaseline='middle';c.fillStyle=OUT;c.fillText(ML('Fertig','Done'),x+w/2,y+h/2+1);c.textBaseline='alphabetic';c.globalAlpha=1}
+ function gauge(){const[x,y,h]=L.ga,w=Q.wob,H=h-10;rr(x,y,16,h,8,'#fff3da');c.save();c.beginPath();c.roundRect?c.roundRect(x+2,y+2,12,h-4,6):c.rect(x+2,y+2,12,h-4);c.clip();c.fillStyle='rgba(224,72,62,.3)';c.fillRect(x,y,16,h*.35);c.fillStyle=w<.35?'#6fbf6a':w<.65?'#f2b33d':'#e0483e';c.fillRect(x,y+h-4-H*w,16,H*w+4);c.restore();font(13);c.textAlign='center';label(ML('Eiern','Wobble'),x+8-(L.land?0:4),y-9)}
+ function sponge(){const D=Q.drag;if(!D)return;const{cx,by,U}=L;let x,y;if(D.pull){y=by-Q.h*U;for(const d of[-1,1]){x=cx+d*Q.r[N-1]*U;el(x,y,11,9,'#f4d06a',2.5)}return}y=by-(D.at||0)*U;x=cx+D.side*(at(Q.r,(D.at||0)/Q.h)*U+8);el(x,y,10,13,Q.moist<.25?'#e6dcb8':'#f4d06a',2.5);c.fillStyle='rgba(140,90,20,.4)';for(const[a,b]of[[-3,-5],[3,0],[-2,5]]){c.beginPath();c.arc(x+a,y+b,1.6,0,7);c.fill()}}
+ function arrowUp(T){const{cx,by,U}=L,y=by-Q.h*U-20-6*Math.sin(T*4);c.lineCap='round';c.lineJoin='round';for(const[w,col]of[[11,OUT],[5.5,'#ffcf4a']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(cx,y);c.lineTo(cx,y-38);c.moveTo(cx-13,y-25);c.lineTo(cx,y-38);c.lineTo(cx+13,y-25);c.stroke()}}
+ function draw(T){room(T);wheel();const work=Q.st==='work'||Q.st==='fall';if(work)board();
+  if(work)pot(L.cx,L.by,L.U,Q.h,Q.r,{rot:Q.rot,wob:Q.wob*Q.wob*1.2,wet:Q.moist});
+  if(Q.st==='work'){guide();sponge();if(!Q.touched)arrowUp(T)}
+  // Dämmerung vor Schrift und Anzeigen
+  const n=mgNight();if(n>.02){c.fillStyle=`rgba(12,10,32,${.4*n})`;c.fillRect(L.x0,L.y0,L.x1-L.x0,L.y1-L.y0);c.globalCompositeOperation='lighter';const G=c.createRadialGradient(L.cx,L.by-L.U*.7,10,L.cx,L.by-L.U*.5,L.U*1.35);G.addColorStop(0,`rgba(255,190,100,${.42*n})`);G.addColorStop(1,'rgba(255,190,100,0)');c.fillStyle=G;c.fillRect(L.x0,L.y0,L.x1-L.x0,L.y1-L.y0);c.globalCompositeOperation='source-over'}
+  if(Q.st==='cut'){const p=Q.pots[Q.pots.length-1],i=Q.pots.length-1,k=clamp((Q.k-.3)/.7,0,1),e=k*k*(3-2*k),U=lerp(L.U,SU,e);
+   if(Q.k<.3){c.strokeStyle='#fffaf0';c.lineWidth=2.5;const a=Q.k/.3;c.beginPath();c.moveTo(L.cx-.5*L.U,L.by+4);c.lineTo(L.cx-.5*L.U+a*L.U,L.by+4);c.stroke()}
+   pot(lerp(L.cx,slotX(i),e),lerp(L.by,L.sh[1]-3,e)-Math.sin(e*Math.PI)*24,U,p.h,p.r,{wet:lerp(Q.moist,.2,e),rot:Q.rot*(1-e)+4*e,handle:k>.4?p.s.handle:null,lw:lerp(3,2,e)})}
+  if(Q.st!=='fire'){bowl(T);button();gauge();font(17);c.textAlign='center';const y=L.land?L.by-L.U*1.06-14:L.y0<-20?186:188;if(Q.st==='work')label(ML(...Q.s.n),L.land?286:66,L.land?26:y)}
+  else if(!Q.fin){font(20);c.textAlign='center';label(ML('Ab in den Brennofen …','Into the kiln …'),L.cx,L.by-L.U*.3)}
+  for(const p of Q.pops){c.globalAlpha=clamp((1.7-p.t)*2,0,1);font(30,700);c.textAlign='center';c.lineWidth=6;c.strokeStyle=OUT;c.strokeText(p.s,L.cx,L.by-L.U*.62-p.t*28);c.fillStyle=p.col;c.fillText(p.s,L.cx,L.by-L.U*.62-p.t*28);c.globalAlpha=1}}
+ // Bildschirm in Gefäß-Einheiten: x = Abstand zur Achse (immer positiv), y = Höhe über der Scheibe
+ const V=(x,y)=>[(x-L.ox)/L.k,(y-L.oy)/L.k];
+ const TOEPFERG={low:1,TUNE,SHAPES,step(R,dt){Q=R.q;step(R,dt)},fitOf,
+  new(R){R.q=Q={t:0,i:0,list:[pick(0),pick(1),pick(2)],pots:[],pops:[],rot:0,dip:0,fin:0};fresh()},
+  frame(R,cc,dt,T,W,H){c=cc;Q=R.q;R.cw=W;R.ch=H;lay(W,H);if(R.counted&&!R.done){if(!R.bot)step(R,dt)}else Q.rot+=dt*(Q.fin?0:5);for(const p of Q.pops)p.t+=dt;Q.pops=Q.pops.filter(p=>p.t<1.7);
+   c.save();c.translate(L.ox,L.oy);c.scale(L.k,L.k);try{draw(T)}finally{c.restore()}},
+  hud(R){const q=R.q;return ML(`Gefäß ${q.i+1}/3`,`Pot ${q.i+1}/3`)+` · ${Math.ceil(Math.max(0,ROUND-q.t))} s`},
+  hintTop(){return L&&!L.land?L.oy+L.k*4:8},
+  down(R,x,y){Q=R.q;if(!L||Q.fin||Q.st!=='work')return false;[x,y]=V(x,y);
+   const[bx,bY]=L.bowl;if(Math.abs(x-bx)<62&&y>bY-46&&y<bY+42){Q.moist=1;Q.dip=.5;return true}
+   const[a,b,w,h]=L.btn;if(x>a-6&&x<a+w+6&&y>b-6&&y<b+h+8){if(!Q.touched){mgHint(ML('Erst den Ton formen.','Shape the clay first.'),1.8);return false}done();return true}
+   const u=(x-L.cx)/L.U,v=(L.by-y)/L.U;if(Math.abs(u)>.78||v<-.12||v>Q.h+.3)return false;
+   const pull=v>Q.h-.09&&Math.abs(u)<Q.r[N-1]*.85,d=Math.abs(u);Q.drag={pull,side:u<0?-1:1,x:d,y:v,lx:d,ly:v,oy:v-Q.h,ox:d-at(Q.r,clamp(v/Q.h,0,1)),at:clamp(v,0,Q.h)};return true},
+  move(R,x,y){Q=R.q;const D=Q.drag;if(!D)return;[x,y]=V(x,y);D.x=D.side*(x-L.cx)/L.U;D.y=(L.by-y)/L.U},
+  up(R){R.q.drag=null}};
+ MINIG.toepfer={n:['Gefäße drehen','Throwing pots'],g:TOEPFERG,
+  steps:[['Du hast 90 Sekunden für drei Gefäße. Zieh den Ton oben bis zur gestrichelten Linie hoch.','Streich dann seitlich an der Wand entlang, bis sie zur Holzschablone passt: nach außen weiter, nach innen enger.','Bei zu schnellen Fingern eiert das Gefäß. Ist die Leiste voll, sackt es zusammen. Loslassen beruhigt es.','Trockener Ton klemmt. Die Wasserschüssel antippen hilft.','Passt die Form, tipp auf „Fertig“.'],
+   ['You have 90 seconds for three pots. Pull the clay up at the top to the dashed line.','Then stroke along the side until it matches the wooden template: outwards wider, inwards narrower.','Keep calm: fast fingers make the pot wobble. If the bar fills up, it collapses. Letting go calms it.','Clay dries. Tap the water bowl before it sticks.','When the shape fits, tap “Done”.']],
+  how:['Ton hochziehen, ruhig in die Form der Schablone streichen, feucht halten. Drei Gefäße in 90 Sekunden.','Pull the clay up, stroke it calmly into the template’s shape, keep it wet. Three pots in 90 seconds.']};
+})();

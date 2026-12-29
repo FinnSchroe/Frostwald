@@ -1,3 +1,15 @@
+function gateBlk(e,set){const a=e[1]===e[3]?[e[0],e[1]-1]:[e[0]-1,e[1]],o=inMap(...a)&&set.has(ix(...a))?[e[0],e[1]]:a;if(!inMap(...o))return true;const i=ix(...o);return!!(OCC[i]&&!PLZ[i]||TT[i]&&!BRIDGE[i]||ELEV[i]||TREE[i])}
+function fenceEdges(h,set,fg){const d=DB(h),inFoot=(x,y)=>x>=h.x&&x<h.x+d.w&&y>=h.y&&y<h.y+d.h;
+ const inR=(x,y)=>inFoot(x,y)||inMap(x,y)&&set.has(ix(x,y)),edges=[];
+ for(const i of set){const x=tX(i),y=tY(i);if(!inR(x,y-1))edges.push([x,y,x+1,y]);if(!inR(x,y+1))edges.push([x,y+1,x+1,y+1]);if(!inR(x-1,y))edges.push([x,y,x,y+1]);if(!inR(x+1,y))edges.push([x+1,y,x+1,y+1])}
+ const ks=new Set(edges.map(ekey));let gk=new Set((fg||[]).filter(k=>ks.has(k)));
+ if(!gk.size&&edges.length){let g=0,bd=1e9;const t=h.ent||[h.x+d.w/2,h.y+d.h];edges.forEach((e,j)=>{const mx=(e[0]+e[2])/2,my=(e[1]+e[3])/2,dd=Math.hypot(mx-(t[0]+.5),my-(t[1]+.5))+(gateBlk(e,set)?50:0);if(dd<bd){bd=dd;g=j}});gk=new Set([ekey(edges[g])])}
+ const gates=edges.filter(e=>gk.has(ekey(e)));
+ // Zaunenden am Haus bis an die Hauswand führen (das Haus steht etwas eingerückt auf seinen Feldern)
+ const deg=new Map(),dk=(x,y)=>x+','+y;for(const e of edges){deg.set(dk(e[0],e[1]),(deg.get(dk(e[0],e[1]))||0)+1);deg.set(dk(e[2],e[3]),(deg.get(dk(e[2],e[3]))||0)+1)}
+ const stubs=[],I=.3;for(const[k,n]of deg){if(n%2===0)continue;const[x,y]=k.split(',').map(Number);if(x<h.x||x>h.x+d.w||y<h.y||y>h.y+d.h)continue;if(x>h.x&&x<h.x+d.w&&y>h.y&&y<h.y+d.h)continue;
+  stubs.push([x,y,clamp(x,h.x+I,h.x+d.w-I),clamp(y,h.y+I,h.y+d.h-I)])}
+ return{tiles:set,edges:edges.filter(e=>!gk.has(ekey(e))),gates,gate:gates[0]||null,stubs}}
 function fenceCand(h,x,y){if(!inMap(x,y))return'Außerhalb der Karte.';const d=DB(h);if(x>=h.x&&x<h.x+d.w&&y>=h.y&&y<h.y+d.h)return'Das ist das Haus.';if(rectDist(h,x,y)>(isCare(h)?4:3))return isCare(h)?'Höchstens vier Felder vom Gebäude entfernt.':'Höchstens drei Felder vom Haus entfernt.';const i=ix(x,y);
  if(OCC[i])return'Hier steht ein Gebäude.';if(ROAD[i]||PLZ[i])return'Nicht über den Weg.';if(TT[i])return'Nicht ins Wasser.';if(ELEV[i])return'Zu steil.';const ya=yardAt(i);if(ya&&ya.h!==h)return'Das gehört zum Nachbargarten.';
  for(const o of S.b)if(o!==h&&o.fence&&(DB(o).kind==='house'||isCare(o))&&fenceTiles(o).tiles.has(i))return'Das gehört zum Nachbargarten.';return''}
@@ -127,12 +139,14 @@ function hofCalc(type,x,y,rot,ent,self,avoid){const d=DT(type,rot||0),N=HOFN[typ
   if(out.length>best.length)best=out;if(best.length>=N)break}return best}
 function hofSet(b){if(!b.pt)return;for(const i of b.pt)TREE[i]=0;b.fence=true;b.ft=null;if(typeof FBT!=='undefined')FBT=-1}
 const hofTiles=b=>b.ft?b.ft:(b.pt||[]);
-function hofSpots(b){const s=[];for(const y of b.yard||[])if(YARD[y.t]&&!YARD[y.t].hide)s.push([y.x+.5,y.y+.65]);for(const i of hofTiles(b))if(!yardAt(i))s.push([tX(i)+.5,tY(i)+.5]);return s}
+// 6.89 (Finn): nur Felder innerhalb des gezeichneten Zauns, nicht alle gespeicherten Hoffelder (abgeschnittene oder bebaute liegen draußen)
+const hofIn=(b,x,y)=>inMap(x,y)&&fenceTiles(b).tiles.has(ix(x,y));
+function hofSpots(b){const s=[];for(const y of b.yard||[])if(YARD[y.t]&&!YARD[y.t].hide&&hofIn(b,y.x,y.y))s.push([y.x+.5,y.y+.65]);for(const i of fenceTiles(b).tiles)if(!yardAt(i))s.push([tX(i)+.5,tY(i)+.5]);return s}
 // Gruppen: careSplit (more.js). Kranke Kraft: ihr Raum bleibt zu (sick)
 function careGroups(b){return careSplit(b)}
 // Pausen im Hof (an Werktagen, nicht bei Regen oder Sturm)
 const PLAYW={kindergarten:[[10,11],[14.5,15.5]],schule:[[10,10.35],[12.2,12.7]]};
-function inPlay(b,g){const h=g%24,dow=Math.floor(g/24)%7;if(dow>=5||!b||!b.ent||!isCare(b)||badWx(g))return false;{const w=weather(g);if(w.rain>.03||w.storm>.1)return false}return PLAYW[b.type].some(([a,e])=>h>=a&&h<e)}
+function inPlay(b,g){const h=g%24,dow=Math.floor(g/24)%7;if(dow>=5||!b||!b.ent||!isCare(b)||badWx(g))return false;{const w=weather(g);if(w.rain>.03||w.storm>.1)return false}return PLAYW[b.type].some(([a,e])=>h>=a&&h<e)&&fenceTiles(b).tiles.size>0}
 {const o=kidTarget;kidTarget=function(p,g,home){const r=o(p,g,home);if(r&&r.hide&&(r.key==='s'||String(r.key).startsWith('kg'))){const b=byId(CAREB.get(p.id));if(b&&inPlay(b,g)&&(b.pt||b.ft))return{key:'hp'+b.id,tile:b.ent,anim:'play',roam:hofSpots(b)}}return r}}
 {const o=targetOf;targetOf=function(p,g){const r=o(p,g);if(r&&r.hide&&(r.key==='s'||String(r.key).startsWith('kg'))&&CAREB.has(p.id)){const b=byId(CAREB.get(p.id));if(b&&inPlay(b,g)&&(b.pt||b.ft))return{key:'hp'+b.id,tile:b.ent,anim:'play',roam:hofSpots(b)}}
  if(r&&r.hide&&typeof r.key==='string'&&r.key[0]==='w'){const b=byId(+r.key.slice(1));if(isCare(b)&&inPlay(b,g)&&(b.pt||b.ft)&&S.p.some(k=>CAREB.get(k.id)===b.id))return{key:'hp'+b.id,tile:b.ent,anim:'chat',roam:hofSpots(b)}}return r}}
@@ -145,21 +159,28 @@ function hofRemap(ox,oy,ow){const m=i=>ix(i%ow+ox,Math.floor(i/ow)+oy);for(const
 const hofNear=(b,x,y)=>{const d=DB(b);return Math.max(b.x-x,x-(b.x+d.w-1),b.y-y,y-(b.y+d.h-1))<=4&&!(x>=b.x&&x<b.x+d.w&&y>=b.y&&y<b.y+d.h)};
 function hofFind(b,L){const xs=new Set([GX0]),ys=new Set([GY0]),ws=new Set([GW]);for(let v=0;v>GX0;v-=12)xs.add(v);for(let v=0;v>GY0;v-=12)ys.add(v);for(let v=N;v<GW;v+=12)ws.add(v);
  let best=[],top=0;for(const w of ws)for(const x0 of xs)for(const y0 of ys){const r=[];for(const i of L){const x=i%w+x0,y=Math.floor(i/w)+y0;if(hofNear(b,x,y)&&inMap(x,y))r.push(ix(x,y))}if(r.length>top){top=r.length;best=r}}return best}
-function hofRepair(b){const care=isCare(b);if(!care&&DB(b).kind!=='house')return false;if(!care&&b.fence&&b.ft&&!b.ft.length)b.ft=null;const bad=k=>b[k]&&b[k].some(i=>!(i>=0&&i<GW*GH)||!hofNear(b,tX(i),tY(i)));let ch=false;
- for(const k of['pt','ft'])if(bad(k)){const n=b[k].length,r=hofFind(b,b[k]);b[k]=r.length>=Math.max(2,n*.6)?r:null;ch=true}
- if(!ch)return false;
- // Inzwischen bebaute oder vergebene Felder fallen weg; reicht der Hof dann nicht mehr, wird er neu gesucht
- const free=i=>!OCC[i]&&!ROAD[i]&&!PLZ[i]&&!TT[i]&&!ELEV[i]&&!(yardAt(i)&&yardAt(i).h!==b)&&!S.b.some(o=>o!==b&&(o.ft||o.pt||[]).includes(i));
- for(const k of['pt','ft'])if(b[k])b[k]=b[k].filter(free);if(b.ft&&!b.ft.length)b.ft=null;
- if(care){if(!b.ent)return true;if(hofTiles(b).length<HOFN[b.type]){b.ft=null;b.pt=hofCalc(b.type,b.x,b.y,b.rot,b.ent,b.id);for(const q of b.yard||[]){const i=ix(q.x,q.y);if(inMap(q.x,q.y)&&!b.pt.includes(i)&&hofNear(b,q.x,q.y))b.pt.push(i)}}
-  else if(!b.pt)b.pt=[...b.ft];
-  for(const i of hofTiles(b))TREE[i]=0;b.fence=true}
- FCACHE.clear();FBK='';FBT=-1;return true}
-function hofFixAll(){for(const b of S.b)try{hofRepair(b)}catch(e){console.error(e)}}
+// Erst alle Nummern umrechnen, dann prüfen: Sonst belegen noch falsche Nummern eines anderen Hofs Felder, die in Wahrheit frei sind (6.92)
+function hofRenum(b){const care=isCare(b);if(!care&&DB(b).kind!=='house')return false;if(!care&&b.fence&&b.ft&&!b.ft.length)b.ft=null;let ch=false;
+ for(const k of['pt','ft'])if(b[k]&&b[k].some(i=>!(i>=0&&i<GW*GH)||!hofNear(b,tX(i),tY(i)))){const n=b[k].length,r=hofFind(b,b[k]);b[k]=r.length>=Math.max(2,n*.6)?r:null;ch=true}return ch}
+// Inzwischen bebaute oder vergebene Felder fallen weg; reicht der Hof dann nicht mehr, wird er ergänzt oder neu gesucht, aber nie gegen einen kleineren getauscht.
+function hofRepair(b){const care=isCare(b);
+ const free=i=>!OCC[i]&&!ROAD[i]&&!PLZ[i]&&!TT[i]&&!ELEV[i]&&!S.b.some(o=>o!==b&&o.fence&&fenceTiles(o).tiles.has(i));
+ if(!care){if(b.ft){b.ft=b.ft.filter(free);if(!b.ft.length)b.ft=null}return}
+ const N=HOFN[b.type],raw=[...hofTiles(b)],old=raw.filter(free),size=L=>L.length?fenceMain(b,new Set(L)).size:0;
+ if(b.ft&&size(old)>=N){b.ft=old;if(!b.pt)b.pt=[...old]}
+ else if(size(old)>=N)b.pt=old;
+ else if(b.ent){const calc=hofCalc(b.type,b.x,b.y,b.rot,b.ent,b.id),both=[...new Set([...old,...calc])];let best=old;for(const L of[calc,both])if(size(best)<N&&size(L)>size(best))best=L;
+  // Gar kein Platz mehr: die eigenen Felder merken, der Hof kommt zurück, sobald dort wieder frei ist
+  if(!size(best))best=raw;const L=[...best];if(best!==raw)for(const q of b.yard||[]){const i=inMap(q.x,q.y)?ix(q.x,q.y):-1;if(i>=0&&!L.includes(i)&&hofNear(b,q.x,q.y))L.push(i)}
+  b.ft=null;b.pt=L}
+ for(const i of hofTiles(b))if(!OCC[i])TREE[i]=0;b.fence=true}
+// Läuft nach dem Laden, wenn Gebäude und Wege wieder eingetragen sind. Ein Hof ohne ein einziges gezeichnetes Feld wird ebenfalls neu gesucht.
+function hofFixAll(){const L=S.b.filter(b=>{try{return hofRenum(b)}catch(e){console.error(e);return false}});FCACHE.clear();FBK='';FBT=-1;
+ for(const b of S.b)try{if(L.includes(b)||isCare(b)&&b.ent&&!fenceTiles(b).tiles.size){hofRepair(b);FCACHE.clear();FBK='';FBT=-1}}catch(e){console.error(e)}}
 // Alte Spielstände: Hof nachrüsten, überzählige Räume und Stellen zurücknehmen
 function careFix(){for(const b of S.b){if(!isCare(b))continue;if((b.cl||0)>CLMAX){let r=0;for(let c=CLMAX+1;c<=b.cl;c++)r+=Math.round((b.type==='schule'?180:120)*c*priceI());S.pts+=r;b.cl=CLMAX;news(`${DB(b).n}: Es gibt jetzt höchstens zwei Gruppenräume. ${r} Punkte für die übrigen Ausbauten kamen zurück.`)}
   const ws=workers(b).sort((a,c)=>a.id-c.id);for(const p of ws.slice(careRooms(b))){p.job=null;news(`${pName(p)} hat im ${DB(b).n} keine eigene Gruppe mehr und sucht eine neue Arbeit.`)}
-  if(!b.pt&&b.ent){b.pt=hofCalc(b.type,b.x,b.y,b.rot,b.ent,b.id);hofSet(b)}}}
+  }}// fehlender Hof: hofFixAll nach dem Laden, hier sind Gebäude und Wege noch nicht eingetragen
 // Neubau: Hof gleich mit anlegen, so wie in der Vorschau gezeigt
 {const o=placeB;placeB=function(type,x,y,rot){const b=o(type,x,y,rot);if(isCare(b)&&b.ent){const g=typeof ghost!=='undefined'?ghost:null;b.pt=g&&g.hof&&g.type===type&&g.x===x&&g.y===y&&!g.mv?[...g.hof]:hofCalc(type,x,y,b.rot,b.ent,b.id);hofSet(b)}return b}}
 // Vorschau beim Bauen: Hof muss groß genug sein

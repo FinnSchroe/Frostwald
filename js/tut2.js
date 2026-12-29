@@ -92,31 +92,38 @@ addEventListener('keydown',e=>{if(TS&&!(e.target.closest&&e.target.closest('#tut
 function tutFreeSpot(t){const d=BT[t],ref=!S.tal&&byT('kraemer')||{x:START[0],y:START[1]},em=S.tal?null:byT('empty');let alt=null;for(let r=3;r<16;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const x=ref.x+i,y=ref.y+j;if(!inMap(x,y)||em&&Math.abs(x-em.x)+Math.abs(y-em.y)<6)continue;if(!canPlace(t,x,y,0,0)&&!canPlace(t,x,y,0,1)){let rd=false;for(let jj=0;jj<d.h;jj++)for(let ii=0;ii<d.w;ii++)if(inMap(x+ii,y+jj)&&ROAD[ix(x+ii,y+jj)])rd=true;if(rd)continue;if(ghost&&ghost.type===t){ghost.x=x;ghost.y=y;evalGhost();if(!ghost.ok||!ghost.path){alt=alt||[x,y];continue}}return[x,y]}}return alt}
 
 // ---------- Angebote und Einstellungen ----------
-// 6.79 (Finn: Tutorials zu passenden Zeitpunkten): nie mehrere hintereinander. Angeboten wird nur in einem ruhigen Moment, höchstens alle 10 Minuten eins
-// (das Küsten-Tutorial sofort nach dem Gründen), ein aufgeschobenes nach einem Tag noch einmal, danach steht es nur noch im Menü. Küsten-Tutorials nur an der Küste, alle anderen nur daheim.
-const TGAP=10*60e3,TAGAIN=24*3600e3,TASKMAX=2;let TTOUCH=0;
+// 6.97 (Finn: ein Tutorial kommt wieder, bis es einmal gemacht wurde). Angeboten wird nur in einem ruhigen Moment und nie mehrere kurz hintereinander:
+// gerade frei Gewordenes nach höchstens TGAP (das Küsten-Tutorial sofort nach dem Gründen), Älteres und Weggeklicktes mit TGAP2 Abstand, dasselbe Tutorial höchstens einmal in 24 Stunden.
+// Küsten-Tutorials nur an der Küste, alle anderen nur daheim. Die Grundlagen kommen wieder, solange das Dorf klein ist (TMAIN).
+const TGAP=10*60e3,TGAP2=30*60e3,TAGAIN=24*3600e3,TMAIN=20;let TTOUCH=0;
 for(const ev of['pointerdown','touchstart','wheel'])addEventListener(ev,()=>{TTOUCH=Date.now()},{capture:true,passive:true});
-function tutCalm(){return $('modal').hidden&&!mode&&$('room').hidden&&!panel&&!document.hidden&&!cfOpen()&&!rotOn()&&!$('inst')&&!$('stn')&&(!$('card')||$('card').hidden)&&!($('tbig')&&!$('tbig').hidden)&&Date.now()-TTOUCH>4000}
+function tutCalm(){return $('modal').hidden&&!mode&&$('room').hidden&&!panel&&!document.hidden&&!cfOpen()&&!rotOn()&&!$('inst')&&!$('stn')&&(!$('card')||$('card').hidden)&&!($('tbig')&&!$('tbig').hidden)&&Date.now()-TTOUCH>2500}
 const tutHere=id=>(TUTS[id].at==='kueste')===!!S.tal;
+let TRCHK=0;
 function tutReachCheck(boot){if(TS||window.TUT||window.NOSAVE||window.VISIT)return;const o=tutGet();o.reach=o.reach||{};o.done=o.done||{};o.ask=o.ask||{};let ch=false;const now=Date.now();
- // Wer schon weiter ist, bekommt die neuen Einsteiger-Tutorials nicht nachträglich angeboten, sie stehen im Menü
- if(!o.v2){o.v2=1;ch=true;if(o.offered&&S.p.length>12)for(const id of['kinder','minispiel','einrichten','haus','kontor','felder'])o.ask[id]={n:99,at:now}}
- for(const id of TSUBS){try{if(!o.reach[id]&&tutHere(id)&&TUTS[id].reach()){o.reach[id]=1;ch=true}}catch(e){}}if(ch)tutSet(o);
+ // Bis 6.95 bekamen Dörfer über 12 Einwohner einige Tutorials nie angeboten (n 99): zurücksetzen
+ if(!o.v3){o.v3=1;ch=true;for(const id in o.ask)if(o.ask[id].n>=99)delete o.ask[id]}
+ // reach = Zeitpunkt, seit wann es frei ist (alte Einträge: 1)
+ if(now-TRCHK>5500||now<TRCHK){TRCHK=now;for(const id of TSUBS){try{if(!o.reach[id]&&tutHere(id)&&TUTS[id].reach()){o.reach[id]=now;ch=true}}catch(e){}}}if(ch)tutSet(o);
  if(boot?!$('modal').hidden||mode||!$('room').hidden:!tutCalm())return;
- if(!o.offered){o.offered=1;o.lastAt=now;tutSet(o);tutOffer('main');return}
+ if(!o.offered){o.offered=1;o.lastAt=now;o.ask.main={n:1,at:now};tutSet(o);tutOffer('main');return}
  if(boot)return;
- for(const id of TSUBS){if(!o.reach[id]||o.done[id]||!tutHere(id))continue;const a=o.ask[id]||{n:0,at:0};if(a.n>=TASKMAX||a.n&&now-a.at<TAGAIN||!(TUTS[id].now&&!a.n)&&now-(o.lastAt||0)<TGAP)continue;
-  o.ask[id]={n:a.n+1,at:now};o.lastAt=now;tutSet(o);tutOffer(id);return}}
-function tutOffer(id){const T=TUTS[id],m=id==='main',n=((tutGet().ask||{})[id]||{}).n||1;modal(`<div data-notr><h1>${m?L2('Tutorial','Tutorial'):L2('Neues Tutorial','New tutorial')}: ${L2(T.n[0],T.n[1])}</h1>${T.why?`<p><b>${L2(T.why[0],T.why[1])}</b></p>`:''}<p>${m?L2('Ein kurzer Rundgang (etwa fünf Minuten) durch die wichtigsten Funktionen, in einem Übungsdorf. Dein Spielstand bleibt dabei unverändert.','A short tour (about five minutes) of the most important features, in a practice village. Your save stays unchanged.'):L2('Ein kurzes Tutorial in einem Übungsdorf zeigt dir, wie es geht. Dein Spielstand bleibt unverändert, und du findest es jederzeit im Menü.','A short tutorial in a practice village shows you how it works. Your save stays unchanged, and you can find it in the menu at any time.')}</p><div class="row"><button class="btn" data-tutgo="${id}">${L2('Tutorial starten','Start tutorial')}</button><button class="btn light" data-close>${m||n>=TASKMAX?L2('Später (im Menü)','Later (in the menu)'):L2('Später','Later')}</button></div></div>`)}
-function tutMenuHtml(){const o=tutGet(),dn=o.done||{},rc=o.reach||{};let h=`<div data-notr><h3>${L2('Tutorials','Tutorials')}</h3><div class="row"><button class="btn light" data-tutgo="main">${L2('Grundlagen','The basics')}${dn.main?' ✓':''}</button></div><p style="margin-top:8px"><b>${L2('Weitere Tutorials','More tutorials')}</b> · ${L2('werden frei, sobald du im Spiel so weit bist.','unlock once you reach that stage in the game.')}</p><div class="row" style="flex-wrap:wrap">`,lock='';
+ const id=tutNext(o,now);if(!id)return;const a=o.ask[id]||{n:0};o.ask[id]={n:a.n+1,at:now};o.lastAt=now;tutSet(o);tutOffer(id)}
+// Was jetzt dran ist: erst gerade frei Gewordenes (Neuestes zuerst), dann noch nie Gezeigtes, dann Weggeklicktes (am längsten her zuerst)
+function tutNext(o,now){const gap=now-(o.lastAt||0),L=[];if(gap<0)return'';
+ for(const id of['main',...TSUBS]){if(o.done[id]||(id==='main'?S.tal||!isMain()||pop()>TMAIN:!o.reach[id]||!tutHere(id)))continue;const a=o.ask[id]||(id==='main'?{n:1,at:0}:{n:0,at:0}),fr=!a.n&&now-o.reach[id]<TAGAIN;
+  if(a.n&&now-a.at<TAGAIN||!(TUTS[id].now&&!a.n)&&gap<(fr?TGAP:TGAP2))continue;L.push([fr?0:a.n?2:1,fr?-o.reach[id]:a.at,id])}
+ L.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);return L.length?L[0][2]:''}
+function tutOffer(id){const T=TUTS[id],m=id==='main';modal(`<div data-notr><h1>${m?L2('Tutorial','Tutorial'):L2('Neues Tutorial','New tutorial')}: ${L2(T.n[0],T.n[1])}</h1>${T.why?`<p><b>${L2(T.why[0],T.why[1])}</b></p>`:''}<p>${m?L2('Ein kurzer Rundgang (etwa fünf Minuten) durch die wichtigsten Funktionen, in einem Übungsdorf. Dein Spielstand bleibt dabei unverändert. Alle Tutorials findest du jederzeit unter <b>Menü</b>.','A short tour (about five minutes) of the most important features, in a practice village. Your save stays unchanged. You can find all tutorials under <b>Menu</b> at any time.'):L2('Ein kurzes Tutorial in einem Übungsdorf zeigt dir, wie es geht. Dein Spielstand bleibt unverändert, und du findest es jederzeit unter <b>Menü</b>. Mit „Später“ kommt es an einem anderen Tag wieder, bis du es einmal gemacht hast.','A short tutorial in a practice village shows you how it works. Your save stays unchanged, and you can find it under <b>Menu</b> at any time. With “Later” it comes back another day until you have done it once.')}</p><div class="row"><button class="btn" data-tutgo="${id}">${L2('Tutorial starten','Start tutorial')}</button><button class="btn light" data-close>${L2('Später','Later')}</button></div></div>`)}
+function tutMenuHtml(){const o=tutGet(),dn=o.done||{},rc=o.reach||{};let h=`<div data-notr><div data-tutmenu><h3>${L2('Tutorials','Tutorials')}</h3><div class="row"><button class="btn light" data-tutgo="main">${L2('Grundlagen','The basics')}${dn.main?' ✓':''}</button></div></div><p style="margin-top:8px"><b>${L2('Weitere Tutorials','More tutorials')}</b> · ${L2('werden frei, sobald du im Spiel so weit bist.','unlock once you reach that stage in the game.')}</p><div class="row" style="flex-wrap:wrap">`,lock='';
  for(const id of TSUBS){const T=TUTS[id];if(dn[id]||rc[id])h+=`<button class="btn light" data-tutgo="${id}">${L2(T.n[0],T.n[1])}${dn[id]?' ✓':''}</button>`;else lock+=`<li>${L2(T.n[0],T.n[1])}: ${L2(T.wann[0],T.wann[1])}</li>`}
  return h+'</div>'+(lock?`<p class="lt" style="margin:8px 0 2px"><b>${L2('Noch nicht frei','Not unlocked yet')}</b></p><ul class="lt" style="margin:0;padding-left:18px">${lock}</ul>`:'')+'</div>'}
 $('mC').addEventListener('click',e=>{const g=e.target.closest('[data-tutgo]');if(g&&!g.disabled){$('modal').hidden=true;tutStart(g.dataset.tutgo)}});
-setTimeout(()=>tutReachCheck(true),1200);setInterval(()=>tutReachCheck(false),6000);
+setTimeout(()=>tutReachCheck(true),1200);setInterval(()=>tutReachCheck(false),2000);
 
 function tutTap(sx,sy){if(!TS)return false;const s=TS.steps[TS.i];if(!s||!s.tb)return false;const r=TS.r;if(!r||sx<r.x||sx>r.x+r.w||sy<r.y||sy>r.y+r.h)return false;const b=byT(s.tb);if(!b)return false;closeCard();if(b.burn){roomB=b.id;openPanel('bld');return true}openRoom(b);return true}
 // Erster Start: nach der Sprachwahl gleich das Tutorial anbieten
-function tutFirst(){const o=tutGet();if(o.offered)return;o.offered=1;tutSet(o);tutOffer('main')}
+function tutFirst(){const o=tutGet();if(o.offered)return;o.offered=1;o.lastAt=Date.now();o.ask=o.ask||{};o.ask.main={n:1,at:Date.now()};tutSet(o);tutOffer('main')}
 if(typeof seen!=='undefined'&&!seen&&typeof hasLang!=='undefined'&&hasLang)tutFirst();
 $('mC').addEventListener('click',e=>{if(e.target.closest('[data-lang1]'))setTimeout(()=>{if(!$('modal').hidden)tutFirst()},0)});
 // ---------- Installationsanleitung beim allerersten Öffnen (nur auf der echten Webseite, nicht als App) ----------

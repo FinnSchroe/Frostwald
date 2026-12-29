@@ -1,6 +1,90 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`Rohstoffe|Raw materials
+const I18N_A=`Kapitänszimmer|Captain's cabin
+Kachelstube|Tiled parlour
+Kompassteppich|Compass rug
+mit Goldfransen|with gold fringes
+mit Taubordüre|with rope border
+Kajütvorhänge|Cabin curtains
+mit Goldkordeln|with gold cords
+mit Signalflaggen|with signal flags
+Kapitänssofa|Captain's sofa
+Kartentisch|Chart table
+mit Sextant|with sextant
+mit Kerzenleuchter|with candelabrum
+Kajütlampe|Cabin lamp
+mit Wandlampe|with wall lamp
+mit Steuerradkranz|with ship's wheel crown
+Kajütofen|Cabin stove
+Kajütklavier|Cabin piano
+Kapitänsschrank|Captain's cabinet
+mit Globus|with globe
+mit Fernrohr|with telescope
+Steuerrad|Ship's wheel
+mit Barometer|with barometer
+mit Seekarte|with sea chart
+Bibelbord|Bible shelf
+mit Schiffsglocke|with ship's bell
+Spielzeugdampfer|Toy steamer
+mit Zinnmatrosen|with tin sailors
+mit Schatzkiste|with treasure chest
+poliert die Buddelschiffe|polishes the ships in bottles
+Rautenteppich|Diamond rug
+mit Blütenrand|with flower border
+Klöppelgardinen|Lace curtains
+mit Schleifen|with bows
+mit Volant|with frill
+Blumenbank|Flower bench
+Teetisch|Tea table
+mit Häkeldecke|with crochet cloth
+mit Tulpenvase|with tulip vase
+Porzellanlampe|Porcelain lamp
+mit Porzellanvögeln|with porcelain birds
+Fliesenofen|Tiled stove
+Harmonium|Harmonium
+spielt Harmonium|plays the harmonium
+Tellerschrank|Plate cupboard
+räumt den Tellerschrank ein|tidies the plate cupboard
+mit Milchkanne|with milk can
+Fliesenbild|Tile picture
+mit Wandtellern|with wall plates
+mit Löffelbrett|with spoon rack
+Kreuzfliesen|Tiled cross
+Puppenwiege|Doll's cradle
+mit Puppe|with doll
+Kapitänshaus|Captain’s house
+Rotes Holzhaus mit Aussichtsplattform auf dem Dach. Eine Wohnung mit Stube und Kammer für 5 Personen.|Red wooden house with a lookout platform on the roof. One home with parlour and bedroom for 5 people.
+Fischerstube|Fisherman's parlour
+Tauteppich|Rope rug
+mit Schlaufenrand|with looped edge
+mit Ankerbild|with anchor design
+Segeltuchvorhänge|Sailcloth curtains
+mit Tauhaltern|with rope ties
+mit Fischernetz|with fishing net
+Bootsbank|Boat bench
+Fasstisch|Barrel table
+mit Segeltuchläufer|with sailcloth runner
+mit Muschelschale|with bowl of shells
+Sturmlaterne|Storm lantern
+mit Wandlaterne|with wall lantern
+mit Glaskugeln|with glass floats
+Bullerofen|Potbelly stove
+Akkordeon|Accordion
+spielt Akkordeon|plays the accordion
+Bootsregal|Boat shelf
+räumt das Bootsregal ein|tidies the boat shelf
+mit Fischkiste|with fish crate
+mit Aalreuse|with eel trap
+Fischernetz|Fishing net
+mit Rettungsring|with life ring
+mit Rudern|with oars
+Votivschiff|Votive ship
+mit Kerzen|with candles
+mit Anker|with anchor
+Spielzeugkutter|Toy cutter
+mit Holzfischen|with wooden fish
+mit Muscheleimer|with bucket of shells
+Rohstoffe|Raw materials
 Hof & Jagd|Farm & hunting
 Handwerk & Handel|Crafts & trade
 Land & Wege|Land & paths
@@ -63,6 +147,10 @@ Kalender|Calendar
 
 kein Feld|no field
 Fährherberge|Ferry inn
+Küstenfischerei|Coastal fishery
+Küstenfischer|Coastal fisher
+Küstenfischerin|Coastal fisher
+Fischerhaus mit eigenem Steg. Am Anfang liegen dort zwei Boote, für mehr Fischer verlängerst du den Steg zweimal. Braucht offenes Meer vor der Tür, mit Abstand zum Steg der Fähre.|A fishing house with its own jetty. Two boats lie there at first; for more fishers you extend the jetty twice. Needs open sea outside the door, clear of the ferry jetty.
 Herbergswirt|Innkeeper
 Herbergswirtin|Innkeeper
 Gasthof mit vier Gästezimmern an der Landstraße. Reisende übernachten hier und zahlen gut. Du kannst mehrere bauen.|Inn with four guest rooms on the country road. Travellers stay the night and pay well. You can build several.
@@ -150,7 +238,7 @@ Stationswirtin|Innkeeper
 Holzknecht|Woodman
 Holzmagd|Woodwoman
 Dunkles Blockhaus mit steilem Schindeldach. Hier wohnen die Leute an der Küste.|Dark log hut with a steep shingle roof. This is where the coast folk live.
-Rasthaus an der Landstraße. Reisende und Leute aus den Nachbardörfern kehren ein. Steht sie direkt an der Landstraße, verdient sie viel mehr.|Roadside inn on the country road. Travellers and people from the neighbouring villages stop by. Right on the country road it earns much more.
+Rasthaus an der Landstraße. Reisende und Leute aus den Nachbardörfern kehren ein, aber nur an Tagen, an denen hier jemand arbeitet. Steht sie direkt an der Landstraße, verdient sie viel mehr.|Roadside inn on the country road. Travellers and people from the neighbouring villages stop by, but only on days when someone works here. Right on the country road it earns much more.
 Offener Schuppen mit Holzstapeln. Die Leute schlagen Holz im Wald ringsum und lagern es hier. Braucht Wald in der Nähe.|Open shed with log piles. People cut wood in the forest around and store it here. Needs forest nearby.
 Marktstand mit Brett für Aushänge. Hier wird getauscht und gehandelt. Mehr Nachbarn in der Gruppe bringen mehr Kundschaft.|Market stall with a notice board. People barter and trade here. More neighbours in the group bring more customers.
 Vor einem Eingang muss frei bleiben.|The space in front of an entrance must stay free.
@@ -640,15 +728,15 @@ Dieses Gerät lädt wieder hoch.|This device is uploading again.
 pausiert, Zugang auf anderem Gerät benutzt|paused, access used on another device
 Neu: Dörfer sichern|New: back up villages
 Deine Dörfer liegen schon auf dem Server. Jetzt kannst du sie auch zurückholen, etwa auf einem neuen Handy oder nachdem der Browser seine Daten gelöscht hat. Dafür speicherst du einmal den Zugang im Passwortmanager deines Handys.|Your villages are already on the server. Now you can also get them back, for example on a new phone or after the browser has cleared its data. To do so, save the access once in your phone’s password manager.
-Später geht es über „Ranking“ → „Dörfer sichern“.|Later via “Ranking” → “Back up villages”.
+Später geht es über „Online“ → „Dörfer sichern“.|Later via “Online” → “Back up villages”.
 Wer bei der Rangliste mitmacht, kann seine Dörfer jetzt auf dem Server sichern und auf einem neuen Handy wiederherstellen, auch wenn der Browser seine Daten gelöscht hat.|If you join the leaderboard, you can now back up your villages on the server and restore them on a new phone, even if the browser has cleared its data.
-Mitmachen geht jederzeit über den Knopf „Ranking“.|You can join any time with the “Ranking” button.
+Mitmachen geht jederzeit über den Knopf „Online“.|You can join any time with the “Online” button.
 Dörfer sichern|Back up villages
 Deine Dörfer liegen ab jetzt auch auf dem Server.|Your villages are now also kept on the server.
 Damit du sie auf einem neuen Handy oder nach dem Löschen des Browsers zurückholen kannst, speichere den Zugang im Passwortmanager deines Handys.|To get them back on a new phone or after clearing the browser, save the access in your phone’s password manager.
 Im Passwortmanager speichern|Save in password manager
 Code kopieren|Copy code
-Nach „Speichern“ bietet das Handy an, das Passwort zu sichern, eventuell lädt das Spiel dabei kurz neu. Fragt es nicht, kopiere den Code und lege ihn in einer Notiz ab. Wiederherstellen: „Ranking“ → „Dörfer wiederherstellen“.|After “Save” the phone offers to store the password; the game may reload briefly. If it does not ask, copy the code and keep it in a note. To restore: “Ranking” → “Restore villages”.
+Nach „Speichern“ bietet das Handy an, das Passwort zu sichern, eventuell lädt das Spiel dabei kurz neu. Fragt es nicht, kopiere den Code und lege ihn in einer Notiz ab. Wiederherstellen: „Online“ → „Dörfer wiederherstellen“.|After “Save” the phone offers to store the password; the game may reload briefly. If it does not ask, copy the code and keep it in a note. To restore: “Online” → “Restore villages”.
 Zugang gespeichert.|Access saved.
 Dörfer wiederherstellen|Restore villages
 Holt deine Dörfer vom Server auf dieses Gerät. Tippe ins Passwortfeld, dann schlägt das Handy den gespeicherten Zugang vor. Oder füge den Code ein.|Fetches your villages from the server onto this device. Tap the password field and the phone suggests the saved access. Or paste the code.
@@ -681,10 +769,10 @@ Gilt für alle Kinder bis 6 der Familie. Ein Betreuungstag ersetzt den Arbeitsta
 Betreuungsplan|Care plan
 Betreuung|Care
 Sonst passt ein Elternteil auf, das an dem Tag frei hat. Arbeiten alle Erwachsenen im Haus, legt der Betreuungsplan fest, wer zu Hause bleibt. Einstellen lässt er sich beim Kind. Wer aufpasst, fehlt bei der Arbeit, der Tag zählt als Arbeitstag. Ausnahme: Ein Tag pro Woche mit den eigenen Kindern zählt nicht. Dienste in der Kindergruppe zählen immer. Die Kinder gehen immer vor.|Otherwise a parent who has the day off looks after them. If all adults in the house work, the care plan sets who stays at home; it is set on the child. Whoever looks after the children misses work, and the day counts as a working day. Exception: one day a week with their own children does not count. Shifts in the childcare group always count. The children always come first.
-Wer mag, macht bei der Rangliste mit (Knopf „Ranking“)|If you like, join the leaderboard (“Ranking” button)
-Wenn du jetzt ablehnst, kannst du später jederzeit über den Knopf „Ranking“ mitmachen.|If you decline now, you can still join any time later with the “Ranking” button.
-Der Name ist für alle sichtbar, die mitmachen, und jeden gibt es nur einmal. Kein Passwort nötig, ändern lässt er sich jederzeit über „Ranking“.|The name is visible to everyone taking part, and each name exists only once. No password needed; it can be changed any time via “Ranking”.
-Mitmachen kannst du später über den Knopf „Ranking“.|You can join later with the “Ranking” button.
+Wer mag, macht bei der Rangliste mit (Knopf „Online“)|If you like, join the leaderboard (“Online” button)
+Wenn du jetzt ablehnst, kannst du später jederzeit über den Knopf „Online“ mitmachen.|If you decline now, you can still join any time later with the “Online” button.
+Der Name ist für alle sichtbar, die mitmachen, und jeden gibt es nur einmal. Kein Passwort nötig, ändern lässt er sich jederzeit über „Online“.|The name is visible to everyone taking part, and each name exists only once. No password needed; it can be changed any time via “Online”.
+Mitmachen kannst du später über den Knopf „Online“.|You can join later with the “Online” button.
 Du bist dabei als|You are taking part as
 So heißt dein Dorf|Your village's name
 Umbenennen|Rename
@@ -721,7 +809,7 @@ Dein Stand hochgeladen:|Your standing uploaded:
 Rangliste geladen:|Leaderboard loaded:
 noch nie|never
 Mühle, Schmiede, Brauerei, Apotheke und Post arbeiten ohne Ausbildung nur mit halber Kraft, die Arztpraxis gar nicht. Ausbilden kann die Schule, das dauert Wochen. Schneller: Im Gewerbe unter Leute eine Anzeige aufgeben. Der Beruf kommt auf die Liste unter Leute → Warteliste, wer als Nächstes zuzieht, bringt ihn oft mit und fängt gleich an. Die Reihenfolge legst du dort fest.|Mill, smithy, brewery, pharmacy and post office work at only half strength without training, the doctor's practice not at all. The school can train people, which takes weeks. Faster: place an advertisement at the business under People. The trade goes onto the list under People → Waiting list; whoever moves in next often brings it and starts straight away. You set the order there.
-Wer mag, macht bei der Rangliste mit (Knopf „Ranking“): Einwohner aller eigenen Dörfer zusammen. Über „Besuchen“ kannst du die Dörfer der anderen ansehen, mit Leuten und Innenräumen. Beim Besuch wird nichts gespeichert und nichts gebaut, „Nach Hause“ bringt dich zurück.|If you like, join the leaderboard (“Ranking” button): the inhabitants of all your villages combined. With “Visit” you can look around the other players' villages, people and interiors included. Nothing is saved or built during a visit; “Go home” takes you back.
+Wer mag, macht bei der Rangliste mit (Knopf „Online“): Einwohner aller eigenen Dörfer zusammen. Über „Besuchen“ kannst du die Dörfer der anderen ansehen, mit Leuten und Innenräumen. Beim Besuch wird nichts gespeichert und nichts gebaut, „Nach Hause“ bringt dich zurück.|If you like, join the leaderboard (“Online” button): the inhabitants of all your villages combined. With “Visit” you can look around the other players' villages, people and interiors included. Nothing is saved or built during a visit; “Go home” takes you back.
 Ausbildung:|Training:
 Rangliste:|Leaderboard:
 Hier arbeitet nur, wer die Ausbildung hat.|Only trained people can work here.
@@ -989,6 +1077,8 @@ Hier ist schon ein Weg.|There is already a path here.
 Übers Wasser führt eine Brücke.|Use a bridge to cross water.
 Ein neuer Weg muss an einen bestehenden Weg grenzen.|A new path has to join an existing path.
 Auf der Brücke geht das nicht.|Not on the bridge.
+Diese Straße gehört zur Nordküste und bleibt, wie sie ist.|This road belongs to the North Coast and stays as it is.
+Hier verläuft die Straße der Nordküste. Sie bleibt frei.|The North Coast road runs here. It stays clear.
 Erst die Fahrstraße zum Weg zurückbauen.|Downgrade the carriage road to a path first.
 Das ist der Eingang von|That is the entrance of
 Dann wäre|Then
@@ -1069,63 +1159,4 @@ Winter: Das Meer ist vereist, die Fischer flicken Netze: ×45 %|Winter: the sea 
 Keine Boote oder keine freien Liegeplätze: Die Fischerei steht still|No boats or no free berths: the fishery stands still
 Boote für|Boats for
 Fischern|fishers
-Nur in der Nähe der Fischerei (bis 4 Felder).|Only near the fishery (up to 4 tiles).
-Hier ist ein Eingang.|This is an entrance.
-Tippe ein grünes Feld nahe der Fischerei an. Im Verschlag steht gleich ein Ruderboot.|Tap a green tile near the fishery. A rowing boat comes with the shed.
-Kaufen ·|Buy ·
-kaufen?|buy?
-Der Bootsverschlag steht, das Boot liegt bereit.|The boat shed is up, the boat is ready.
-Jeder Fischer braucht einen Platz im Boot. Ruderboote stehen in einem|Every fisher needs a seat in a boat. Rowing boats sit in a
-Heute:|Today:
-Fischern haben ein Boot|fishers have a boat
-Ruderboote|rowing boats
-Ruderboot|rowing boat
-Kutter|cutter
-Leute, liegt fest am Steg|people, stays at the pier
-je|each
-Liegeplätze an allen Stegen:|Berths at all piers:
-Gerade ist das Meer vereist.|The sea is frozen right now.
-Es gibt noch keinen Steg. Ohne Steg können die Boote nirgends ablegen.|There is no pier yet. Without a pier the boats cannot moor anywhere.
-Am Steg ist kein Platz mehr frei. Verlängere den Steg oder baue einen weiteren.|There is no free berth left. Extend the pier or build another one.
-Kutter bestellen|Order a cutter
-Boote baut der Bootsbauer. Er braucht mindestens eine Person.|Boats are built by the boatbuilder. He needs at least one person.
-Ein|A
-fasst|holds
-Fischer und belegt zwei Liegeplätze.|fishers and takes two berths.
-Der Bootsbauer kann ihn bauen.|The boatbuilder can build it.
-Geht ab|Possible from
-Einwohnern, wenn beim Bootsbauer mindestens zwei Leute arbeiten.|inhabitants, once at least two people work at the boatbuilder.
-Letzten Verschlag verkaufen|Sell the last shed
-Liegeplätze:|Berths:
-frei|free
-Leihboot|rental boat
-Boote legen am nächsten Steg mit freiem Platz an. Ein Kutter braucht zwei Plätze hintereinander.|Boats moor at the nearest pier with a free berth. A cutter needs two berths in a row.
-Steg verlängern (+2 Plätze)|Extend pier (+2 berths)
-Länger geht dieser Steg nicht. Baue einfach einen weiteren.|This pier cannot get any longer. Just build another one.
-Leihboote:|Rental boats:
-am Steg:|at the pier:
-Ohne Boot mit Liegeplatz kommt niemand, mit zwei Booten läuft der Verleih voll. Im Winter ist geschlossen.|Without a boat with a berth nobody comes; with two boats the hire runs at full capacity. Closed in winter.
-Es gibt noch keinen Steg.|There is no pier yet.
-Am Steg fehlen Liegeplätze. Verlängere den Steg oder baue einen weiteren.|The pier lacks berths. Extend it or build another one.
-Leihboot kaufen|Buy a rental boat
-Ein Boot verkaufen|Sell a boat
-Boote baut der Bootsbauer.|Boats are built by the boatbuilder.
-Der Kutter ist fertig und liegt am Steg.|The cutter is finished and lies at the pier.
-Der Bootsbauer hat einen Kutter für die|The boatbuilder has built a cutter for the
-gebaut.|.
-Verschlag und Boot verkauft.|Shed and boat sold.
-Der Steg ist länger: zwei Liegeplätze mehr.|The pier is longer: two more berths.
-Neues Leihboot am Steg.|New rental boat at the pier.
-Leihboot verkauft.|Rental boat sold.
-Wirklich kaufen?|Really buy?
-Wirklich verkaufen?|Really sell?
-Ja|Yes
-beim Rudern|while rowing
-Boote|Boats
-Zurück|Back
-Hier ist der Eingang von|This is the entrance of
-Expeditionen brechen immer vom Ursprungsdorf auf. Dafür braucht es dort mindestens|Expeditions always set out from the founding village. That needs at least
-Einwohner, und jedes Nachbardorf, auch dieses hier, braucht mindestens| inhabitants there, and every neighbouring village, this one included, needs at least
-Hat das Dorf mindestens|If the village has at least
-Einwohner (jetzt|inhabitants (now
-) und jedes Nachbardorf mindestens|) and every neighbouring village at least`;
+Nur in der Nähe der Fischerei (bis 4 Felder).|Only near the fishery (up to 4 tiles).`;

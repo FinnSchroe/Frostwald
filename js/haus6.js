@@ -104,6 +104,8 @@ function fishSpots(b,g){const day=Math.floor(g/24),half=(g%24)<12.5?0:1,k=day+':
 const SPRD_OK=new Set([undefined,null,'chat','play']),SPRD_NB=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]],SPRD_IN=[[0,0],[.3,0],[-.3,0],[0,.3],[0,-.3],[.24,.24],[-.24,-.24],[.24,-.24],[-.24,.24]];
 let SPRDT=0;
 function sprdLand(k){return ELEV[k]===0&&!TT[k]&&!OCC[k]&&!TREE[k]&&!yardAt(k)}
+// 6.89 (Finn): Beim Auseinanderrücken nie durch einen Zaun oder ein Tor; vorher landeten Kinder aus dem Hof draußen neben dem Zaun
+function sprdWall(ax,ay,bx,by){const FB=fenceBlock();if(!FB.size&&!GATEB.size)return false;const e=(x0,y0,x1,y1)=>{const k=gKey(x0,y0,x1,y1);return!k||FB.has(k)||GATEB.has(k)};return ax===bx||ay===by?e(ax,ay,bx,by):e(ax,ay,bx,ay)||e(bx,ay,bx,by)||e(ax,ay,ax,by)||e(ax,by,bx,by)}
 function spreadAgents(dt){SPRDT+=dt;const occ=new Map(),el=[];
  for(const p of S.p){const a=A.get(p.id);if(!a||a.hide)continue;
   if(a.path.length||a.rp){a.sp=null;a.st0=null;continue}
@@ -114,8 +116,8 @@ function spreadAgents(dt){SPRDT+=dt;const occ=new Map(),el=[];
  el.sort((x,y)=>x[0].st0-y[0].st0||x[2]-y[2]);
  for(const[a,t,,gl]of el){
   if(!occ.has(t)){occ.set(t,1);if(a.sp&&a.sp[3]!=null&&a.sp[2]===t){}continue}
-  const cx=tX(t),cy=tY(t),inB=OCC[t]&&!PLZ[t]?OCC[t]:0;let best=-1;
-  for(const[dx,dy]of SPRD_NB){const x=cx+dx,y=cy+dy;if(!inMap(x,y))continue;const k=ix(x,y);if(occ.has(k))continue;
+  const cx=tX(t),cy=tY(t),hp=/^hp\d/.test(a.key||'')?byId(+a.key.slice(2)):null,inB=OCC[t]&&!PLZ[t]?OCC[t]:0;let best=-1;
+  for(const[dx,dy]of SPRD_NB){const x=cx+dx,y=cy+dy;if(!inMap(x,y))continue;const k=ix(x,y);if(occ.has(k)||sprdWall(cx,cy,x,y)||hp&&!hofIn(hp,x,y))continue;
    if(inB?OCC[k]===inB:gl.yard?sprdLand(k)&&!(yardAt(k)):(walkable(k)||sprdLand(k))){best=k;break}}
   if(best>=0){occ.set(best,1);a.sp=[tX(best)+.5+a.o*.6,tY(best)+.5-a.o*.6,best]}
   else{const n=occ.get(t)||1;occ.set(t,n+1);const o=SPRD_IN[n%SPRD_IN.length];a.sp=[cx+.5+o[0],cy+.5+o[1],t,n]}}
@@ -133,7 +135,7 @@ function wcBad(b,s,a){const EN=LANG==='en',r=s==='B'?[a,0,a+WCW,WCD]:[0,a,WCD,a+
  if(s==='B'&&ov(r[0],r[2],4.6,5.75))return EN?'The clothes rack hangs there.':'Dort hängt die Kleiderleiste.';
  if(s==='L'&&ov(r[1],r[3],RY-1.45,RY))return EN?'That is in front of the door.':'Das wäre vor der Tür.';
  if(s==='L'&&ov(r[1],r[3],3.6,4.55))return EN?'The shelf hangs there.':'Dort hängt das Wandbrett.';
- const it=roomItems(b),pos=b[IK()[1]]||{};for(const sl in FURNR){if(!it[sl])continue;const p=pos[sl]||DEFPOS[sl],o=ORG[sl],rr=FURNR[sl]*.8;if([[p[0]+(o?.35:0),p[1]+(o?.3:0)],[p[0],p[1]]].some(([cx,cy])=>Math.hypot(cx-clamp(cx,r[0],r[2]),cy-clamp(cy,r[1],r[3]))<rr))return EN?'Furniture is in the way. Move it first.':'Da steht ein Möbelstück. Verschieb es erst.'}
+ const it=roomItems(b),pos=b[IK()[1]]||{};for(const sl in FURNR){if(!it[sl])continue;const p=pos[sl]||defPos(sl,it),o=ORG[sl],rr=FURNR[sl]*.8;if([[p[0]+(o?.35:0),p[1]+(o?.3:0)],[p[0],p[1]]].some(([cx,cy])=>Math.hypot(cx-clamp(cx,r[0],r[2]),cy-clamp(cy,r[1],r[3]))<rr))return EN?'Furniture is in the way. Move it first.':'Da steht ein Möbelstück. Verschieb es erst.'}
  for(const q of BHIT){if(!q.bd)continue;if(ov(r[0],r[2],q.x0,q.x0+q.wdt)&&ov(r[1],r[3],q.y0,q.y0+1.85))return EN?'A bed is in the way. Move it first (Beds tab).':'Da steht ein Bett. Verschieb es erst (Reiter Betten).'}
  return''}
 function wcPush(b,x,y,m){const r=wcRect(b);if(!r||RV!==(b.wc.rv||'one'))return[x,y];m=m||.5;if(x>r[2]+m||y>r[3]+m||x<r[0]-m||y<r[1]-m)return[x,y];
@@ -271,10 +273,3 @@ function kGateDraw(k,e,t){const now=performance.now(),gk=kGK(k,e),open=(KGATE.ge
  for(const p of[h0,h1])tzPost(ctx,Pw(p[0],p[1]),SNO(),10);
  const A0=Pw(h0[0],h0[1]),B0=Pw(ex,ey);for(const z of[2,4.8,7.6]){ln(ctx,[A0[0],A0[1]-z],[B0[0],B0[1]-z],OUT,LW*1.7);ln(ctx,[A0[0],A0[1]-z],[B0[0],B0[1]-z],TZP,LW*.95)}
  ln(ctx,[A0[0],A0[1]-2],[B0[0],B0[1]-7.6],TZW,LW*1);ln(ctx,[B0[0],B0[1]-.8],[B0[0],B0[1]-8.6],OUT,LW*1.8);ln(ctx,[B0[0],B0[1]-.8],[B0[0],B0[1]-8.6],TZP,LW*1)}
-// Tiere wandern von Feld zu Feld (nur zu Nachbarfeldern, so bleiben sie auch in verwinkelten Koppeln drinnen)
-const KWK=new Map();
-function kWalk(k,seed,t){const s=kSet(k),arr=[...s],T=6.5,o=hsh(seed,1)*T,i=Math.floor((t+o)/T),f=(t+o)/T-i,key=k.id+':'+seed;let w=KWK.get(key);
- if(!w||!s.has(w.a)||!s.has(w.b)||i<w.i||i>w.i+20){const st=arr[Math.floor(hsh(seed,i)*arr.length)];w={i,a:st,b:st}}
- while(w.i<i){w.i++;w.a=w.b;const x=tX(w.a),y=tY(w.a),nb=[[0,0],...NB].map(([a,b])=>[x+a,y+b]).filter(([u,v])=>inMap(u,v)&&s.has(ix(u,v)));const q=nb[Math.floor(hsh(seed*3+w.i,7)*nb.length)];w.b=ix(q[0],q[1])}
- KWK.set(key,w);const pt=(c,j)=>[tX(c)+.3+hsh(seed+j,3)*.4,tY(c)+.3+hsh(seed,j*5+1)*.4],A=pt(w.a,i-1),B=pt(w.b,i);
- let x=B[0],y=B[1],mv=false,ph=0;if(f<.45){const e=f/.45,sm=e*e*(3-2*e);x=A[0]+(B[0]-A[0])*sm;y=A[1]+(B[1]-A[1])*sm;mv=true;const a=W2(A[0],A[1]),b=W2(B[0],B[1]);ph=Math.hypot(b[0]-a[0],b[1]-a[1])*sm+i*7}const sx=((B[0]-A[0])-(B[1]-A[1]))*MIRV;return[x,y,sx>=0?1:-1,mv&&Math.hypot(B[0]-A[0],B[1]-A[1])>.05,ph]}

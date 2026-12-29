@@ -207,12 +207,18 @@ const INNOBS=GT.map(([x,y])=>[x-.45,y-.36,x+.45,y+.5]);
 const INNK=new Map();
 function innKeeper(b,t,guests){let ty=null;for(const p of guests){if(hsh(p.id,3)>.6)continue;const f=((t+hsh(p.id,7)*INNP)%INNP)/INNP;if(f>=.06&&f<.24){ty=INNSLOT[p.id%2];break}}
  if(ty==null)ty=2.4+Math.sin(t*.13)*1.3;const st=INNK.get(b.id)||{y:ty,t};const dt=Math.min(.2,Math.max(0,t-st.t)),d=ty-st.y,stp=Math.min(Math.abs(d),dt*.9);st.y+=Math.sign(d)*stp;st.t=t;INNK.set(b.id,st);return[.78,st.y,stp>1e-4]}
-function innGuests(b,g){return(S.wand||[]).filter(w=>w.inn===b.id&&g>=w.arr&&g<w.dep).sort((a,c)=>a.id-c.id)}
+function innGuests(b,g){const L=(S.wand||[]).filter(w=>w.inn===b.id&&g>=w.arr&&g<w.dep).sort((a,c)=>a.id-c.id);
+ // 6.89: Jeder behält seine Kammer (w.rm), auch wenn der andere Gast abreist
+ for(const w of L)if(w.rm==null||L.some(o=>o!==w&&o.id<w.id&&o.rm===w.rm))w.rm=[0,1].find(r=>!L.some(o=>o!==w&&o.rm===r));return L}
 function innStube(b,g){return innGuests(b,g).filter(w=>{const s=wandState(w,g);return s&&s.in==='inn'&&s.where==='stube'})}
 // In der Gaststube sitzen Wanderer beim Frühstück, mittags, bei schlechtem Wetter und abends
-function innEvening(c,R,u,b,t,add,hr,SEATS,used){if(!SEATS)return;const ws=innStube(b,gNow());ws.forEach((w,k)=>{const s2=SEATS[(used+k)%20];if(!s2)return;const q=R(s2[0],s2[1],0);w.p.wtxt=wandTxt(w);RHIT.push({p:w.p,x:q[0],y:q[1]-u});add(s2[0]+s2[1],()=>person(c,w.p,q[0],q[1],u/13,'sit',t,false,0,true))})}
+function innEvening(c,R,u,b,t,add,hr,SEATS,used){if(!SEATS)return;const ws=innStube(b,gNow());
+ // 6.89: fester Platz je Gast, von hinten her, damit die Bewohner (vorn in der Liste) niemanden verdrängen
+ const st=new Set(ws),G=innGuests(b,gNow()).map(w=>{const s=wandState(w,gNow());w.p.wtxt=wandTxt(w);return{id:w.id,p:w.p,wh:st.has(w)?'stube':s&&s.in==='inn'?s.where:'out',rv:'gk'+((w.rm||0)+1),zt:[w.rm?8.1:2.9,.35]}});
+ const Z=gastStube(c,R,u,b,t,add,G,[],SEATS.slice(0,20).map((s,i)=>[s[0],s[1],i%4===3?'sitb':'sit']),{ord:[18,16,14,12,10,8,17,13,9,6,4,2,0,5,1,19,15,11,7,3],busy:[...Array(Math.min(20,used)).keys()]});
+ for(const z of Z.m.values())if(z.st==='da'&&z.q[2]==='sitb')ROCC.add(Math.round(z.q[0]*10)+','+Math.round(z.q[1]*10))}
 // Gästekammer: Bett, Waschtisch mit Krug, Stuhl, Kleiderhaken
-function innRoom(c,R,u,b,t,add,L,k,hr){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R,x0,y0,x1,y1,z0,z1,tp,l,r),w=innGuests(b,gNow())[k]||null,ws=w&&wandState(w,gNow()),wh=ws&&ws.in==='inn'?ws.where:'out',sleep=w&&wh==='bed',away=w&&wh!=='room'&&wh!=='bed',P=w&&w.p;if(w)P.wtxt=wandTxt(w);if(sleep){const q=R(.72,1.2,.6);RHIT.push({p:P,x:q[0],y:q[1]})}
+function innRoom(c,R,u,b,t,add,L,k,hr){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R,x0,y0,x1,y1,z0,z1,tp,l,r),w=innGuests(b,gNow()).find(w=>w.rm===k)||null,ws=w&&wandState(w,gNow()),wh=ws&&ws.in==='inn'?ws.where:'out',away=w&&wh!=='room'&&wh!=='bed',P=w&&w.p;if(w)P.wtxt=wandTxt(w);const sleep=gastZimmer(c,R,u,b,t,add,w&&{id:w.id,p:P,wh},[2.9-k*.05,3.7],[3.1,2.37,'sit',.01],[1.55,1.7,null]);if(sleep){const q=R(.72,1.2,.6);RHIT.push({p:P,x:q[0],y:q[1]})}
  add(.5,()=>pf(c,[R(1.7,1.5,.01),R(3.7,1.5,.01),R(3.7,3.2,.01),R(1.7,3.2,.01)],'#9a3e3a'));
  // Kleiderhaken an der Rückwand, mit Mantel wenn jemand da ist
  if(!(PLANO&&PLANO.partB))add(0,()=>{ln(c,R(3.7,0,1.75),R(4.6,0,1.75),'#6a4126',LW*1.6);for(let j=0;j<3;j++){const q=R(3.85+j*.3,0,1.75);el(c,q[0],q[1]+u*.04,u*.04,u*.04,'#3a3640',false)}if(w&&!away){const q=R(3.85,0,1.65);el(c,q[0],q[1]+u*.25,u*.12,u*.28,P.look.c)}});
@@ -232,15 +238,14 @@ function innRoom(c,R,u,b,t,add,L,k,hr){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c
  add(cx+cy,()=>{B(cx-.18,cy-.18,cx+.18,cy+.18,.4,.47,'#8a5a36','#7a4b2e','#5a3424');for(const[a,bb]of[[cx-.15,cy+.15],[cx+.15,cy+.15],[cx+.15,cy-.15]])ln(c,R(a,bb,0),R(a,bb,.4),OUT,LW*1.4)});
  // Reisesack am Fußende
  if(w)add(1.6+2.6,()=>{const q=R(1.55,2.55,0);c.beginPath();c.moveTo(q[0]-u*.22,q[1]);c.quadraticCurveTo(q[0]-u*.28,q[1]-u*.4,q[0]-u*.06,q[1]-u*.5);c.lineTo(q[0]+u*.06,q[1]-u*.5);c.quadraticCurveTo(q[0]+u*.28,q[1]-u*.4,q[0]+u*.22,q[1]);c.closePath();c.fillStyle=w.m?'#8a6440':'#7a8a5a';c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke()});
- if(w&&!sleep&&!away){const q=R(cx,cy+.02,0);RHIT.push({p:P,x:q[0],y:q[1]-u});add(cx+cy+.01,()=>person(c,P,q[0],q[1],u/13,'sit',t,false,0,true))}
  if(!w)add(1e5,()=>{const q=R(2.6,2.4,0);c.font=`500 ${Math.max(10,u*.24)}px Fredoka`;c.fillStyle='rgba(255,255,255,.75)';c.textAlign='center';c.fillText(LANG==='en'?'Free':'Frei',q[0],q[1]);c.textAlign='left'})}
 // ===== 6.04 (Finn): In den Werkstätten arbeiten die Leute an ihren Geräten =====
 // Je Gewerbe Arbeitsplätze vor den Möbeln aus room.js workRoom, mit passender Bewegung; die Leute wechseln nach einer Weile den Platz. Kundschaft steht vor der Theke.
 const WST={arzt:[[4.2,2.6,'work'],[.9,1.05,'work'],[1.6,4.65,'chat']],papiermuehle:[[1.4,2.6,'fork'],[3,2.6,'fork'],[4.5,2.45,'work']],zeitung:[[2.5,2.75,'work'],[3.85,1.75,'work'],[1.5,4.75,'work']],
  hof:[[1.3,1.8,'fork'],[4.4,2.05,'fork'],[6.6,2.0,'work']],schaefer:[[2.0,3.4,'work'],[.8,1.05,'fork'],[6.4,4.0,'work']],holzf:[[2.55,2.55,'chop'],[4.45,3.35,'chop'],[4.45,1.85,'work']],koehler:[[1.85,1.85,'shovel'],[4.55,1.75,'work'],[2.95,1.5,'work'],[4.95,2.55,'work']],
  fischer:[[3.1,3.75,'work'],[4.7,3.1,'work'],[4.15,.85,'work']],imker:[[4.9,2.95,'work'],[2.25,1.75,'work'],[3.7,3.45,'work']],muehle:[[4.3,3.75,'shovel'],[5.45,2.1,'work'],[1.55,1.75,'work'],[2.5,2.3,'sack']],
- baecker:[[2.2,2.35,'peelL',4.6],[3.15,2.0,'work',5.0],[4.4,2.9,'work',5.4]],schmiede:[[1.95,.85,'work'],[3,2.95,'chop'],[3.65,2.4,'chop']],saege:[[3,2.85,'work'],[4.9,2,'work'],[.9,2.9,'work']],
- ackerhof:[[1.3,1.1,'fork'],[4.7,4.05,'work'],[2.7,4.25,'fork']],kontor:[[1.6,3.35,'work'],[4.4,3.35,'work'],[1.05,1.5,'work']],pfarrhaus:[[2.1,3.0,'work'],[1.05,1.5,'work'],[5,4.4,'chat']],
+ baecker:[[2.2,2.35,'peelL',4.6],[3.0,2.2,'work',5.0],[4.4,2.9,'work',5.4]],schmiede:[[2.65,.65,'work'],[2.4,2.55,'chop'],[3.6,2.1,'chop']],saege:[[2.2,2.85,'work'],[.7,1.45,'work'],[4.3,3.05,'work']],
+ ackerhof:[[1.0,1.35,'shovel'],[2.35,.95,'work'],[4.1,3.3,'work']],kontor:[[1.6,3.35,'work'],[4.4,3.35,'work'],[1.05,1.5,'work']],pfarrhaus:[[2.1,3.0,'work'],[1.05,1.5,'work'],[5,4.4,'chat']],
  fischerei:[[1.3,2.85,'work'],[4.5,2.5,'work'],[2,1.25,'work']],flusshafen:[[1.3,2.85,'work'],[4.5,1.4,'work'],[2.3,1.2,'work',3.5]],raeucherei:[[4.5,1.85,'work'],[4.3,3.85,'chop'],[.9,1.6,'work']],
  bootsbauer:[[2,3.95,'chop',8.5],[3.8,3.95,'chop',8.5],[3,1.75,'work']],jaeger:[[4.0,3.75,'work'],[3.8,.95,'work'],[2.75,2.85,'work'],[.8,1.5,'work']],schreiner:[[2.4,3.05,'chop'],[3.5,3.05,'work'],[4.9,4.25,'work']],
  toepfer:[[3.2,2.95,'work'],[1.95,1.6,'work'],[4.6,.95,'work']],kraemer:[[2.6,2.55,'work',5.5],[3.9,2.55,'work',5.5],[4.6,.95,'work']],apotheke:[[2.6,2.55,'work',5.5],[3.9,2.55,'work',5.5],[4.6,.95,'work']],
@@ -250,7 +255,7 @@ const CUST={kraemer:[[2.4,4.25],[3.4,4.3],[4.3,4.2]],apotheke:[[2.4,4.25],[3.4,4
 function stationWalk(i,t,ST,id){const n=ST.length;if(!n)return null;if(n===1)return[ST[0][0],ST[0][1],false,ST[0][2]];const D=ST.D||10,seg=[];let tot=0;for(let k=0;k<n;k++){const a=ST[k],b=ST[(k+1)%n],W=wRoute(a,b),L0=polyLen(W),tr=L0/.8;seg.push([a,b,tot,tr,W,L0]);tot+=D+tr}
  const off=seg[i%n][2],q=(t+off+(Math.floor(i/n))*D*.5)%tot;for(const[a,b,t0,tr,W,L0]of seg){if(q<t0+D)return[a[0],a[1],false,a[2],a[3]];if(q<t0+D+tr){const u=(q-t0-D)/tr,p=polyAt(W,L0*u);return[p[0],p[1],true,b[2]==='carry'?'carry':null,a[3]!=null&&b[3]!=null?Math.min(a[3],b[3]):null]}}return[ST[0][0],ST[0][1],false,ST[0][2]]}
 // ===== 6.04 (Finn): Kinder im Kindergarten- oder Schulhof =====
-{const o=doingOf;doingOf=function(p){const a=A.get(p.id);try{const k=a&&typeof a.key==='string'?a.key:'';if(k.startsWith('hp')){const b=byId(+k.slice(2)),kg=b&&b.type==='kindergarten',EN=LANG==='en',mv=a.path&&a.path.length>1;
+{const o=doingOf;doingOf=function(p){const a=A.get(p.id);try{const k=a&&typeof a.key==='string'?a.key:'';if(k.startsWith('hp')){const b=byId(+k.slice(2)),kg=b&&b.type==='kindergarten',EN=LANG==='en',mv=a.path&&a.path.length>1||b&&!hofIn(b,Math.floor(a.x),Math.floor(a.y));
   if(p.kid)return mv?(EN?(kg?'is going out into the kindergarten yard':'is going out into the school yard'):(kg?'geht raus in den Kindergartenhof':'geht raus auf den Schulhof')):(EN?(kg?'is playing in the kindergarten yard':'is playing in the school yard at break'):(kg?'spielt draußen im Kindergartenhof':'spielt in der Pause auf dem Schulhof'));
   return EN?(kg?'is watching the children in the kindergarten yard':'is on break duty in the school yard'):(kg?'passt draußen im Kindergartenhof auf die Kinder auf':'hat Pausenaufsicht auf dem Schulhof')}}catch(e){}return o(p)}}
 // ===== 6.04 (Finn): Geliehene Pferde stehen angebunden am Gewerbe oder fahren mit zur Kundschaft =====
@@ -267,4 +272,3 @@ function rentTrip(b,g,k){if(!b.rent||k>=b.rent||!b.ent||!built(b))return null;co
   if(f<.4)q=alongPath(P,f/.4),ph=0;else if(f<.6){q=P[P.length-1];ph=1;mv=false}else q=alongPath(P,1-(f-.6)/.4),ph=2;
   const q2=ph===1?(f<.5?P[P.length-2]:P[P.length-1]):ph===0?alongPath(P,Math.min(1,f/.4+.02)):alongPath(P,Math.max(0,1-(f-.6)/.4-.02));const ln0=P[P.length-1],lb=P[P.length-2],at=ph===0?f/.4:ph===2?1-(f-.6)/.4:1,sg=ph===1?1:ph===0?1:-1,u0=alongPath(P,Math.max(0,at-.001)),u1=alongPath(P,Math.min(1,at+.001)),sx=ph===1?(ln0[0]-lb[0])-(ln0[1]-lb[1]):sg*((u1[0]-u0[0])-(u1[1]-u0[1]));
   return{pos:q,v:[q2[0]-q[0],q2[1]-q[1]],mv,ph,dest:o,p:pr,dir:ph===1&&f>=.5?(sx>=0?2:0):(sx>=0?0:2)}}return null}
-function rentAt(b,g){const h=g%24;return b.rent&&b.ent&&built(b)&&h>=7&&h<17.5&&rentWorkers(b,g).length>0||b.rent&&b.ent&&built(b)&&h>=7&&h<17.5&&workers(b).some(p=>worksOn(p,Math.floor(g/24)%7,CARE))}

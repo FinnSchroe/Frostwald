@@ -144,12 +144,13 @@ function cartFront(c){// nahe Deichsel, Kummet und Geschirr über dem Pferd
  c.beginPath();c.moveTo(-6,-16.4);c.quadraticCurveTo(-5.4,-11.5,-5.8,-7.4);c.strokeStyle='#3a2418';c.lineWidth=1.2;c.stroke();
  c.save();c.translate(8.4,-15.6);c.rotate(-.55);c.beginPath();c.ellipse(0,0,2.4,4.6,0,0,6.283);c.strokeStyle=OUT;c.lineWidth=3.2;c.stroke();c.strokeStyle='#5a3424';c.lineWidth=2;c.stroke();c.beginPath();c.arc(0,-4.4,.9,0,6.283);c.fillStyle='#e8b84a';c.fill();c.restore()}
 // dir: 0 = +x, 1 = +y, 2 = −x, 3 = −y. Im Bild zeigen 0 und 3 nach rechts, 1 und 2 nach links (bis 6.80 waren 1 und 3 vertauscht: Reiter und Wagen gingen rückwärts). P: wer reitet oder fährt
+// drv = jemand reitet oder lenkt (P: wer). Ohne drv steht das Pferd allein, ungesattelt (Leihpferd am Pfosten, Finn: da saß immer jemand drauf)
 function horse(c,x,y,dir,t,col,cart,drv,P){const fl=(dir===0||dir===3?1:-1)*MIRV;c.save();c.translate(x,y);c.scale(fl,1);
  el(c,cart?-12:0,1,cart?28:14,4,'rgba(50,60,100,.25)',false);
  if(cart){cartSide(c,t,!!t);if(drv){c.restore();person(c,P||{look:{c:col,h:'#2b2238',r:'#3a2a1f',hs:1},sex:'m',kid:false,id:5},x+fl*-24,y-14,1,'ride',t,false,0,!!P);c.save();c.translate(x,y);c.scale(fl,1)}}
- horseBody(c,cart?0:hk(col)%5,t,!!t,0,!cart);
+ horseBody(c,cart?0:hk(col)%5,t,!!t,0,!cart&&!!drv);
  if(cart){cartFront(c);if(drv){c.beginPath();c.moveTo(-20,-22);c.quadraticCurveTo(-4,-19,13.6,-21.6);c.strokeStyle='#3a2418';c.lineWidth=.7;c.stroke()}}
- if(!cart){c.restore();person(c,P||{look:{c:col,h:'#2b2238',r:'#3a2a1f',hs:1},sex:'m',kid:false,id:3},x+fl*1,y-12,1,'ride',t,false,0,!!P);return}
+ if(!cart&&drv){c.restore();person(c,P||{look:{c:col,h:'#2b2238',r:'#3a2a1f',hs:1},sex:'m',kid:false,id:3},x+fl*1,y-12,1,'ride',t,false,0,!!P);return}
  c.restore()}
 function deer(c,x,y,f,ph,mv,ty){c.save();c.translate(x,y);c.scale(f*MIRV,1);const r=mv?Math.sin(ph):0;
  if(ty==='fuchs'){el(c,0,1,7,2.2,'rgba(50,60,100,.2)',false);for(const[lx,o]of[[-3,r],[-1.5,-r],[3,-r],[4.5,r]])ln(c,[lx,-4],[lx+o,0],'#3a2a22',1.3);el(c,0,-5.5,6.5,2.8,'#d86a2a');el(c,0,-4.2,4,1.2,'#f2e6d2',false);
@@ -191,7 +192,15 @@ function playDraw(c,M,T,arm,p){const W='#fbfdff';
 let FISHW=null;
 function person(c,p,x,y,s,anim,t,mv,ph,det){const L0=LW;if(ROBC&&RINV){const q=RINV(x,y),e=ROBC,r=.06,U=RUNIT;if(q[0]-r<e.x0)e.x0=q[0]-r;if(q[0]+r>e.x1)e.x1=q[0]+r;if(q[1]-r<e.y0)e.y0=q[1]-r;if(q[1]+r>e.y1)e.y1=q[1]+r;if(e.z1<1.5)e.z1=1.5;e.pp=1;if(mv)e.mv=1;if(x-U*.35<e.s0)e.s0=x-U*.35;if(x+U*.35>e.s1)e.s1=x+U*.35;if(y-U*1.6<e.t0)e.t0=y-U*1.6;if(y>e.t1)e.t1=y}LW=L0/Math.max(.2,s*(p.kid?.74:1));try{return person0(c,p,x,y,s,anim,t,mv,ph,det)}finally{LW=L0}}
 // 6.27: Frisuren (Haarfarbe look.r). Frauen: Dutt, Zöpfe, Knoten mit Scheitel, offenes Haar. Männer: kurz, Seitenscheitel, Locken. Kinder ähnlich.
-function hairDraw(c,p,kid,f,lw){const col=p.look.r||'#5a3a26',st=Math.floor(hsh((p.id||1)*5+1,23)*4),dk=mix(col,'#1a1420',.25);c.strokeStyle=OUT;c.lineWidth=lw;c.lineJoin='round';
+// 6.89: Schwarz wie der Umriss ergab eine schwarze Kugel (Haar, Mütze). Dunkle Haare und Mützen sind jetzt eine Stufe heller
+const hairCol=x=>x==='#2b2238'||x==='#3a2a1f'?'#5a443c':x||'#5a3a26',hatCol=x=>x==='#2b2238'?'#565678':x;
+// Hinterkopf mit Haaren: Scheitel, Strähnen, bei Frauen Dutt, Zöpfe oder offenes Haar
+function hairBack(c,p,kid,f,lw){const col=hairCol(p.look.r),st=Math.floor(hsh((p.id||1)*5+1,23)*4),dk=mix(col,'#1a1420',.35),hl=mix(col,'#ffffff',.22);
+ if(f&&(st===1||kid&&st===3)){for(const s of[-1,1])for(let i=0;i<3;i++)el(c,s*(4.4+i*.3),-20.4+i*2.3,1.6,1.5,col)}
+ else if(f&&st===3){c.beginPath();c.moveTo(-5.4,-25);c.quadraticCurveTo(-6.6,-19,-5,-14.5);c.quadraticCurveTo(0,-13,5,-14.5);c.quadraticCurveTo(6.6,-19,5.4,-25);c.closePath();c.fillStyle=col;c.fill();c.strokeStyle=OUT;c.lineWidth=lw;c.stroke()}
+ el(c,0,-24.7,5.5,5.1,col);for(const x of[-2.7,0,2.7])ln(c,[x*.55,-28.4],[x,-21.4],dk,.6);c.strokeStyle=hl;c.lineWidth=.9;c.beginPath();c.arc(0,-24.4,3.7,-2.5,-1.5);c.stroke();
+ if(f&&st!==1&&st!==3)el(c,0,-27.2,kid?1.9:2.5,kid?1.8:2.3,col)}
+function hairDraw(c,p,kid,f,lw){const col=hairCol(p.look.r),st=Math.floor(hsh((p.id||1)*5+1,23)*4),dk=mix(col,'#1a1420',.25);c.strokeStyle=OUT;c.lineWidth=lw;c.lineJoin='round';
  const cap=part=>{c.beginPath();c.moveTo(-5.9,-22.6);c.bezierCurveTo(-6.6,-31.2,6.6,-31.2,5.9,-22.6);if(part){c.quadraticCurveTo(4.6,-26.2,0,-27.2);c.quadraticCurveTo(-4.6,-26.2,-5.9,-22.6)}else{c.quadraticCurveTo(3.4,-27.4,-1.2,-26);c.quadraticCurveTo(-4.6,-25.2,-5.9,-22.6)}c.closePath();c.fillStyle=col;c.fill();c.stroke()};
  if(f){if(st===1||kid&&st===3){for(const s of[-1,1])for(let i=0;i<3;i++)el(c,s*(5.7+i*.25),-21.4+i*2.3,1.5,1.4,col);el(c,-6.3,-15.6,1,.8,'#b8433a',false);el(c,6.3,-15.6,1,.8,'#b8433a',false);cap(true)}
   else if(st===3){c.beginPath();c.moveTo(-6,-25);c.quadraticCurveTo(-7.4,-20,-6.4,-15.5);c.lineTo(-3.8,-16.5);c.lineTo(-4.4,-24);c.closePath();c.fillStyle=col;c.fill();c.stroke();c.beginPath();c.moveTo(6,-25);c.quadraticCurveTo(7.4,-20,6.4,-15.5);c.lineTo(3.8,-16.5);c.lineTo(4.4,-24);c.closePath();c.fill();c.stroke();cap(false)}
@@ -204,7 +213,7 @@ function person0(c,p,x,y,s,anim,t,mv,ph,det){// 6.09: sitb/cardsb = von hinten g
 const kid=p.kid,f=p.sex==='f',L=p.look,k=kid?.74:1,warm=COLDV<.15+hsh(p.id||1,3)*.7,CC=warm?(L.cs||(L.cs=mix(L.c,'#fff4dc',.38))):L.c;c.save();c.translate(x,y);c.scale(s*k,s*k);
  if(anim==='swim'){const lw0=LW;el(c,0,0,9,3.4,'rgba(255,255,255,.35)',false);c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=lw0*.8;c.beginPath();c.ellipse(0,0,7+Math.sin(t*3+(p.id||0))*1.5,2.6,0,0,6.283);c.stroke();el(c,0,-4,5,5,'#f2c9a5');c.strokeStyle=OUT;c.lineWidth=lw0;c.beginPath();c.arc(0,-4,5,0,6.283);c.stroke();c.beginPath();c.arc(0,-5,5.2,Math.PI,0);c.fillStyle=f?L.r||L.h:L.h==='#efe6d0'?'#7a5a3a':L.h;c.fill();c.stroke();const sw2=Math.sin(t*4+(p.id||0));ln(c,[-5,-1],[-9,-3+sw2*2],OUT,lw0*2.2);ln(c,[5,-1],[9,-3-sw2*2],OUT,lw0*2.2);ln(c,[-5,-1],[-9,-3+sw2*2],'#f2c9a5',lw0*1.1);ln(c,[5,-1],[9,-3-sw2*2],'#f2c9a5',lw0*1.1);c.restore();return}
  const PM=anim==='play'?playMode(p,t):null,PT=t+(p.id||0)*1.37;
- const SIT=anim==='sit'||anim==='pew'||anim==='cards'||anim==='sitback'||anim==='music'||anim==='read'||PM&&PSIT.has(PM);if(SIT)c.translate(0,anim==='pew'?5:anim==='sitback'?-1:1.5);
+ const SIT=anim==='sit'||anim==='pew'||anim==='cards'||anim==='sitback'||anim==='music'||anim==='musick'||anim==='read'||PM&&PSIT.has(PM);if(SIT)c.translate(0,anim==='pew'?5:anim==='sitback'?-1:1.5);
  if(PM==='swing'){const w=Math.sin(PT*2.2);c.translate(w*5,-Math.abs(w)*2.5)}if(PM==='seesaw')c.translate(0,-(Math.sin(PT*1.8)+1)*3.5);if(PM==='climb')c.translate(0,-7+Math.sin(PT*1.2));if(PM==='spin'&&Math.cos(PT*3)<0)c.scale(-1,1);
  const lw=LW*1.15;if(anim!=='ride')el(c,0,0,6.5,2.5,'rgba(50,60,100,.25)',false);
  let bob=0,sw=0;if(mv){sw=Math.sin(ph);bob=Math.abs(Math.cos(ph))*1.2}
@@ -251,6 +260,7 @@ const kid=p.kid,f=p.sex==='f',L=p.look,k=kid?.74:1,warm=COLDV<.15+hsh(p.id||1,3)
  else if(anim==='cards'){const a=Math.sin(t*.9+(p.id||0)*2),pl=Math.max(0,Math.sin(t*.7+(p.id||0)*1.7)-.75)*8;arm([4,-16],[6,-13-pl]);arm([-4,-16],[-3,-13]);
   c.save();c.translate(4.5,-14-pl*.5);c.rotate(-.25+a*.05);for(let i=0;i<4;i++){c.save();c.rotate((i-1.5)*.22);c.fillStyle='#fbf6e6';c.strokeStyle=OUT;c.lineWidth=LW*.55;c.beginPath();c.rect(-1.1,-4.2,2.2,3.4);c.fill();c.stroke();c.fillStyle=i%2?'#c4442e':'#2a2a3a';c.fillRect(-.45,-3.6,.9,.9);c.restore()}c.restore()}
  // 6.57 (Finn): Bewohner nutzen die Einrichtung: Musik spielen, lesen, beten
+ else if(anim==='musick'){/* 7.01: Klavier, Harmonium, Harfe stehen links von der Person, also Hände dorthin */const m=typeof RMIR!=='undefined'&&RMIR?1:-1,a=Math.sin(t*5+(p.id||0)),b2=Math.sin(t*5+(p.id||0)+1.7);arm([-4*m,-16],[4.5*m,-13+b2*1.2]);arm([4*m,-16],[9*m,-13+a*1.2])}
  else if(anim==='music'){const a=Math.sin(t*5+(p.id||0)),b2=Math.sin(t*5+(p.id||0)+1.7);arm([4,-16],[8,-12+a*1.2]);arm([-4,-16],[5,-13+b2*1.2])}
  else if(anim==='read'){arm([4,-16],[3.5,-11]);arm([-4,-16],[-3.5,-11]);const fl=Math.sin(t*.4+(p.id||0))>.97?.8:0;pf(c,[[0,-11.6],[-4.6,-12.6+fl],[-4.4,-9],[0,-8.4]],'#fbf8ee');pf(c,[[0,-11.6],[4.6,-12.6],[4.4,-9],[0,-8.4]],'#f2ead8');ln(c,[-3.6,-11],[-1,-10.5],'rgba(43,34,56,.45)',.5);ln(c,[1,-10.5],[3.6,-11],'rgba(43,34,56,.45)',.5)}
  else if(anim==='pray'){arm([4,-16],[.9,-13.2]);arm([-4,-16],[-.9,-13.2]);el(c,0,-13.6,1.3,1.9,'#f2c9a5',false)}
@@ -261,21 +271,24 @@ const kid=p.kid,f=p.sex==='f',L=p.look,k=kid?.74:1,warm=COLDV<.15+hsh(p.id||1,3)
  else if(anim==='sitback'){arm([4.4,-16],[6,-11.5]);arm([-4.4,-16],[-6,-11.5])}
  else if(anim==='chat'){const a=Math.sin(t*2+(p.id||0))*.5;arm([4,-16],[6,-11+a]);arm([-4,-16],[-6,-9.5])}
  else{arm([4,-16],[5.5+sw*.6,-9.5-sw]);arm([-4,-16],[-5.5-sw*.6,-9.5+sw])}
- el(c,0,-24,5.4,5.4,'#f2c9a5');
- if(BACK){const L2=p.look,hc=kid?L2.r:f?(L2.hs===0?(L2.h==='#2b2238'?'#b8433a':L2.h):L2.hs===2?'#efe6d0':L2.r):L2.r;el(c,0,-24.7,5.5,5.1,hc||'#5a3a26')}
+ // 6.89 (Finn: von hinten schwarzer Kopf): Von hinten gilt dieselbe Regel für Hut oder Haar wie von vorn, dazu Nacken und Ohren
+ const HUT=!warm||!kid&&(f?hsh((p.id||1)*7+3,17)<.2:(L.hs<2?hsh((p.id||1)*7+3,17)<.4:SEA===2&&hsh((p.id||1)*7+3,17)<.5)),MH=hatCol(L.h);
+ if(BACK){el(c,0,-19.6,2.3,1.6,'#f2c9a5',false);for(const s of[-1,1])el(c,s*5.3,-23.4,1.2,1.5,'#f2c9a5')}el(c,0,-24,5.4,5.4,'#f2c9a5');
+ if(BACK&&HUT){const hc=kid?hairCol(L.r):f?(L.hs===0?(L.h==='#2b2238'?'#b8433a':L.h):L.hs===2?'#efe6d0':hairCol(L.r)):hairCol(L.r);el(c,0,-24.7,5.5,5.1,hc);if(!f||kid)for(const x of[-2.4,0,2.4])ln(c,[x,-24],[x*1.05,-20.9],mix(hc,'#1a1420',.35),.6)}
  if(det){el(c,-1.9,-24.3,.75,.95,OUT,false);el(c,1.9,-24.3,.75,.95,OUT,false);el(c,-3.2,-22.5,1.1,.7,'rgba(230,110,110,.55)',false);el(c,3.2,-22.5,1.1,.7,'rgba(230,110,110,.55)',false);
   c.strokeStyle=OUT;c.lineWidth=.6;c.beginPath();c.arc(0,-22.2,1.3,.3,2.8);c.stroke();if(!f&&!kid&&(p.id||0)%3===0){c.lineWidth=1;c.beginPath();c.moveTo(-2.6,-21.2);c.quadraticCurveTo(0,-22.6,2.6,-21.2);c.stroke()}}
- if(kid&&warm&&!BACK)hairDraw(c,p,true,f,lw);
- else if(kid){c.beginPath();c.arc(0,-25,5.6,Math.PI,0);c.closePath();const kh=warm?(f?L.r||'#7a5a3a':'#8a6a44'):L.h;c.fillStyle=kh;c.fill();c.strokeStyle=OUT;c.lineWidth=lw;c.stroke();if(!warm){el(c,0,-31.5,2.2,2.2,'#fbfdff');pf(c,[[-5.8,-25.5],[5.8,-25.5],[5.8,-24],[-5.8,-24]],'#fbfdff',false)}else if(f){el(c,-5.6,-23,1.6,2.4,kh)}}
+ if(BACK&&!HUT)hairBack(c,p,kid,f,lw);
+ else if(kid&&warm)hairDraw(c,p,true,f,lw);
+ else if(kid){c.beginPath();c.arc(0,-25,5.6,Math.PI,0);c.closePath();const kh=warm?(f?L.r||'#7a5a3a':'#8a6a44'):MH;c.fillStyle=kh;c.fill();c.strokeStyle=OUT;c.lineWidth=lw;c.stroke();if(!warm){el(c,0,-31.5,2.2,2.2,'#fbfdff');pf(c,[[-5.8,-25.5],[5.8,-25.5],[5.8,-24],[-5.8,-24]],'#fbfdff',false)}else if(f){el(c,-5.6,-23,1.6,2.4,kh)}}
  // 6.27 (Finn): Bei warmem Wetter tragen die meisten keine Kopfbedeckung mehr, sondern Haare in verschiedenen Frisuren. Nur manche behalten Mütze, Hut, Kopftuch oder Haube.
- else if(warm&&!BACK&&!(f?hsh((p.id||1)*7+3,17)<.2:(L.hs<2?hsh((p.id||1)*7+3,17)<.4:SEA===2&&hsh((p.id||1)*7+3,17)<.5)))hairDraw(c,p,false,f,lw);
- else if(!f){if(L.hs===0){c.beginPath();c.ellipse(0,-27.5,5.8,3.6,0,Math.PI,0);c.fillStyle=L.h;c.fill();c.strokeStyle=OUT;c.lineWidth=lw;c.stroke();el(c,3.5,-27.2,3.6,1.3,L.h)}
-  else if(L.hs===1){el(c,0,-27.6,7.6,2.2,L.h);c.beginPath();c.moveTo(-4.2,-28);c.lineTo(-3.6,-33);c.quadraticCurveTo(0,-34.5,3.6,-33);c.lineTo(4.2,-28);c.closePath();c.fillStyle=L.h;c.fill();c.strokeStyle=OUT;c.lineWidth=lw;c.stroke();ln(c,[-4,-29.2],[4,-29.2],'#2b2238',1.2)}
+ else if(!HUT)hairDraw(c,p,false,f,lw);
+ else if(!f){if(L.hs===0){c.beginPath();c.ellipse(0,-27.5,5.8,3.6,0,Math.PI,0);c.fillStyle=MH;c.fill();c.strokeStyle=OUT;c.lineWidth=lw;c.stroke();if(!BACK)el(c,3.5,-27.2,3.6,1.3,MH)}
+  else if(L.hs===1){el(c,0,-27.6,7.6,2.2,MH);c.beginPath();c.moveTo(-4.2,-28);c.lineTo(-3.6,-33);c.quadraticCurveTo(0,-34.5,3.6,-33);c.lineTo(4.2,-28);c.closePath();c.fillStyle=MH;c.fill();c.strokeStyle=OUT;c.lineWidth=lw;c.stroke();ln(c,[-4,-29.2],[4,-29.2],'#2b2238',1.2)}
   else if(warm){el(c,0,-27.4,8.4,2.4,'#e0c27a');c.beginPath();c.ellipse(0,-28.6,4.6,3.6,0,Math.PI,0);c.fillStyle='#e8cc84';c.fill();c.strokeStyle=OUT;c.lineWidth=lw;c.stroke();ln(c,[-4.4,-28.4],[4.4,-28.4],'#b8433a',1.1)}
   else{c.beginPath();c.moveTo(-5.8,-26);c.lineTo(-5.2,-33);c.quadraticCurveTo(0,-35,5.2,-33);c.lineTo(5.8,-26);c.closePath();c.fillStyle='#6b4a2e';c.fill();c.strokeStyle=OUT;c.lineWidth=lw;c.stroke();for(let k=-4;k<=4;k+=2)ln(c,[k,-27],[k*1.05,-33],'rgba(0,0,0,.2)',.6)}}
  else{if(L.hs===0){c.beginPath();c.moveTo(-6.2,-22);c.quadraticCurveTo(-6.8,-31,0,-31);c.quadraticCurveTo(6.8,-31,6.2,-22);c.quadraticCurveTo(4,-26,0,-26.6);c.quadraticCurveTo(-4,-26,-6.2,-22);c.fillStyle=L.h==='#2b2238'?'#b8433a':L.h;c.fill();c.strokeStyle=OUT;c.lineWidth=lw;c.stroke();
    pf(c,[[-1,-21],[1,-21],[2,-17],[-2,-17]],L.h==='#2b2238'?'#b8433a':L.h)}
-  else if(L.hs===1){c.beginPath();c.moveTo(-6,-20.5);c.quadraticCurveTo(-7.5,-30,0,-30);c.quadraticCurveTo(7.5,-30,6,-20.5);c.quadraticCurveTo(4.5,-26,0,-26.2);c.quadraticCurveTo(-4.5,-26,-6,-20.5);c.fillStyle=L.r;c.fill();c.strokeStyle=OUT;c.lineWidth=lw;c.stroke();el(c,0,-31,3,2.6,L.r)}
+  else if(L.hs===1){c.beginPath();c.moveTo(-6,-20.5);c.quadraticCurveTo(-7.5,-30,0,-30);c.quadraticCurveTo(7.5,-30,6,-20.5);c.quadraticCurveTo(4.5,-26,0,-26.2);c.quadraticCurveTo(-4.5,-26,-6,-20.5);c.fillStyle=hairCol(L.r);c.fill();c.strokeStyle=OUT;c.lineWidth=lw;c.stroke();el(c,0,-31,3,2.6,hairCol(L.r))}
   else{c.beginPath();c.moveTo(-7,-21);c.quadraticCurveTo(-8,-32,0,-32.5);c.quadraticCurveTo(8,-32,7,-21);c.quadraticCurveTo(4.6,-27,0,-27.5);c.quadraticCurveTo(-4.6,-27,-7,-21);c.fillStyle='#efe6d0';c.fill();c.strokeStyle=OUT;c.lineWidth=lw;c.stroke();ln(c,[-5,-21],[-3,-17],L.h,1.2);ln(c,[5,-21],[3,-17],L.h,1.2)}}
  if(anim==='skate'){ln(c,[-4,0],[0,0],'#c9ccd6',1);ln(c,[0,.4],[4,.4],'#c9ccd6',1)}
  c.restore()}

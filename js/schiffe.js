@@ -73,7 +73,9 @@ const damTxt=D=>{const me=D.p===S.tal.p,b=me?damB0():null;if(me&&b&&!damCrew(b).
 function shipSync(){shipNbs();const me=S.tal.p,mk=n=>Array.from({length:n},()=>reiPers()),dow=Math.floor(gNow()/24)%7;if(!window.VISIT){damJobs();shipSig()}
  for(let p=0;p<8;p++){const own=p===me,nb=SHNB[p],F0=FAEH.find(F=>F.p===p),want=own?!!ferB():!!nb;
   if(!want){if(F0){for(const v of TRAF.filter(v=>v.sh===F0))reiGone(v);FAEH.splice(FAEH.indexOf(F0),1);if(HLOCK[F0.c]===FLK[F0.c]&&!FAEH.some(F=>F.c===F0.c&&F.st==='sail'))HLOCK[F0.c]=null}}
-  else{const h=ferHome(p),F=F0||{p,c:p%TALC,hs:p<TALC?0:1,side:p<TALC?0:1,st:'rest',tm:Math.random()*8,x:h[0],y:h[1],ab:[],crew:[],fx:1};if(!F0)FAEH.push(F);F.duty=ferDuty(p);if(own)F.crew=F.duty||F.st!=='rest'?(L=>L.length?L:F.crew)(ferCrew(dow)):[];else if(!ferDays(p))F.crew=[];else if(!F.crew.length)F.crew=mk(1)}
+  else{const h=ferHome(p),F=F0||{p,c:p%TALC,hs:p<TALC?0:1,side:p<TALC?0:1,st:'rest',tm:Math.random()*8,x:h[0],y:h[1],ab:[],crew:[],fx:1};if(!F0)FAEH.push(F);F.duty=ferDuty(p);if(own)F.crew=F.duty||F.st!=='rest'?(L=>L.length?L:F.crew)(ferCrew(dow)):[];
+   // Feierabend auch bei den Nachbarn: Liegt das Boot nach der letzten Fahrt am Steg, ist niemand an Bord. Am nächsten Tag fährt dieselbe Person
+   else if(!ferDays(p)||!F.duty&&F.st==='rest')F.crew=[];else if(!F.crew.length)F.crew=F.mate||(F.mate=mk(1))}
   const b=own?damB0():null,a=own?(b&&built(b)&&!b.dec?{w:b.dw,x:b.x+S.tal.ox,y:b.y+S.tal.oy,r:damCrew(b).length}:null):nb&&nb.da,D0=DAMP.find(D=>D.p===p);
   if(!a){if(D0){damHome(D0);DAMP.splice(DAMP.indexOf(D0),1)}}
   else{const D=D0||{p,k:p,dir:1,s:0,st:'moor',isl:[],tm:0,x:-99,y:REISH,ab:[],crew:[],fx:1,mv:0};if(!D0)DAMP.push(D);D.r=a.r;D.run=!!(a.r&&damWeek(a.w));D.moor=damMoor(a.x,a.y)||damMoor(a.x,a.y,1);if(own){D.b=b.id;D.crew=dwellers(b).sort((q,r)=>q.kid-r.kid||q.id-r.id)}else if(!a.r)D.crew=[];else if(!D.crew.length)D.crew=mk(3)}}}
@@ -127,7 +129,6 @@ const FERCUT={fest:.8,insel:.7},FERVIS=['wegstation','talherberge','tauschstand'
 function ferMul(dow){if(!S.tal)return 1;const c=S.tal.p%TALC,d=dow==null?Math.floor(gNow()/24)%7:dow;return(ferDays(c)|ferDays(c+TALC))>>d&1?1:S.tal.p>=TALC?FERCUT.insel:FERCUT.fest}
 const islCut=()=>!!(S.tal&&S.tal.p>=TALC&&ferMul()<1);
 {const o=prodInfo;prodInfo=function(b,dow){const r=o.apply(this,arguments);if(r&&r.m&&b&&S.tal&&FERVIS.includes(b.type)){const k=ferMul(dow);if(k<1){r.m*=k;const p=Math.round((1-k)*100);r.f.push(TLx(`heute keine Fähre: −${p} %`,`no ferry today: −${p}%`))}}return r}}
-{const o=talRast0;talRast0=function(b){return islCut()?[]:o.apply(this,arguments)}}
 
 // ----- Aussehen an Land: Fährhäuschen mit Glocke, Anleger des Dampfers -----
 {const o=drawBldg;drawBldg=function(c,type,v,cx,cy,lit,L,t){if(type!=='faehre'&&type!=='dampfer')return o.apply(this,arguments);const P=isoP(cx,cy),SN=SNO();

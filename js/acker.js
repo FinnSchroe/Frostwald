@@ -2,7 +2,8 @@
 // Höchstens ACMAX Felder je Ackerhof, mindestens eins bleibt immer zugewiesen. Ein neuer Ackerhof bringt ein Gratis-Feld mit (h.ffree),
 // das gleich nach dem Bau in der Nähe platziert wird. Ohne Feld geht niemand vom Ackerhof zur Arbeit. Mehr Felder = mehr Umsatz (ACMUL).
 // Zuordnung: f.farm = Id des Ackerhofs (Migration acMig: alte Felder nach Abstand, jeder bestehende Ackerhof mit Platz bekommt ein Gratis-Feld).
-const ACMAX=4,ACR=9,ACMUL=[0,.8,1,1.15,1.3];
+// 6.89 (Finn): höchstens 3 statt 4 Felder je Hof. Wer schon 4 hatte, behält sie samt Umsatz (ACALT, acMx), neue gibt es nur bis ACMAX.
+const ACMAX=3,ACALT=4,ACR=9,ACMUL=[0,.8,1,1.15,1.3];
 let ACPL=null,ACNEW=null,ACV=0;
 const isAc=b=>!!b&&b.type==='ackerhof';
 const acEN=()=>LANG==='en';
@@ -13,6 +14,7 @@ const acName=h=>{const L=S.b.filter(isAc),k=L.indexOf(h);return`${tr(DB(h).n)}${
 farmOf=function(f){const h=f&&f.farm&&byId(f.farm);return isAc(h)?h:null};
 // alle Felder des Hofs, auch die noch im Bau
 const fieldCount=h=>S.b.reduce((n,f)=>n+(f.type==='feld'&&f.farm===h.id?1:0),0);
+const acMx=h=>Math.max(ACMAX,fieldCount(h));
 // fertige Felder je Hof, höchstens einmal pro Sekunde neu gezählt
 const ACC={k:'',m:new Map()};
 function acN(h){const k=S.b.length+'|'+ACV+'|'+Math.floor(now()/1000);if(ACC.k!==k){ACC.k=k;ACC.m=new Map();for(const f of S.b)if(f.type==='feld'&&f.farm&&built(f))ACC.m.set(f.farm,(ACC.m.get(f.farm)||0)+1)}return ACC.m.get(h.id)||0}
@@ -23,7 +25,7 @@ function fTarget(cx,cy){const A=acpl();if(A){const h=byId(A.hof);return isAc(h)?
 
 function acMig(){if(!S||S.acV>=1)return;const hs=S.b.filter(isAc),fs=S.b.filter(b=>b.type==='feld'),pairs=[],cnt=new Map();
  for(const f of fs){f.farm=null;for(const h of hs){const d=fDist(h,f.x+1.5,f.y+1.5);if(d<ACR)pairs.push([d,f,h])}}pairs.sort((a,b)=>a[0]-b[0]);
- for(const[,f,h]of pairs){if(f.farm)continue;const n=cnt.get(h.id)||0;if(n>=ACMAX)continue;f.farm=h.id;cnt.set(h.id,n+1)}
+ for(const[,f,h]of pairs){if(f.farm)continue;const n=cnt.get(h.id)||0;if(n>=ACALT)continue;f.farm=h.id;cnt.set(h.id,n+1)}
  for(const h of hs)if((cnt.get(h.id)||0)<ACMAX)h.ffree=1;S.acV=1;ACV++}
 {const o=restore;restore=function(){const r=o.apply(this,arguments);try{acMig()}catch(e){console.error(e)}return r}}
 {const o=newGame;newGame=function(){const r=o.apply(this,arguments);try{if(S)S.acV=1}catch(e){}return r}}
@@ -31,15 +33,15 @@ function acMig(){if(!S||S.acV>=1)return;const hs=S.b.filter(isAc),fs=S.b.filter(
 // ---------- Bauen ----------
 {const o=canPlace;canPlace=function(type,x,y,self,rot){const r=o.apply(this,arguments);if(r||type!=='feld')return r;const cx=x+1.5,cy=y+1.5;
  if(self){const f=byId(self),h=f&&farmOf(f);return h&&fDist(h,cx,cy)>=ACR?acT('Zu weit weg von seinem Ackerhof (höchstens 8 Felder).','Too far from its arable farm (at most 8 tiles).'):''}
- const A=acpl();if(A){const h=byId(A.hof);if(!isAc(h))return acT('Der Ackerhof ist nicht mehr da.','The arable farm is gone.');if(fieldCount(h)>=ACMAX)return acT('Dieser Ackerhof hat schon 4 Felder.','This arable farm already has 4 fields.');
+ const A=acpl();if(A){const h=byId(A.hof);if(!isAc(h))return acT('Der Ackerhof ist nicht mehr da.','The arable farm is gone.');if(fieldCount(h)>=ACMAX)return acT('Dieser Ackerhof hat schon 3 Felder.','This arable farm already has 3 fields.');
   return fDist(h,cx,cy)>=ACR?acT('Das Feld muss nah am Ackerhof liegen (höchstens 8 Felder).','The field must be close to the arable farm (at most 8 tiles).'):''}
  if(!S.b.some(h=>isAc(h)&&fDist(h,cx,cy)<ACR))return acT('Kein Ackerhof in der Nähe (höchstens 8 Felder).','No arable farm nearby (at most 8 tiles).');
- return fTarget(cx,cy)?'':acT('Die Ackerhöfe hier haben schon je 4 Felder. Baue einen weiteren Ackerhof.','The arable farms here already have 4 fields each. Build another arable farm.')}}
+ return fTarget(cx,cy)?'':acT('Die Ackerhöfe hier haben schon je 3 Felder. Baue einen weiteren Ackerhof.','The arable farms here already have 3 fields each. Build another arable farm.')}}
 {const o=costOf;costOf=function(t){const A=t==='feld'&&acpl();if(A&&A.free)return 0;return o.apply(this,arguments)}}
 {const o=reqMsg;reqMsg=function(t){if(t==='feld'&&acpl())return'';return o.apply(this,arguments)}}
 {const o=attachTxt;attachTxt=function(g){if(g.type!=='feld')return o(g);const A=acpl(),h=A?byId(A.hof):g.mv?farmOf(g.mv):fTarget(g.x+1.5,g.y+1.5);
  if(!h)return acT('kein Ackerhof mit Platz in der Nähe','no arable farm with room nearby');const n=fieldCount(h)+(g.mv?0:1);
- return`${acT('für','for')} ${acName(h)} (${acT('Feld','field')} ${Math.min(n,ACMAX)} ${acT('von','of')} ${ACMAX})${A&&A.free?acT(' · kostenlos',' · free'):''}`}}
+ return`${acT('für','for')} ${acName(h)} (${acT('Feld','field')} ${n} ${acT('von','of')} ${Math.max(n,ACMAX)})${A&&A.free?acT(' · kostenlos',' · free'):''}`}}
 // Bau-Liste: Feld antippen, während ein Ackerhof noch ein Gratis-Feld hat → dieses zuerst
 {const o=startPlace;startPlace=function(type,mv){if(type!=='feld'||mv){ACPL=null;return o.apply(this,arguments)}
  if(ACPL&&ACPL.st)ACPL=null;if(!ACPL){const h=S.b.filter(h=>isAc(h)&&h.ffree&&fieldCount(h)<ACMAX).sort((a,b)=>fDist(a,...w2t(cam.x,cam.y))-fDist(b,...w2t(cam.x,cam.y)))[0];if(h)ACPL={hof:h.id,free:1}}
@@ -47,7 +49,7 @@ function acMig(){if(!S||S.acV>=1)return;const hs=S.b.filter(isAc),fs=S.b.filter(
 function acGhostNear(){const h=byId(ACPL.hof);if(!h)return;const c=hCtr(h);let best=null,bd=1e9;
  for(let y=Math.floor(c[1]-ACR);y<=c[1]+ACR;y++)for(let x=Math.floor(c[0]-ACR);x<=c[0]+ACR;x++){const d=Math.hypot(x+1.5-c[0],y+1.5-c[1]);const s=d+((x+1.5-c[0])+(y+1.5-c[1])<0?.6:0);if(d>=ACR||s>=bd)continue;if(canPlace('feld',x,y,0,0))continue;let rd=0;for(let j=0;j<3;j++)for(let i=0;i<3;i++)if(ROAD[ix(x+i,y+j)])rd++;const s2=s+rd*3;if(s2>=bd)continue;best=[x,y];bd=s2}
  if(!best)return;ghost.x=best[0];ghost.y=best[1];evalGhost();const w=W2(best[0]+1.5,best[1]+1.5);cam.x=w[0];cam.y=w[1];if(typeof clampCam==='function')clampCam()}
-function acPlaceField(id){const h=byId(id);if(!isAc(h))return;if(fieldCount(h)>=ACMAX){toast(acT('Dieser Ackerhof hat schon 4 Felder.','This arable farm already has 4 fields.'));return}
+function acPlaceField(id){const h=byId(id);if(!isAc(h))return;if(fieldCount(h)>=ACMAX){toast(acT('Dieser Ackerhof hat schon 3 Felder.','This arable farm already has 3 fields.'));return}
  const free=!!h.ffree;if(!free){const c=costOf('feld');if(S.pts<c){toast(acT(`Dafür fehlen noch ${fmtP(c-S.pts)} Punkte.`,`You still need ${fmtP(c-S.pts)} points.`));return}}
  ACPL={hof:id,free};startPlace('feld',null);if(free)toast(acT('Platziere das Gratis-Feld für den Ackerhof. Erst dann geht die Arbeit los.','Place the free field for the arable farm. Work starts once it is there.'))}
 {const o=placeB;placeB=function(type,x,y,rot){const b=o.apply(this,arguments);try{
@@ -61,7 +63,7 @@ $('mX').addEventListener('click',()=>{if(ACPL&&ACPL.st&&!ACPL.done&&ACPL.free&&m
 {const o=holOff;holOff=function(p,dow){if(o.apply(this,arguments))return true;if(!p||!p.job||!S)return false;const b=byId(p.job);return!!(b&&b.type==='ackerhof'&&built(b)&&acN(b)===0)}}
 {const o=prodInfo;prodInfo=function(b){const r=o.apply(this,arguments);if(!r||!b||b.type!=='ackerhof')return r;const n=acN(b);
  if(!n){r.m=0;r.f.push(acT('Kein Feld: Ohne Feld geht niemand zur Arbeit','No field: nobody goes to work without one'));return r}if(!r.m)return r;
- const k=ACMUL[Math.min(n,ACMAX)];r.m*=k;r.f.push(acT(`${n} ${n===1?'Feld':'Felder'}: `,`${n} ${n===1?'field':'fields'}: `)+(k===1?acT('normal','normal'):`${k>1?'+':'−'}${Math.round(Math.abs(k-1)*100)} %`));return r}}
+ const k=ACMUL[Math.min(n,ACALT)];r.m*=k;r.f.push(acT(`${n} ${n===1?'Feld':'Felder'}: `,`${n} ${n===1?'field':'fields'}: `)+(k===1?acT('normal','normal'):`${k>1?'+':'−'}${Math.round(Math.abs(k-1)*100)} %`));return r}}
 // Wer auf dem Ackerhof arbeitet, geht auf ein bestimmtes Feld und tut dort, was gerade dran ist
 const ACSP=new Map();
 function acSpots(f){const k=f.id+':'+f.x+','+f.y;let s=ACSP.get(f.id);if(s&&s.k===k)return s.s;const o=[];for(let j=0;j<3;j++)for(let i=0;i<3;i++)o.push([f.x+.3+i*.95+(j%2)*.2,f.y+.35+j*.95]);ACSP.set(f.id,{k,s:o});return o}
@@ -69,15 +71,15 @@ function acAnim(f,can){const s=fState(f);if(!can)return'hoe';return s.st===0?'pl
 {const o=targetOf;targetOf=function(p,g){const r=o.apply(this,arguments);try{if(r&&r.key&&r.key[0]==='w'&&r.roam&&!p.kid){const b=byId(+r.key.slice(1));if(isAc(b)){const fs=fieldsOf(b);if(fs.length){const wk=fs.filter(fieldCan),L=wk.length?wk:fs,f=L[p.id%L.length];r.roam=acSpots(f);r.anim=acAnim(f,wk.length>0)}}}}catch(e){}return r}}
 
 // ---------- Fenster ----------
-function acFarmBox(b){const n=fieldCount(b),done=acN(b),cost=costOf('feld');let h=`<div class="kasse"><b>${acT('Felder','Fields')}: ${n} ${acT('von','of')} ${ACMAX}</b>`;
+function acFarmBox(b){const n=fieldCount(b),done=acN(b),cost=costOf('feld');let h=`<div class="kasse"><b>${acT('Felder','Fields')}: ${n} ${acT('von','of')} ${acMx(b)}</b>`;
  if(!done)h+=`<p style="color:var(--acc)">${n?acT('Das Feld wird noch angelegt.','The field is still being laid out.'):acT('Noch kein Feld. Ohne Feld geht niemand vom Ackerhof zur Arbeit.','No field yet. Without a field nobody from the farm goes to work.')}</p>`;
- h+=`<p>${acT('Mehr Felder, mehr Umsatz: 1 Feld −20 %, 2 Felder normal, 3 Felder +15 %, 4 Felder +30 %. Die Leute vom Hof pflügen, säen und ernten.','More fields, more income: 1 field −20 %, 2 fields normal, 3 fields +15 %, 4 fields +30 %. The farm workers plough, sow and harvest.')}</p>`;
+ h+=`<p>${acT(`Mehr Felder, mehr Umsatz: 1 Feld −20 %, 2 Felder normal, 3 Felder +15 %.${n>ACMAX?' Dieser Hof hat noch 4 Felder von früher: +30 %.':''} Die Leute vom Hof pflügen, säen und ernten.`,`More fields, more income: 1 field −20 %, 2 fields normal, 3 fields +15 %.${n>ACMAX?' This farm still has 4 fields from before: +30 %.':''} The farm workers plough, sow and harvest.`)}</p>`;
  if(n<ACMAX)h+=`<button class="btn${b.ffree?'':' light'}" data-acfield="${b.id}">${b.ffree?acT('Gratis-Feld platzieren','Place free field'):acT('Feld bauen','Build field')+' · '+cost}</button>`;
  return h+'</div>'}
-{const o=farmHtml;farmHtml=function(b){return o(b).replace(/<h3>Felder \((\d+)\)<\/h3>/,(m,n)=>`<h3>${acT('Felder','Fields')} (${n} ${acT('von','of')} ${ACMAX})</h3>`).replace(/<p>Noch keine Felder\.[^<]*<\/p>/,`<p>${acT('Noch kein Feld. Unter Übersicht lässt sich eins platzieren.','No field yet. You can place one under Overview.')}</p>`)}}
+{const o=farmHtml;farmHtml=function(b){return o(b).replace(/<h3>Felder \((\d+)\)<\/h3>/,(m,n)=>`<h3>${acT('Felder','Fields')} (${n} ${acT('von','of')} ${acMx(b)})</h3>`).replace(/<p>Noch keine Felder\.[^<]*<\/p>/,`<p>${acT('Noch kein Feld. Unter Übersicht lässt sich eins platzieren.','No field yet. You can place one under Overview.')}</p>`)}}
 function acCand(f){const cur=farmOf(f);return S.b.filter(h=>isAc(h)&&h!==cur&&fieldCount(h)<ACMAX&&fDist(h,f.x+1.5,f.y+1.5)<=20).sort((a,b)=>fDist(a,f.x+1.5,f.y+1.5)-fDist(b,f.x+1.5,f.y+1.5))}
 {const o=fieldHtml;fieldHtml=function(f){let h=o(f).replace(/^<p[^>]*>[\s\S]*?<\/p>/,'');const cur=farmOf(f),cand=acCand(f),last=cur&&fieldCount(cur)<=1;
- let top=cur?`<div class="kasse"><b>${acT('Gehört zu','Belongs to')}: ${esc(acName(cur))}</b><p>${acT('Felder dieses Hofs','Fields of this farm')}: ${fieldCount(cur)} ${acT('von','of')} ${ACMAX}.</p><button class="btn light mini" data-goto="${cur.id}">${acT('Zum Ackerhof','To the farm')}</button></div>`
+ let top=cur?`<div class="kasse"><b>${acT('Gehört zu','Belongs to')}: ${esc(acName(cur))}</b><p>${acT('Felder dieses Hofs','Fields of this farm')}: ${fieldCount(cur)} ${acT('von','of')} ${acMx(cur)}.</p><button class="btn light mini" data-goto="${cur.id}">${acT('Zum Ackerhof','To the farm')}</button></div>`
   :`<p style="color:var(--acc)">${acT('Gehört zu keinem Ackerhof. So bestellt niemand das Feld. Weise es unten einem Ackerhof zu.','Belongs to no arable farm, so nobody works it. Assign it to a farm below.')}</p>`;
  if(cand.length||cur){top+=`<h3>${acT('Anderem Ackerhof zuweisen','Assign to another farm')}</h3>`;
   if(last)top+=`<p>${acT('Jeder Ackerhof behält mindestens ein Feld. Baue für diesen Hof erst ein weiteres Feld, dann lässt sich dieses umhängen.','Every arable farm keeps at least one field. Build another field for this farm first, then this one can be moved over.')}</p>`;

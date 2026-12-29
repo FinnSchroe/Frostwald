@@ -142,19 +142,19 @@ $('mC').addEventListener('click',e=>{if(e.target.closest('[data-giftbau]')){$('m
 
 // ---------- Jedes Haus hat von Anfang an einen einfachen Tisch (Bauerntisch, verschiebbar) ----------
 // Steht dort schon etwas, sucht der Tisch eine freie Stelle; der Teppich darf darunter liegen. Wegnehmen bringt kein Geld, er war ja geschenkt.
-const TDEF='tisch_'+STYK[0];
+const TDEF='tisch_'+STYK[0],tdefId=()=>'tisch_'+stykHier()[0];
 function tischSpot(b,ik){const P=b[ik==='items2'?'pos2':'pos']||{},I=b[ik]||{},obs=[];
- for(const k of Object.keys(I)){const bs=k.split('#')[0];if(!FURNR[bs]||bs==='tisch')continue;const p=P[k]||DEFPOS[bs],o=ORG[bs];if(p)obs.push([p[0]+(o?.35:0),p[1]+(o?.3:0),FURNR[bs]])}
+ for(const k of Object.keys(I)){const bs=k.split('#')[0];if(!FURNR[bs]||bs==='tisch')continue;const p=P[k]||defPos(bs,I),o=ORG[bs];if(p)obs.push([p[0]+(o?.35:0),p[1]+(o?.3:0),FURNR[bs]])}
  obs.push([DEFPOS.herd[0]+.35,DEFPOS.herd[1]+.3,FURNR.herd]);
  const clr=q=>Math.min(...obs.map(([x,y,r])=>Math.hypot(q[0]+.35-x,q[1]+.3-y)-r-FURNR.tisch*.8));
  if(clr(DEFPOS.tisch)>=0)return null;const mx=b.type==='kate'||b.type==='bauernhaus'||ik==='items2'?4.2:5.2;let best=null,bv=-1e9;
  for(let x=.6;x<=mx;x+=.25)for(let y=1.2;y<=4.6;y+=.25){if(x<1.5&&y>3.4)continue;const v=Math.min(clr([x,y]),1)-Math.hypot(x-DEFPOS.tisch[0],y-DEFPOS.tisch[1])*.05;if(v>bv){bv=v;best=[Math.round(x*100)/100,Math.round(y*100)/100]}}return best}
-function giveTisch(b){if(!b||DB(b).kind!=='house')return;const n=aptCaps(b).length;for(let ai=0;ai<n;ai++){const ik=ai?'items2':'items',pk=ai?'pos2':'pos';b[ik]=b[ik]||{};if(b[ik].tisch)continue;const p=tischSpot(b,ik);b[ik].tisch=TDEF;if(p){b[pk]=b[pk]||{};b[pk].tisch=p}b.tdef=b.tdef||{};b.tdef[ik]=1}}
+function giveTisch(b){if(!b||DB(b).kind!=='house')return;const n=aptCaps(b).length;for(let ai=0;ai<n;ai++){const ik=ai?'items2':'items',pk=ai?'pos2':'pos';b[ik]=b[ik]||{};if(b[ik].tisch)continue;const p=tischSpot(b,ik);b[ik].tisch=tdefId();if(p){b[pk]=b[pk]||{};b[pk].tisch=p}b.tdef=b.tdef||{};b.tdef[ik]=1}}
 function tischMig(){if(!S||S.tischV)return;S.tischV=1;for(const b of S.b)giveTisch(b)}
 {const o=placeB;placeB=function(){const b=o.apply(this,arguments);try{giveTisch(b)}catch(e){}return b}}
 {const o=restore;restore=function(){const r=o.apply(this,arguments);try{tischMig()}catch(e){}return r}}
 try{tischMig()}catch(e){}
-const tischRefund=(b,ik,k,id,v)=>k==='tisch'&&id===TDEF&&b.tdef&&b.tdef[ik]?0:v;
+const tischRefund=(b,ik,k,id,v)=>k==='tisch'&&(id===TDEF||id===tdefId())&&b.tdef&&b.tdef[ik]?0:v;
 
 // ---------- Kranke bleiben im Bett, Kinder gehen zu ihrer Schlafenszeit heim ----------
 {const o=targetOf;targetOf=function(p,g){const home=byId(p.home),hm=home&&home.ent&&built(home);if(hm&&p.sick)return{key:'h'+home.id,tile:home.ent,hide:true};const r=o(p,g);
@@ -165,7 +165,7 @@ const tischRefund=(b,ik,k,id,v)=>k==='tisch'&&id===TDEF&&b.tdef&&b.tdef[ik]?0:v;
 // (Kaufzeitpunkt unbekannt: Einwohnerzahl in Bau-Reihenfolge linear bis heute angenommen, Einrichtung zählt wie ihr Gebäude).
 function pacComp(){const bs=S.b.filter(b=>BT[b.type]&&b.type!=='laterne').sort((a,c)=>a.id-c.id),n=bs.length,P=pop();let sum=0,hc=0;const tc={};
  bs.forEach((b,i)=>{const d=BT[b.type],pp=Math.max(3,P*(i+1)/Math.max(1,n));let base;if(d.kind==='house'){base=(d.cost+(b.type==='kate'?20:30)*Math.max(0,hc-1))*(1+pp/24);hc++}else if(d.kind==='work'){base=d.cost*(1+.25*(tc[b.type]||0))*(1+pp/12);tc[b.type]=(tc[b.type]||0)+1}else base=d.cost*(1+pp/12);sum+=base*(1-earlyF(pp));
-  let ex=0;for(const ik of['items','items2'])for(const[k,id]of Object.entries(b[ik]||{})){const x=ITEM[id];if(x&&!(k==='tisch'&&b.tdef&&b.tdef[ik]&&id===TDEF))ex+=x.p}
+  let ex=0;for(const ik of['items','items2'])for(const[k,id]of Object.entries(b[ik]||{})){const x=ITEM[id];if(x&&!(k==='tisch'&&b.tdef&&b.tdef[ik]&&(id===TDEF||id===tdefId())))ex+=x.p}
   for(const y of b.yard||[])ex+=(YARD[y.t]||{p:0}).p;for(let l=1;l<=(b.klo||0);l++)ex+=(KLO[l]||{p:0}).p;for(const bd of b.beds||[])for(let l=1;l<=(bd.lvl||0);l++)ex+=BEDL[l][1]*(bd.o.length>1?1.5:1);for(const a of b.animals||[])ex+=(ANIM[a.t]||{p:0}).p;
   for(const k of Object.keys(b.up||{}))for(let l=0;l<upLvl(b,k);l++)ex+=Math.max(20,d.cost*.12)*(l+1)*(k==='spez'?1.6:1);sum+=ex*(1+pp/60)*(1-earlyF(pp))});
  return Math.round(Math.min(3000,sum)/10)*10}
@@ -269,35 +269,43 @@ function msNext(){const d=new Set(S.ms||[]);return msList().find(m=>!d.has(m.id)
 // 6.80 (Finn): Das Küstendorf zählt nicht als zweites oder drittes Dorf, es läuft außer Konkurrenz. Dort stehen diese beiden Ziele auch nicht in der Liste.
 const MSCV=new Map();
 function msHomeVs(){try{return metaGet().vs.filter(v=>{if(v.id===(S.vid||0))return !S.tal;if(!MSCV.has(v.id)){const s=vLoad(v.id);if(!s)return true;MSCV.set(v.id,!s.tal)}return MSCV.get(v.id)}).length}catch(e){return 1}}
-const msList=()=>S.tal?MS.filter(m=>!/^dorf\d/.test(m.id)):MS;
+// 6.88 (Finn): Das Küstendorf hat eigene Meilensteine: Fähre, Hafen, Fischerei, Handel, Dampfer. Einwohner und Jahre heißen wie daheim, damit Erreichtes erreicht bleibt.
+const mskSp=()=>{const q=TALPL[S.tal.p],t=q&&TALSPEZ[q.k];return t?t[1]:'saatspeicher'};
+const MSK=[
+ ['khaus',8,'Baue eine zweite Blockhütte','Build a second log cabin',()=>nHouses()>=2],
+ ['kfaehre',8,'Stelle jemanden auf der Fähre ein','Hire someone for the ferry',()=>ferMask()>0],
+ ['kmarkt',10,'Baue einen Fischmarkt am Hafen','Build a fish market at the harbour',()=>hasBuilt('fischmarkt')],
+ ['pop8'],
+ ['ktausch',10,'Baue einen Tauschstand','Build a barter stall',()=>hasBuilt('tauschstand')],
+ ['gew3'],
+ ['kspez',12,()=>`Gewinne die Ware deines Platzes: ${BT[mskSp()].n}`,()=>`Produce the speciality of your plot: ${tr(BT[mskSp()].n)}`,()=>hasBuilt(mskSp())],
+ ['kfisch',15,'Baue eine Küstenfischerei mit eigenem Steg','Build a coastal fishery with its own jetty',()=>hasBuilt('kfischerei')],
+ ['klager',15,'Baue ein Lagerhaus am Hafen','Build a warehouse at the harbour',()=>hasBuilt('lagerhaus')],
+ ['pop15'],
+ ['kherb',20,'Baue eine Fährherberge für Reisende','Build a ferry inn for travellers',()=>hasBuilt('talherberge')],
+ ['gew5'],
+ ['kfer5',20,'Die Fähre fährt an fünf Tagen in der Woche','The ferry sails five days a week',()=>{let n=0;for(let m=ferMask();m;m>>=1)n+=m&1;return n>=5}],
+ ['kkran',20,'Stelle einen Hafenkran auf','Set up a harbour crane',()=>hasBuilt('hafenkran')],
+ ['kkiga',20,'Baue einen Kindergarten','Build a kindergarten',()=>hasBuilt('kindergarten')],
+ ['kwerft',30,'Baue eine Schiffswerft','Build a shipyard',()=>hasBuilt('bootswerft')],
+ ['kfisch3',30,'Baue den Steg der Küstenfischerei ganz aus','Extend the jetty of the coastal fishery to full length',()=>S.b.some(b=>b.type==='kfischerei'&&built(b)&&(b.lev||0)>=KFMAX)],
+ ['pop30'],
+ ['kdampf',45,'Lass deinen eigenen Dampfer bauen','Have your own steamer built',()=>hasBuilt('dampfer')],
+ ['kfahrt',30,'Dein Dampfer fährt mit einer Familie an Bord','Your steamer sails with a family on board',()=>{const b=damB0();return !!b&&damRuns(b)}],
+ ['gew8'],['jahr'],['pop50'],['kind'],
+ ['kgew10',40,'10 verschiedene Gewerbe','10 different businesses',()=>workTypes()>=10],
+ ['pop100'],['jahr3'],['pop150'],['pop200'],['jahr5']];
+let MSKL=null;
+function mskList(){if(!MSKL)MSKL=MSK.map(([id,b,de,en,ok])=>{const h=MS.find(m=>m.id===id);if(b==null)return h;const f=q=>typeof q==='function'?q:()=>q,m={id,b,ok},D=f(de),E=f(en);Object.defineProperty(m,'de',{get:D});Object.defineProperty(m,'en',{get:E});return m});return MSKL}
+const msList=()=>S.tal?mskList():MS;
 // Schon angerechnet, aber nur wegen des Küstendorfs: Was noch nicht abgeholt ist, verfällt und das Ziel ist wieder offen. Abgeholtes bleibt und zählt als erledigt.
 function msFix680(){if(S.msCo)return;S.msCo=1;const n=msHomeVs();for(const[id,k]of[['dorf2',2],['dorf3',3]])if((S.tal||n<k)&&(S.msP||{})[id]!=null){delete S.msP[id];S.ms=(S.ms||[]).filter(q=>q!==id)}}
 const MS2=['bruecke','markt','kontor','eis','wett','feuer','arzt','tanz','gut','pfarr','rennbahn','post','jahr3','dorf3','pop250','gew25','jahr5'];
 function msCheck(quiet){if(!S||window.TUT||window.VISIT)return;const sat=m=>{try{return m.ok()}catch(e){return false}};
  if(!S.msV){S.msV=2;S.ms=msList().filter(sat).map(m=>m.id);return}
  if(S.msV<2){S.msV=2;S.ms=S.ms||[];for(const m of msList())if(MS2.includes(m.id)&&!S.ms.includes(m.id)&&sat(m))S.ms.push(m.id)}
- msFix680();mktFix680();const d=new Set(S.ms=S.ms||[]);for(const m of msList()){if(d.has(m.id))continue;let ok=false;try{ok=m.ok()}catch(e){}if(!ok)continue;const r=msRew(m);S.ms.push(m.id);d.add(m.id);(S.msP=S.msP||{})[m.id]=r;try{ystat().ms=(ystat().ms||0)+1}catch(e){}
-  news(LANG==='en'?`Milestone reached: ${m.en}. The reward (${r} points) is waiting under People → Community → Milestones.`:`Meilenstein erreicht: ${m.de}. Die Belohnung (${r} Punkte) liegt unter Leute → Gemeinde → Meilensteine bereit.`);if(!quiet){const EN=LANG==='en';toast(EN?`Milestone: ${m.en}! Collect ${r} points under People → Community → Milestones.`:`Meilenstein: ${m.de}! Hol dir ${r} Punkte ab unter Leute → Gemeinde → Meilensteine.`)}}}
-function msOpen(){return Object.keys(S.msP||{}).length}
-function msClaim(id,sx,sy){const r=(S.msP||{})[id];if(r==null)return;delete S.msP[id];S.pts+=r;const h=$('hPts').getBoundingClientRect();if(sx!=null)for(let i=0;i<6;i++)parts.push({k:1,x:sx+(rnd()-.5)*30,y:sy+(rnd()-.5)*20,tx:h.left+6,ty:h.top+h.height/2,l:-i*.06,ml:.9});toast(LANG==='en'?`+${r} points`:`+${r} Punkte`);updHud();save()}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-msc]');if(!t)return;const r=t.getBoundingClientRect();msClaim(t.dataset.msc,r.left+r.width/2,r.top);rerender()},true);
-{const o=daily;daily=function(day){o(day);try{msCheck(S.simGh!=null&&Math.abs(S.simGh-gNow())>2)}catch(e){}}}
-setInterval(()=>{try{if(S&&!document.hidden)msCheck(false)}catch(e){}},4000);
-function msHtml(){const EN=LANG==='en',d=new Set(S.ms||[]),nx=msNext();let h=`<p>${EN?'Milestones show what is worth doing next. The reward grows with the village, about as fast as building prices.':'Meilensteine zeigen, was sich als Nächstes lohnt. Die Belohnung wächst mit dem Dorf, ungefähr so schnell wie die Baupreise.'}</p>`;
- const PP=S.msP||{},open=msList().filter(m=>PP[m.id]!=null),rest=msList().filter(m=>PP[m.id]==null);
- for(const m of[...open,...rest]){const done=d.has(m.id),pend=PP[m.id]!=null,isN=nx&&m.id===nx.id;h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto;${done&&!pend?'opacity:.55;':''}${isN?'background:#fff2c4;':''}${pend?'background:#dff0d6;':''}"><div><b>${done?'✓ ':''}${esc(EN?m.en:m.de)}</b>${pend?`<span>${EN?'Reached! Collect your reward.':'Erreicht! Hol dir die Belohnung ab.'}</span>`:isN?`<span>${EN?'Next milestone':'Nächster Meilenstein'}</span>`:''}</div>${pend?`<button class="btn mini" data-msc="${m.id}">${EN?'Collect':'Abholen'} +${PP[m.id]}</button>`:`<div class="lt">${done?(EN?'done':'erreicht'):(/^pop/.test(m.id)?'':(EN?'now ':'jetzt '))+'+'+msShow(m)}</div>`}</div>`}return h}
-
-// ===================== Vorschlag des Gemeinderats, einmal pro Woche =====================
-const kidsU=(a0,a1)=>S.p.filter(p=>{const a=ageFr(p);return p.kid&&a>=a0&&a<a1}).length;
-const jobless=()=>S.p.filter(p=>!p.kid&&!isTeen(p)&&!p.retired&&!p.job&&!p.sick).length;
-const canB=t=>BT[t]&&!reqMsg(t)&&!(unique(t)&&S.b.some(b=>b.type===t));
-const PROPS=[
- {id:'spiel',ok:()=>kidsU(3,12)>=4&&!typeCount('spielplatz')&&canB('spielplatz'),b:'spielplatz',de:()=>'Die Kinder brauchen einen Spielplatz. Auf der Straße zu spielen ist gefährlich.',en:()=>'The children need a playground. Playing in the street is dangerous.',done:()=>hasBuilt('spielplatz')},
- {id:'kiga',ok:()=>kidsU(0,6)>=4&&!typeCount('kindergarten')&&canB('kindergarten'),b:'kindergarten',de:()=>'Ein Kindergarten würde viele Eltern entlasten.',en:()=>'A kindergarten would take a lot off parents\' shoulders.',done:()=>hasBuilt('kindergarten')},
- {id:'schule',ok:()=>kidsU(6,14)>=3&&!typeCount('schule')&&canB('schule'),b:'schule',de:()=>'Die Kinder sollten lesen und rechnen lernen. Das Dorf braucht eine Schule.',en:()=>'The children should learn to read and count. The village needs a school.',done:()=>hasBuilt('schule')},
- {id:'gast',ok:()=>pop()>=8&&!typeCount('gasthaus')&&canB('gasthaus'),b:'gasthaus',de:()=>'Abends fehlt ein Ort zum Zusammensitzen. Ein Gasthaus wäre schön.',en:()=>'There is nowhere to sit together in the evening. An inn would be nice.',done:()=>hasBuilt('gasthaus')},
- {id:'arzt',ok:()=>pop()>=45&&!typeCount('arzt')&&canB('arzt'),b:'arzt',de:()=>'Bei so vielen Leuten braucht das Dorf einen Arzt.',en:()=>'With so many people, the village needs a doctor.',done:()=>hasBuilt('arzt')},
- {id:'feuer',ok:()=>pop()>=30&&!typeCount('feuerwehr')&&canB('feuerwehr'),b:'feuerwehr',de:()=>'Ein Brand wäre gefährlich. Eine Feuerwehr gibt Sicherheit.',en:()=>'A fire would be dangerous. A fire brigade would make everyone safer.',done:()=>hasBuilt('feuerwehr')},
- {id:'arbeit',ok:()=>jobless()>=3,de:()=>`${jobless()} Leute suchen Arbeit. Ein neues Gewerbe würde ihnen helfen.`,en:()=>`${jobless()} people are looking for work. A new business would help them.`,done:()=>jobless()<=1,tab:'work'},
- {id:'klo',ok:()=>!!kloHouse(),h:()=>kloHouse(),de:P=>{const h=byId(P.h);return`Bei Familie ${h?famName((aptMem(h,0)[0]||{}).fam):''} reicht das Plumpsklo nicht mehr. Ein Abort mit Kalkgrube hält gesünder.`},en:P=>{const h=byId(P.h);return`The ${h?famName((aptMem(h,0)[0]||{}).fam):''} family's outhouse is no longer enough. A privy with a lime pit keeps people healthier.`},done:P=>{const h=byId(P.h);return!h||(h.klo||0)>=1}},
- {id:'ofen',ok:()=>SEA===0&&!!coldHouse(),h:()=>coldHouse(),de:P=>{const h=byId(P.h);return`Familie ${h?famName((aptMem(h,0)[0]||{}).fam):''} friert. Ein Ofen in der Stube würde helfen.`},en:P=>{const h=byId(P.h);return`The ${h?famName((aptMem(h,0)[0]||{}).fam):''} family is cold. A stove in the living room would help.`},done:P=>{const h=byId(P.h);return!h||!!(h.items&&h.items.ofen)}}];
+ msFix680();mktFix680();
+ // 6.88: Bestehende Küstendörfer bekommen die neue Liste. Was dort schon steht, zählt als erreicht, ohne Nachzahlung. Offene Belohnungen der alten Liste bleiben abholbar.
+ if(S.tal&&!S.msK){S.msK=1;if((S.ms||[]).length||S.week0!=null&&curW()>S.week0){S.ms=S.ms||[];for(const m of msList())if(!S.ms.includes(m.id)&&sat(m))S.ms.push(m.id)}}
+ const d=new Set(S.ms=S.ms||[]);for(const m of msList()){if(d.has(m.id))continue;let ok=false;try{ok=m.ok()}catch(e){}if(!ok)continue;const r=msRew(m);S.ms.push(m.id);d.add(m.id);(S.msP=S.msP||{})[m.id]=r;try{ystat().ms=(ystat().ms||0)+1}catch(e){}
+  news(LANG==='en'?`Milestone reached: ${m.en}. The reward (${r} ${S.tal?'coast thalers':'points'}) is waiting under People → Community → Milestones.`:`Meilenstein erreicht: ${m.de}. Die Belohnung (${r} ${S.tal?'Küstentaler':'Punkte'}) liegt unter Leute → Gemeinde → Meilensteine bereit.`);if(!quiet){const EN=LANG==='en';toast(EN?`Milestone: ${m.en}! Collect ${r} ${S.tal?'coast thalers':'points'} under People → Community → Milestones.`:`Meilenstein: ${m.de}! Hol dir ${r} ${S.tal?'Küstentaler':'Punkte'} ab unter Leute → Gemeinde → Meilensteine.`)}}}

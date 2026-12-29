@@ -1,3 +1,26 @@
+function msOpen(){return Object.keys(S.msP||{}).length}
+function msClaim(id,sx,sy){const r=(S.msP||{})[id];if(r==null)return;delete S.msP[id];S.pts+=r;const h=$('hPts').getBoundingClientRect();if(sx!=null)for(let i=0;i<6;i++)parts.push({k:1,x:sx+(rnd()-.5)*30,y:sy+(rnd()-.5)*20,tx:h.left+6,ty:h.top+h.height/2,l:-i*.06,ml:.9});toast(S.tal?TLx(`+${r} Küstentaler`,`+${r} coast thalers`):LANG==='en'?`+${r} points`:`+${r} Punkte`);updHud();save()}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-msc]');if(!t)return;const r=t.getBoundingClientRect();msClaim(t.dataset.msc,r.left+r.width/2,r.top);rerender()},true);
+{const o=daily;daily=function(day){o(day);try{msCheck(S.simGh!=null&&Math.abs(S.simGh-gNow())>2)}catch(e){}}}
+setInterval(()=>{try{if(S&&!document.hidden)msCheck(false)}catch(e){}},4000);
+function msHtml(){const EN=LANG==='en',d=new Set(S.ms||[]),nx=msNext(),CO=!!S.tal;let h=`<p>${CO?(EN?'Milestones for your coastal village: ferry, harbour, fishing, trade. The reward in coast thalers grows with the village.':'Meilensteine für dein Küstendorf: Fähre, Hafen, Fischerei, Handel. Die Belohnung in Küstentalern wächst mit dem Dorf.'):EN?'Milestones show what is worth doing next. The reward grows with the village, about as fast as building prices.':'Meilensteine zeigen, was sich als Nächstes lohnt. Die Belohnung wächst mit dem Dorf, ungefähr so schnell wie die Baupreise.'}</p>`;
+ const PP=S.msP||{},open=[...msList(),...(CO?MS.filter(m=>!msList().includes(m)):[])].filter(m=>PP[m.id]!=null),rest=msList().filter(m=>PP[m.id]==null);
+ for(const m of[...open,...rest]){const done=d.has(m.id),pend=PP[m.id]!=null,isN=nx&&m.id===nx.id;h+=`<div class="opt" style="grid-template-columns:minmax(0,1fr) auto;${done&&!pend?'opacity:.55;':''}${isN?'background:#fff2c4;':''}${pend?'background:#dff0d6;':''}"><div><b>${done?'✓ ':''}${esc(EN?m.en:m.de)}</b>${pend?`<span>${EN?'Reached! Collect your reward.':'Erreicht! Hol dir die Belohnung ab.'}</span>`:isN?`<span>${EN?'Next milestone':'Nächster Meilenstein'}</span>`:''}</div>${pend?`<button class="btn mini" data-msc="${m.id}">${EN?'Collect':'Abholen'} +${PP[m.id]}</button>`:`<div class="lt">${done?(EN?'done':'erreicht'):(/^pop/.test(m.id)?'':(EN?'now ':'jetzt '))+'+'+msShow(m)}</div>`}</div>`}return h}
+
+// ===================== Vorschlag des Gemeinderats, einmal pro Woche =====================
+const kidsU=(a0,a1)=>S.p.filter(p=>{const a=ageFr(p);return p.kid&&a>=a0&&a<a1}).length;
+const jobless=()=>S.p.filter(p=>!p.kid&&!isTeen(p)&&!p.retired&&!p.job&&!p.sick).length;
+const canB=t=>BT[t]&&!reqMsg(t)&&!(unique(t)&&S.b.some(b=>b.type===t));
+const PROPS=[
+ {id:'spiel',ok:()=>kidsU(3,12)>=4&&!typeCount('spielplatz')&&canB('spielplatz'),b:'spielplatz',de:()=>'Die Kinder brauchen einen Spielplatz. Auf der Straße zu spielen ist gefährlich.',en:()=>'The children need a playground. Playing in the street is dangerous.',done:()=>hasBuilt('spielplatz')},
+ {id:'kiga',ok:()=>kidsU(0,6)>=4&&!typeCount('kindergarten')&&canB('kindergarten'),b:'kindergarten',de:()=>'Ein Kindergarten würde viele Eltern entlasten.',en:()=>'A kindergarten would take a lot off parents\' shoulders.',done:()=>hasBuilt('kindergarten')},
+ {id:'schule',ok:()=>kidsU(6,14)>=3&&!typeCount('schule')&&canB('schule'),b:'schule',de:()=>'Die Kinder sollten lesen und rechnen lernen. Das Dorf braucht eine Schule.',en:()=>'The children should learn to read and count. The village needs a school.',done:()=>hasBuilt('schule')},
+ {id:'gast',ok:()=>pop()>=8&&!typeCount('gasthaus')&&canB('gasthaus'),b:'gasthaus',de:()=>'Abends fehlt ein Ort zum Zusammensitzen. Ein Gasthaus wäre schön.',en:()=>'There is nowhere to sit together in the evening. An inn would be nice.',done:()=>hasBuilt('gasthaus')},
+ {id:'arzt',ok:()=>pop()>=45&&!typeCount('arzt')&&canB('arzt'),b:'arzt',de:()=>'Bei so vielen Leuten braucht das Dorf einen Arzt.',en:()=>'With so many people, the village needs a doctor.',done:()=>hasBuilt('arzt')},
+ {id:'feuer',ok:()=>pop()>=30&&!typeCount('feuerwehr')&&canB('feuerwehr'),b:'feuerwehr',de:()=>'Ein Brand wäre gefährlich. Eine Feuerwehr gibt Sicherheit.',en:()=>'A fire would be dangerous. A fire brigade would make everyone safer.',done:()=>hasBuilt('feuerwehr')},
+ {id:'arbeit',ok:()=>jobless()>=3,de:()=>`${jobless()} Leute suchen Arbeit. Ein neues Gewerbe würde ihnen helfen.`,en:()=>`${jobless()} people are looking for work. A new business would help them.`,done:()=>jobless()<=1,tab:'work'},
+ {id:'klo',ok:()=>!!kloHouse(),h:()=>kloHouse(),de:P=>{const h=byId(P.h);return`Bei Familie ${h?famName((aptMem(h,0)[0]||{}).fam):''} reicht das Plumpsklo nicht mehr. Ein Abort mit Kalkgrube hält gesünder.`},en:P=>{const h=byId(P.h);return`The ${h?famName((aptMem(h,0)[0]||{}).fam):''} family's outhouse is no longer enough. A privy with a lime pit keeps people healthier.`},done:P=>{const h=byId(P.h);return!h||(h.klo||0)>=1}},
+ {id:'ofen',ok:()=>SEA===0&&!!coldHouse(),h:()=>coldHouse(),de:P=>{const h=byId(P.h);return`Familie ${h?famName((aptMem(h,0)[0]||{}).fam):''} friert. Ein Ofen in der Stube würde helfen.`},en:P=>{const h=byId(P.h);return`The ${h?famName((aptMem(h,0)[0]||{}).fam):''} family is cold. A stove in the living room would help.`},done:P=>{const h=byId(P.h);return!h||!!(h.items&&h.items.ofen)}}];
 // Immer möglich, wenn nichts Dringendes ansteht: Der Rat hat in jeder Sitzung einen Vorschlag
 const newWorkType=()=>Object.keys(BT).find(t=>bauList().includes(t)&&BT[t].kind==='work'&&BT[t].rate>0&&canB(t)&&!typeCount(t)&&!resMissing(t).length&&!BT[t].need)||null;
 PROPS.push(
@@ -251,37 +274,3 @@ function drawKloHut(c,P,x,y,lv,r){r=r||0;withRot(r,r>=2,()=>{const A=.19,Hh=17,S
  else{const d=[P(-.11,A+.005,0),P(.11,A+.005,0),P(.11,A+.005,13.5),P(-.11,A+.005,13.5)];pf(c,d,lv?'#7a5a3a':'#6a4126');const m=lerp(d[3],d[2],.5),hy=m[1]+3;c.fillStyle='#2b2238';c.beginPath();c.moveTo(m[0],hy+1.7);c.bezierCurveTo(m[0]-2.4,hy-.3,m[0]-1.2,hy-2.1,m[0],hy-.8);c.bezierCurveTo(m[0]+1.2,hy-2.1,m[0]+2.4,hy-.3,m[0],hy+1.7);c.fill();
   const k=lerp(d[0],d[2],.55);el(c,k[0]+2.2,k[1],.7,.7,'#e8b84a',false)}
  if(lv===2){const v=P(.1,-.1,Hh+3.2);ln(c,v,[v[0],v[1]-7],OUT,LW*2);ln(c,v,[v[0],v[1]-7],'#8a8494',LW*.9)}})}
-// Wo die Leute stehen, wenn sie hineingehen: vor der Tür, je nach Drehung
-const KLODOOR=[[.5,.74],[.74,.5],[.5,.26],[.26,.5]],KLOFRONT=[[0,1],[1,0],[0,-1],[-1,0]]; // 5.88: Stehplatz direkt vor der Tür, Anlauf vom Feld vor der Tür
-const kloDoorPt=k=>{const q=KLODOOR[(k.r||0)&3];return[k.x+q[0],k.y+q[1]]};
-// Platz fürs Häuschen: ein Feld bis zwei Felder vom Haus, lieber direkt daneben und hinten, weg von Tür, Weg und Garten.
-// o: {x,y,w,h,ent,self,block:Set (geplante Wegfelder),tree:true = Bäume zählen als frei (nur einmalig für bestehende Häuser)}
-function kloFind(o){let best=null,bs=1e9;const e=o.ent,inH=(x,y)=>x>=o.x&&x<o.x+o.w&&y>=o.y&&y<o.y+o.h;
- for(let y=o.y-2;y<o.y+o.h+2;y++)for(let x=o.x-2;x<o.x+o.w+2;x++){if(inH(x,y)||!inMap(x,y))continue;const i=ix(x,y);
-  if(OCC[i]&&OCC[i]!==o.self||ROAD[i]||PLZ[i]||TT[i]||ELEV[i]||o.block&&o.block.has(i)||hofTaken(i,0,true))continue;if(TREE[i]&&(!o.tree||TREE[i]===4))continue;
-  const ya=yardAt(i);if(ya&&!(ya.h.id===o.self&&ya.y.t==='klohaus'))continue;if(e&&Math.abs(e[0]-x)+Math.abs(e[1]-y)<=1)continue;
-  const dx=Math.max(o.x-x,0,x-(o.x+o.w-1)),dy=Math.max(o.y-y,0,y-(o.y+o.h-1)),far=Math.max(dx,dy)>1?5:0;
-  const back=(y<o.y||x<o.x)?0:3,corner=dx&&dy?2:0,road=NB.some(([a,b])=>inMap(x+a,y+b)&&ROAD[ix(x+a,y+b)])?4:0,tr=TREE[i]?8:0;
-  const sc=far+back+corner+road+tr+(e?-(Math.abs(e[0]-x)+Math.abs(e[1]-y))*.3:0)+hsh(x*3+1,y*7+(o.self||0))*.5;if(sc<bs){bs=sc;best=[x,y]}}return best}
-function kloSpot(h,tree){const d=DB(h);return kloFind({x:h.x,y:h.y,w:d.w,h:d.h,ent:h.ent,self:h.id,tree})}
-function kloOf(h){return(h.yard||[]).find(y=>y.t==='klohaus')||null}
-let KLOFELL=0;
-function kloEnsure(h,tree){const d=DB(h);if(d.kind!=='house'||!h.ent)return;h.yard=h.yard||[];let k=kloOf(h);
- if(k&&(rectDist(h,k.x,k.y)>3||hofTaken(ix(k.x,k.y),0,true))){h.yard.splice(h.yard.indexOf(k),1);YVER='';k=null}
- if(!k){const sp=kloSpot(h)||(tree?kloSpot(h,true):null);if(sp){const i=ix(sp[0],sp[1]);if(TREE[i]){TREE[i]=0;KLOFELL++}h.yard.push({t:'klohaus',x:sp[0],y:sp[1]});YVER='';k=kloOf(h);if(k)k.nf=1}}
- // 6.00: Die Tür muss auf ein freies Feld zeigen (nicht aufs Haus); neue Häuschen schauen zur Haustür hin
- if(k){const fr=r=>{const f=KLOFRONT[r&3];return[k.x+f[0],k.y+f[1]]},free=q=>{if(!inMap(q[0],q[1]))return false;const i=ix(q[0],q[1]);return ELEV[i]===0&&!TREE[i]&&(!TT[i]||BRIDGE[i])&&(!OCC[i]||PLZ[i])&&!(typeof yardAt==='function'&&yardAt(i))};
-  if(k.nf||!free(fr(k.r||0))){const rs=[0,1,2,3].filter(r=>free(fr(r))).sort((a,b)=>{const qa=fr(a),qb=fr(b);return Math.hypot(qa[0]-h.ent[0],qa[1]-h.ent[1])-Math.hypot(qb[0]-h.ent[0],qb[1]-h.ent[1])});if(rs.length)k.r=rs[0]}delete k.nf}}
-// Einmalregel (Finn): Bestehende Häuser ohne freien Platz bekommen kostenlos einen Baum gefällt. Danach nie mehr automatisch.
-function kloAll(){if(!S)return;const mig=(S.kloV||0)<1;KLOFELL=0;for(const h of S.b)try{kloEnsure(h,mig)}catch(e){}if(mig){S.kloV=1;if(KLOFELL)news(KLOFELL===1?'Für ein Klohäuschen wurde ein Baum am Haus gefällt.':LANG==='en'?`${KLOFELL} trees next to houses were felled to make room for privy huts.`:`Für ${KLOFELL} Klohäuschen wurde je ein Baum am Haus gefällt.`)}}
-{const o=placeB;placeB=function(...a){const b=o.apply(this,a);try{kloEnsure(b)}catch(e){}return b}}
-{const o=moveB;moveB=function(b,...a){const r=o.call(this,b,...a);try{kloEnsure(b)}catch(e){}return r}}
-{const o=initAdvance;initAdvance=function(...a){try{kloAll()}catch(e){console.error(e)}return o.apply(this,a)}}
-{const o=daily;daily=function(...a){const r=o.apply(this,a);try{kloAll()}catch(e){}return r}}
-// 6.78: Weglänge von der Haustür zum Häuschen in Feldern. Ohne Weg oder viel zu weit bleibt man drinnen (Nachttopf), statt vor der Tür zu stehen
-const KLOWC=new Map();
-function kloWay(h,k,via){const n=performance.now(),q=netVer+':'+k.x+','+k.y+','+(k.r||0)+':'+h.ent,c=KLOWC.get(h.id);if(c&&c.q===q&&n-c.n<5000)return c.d;const p=roamPath(h.ent,via||[k.x,k.y]),d=p?p.length:1e9;KLOWC.set(h.id,{q,n,d});return d}
-// Wer zu Hause ist und aufs Klo muss, geht hinaus zum Häuschen und ist kurz darin verschwunden
-{const o=targetOf;targetOf=function(p,g){const t=o.apply(this,arguments);try{if(t&&t.hide&&p.home&&t.key==='h'+p.home&&kloAt(p,g)){const h=byId(p.home),k=h&&(h.klo||0)<2&&kloOf(h);if(k&&h.ent&&!(typeof kloIndoor==='function'&&kloIndoor(h)&&hsh(p.id*3+1,Math.floor(g/3))>.3)){const f=KLOFRONT[(k.r||0)&3],fx=k.x+f[0],fy=k.y+f[1],vi=inMap(fx,fy)?ix(fx,fy):-1,via=vi>=0&&(walkable(vi)||ELEV[vi]===0&&!TREE[vi]&&(!TT[vi]||BRIDGE[vi])&&(!OCC[vi]||PLZ[vi])&&!(typeof yardAt==='function'&&yardAt(vi)))?[fx,fy]:null;if(kloWay(h,k,via)>20)return t;return{key:'kl'+h.id,tile:h.ent,roam:[kloDoorPt(k)],via,exact:true,klo:1}}}}catch(e){}return t}}
-{const o=doingOf;doingOf=function(p){const a=A.get(p.id);if(a&&typeof a.key==='string'&&a.key.startsWith('kl')){const h=byId(+a.key.slice(2)),lv=h&&h.klo||0,inn=kloIn(a),n=(gNow()%24)<5;return inn?['ist auf dem Plumpsklo','ist auf dem Abort','ist auf dem Torfklosett'][lv]||'ist auf dem Klo':n?'stolpert schlaftrunken zum Klo':'geht zum Klohäuschen'}return o(p)}}
-{const o=homeAct;homeAct=function(p,g){const r=o(p,g);try{const h=r&&r.a==='klo'&&byId(p.home),k=h&&(h.klo||0)<2&&h.ent&&kloOf(h),a=k&&A.get(p.id);if(a&&a.key==='h'+h.id&&!a.path.length&&!(typeof kloIndoor==='function'&&kloIndoor(h)))return{a:'klo',t:'benutzt den Nachttopf'}}catch(e){}return r}}

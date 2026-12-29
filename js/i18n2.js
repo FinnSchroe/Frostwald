@@ -1,4 +1,63 @@
-const I18N_B=`, kannst du eine Expedition ausrüsten:|, you can equip an expedition:
+const I18N_B=`Hier ist ein Eingang.|This is an entrance.
+Tippe ein grünes Feld nahe der Fischerei an. Im Verschlag steht gleich ein Ruderboot.|Tap a green tile near the fishery. A rowing boat comes with the shed.
+Kaufen ·|Buy ·
+kaufen?|buy?
+Der Bootsverschlag steht, das Boot liegt bereit.|The boat shed is up, the boat is ready.
+Jeder Fischer braucht einen Platz im Boot. Ruderboote stehen in einem|Every fisher needs a seat in a boat. Rowing boats sit in a
+Heute:|Today:
+Fischern haben ein Boot|fishers have a boat
+Ruderboote|rowing boats
+Ruderboot|rowing boat
+Kutter|cutter
+Leute, liegt fest am Steg|people, stays at the pier
+je|each
+Liegeplätze an allen Stegen:|Berths at all piers:
+Gerade ist das Meer vereist.|The sea is frozen right now.
+Es gibt noch keinen Steg. Ohne Steg können die Boote nirgends ablegen.|There is no pier yet. Without a pier the boats cannot moor anywhere.
+Am Steg ist kein Platz mehr frei. Verlängere den Steg oder baue einen weiteren.|There is no free berth left. Extend the pier or build another one.
+Kutter bestellen|Order a cutter
+Boote baut der Bootsbauer. Er braucht mindestens eine Person.|Boats are built by the boatbuilder. He needs at least one person.
+Ein|A
+fasst|holds
+Fischer und belegt zwei Liegeplätze.|fishers and takes two berths.
+Der Bootsbauer kann ihn bauen.|The boatbuilder can build it.
+Geht ab|Possible from
+Einwohnern, wenn beim Bootsbauer mindestens zwei Leute arbeiten.|inhabitants, once at least two people work at the boatbuilder.
+Letzten Verschlag verkaufen|Sell the last shed
+Liegeplätze:|Berths:
+frei|free
+Leihboot|rental boat
+Boote legen am nächsten Steg mit freiem Platz an. Ein Kutter braucht zwei Plätze hintereinander.|Boats moor at the nearest pier with a free berth. A cutter needs two berths in a row.
+Steg verlängern (+2 Plätze)|Extend pier (+2 berths)
+Länger geht dieser Steg nicht. Baue einfach einen weiteren.|This pier cannot get any longer. Just build another one.
+Leihboote:|Rental boats:
+am Steg:|at the pier:
+Ohne Boot mit Liegeplatz kommt niemand, mit zwei Booten läuft der Verleih voll. Im Winter ist geschlossen.|Without a boat with a berth nobody comes; with two boats the hire runs at full capacity. Closed in winter.
+Es gibt noch keinen Steg.|There is no pier yet.
+Am Steg fehlen Liegeplätze. Verlängere den Steg oder baue einen weiteren.|The pier lacks berths. Extend it or build another one.
+Leihboot kaufen|Buy a rental boat
+Ein Boot verkaufen|Sell a boat
+Boote baut der Bootsbauer.|Boats are built by the boatbuilder.
+Der Kutter ist fertig und liegt am Steg.|The cutter is finished and lies at the pier.
+Der Bootsbauer hat einen Kutter für die|The boatbuilder has built a cutter for the
+gebaut.|.
+Verschlag und Boot verkauft.|Shed and boat sold.
+Der Steg ist länger: zwei Liegeplätze mehr.|The pier is longer: two more berths.
+Neues Leihboot am Steg.|New rental boat at the pier.
+Leihboot verkauft.|Rental boat sold.
+Wirklich kaufen?|Really buy?
+Wirklich verkaufen?|Really sell?
+Ja|Yes
+beim Rudern|while rowing
+Boote|Boats
+Zurück|Back
+Hier ist der Eingang von|This is the entrance of
+Expeditionen brechen immer vom Ursprungsdorf auf. Dafür braucht es dort mindestens|Expeditions always set out from the founding village. That needs at least
+Einwohner, und jedes Nachbardorf, auch dieses hier, braucht mindestens| inhabitants there, and every neighbouring village, this one included, needs at least
+Hat das Dorf mindestens|If the village has at least
+Einwohner (jetzt|inhabitants (now
+) und jedes Nachbardorf mindestens|) and every neighbouring village at least
+, kannst du eine Expedition ausrüsten:|, you can equip an expedition:
 Einwohner bis zur nächsten Expedition.|inhabitants until the next expedition.
 Noch zu klein:|Still too small:
 In alle Richtungen gibt es schon Nachbardörfer.|There are already neighbouring villages in every direction.
@@ -1098,33 +1157,4 @@ einen Hund, der jede Nacht bellt|a dog that barks every night
 Rauch aus dem Ofenrohr|smoke from the stovepipe
 eine nie zurückgegebene Leiter|a ladder never returned
 Äpfel vom Baum des anderen|apples from the other's tree
-Wäsche, die im Weg hing|laundry hanging in the way
-den gemeinsamen Brunnen|the shared well
-das Erbe der Großeltern|the grandparents' inheritance
-die Erziehung der Kinder|how to raise the children
-den Abwasch|the washing-up
-eine vergessene Geburtstagsfeier|a forgotten birthday
-die Ersparnisse|the savings
-den Platz am Ofen|the seat by the stove
-den Sonntagsbraten|the Sunday roast
-alte Geschichten, die wieder aufgewärmt wurden|old stories dug up again
-die Verwandtschaft|the in-laws
-einen verlegten Familienring|a misplaced family ring
-Spielschulden beim Kartenspiel|card game debts
-Gerede hinter dem Rücken|talk behind their backs
-ein geplatztes Versprechen|a broken promise
-verliehenes Geld|lent money
-einen Wettkampf, bei dem geschummelt worden sein soll|a contest where someone supposedly cheated
-einen Tanz beim Tanzabend|a dance at the ball
-ein verpatztes Ständchen|a botched serenade
-eine Wette um ein Fass Bier|a bet over a barrel of beer
-Ansichten, die im Gasthaus aufeinanderprallten|views that clashed at the inn
-einen nicht erwiderten Gruß|a greeting not returned
-Familie und Freunde haben Partei ergriffen, das halbe Dorf redet mit.|Family and friends took sides, half the village is joining in.
-Kleiner Streit|Small quarrel
-Heftiger Streit|Fierce quarrel
-Großer Krach|Big row
-streiten über|are arguing about
-liegen sich in den Haaren. Der Grund:|are at each other's throats. The reason:
-Man hofft auf baldige Versöhnung.|Everyone hopes they make up soon.
-haben sich wieder vertragen.|have made up again.`;
+Wäsche, die im Weg hing|laundry hanging in the way`;

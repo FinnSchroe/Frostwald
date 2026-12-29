@@ -26,7 +26,7 @@ function railOn(n){for(const b of document.querySelectorAll('.rb'))b.classList.t
 function openPanel(n){closeCard();$('modal').hidden=true;if(!$('room').hidden){cancelPreview();$('room').hidden=true;roomViews()}panel=n;railOn(n);$('panel').hidden=false;renderPanel();$('pB').scrollTop=0}
 function closePanel(){document.body.classList.remove('gmap');if(panel==='garten'&&mode==='yard'){panel=null;quitMode()}panel=null;document.body.classList.remove('gpan');selSeg=null;segPart=false;$('panel').hidden=true;railOn(mode==='roden'?'roden':null)}
 $('pX').onclick=()=>{if(panel==='garten'&&mode==='yard'){if(YPL){YPL.at=null;YPL.klo=null}endMode();return}closePanel()};
-for(const b of document.querySelectorAll('.rb'))b.onclick=()=>{const p=b.dataset.p;if(p==='hilfe'){intro();return}if(p==='rang'){if(!window.VISIT)endMode();if(panel)closePanel();lbBoard();return}if(p==='roden'){mode==='roden'?endMode():startRoden();return}endMode();if(panel===p){closePanel();return}openPanel(p)};
+for(const b of document.querySelectorAll('.rb'))b.onclick=()=>{const p=b.dataset.p;if(p==='hilfe'){intro();return}if(p==='rang'){if(!window.VISIT)endMode();if(panel)closePanel();mpOpen();return}if(p==='roden'){mode==='roden'?endMode():startRoden();return}endMode();if(panel===p){closePanel();return}openPanel(p)};
 function renderPanel(){document.body.classList.toggle('gpan',panel==='garten');if(panel==='bauen')buildPanel();else if(panel==='leute')leutePanel();else if(panel==='feste')festPanel();else if(panel==='weg')wegPanel();else if(panel==='bld')bldPanel();else if(panel==='garten')gardenPanel()}
 
 function needTxt(d){const a=[];if(d.need==='water')a.push('an Fluss oder See');if(d.need==='flow')a.push('am Fluss oder Bach');if(d.need==='river')a.push('am Fluss');if(d.need==='mount')a.push('nah am Berg');if(d.need==='forest')a.push('im Wald');if(d.road)a.push(`braucht ${LVL[d.road]}`);if(d.need==='pferd')a.push('braucht ein Pferd im Dorf');return a.length?' · '+a.join(', '):''}
@@ -34,13 +34,16 @@ function kindTxt(k){const d=BT[k];if(d.kind==='house')return`Wohnhaus für ${d.c
 const bauList=()=>S.tal&&typeof talBauList==='function'?talBauList():BUILDABLE;
 // Reiter mit dem günstigsten Gewerbe, das gerade baubar ist (für „Gewerbe bauen“ ohne festes Gebäude)
 function bauWorkTab(){let best=null,bc=1/0;for(const k of bauList()){if(BT[k].kind!=='work'||!(BT[k].rate>0)||reqMsg(k)||unique(k)&&S.b.some(b=>b.type===k))continue;const c=costOf(k)+(resMissing(k).length?1e6:0);if(c<bc){bc=c;best=k}}return best?bcat(best):'craft'}
+// 6.93 (Finn): wie viele davon in diesem Dorf stehen; was noch im Bau ist, zählt getrennt. Ausgebaute Häuser zählen als das, was sie jetzt sind
+function bauCnt(k){let n=0,w=0;for(const b of S.b)if(b.type===k){if(now()>=b.done)n++;else w++}return[n,w]}
+function bauCntHtml(k){const[n,w]=bauCnt(k),EN=LANG==='en';return n||w?`<span class="bcn">${[n?`${n} ${EN?'built':'gebaut'}`:'',w?`${w} ${EN?'under way':'im Bau'}`:''].filter(Boolean).join(' · ')}</span>`:''}
 function buildPanel(){$('pT').textContent='Bauen';const all=bauList(),tabs=BCATS.filter(([k])=>k==='land'||all.some(t=>bcat(t)===k));if(!tabs.some(([k])=>k===bauTab))bauTab='house';
  let h=`<div class="tabs btabs">${tabs.map(([k,l])=>`<button data-btab="${k}" class="${bauTab===k?'on':''}">${l}</button>`).join('')}</div>`+resHtml();
  if(bauTab==='land'){h+=`<button class="opt" data-bridge><canvas width="152" height="128" data-k="bruecke"></canvas><div><b>Brücke</b><span>Führt Wege über Fluss, Weiher, Flussarm oder Bach. Tippe danach aufs Wasser. 12 Punkte pro Feld.</span><span class="pr">ab 24 Punkte</span></div></button>`}
  const list=all.filter(k=>bcat(k)===bauTab).map((k,i)=>[k,i]).sort((a,c)=>(BT[a[0]].u||0)-(BT[c[0]].u||0)||a[1]-c[1]).map(a=>a[0]);let lastU=-1;
  for(const s in BSUB){const i=list.indexOf(s);if(i>=0&&list.includes(BSUB[s])){list.splice(i,1);list.splice(list.indexOf(BSUB[s])+1,0,s)}}
  for(const k of list){const d=BT[k],sub=BSUB[k]&&list.includes(BSUB[k])?(BSUB[BSUB[k]]?2:1):0;if(!sub&&(d.u||0)>pop()&&d.u!==lastU){lastU=d.u;h+=`<h3 class="bu">Ab ${d.u} Einwohnern</h3>`}const lk=reqMsg(k),ex=unique(k)&&S.b.some(b=>b.type===k),c=costOf(k),rc=resCost(k),no=S.pts<c||resMissing(k).length>0;
-  h+=`<button class="opt${sub?' sub s'+sub:''}${lk||ex?' lock':''}${no?' no':''}" data-k="${k}"><canvas width="152" height="128" data-k="${k}"></canvas><div><b>${d.n}</b>${d.kind!=='house'&&d.d?`<span class="ib" data-info="${k}" role="button" aria-label="Info">i</span>`:''}<span>${esc(kindTxt(k))}${d.qual?' · braucht Ausbildung':''}</span><span class="pr">${ex?'gibt es schon':lk?esc(lk):`${S.tal&&typeof talPriceTxt==='function'?talPriceTxt(k,c):c+' Punkte'}${rc?' + '+Object.entries(rc).map(([r,n])=>`${n} ${RES[r].n}`).join(' + '):''}`}</span></div></button>`}
+  h+=`<button class="opt${sub?' sub s'+sub:''}${lk||ex?' lock':''}${no?' no':''}" data-k="${k}"><canvas width="152" height="128" data-k="${k}"></canvas><div><b>${d.n}</b>${d.kind!=='house'&&d.d?`<span class="ib" data-info="${k}" role="button" aria-label="Info">i</span>`:''}<span>${esc(kindTxt(k))}${d.qual?' · braucht Ausbildung':''}</span><span class="pr">${ex?'gibt es schon':lk?esc(lk):`${S.tal&&typeof talPriceTxt==='function'?talPriceTxt(k,c):c+' Punkte'}${rc?' + '+Object.entries(rc).map(([r,n])=>`${n} ${RES[r].n}`).join(' + '):''}`}</span>${bauCntHtml(k)}</div></button>`}
  if(bauTab==='land'){const c=expCost();h+=`<h3>Land erschließen</h3><p>Die Karte ist ${GW}×${GH} Felder groß. Jede Erschließung macht 12 Reihen in eine Richtung sichtbar und bebaubar. Kosten: ${c} Punkte.</p><div class="row">${[['nw','Nordwesten'],['ne','Nordosten'],['sw','Südwesten'],['se','Südosten']].filter(([k])=>k!==S.seaDir&&(typeof talRoom!=='function'||talRoom(k)>0)).map(([k,l])=>`<button class="btn light" data-exp="${k}"${S.pts<c?' disabled':''}>${l}</button>`).join('')}</div>`+villageHtml()}
  if(bauTab==='house')h+='<p>Neue Häuser ziehst du auf eine freie Stelle. Bäume musst du vorher roden. Ein Pfad zum Dorf entsteht von selbst.</p>';
  if(bauTab==='farm'||bauTab==='hof'||bauTab==='craft')h+='<p>Jedes Gewerbe braucht eine Mindestzahl an Leuten. Mit weniger steht es still, nach vier Wochen schließt es und beginnt zu verfallen. Manche Gewerbe brauchen andere Gewerbe im Dorf, bevor du sie bauen kannst.</p>';
@@ -109,7 +112,7 @@ let LTOOL='roden';
 let LTREE=0;const TREEK=[[0,'Gemischt','Mixed'],[1,'Tanne','Fir'],[2,'Birke','Birch'],[3,'Eiche','Oak']];
 const LCOST={roden:1,pflanzen:3,weg:2,wegab:1,bach:15,fluss:30,fuellen:10};
 const lPrice=k=>k==='roden'?1:Math.round(LCOST[k]*priceI());
-const LTXT={roden:'Bäume oder Felsen antippen. Baum 1, Fels 3 Punkte.',pflanzen:'Baumart wählen, dann freie Wiese antippen. Wald hilft Holzfällern.',bach:'Freies Feld neben Wasser oder Bach antippen. Wege brauchen darüber eine Brücke.',fluss:'Bach antippen. Ein Flussarm muss über Flussarme am Fluss oder Meer hängen. Dann gehen Mühle und Flusshafen.',fuellen:'Selbst gegrabenes Wasser antippen.',weg:'Feld antippen: neben dem Weg wird es sofort gebaut, weiter weg wird ein Weg dorthin geplant.',wegab:'Wegfeld antippen. Jedes Haus bleibt am Weg.'};
+const LTXT={roden:'Bäume, Felsen oder Hügel antippen. Baum 1, Fels 3, Hügel 5 Punkte.',pflanzen:'Baumart wählen, dann freie Wiese antippen. Wald hilft Holzfällern.',bach:'Freies Feld neben Wasser oder Bach antippen. Wege brauchen darüber eine Brücke.',fluss:'Bach antippen. Ein Flussarm muss über Flussarme am Fluss oder Meer hängen. Dann gehen Mühle und Flusshafen.',fuellen:'Selbst gegrabenes Wasser antippen.',weg:'Feld antippen: neben dem Weg wird es sofort gebaut, weiter weg wird ein Weg dorthin geplant.',wegab:'Wegfeld antippen. Jedes Haus bleibt am Weg.'};
 function startRoden(){closePanel();mode='roden';railOn('roden');landBar();$('mOK').hidden=true;$('mX').textContent='Fertig'}
 function landBar(){const T=[['roden','Roden'],['pflanzen','Pflanzen'],['weg','Weg'],['wegab','Weg weg'],['bach','Bach'],['fluss','Flussarm'],['fuellen','Zuschütten']];
  if(LTOOL==='weg'&&WEGPLAN){showBar(wegPlanBar(),false,null);$('mOK').hidden=true;return}
@@ -120,7 +123,7 @@ function landAt(sx,sy){if(LTOOL==='roden'){rodeAt(sx,sy);return}const[x,y]=w2t(.
  const fail=m=>{toast(m);return};
  if(LTOOL==='weg'){if(ROAD[i]||PLZ[i])return fail('Hier ist schon ein Weg.');if(TREE[i])return fail('Erst roden.');if(OCC[i])return fail('Hier steht ein Gebäude.');if(TT[i])return fail('Übers Wasser führt eine Brücke.');if(ELEV[i])return fail('Zu steil.');if(yardAt(i))return fail('Hier steht etwas im Garten.');
   if(!nbw(k=>walkable(k)&&ROOTM[k])||TREE[i]){wegPlan(x,y);return}WEGPLAN=null;if(!pay(c))return;ROAD[i]=1;landBar()}
- else if(LTOOL==='wegab'){if(!ROAD[i]||PLZ[i])return fail('Hier ist kein Weg.');if(BRIDGE[i]||TT[i])return fail('Auf der Brücke geht das nicht.');if(ROAD[i]>=3)return fail('Erst die Fahrstraße zum Weg zurückbauen.');
+ else if(LTOOL==='wegab'){if(!ROAD[i]||PLZ[i])return fail('Hier ist kein Weg.');if(BRIDGE[i]||TT[i])return fail('Auf der Brücke geht das nicht.');if(S.tal&&talFixRd(i))return fail(TALFIXT);if(ROAD[i]>=3)return fail('Erst die Fahrstraße zum Weg zurückbauen.');
   const eb=S.b.find(b=>b.ent&&b.ent[0]===x&&b.ent[1]===y);if(eb)return fail(`Das ist der Eingang von ${DB(eb).n}.`);
   const r=rootTile(),m0=comp(r),o=ROAD[i];ROAD[i]=0;const m1=comp(r),cut=S.b.find(b=>b.ent&&inMap(...b.ent)&&m0[ix(...b.ent)]&&!m1[ix(...b.ent)]);
   if(cut){ROAD[i]=o;return fail(`Dann wäre ${DB(cut).n} vom Weg abgeschnitten.`)}ROAD[i]=o;if(!pay(c))return;ROAD[i]=0}
@@ -139,12 +142,21 @@ function wegPlan(x,y){const i=ix(x,y);if(TREE[i]===4){toast(tr('Erst den Felsen 
  WEGPLAN={p,to:i,n:nw.length,t,r,c:nw.length*lPrice('weg')+t*lPrice('roden')+r*3};landBar()}
 function wegPlanBar(){const w=WEGPLAN,EN=LANG==='en';return`<span class="lt"><b>${EN?'New path':'Neuer Weg'}: ${w.n} ${EN?(w.n===1?'tile':'tiles'):(w.n===1?'Feld':'Felder')}</b>${w.t?(EN?`, fell ${w.t} ${w.t===1?'tree':'trees'}`:`, ${w.t} ${w.t===1?'Baum':'Bäume'} fällen`):''}${w.r?(EN?`, remove ${w.r} ${w.r===1?'rock':'rocks'}`:`, ${w.r} ${w.r===1?'Fels':'Felsen'} weg`):''} · ${w.c} ${EN?'points':'Punkte'}. ${EN?'Tap another tile to change the goal.':'Anderes Feld antippen ändert das Ziel.'}</span><span class="ltools"><button class="btn" data-wegok${S.pts<w.c?' disabled':''}>${EN?'Build path':'Weg bauen'}</button><button class="btn light" data-wegx>${EN?'Cancel':'Abbrechen'}</button></span>`}
 function wegPlanOK(){const w=WEGPLAN;if(!w)return;if(!pay(w.c))return;for(const k of w.p){if(!ROAD[k]&&!PLZ[k]){ROAD[k]=1;TREE[k]=0}}const q=W2(tX(w.to)+.5,tY(w.to)+.5);puff(q[0],q[1]-6,10);WEGPLAN=null;rebuildNet();updHud();save();landBar();toast(tr('Weg gebaut.'))}
-function rodeAt(sx,sy){const[x,y]=w2t(...s2w(sx,sy));if(!inMap(x,y))return;const i=ix(x,y);if(!TREE[i]||ELEV[i]&&TREE[i]!==4)return;const c=TREE[i]===4?3:1;if(S.pts<c){toast('Keine Punkte mehr zum Roden.');return}
+// 6.89 (Finn): Auch die großen runden Kuppen am Fuß der Berge (ELEV 1, im Winter sehen sie wie Felsbrocken aus) lassen sich abtragen. Liegt ein Stein darauf, kommt erst der weg. Berge (ab ELEV 2) bleiben.
+const HILLC=5;
+// Eine Kuppe ragt über ihr Feld hinaus: es zählt die vorderste, die man an der getippten Stelle sieht. Ein Stein auf einer Kuppe geht vor
+function hillAt(wx,wy,x,y){let r=-1,d=-1,st=-1;for(let b=0;b<=2;b++)for(let a=0;a<=2;a++){const X=x+a,Y=y+b;if(!inMap(X,Y))continue;const i=ix(X,Y);if(ELEV[i]!==1||OCC[i])continue;const c=W2(X+.5,Y+.5),v=TV[i],rr=HW*(1.05+v*.2),hh=16+v*12,dy=wy-c[1];if(TREE[i]===4){const z=.7+v*.24;if(((wx-c[0]+6)/(14*z))**2+((wy-c[1]-2+6*z)/(10*z))**2<=1)st=i}if(X+Y>d&&((wx-c[0])/rr)**2+(dy/(dy<0?hh:rr*.17))**2<=1){r=i;d=X+Y}}return st>=0?st:r}
+function rodeAt(sx,sy){const w=s2w(sx,sy);let[x,y]=w2t(...w);
+ if(!inMap(x,y)){if(S.tal){const G=talGrid(),X=x+S.tal.ox,Y=y+S.tal.oy,j=X+Y*TALW;if(X>=0&&Y>=0&&X<TALW&&Y<TALH&&(G.E[j]||G.R[j]))toast(LANG==='en'?'This is outside your land.':'Das liegt außerhalb deines Landes.')}return}
+ let i=ix(x,y);if(ELEV[i]||!TREE[i]){const h=hillAt(w[0],w[1],x,y);if(h>=0){i=h;x=tX(i);y=tY(i)}}
+ if(ELEV[i]>1){toast(LANG==='en'?'Mountains stay where they are.':'Berge bleiben stehen.');return}
+ if(ELEV[i]===1&&TREE[i]!==4){if(OCC[i])return;if(S.pts<HILLC){toast('Keine Punkte mehr zum Roden.');return}S.pts-=HILLC;ELEV[i]=0;TREE[i]=0;const p=W2(x+.5,y+.5);puff(p[0],p[1]-10,14);rebuildNet();updHud();save();return}
+ if(!TREE[i])return;const c=TREE[i]===4?3:1;if(S.pts<c){toast('Keine Punkte mehr zum Roden.');return}
  S.pts-=c;TREE[i]=0;const p=W2(x+.5,y+.5);puff(p[0],p[1]-14,8);updHud()}
 // 6.00 (Finn): Wie bei allem anderen erst eine Vorschau, dann bestätigen
 let BRP=null;
 function bridgeTap(sx,sy){const[x,y]=w2t(...s2w(sx,sy));if(!inMap(x,y)||!TT[ix(x,y)]){toast('Tippe direkt aufs Wasser.');return}if(BRIDGE[ix(x,y)]){toast('Hier ist schon eine Brücke.');return}
- const br=bridgeAt(x,y);if(!br){toast('Hier geht keine Brücke: auf beiden Seiten braucht es freies Ufer, höchstens 6 Felder Wasser.');return}
+ const br=bridgeAt(x,y);if(!br&&S.tal&&talOpenSea(ix(x,y))){toast(TLx('Hier ist offenes Meer. Die Stege für Fähre und Dampfer lassen sich nicht verlängern.','This is open sea. The jetties for the ferry and steamers cannot be extended.'));return}if(!br){toast('Hier geht keine Brücke: auf beiden Seiten braucht es freies Ufer, höchstens 6 Felder Wasser.');return}
  const cost=12*br.t.length;BRP={x,y,t:br.t,cost};const EN=LANG==='en';showBar(EN?`<b>Bridge</b> here · ${br.t.length} ${br.t.length===1?'tile':'tiles'} · ${cost} points. Tap other water to move it.`:`<b>Brücke</b> hier · ${br.t.length} ${br.t.length===1?'Feld':'Felder'} · ${cost} Punkte. Anderes Wasser antippen zum Verschieben.`,true,(EN?'Build · ':'Bauen · ')+cost)}
 function bridgeBuild(){const P=BRP;if(!P)return;const{x,y}=P,br=bridgeAt(x,y);if(!br){toast('Hier geht keine Brücke mehr.');return}
  const cost=12*br.t.length;if(!pay(cost))return;BRP=null;for(const i of br.t){BRIDGE[i]=1;ROAD[i]=Math.max(1,ROAD[i])}
@@ -154,17 +166,18 @@ function bridgeBuild(){const P=BRP;if(!P)return;const{x,y}=P,br=bridgeAt(x,y);if
 
 // Wege
 let segPart=false,segTap=null;
+const TALFIXT='Diese Straße gehört zur Nordküste und bleibt, wie sie ist.';
 function wegPanel(){if(!selSeg||!selSeg.length){closePanel();return}const L=ROAD[selSeg[0]],n=selSeg.length,br=selSeg.some(i=>BRIDGE[i]);$('pT').textContent=LVL[L]+(br?' mit Brücke':'');
  let h=`<p>${LVLD[L]} ${segPart?`<b>Teilstück:</b> ${n} ${n===1?'Feld':'Felder'} gewählt. Tippe weitere Felder dieses Wegs an, um sie hinzuzufügen oder wegzunehmen.`:`Dieser Abschnitt ist ${n} ${n===1?'Feld':'Felder'} lang.`}</p><div class="row"><button class="btn light" data-segpart>${segPart?'Ganzen Abschnitt wählen':'Nur einzelne Felder wählen'}</button></div><p>Reitwege bringen angeschlossenen Gewerben +10 %, Fahrstraßen +20 %. Schmiede und Brauerei brauchen einen Reitweg, die Poststation eine Fahrstraße. Auf Fahrstraßen kann man nicht bauen.</p><div class="row">`;
  if(L<(S.tal?2:3)){const c=upCost(L)*n,bl=selSeg.filter(i=>BRIDGE[i]&&BRIDGE[i]<L+1).length;h+=`<button class="btn" data-up${bl?' disabled':''}>${LANG==='en'?`Upgrade to ${LVL[L+1]}`:`Zu ${LVL[L+1]} ausbauen`} · ${c}</button>`}
- if(L>1){const c=downCost(L)*n;h+=`<button class="btn light" data-down>Zurückbauen · ${c}</button>`}
+ if(S.tal&&talFixRd(selSeg[0]))h+=`<p>${TALFIXT}</p>`;else if(L>1){const c=downCost(L)*n;h+=`<button class="btn light" data-down>Zurückbauen · ${c}</button>`}
  h+='</div>';if(L>1&&abrissOn())h+='<p>Der Bautrupp macht Rückbau günstiger.</p>';
  if(br){const r=bridgeRun(selSeg.find(i=>BRIDGE[i])),b=BLV[r.lv],nx=BLV[r.lv+1];h+=`<h3>Brücke</h3><div class="opt" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${b.n}</b> · ${r.t.length} ${r.t.length===1?'Feld':'Felder'}<span>${esc(b.d)}${nx?` Nächste Stufe: ${nx.n}.`:''}</span></div>${nx?`<button class="btn light" data-brup>Ausbauen · ${brUpCost(r)}</button>`:''}</div>`;
   if(L<3&&r.lv<L+1)h+=`<p class="lt">Für einen ${LVL[L+1]} muss erst die Brücke ausgebaut werden.</p>`}
  $('pB').innerHTML=h}
 const brUpCost=r=>Math.round(BLV[r.lv+1].p*r.t.length*priceI());
 function brUp(){const i=selSeg&&selSeg.find(j=>BRIDGE[j]);if(i==null)return;const r=bridgeRun(i);if(r.lv>=3)return;if(!pay(brUpCost(r)))return;for(const j of r.t)BRIDGE[j]=r.lv+1;const c=W2(tX(r.t[0])+.5,tY(r.t[0])+.5);puff(c[0],c[1]-6,12);toast(`Ausgebaut zur ${BLV[r.lv+1].n}.`);updHud();wegPanel();save()}
-function segOp(up){const L=ROAD[selSeg[0]],n=selSeg.length,c=up?upCost(L)*n:downCost(L)*n;if(up&&selSeg.some(i=>BRIDGE[i]&&BRIDGE[i]<L+1)){toast('Erst die Brücke ausbauen.');return}if(!pay(c))return;for(const i of selSeg)ROAD[i]=up?L+1:L-1;rebuildNet();if(!segPart)selSeg=segment(selSeg[0]);toast(up?`Ausgebaut zu: ${LVL[L+1]}`:`Zurückgebaut zu: ${LVL[L-1]}`);wegPanel();save()}
+function segOp(up){if(!selSeg||!selSeg.length)return;if(!up&&S.tal&&selSeg.some(talFixRd)){toast(TALFIXT);return}const L=ROAD[selSeg[0]],n=selSeg.length,c=up?upCost(L)*n:downCost(L)*n;if(up&&selSeg.some(i=>BRIDGE[i]&&BRIDGE[i]<L+1)){toast('Erst die Brücke ausbauen.');return}if(!pay(c))return;for(const i of selSeg)ROAD[i]=up?L+1:L-1;rebuildNet();if(!segPart)selSeg=segment(selSeg[0]);toast(up?`Ausgebaut zu: ${LVL[L+1]}`:`Zurückgebaut zu: ${LVL[L-1]}`);wegPanel();save()}
 
 // Gebäude-Aktionen (für Dorfplatz, Laterne & im Innenraum)
 function bldActions(b){const d=DB(b),dc=demoCost(b);let h='<h3>Gebäude</h3><div class="row">';
@@ -193,6 +206,7 @@ function satMoneyHtml(p){const s2=satIn2W(p),e=x=>Math.round((x>=50?1+(x-50)/250
 let PRDO=0; // 5.83 (Finn): in jeder Personenliste (Leute, Haus-Bewohner, Arbeiter) steht, was die Person gerade macht (live über data-pdo)
 function personRow(p){const open=openP===p.id,L=loadOf(p);let jb=p.kid?jobName(p)+(ageFr(p)<CAREMAX?' · betreut von '+careTxt(p,Math.floor(gNow()/24)%7,true):''):p.job?`${jobName(p)} · ${nDays(p)} ${nDays(p)===1?'Tag':'Tage'}`:jobName(p)+(L?` · ${L} ${L===1?'Tag':'Tage'} Kindergruppe`:'');
  if(LSORT==='frei'&&panel==='leute'&&!p.kid&&!p.retired){const f=freeOf(p);jb=`${f>=.05?'frei +'+fmt(f):f<=-.05?'zu viel '+fmt(-f):'genau ausgelastet'} · ${jb}`}
+ if(LSORT==='edu'&&panel==='leute'&&p.train){const EN=LANG==='en',w=Math.max(1,p.train.until-curW());jb=`${EN?`learning ${tr(BT[p.train.k].job[0])}, ${w} ${w===1?'week':'weeks'} left`:`lernt ${eduName(p.train.k)}, noch ${w} ${w===1?'Woche':'Wochen'}`} · ${jb}`}
  if(LSORT==='ansehen'&&panel==='leute'&&!p.kid)jb=`${LANG==='en'?'Standing':'Ansehen'} ${statusOf(p)} · ${jb}`;
  if(LSORT==='wett'&&panel==='leute'){const D=DISC.find(d=>d.id===WDISC)||DISC[0],a=abil(p,D.id),t=talCap(p,D.id),EN=LANG==='en';jb=WMODE==='tal'?(EN?`Talent ${t} · now ${a}`:`Talent ${t} · jetzt ${a}`):(EN?`Now ${a} · talent ${t}`:`Jetzt ${a} · Talent ${t}`)}
  return`<div class="ppl"><button data-tog="${p.id}"><div class="av" style="background:${p.look.c}">${esc(p.first[0])}</div><div><b>${esc(p.first)} ${esc(p.sur)}, ${ageOf(p)}${p.sick?' · krank':''}</b><span>${esc(jb)}</span><span class="pdo" data-pdo="${p.id}">${esc(tr(doingOf(p)||''))}</span></div><div class="bar" title="Zufriedenheit"><i style="width:${p.sat}%;background:${satCol(p.sat)}"></i></div></button>${open?`<div class="row" style="margin:4px 0 0"><button class="btn light" data-gotop="${p.id}">📍 ${LANG==='en'?'Show on the map':'Auf der Karte zeigen'}</button>${typeof homeBtn==='function'?homeBtn(p):''}</div>`+detail(p):''}</div>`}
@@ -225,7 +239,7 @@ function detail(p){const tp=tolParts(p),t=tol(p),nm=id=>{const q=S.p.find(x=>x.i
  else if(tb==='sat'){h+=`<li><em>${Math.round(p.sat)}</em><span>Zufriedenheit ${p.sat>=65?'gut':p.sat>=40?'mittel':'schlecht'}</span></li>`;
   if(p.kid){const a=ageOf(p);h+=`<li><em>${a}</em><span>${LANG==='en'?`years old · ${a<CAREMAX?'needs someone to look after them: kindergarten, childcare group or family':a<16?`may work a little in ${16-a} ${16-a===1?'year':'years'}, comes of age at 18`:''}`:`Jahre alt · ${a<CAREMAX?'braucht jemanden, der aufpasst: Kindergarten, Kindergruppe oder Familie':a<16?`darf in ${16-a} ${16-a===1?'Jahr':'Jahren'} ein wenig arbeiten, mit 18 ist ${p.sex==='f'?'sie':'er'} volljährig`:''}`}${typeof cpHtml==='function'&&a<18?cpHtml(p):''}</span></li>`}
   else{h+=`<li><em>3</em><span>Drei Arbeitstage verträgt jede und jeder. Ein gutes Leben bringt bis zu +2 (jetzt ${pc(tp.com)}), Feste bis zu +1 (jetzt ${pc(tp.fest)}).</span></li>`;
-   h+=`<li><em>${tp.int>=.6?'✓':tp.int?'½':'·'}</em><span>Mag Einrichtung <span class="tag" style="background:${STY[p.style].c}">${STY[p.style].n}</span> · ${tp.n} passende Stücke zu Hause (${pc(tp.int)})</span></li>`;
+   h+=`<li><em>${tp.int>=.6?'✓':tp.int?'½':'·'}</em><span>Mag Einrichtung <span class="tag" style="background:${STY[pStil(p)].c}">${STY[pStil(p)].n}</span> · ${tp.n} passende Stücke zu Hause (${pc(tp.int)})</span></li>`;
    h+=`<li><em>${tp.soc>=.4?'✓':tp.soc?'½':'·'}</em><span>Wichtig: ${p.social==='Familie'?(tp.soc?'Familie, und sie ist da':'Familie, lebt aber allein'):`Freunde, hat ${p.friends.length}`} (${pc(tp.soc)})</span></li>`;
    h+=`<li><em>${tp.job?'✓':'·'}</em><span>Traumberuf (${pc(tp.job)}) · Ausbildung passt (${pc(tp.edu)})</span></li>`;
    const bd=bedOf(p);if(bd)h+=`<li><em>${bd.lvl}</em><span>Schläft auf: ${BEDL[bd.lvl][0]}${bd.o.length>1?' (Ehebett)':''} (${pc(tp.bed)})</span></li>`;
