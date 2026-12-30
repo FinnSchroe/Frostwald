@@ -196,7 +196,7 @@ const STRG={
   h.from.b.push(h.b);mgHint(mgL('Leg den Ballen oben auf den Stapel.','Put the bale on top of the stack.'),2.5)}};
 MINIG.hof.g=STRG;MINIG.hof.steps=[['Zieh einen Ballen von einem Haufen und leg ihn auf eine freie Stelle am Boden.','Leg die übrigen Ballen oben drauf. Der Turm wackelt, und am Rand rutschen die runden Ballen ab.','Pro Runde baust du drei Stapel mit je 12 Ballen. Fällt einer um, geht es mit dem nächsten weiter. Jeder Ballen auf dem Turm zählt.'],['Drag a bale from a heap and put it on a free spot on the floor.','Put the other bales on top. The stack wobbles, and round bales slide off near the edge.','Each round you build three stacks of 12 bales. If one falls, carry on with the next. Every bale on a stack counts.']];MINIG.hof.how=['Drei Stapel mit je 12 Ballen bauen. Fällt einer um, geht es mit dem nächsten weiter.','Build three stacks of 12 bales each. If one falls, carry on with the next.'];
 
-// ===== Holz sägen (Sägemühle, bis 6.99 in der Holzfällerhütte): Stamm hereinziehen, in 10 gleich lange Stücke schneiden =====
+// ===== Holz sägen (Sägewerk, bis 6.99 in der Holzfällerhütte): Stamm hereinziehen, in 10 gleich lange Stücke schneiden =====
 // Wertung (5.79, Finn: 5.77 war zu großzügig): q = exp(−(3,5 × mittlere Abweichung + 1 × größte Abweichung)), Abweichung relativ zur mittleren Länge.
 // f = 0,08 + 0,92 × q; weniger als 10 Stücke (Stamm vorher aufgebraucht): × (0,4 + 0,6 × (n/10)^1,5). Jede fertige Runde bringt also etwas.
 const HZ={L:5,CUT:7,MIN:.12}; // 5.95 (Finn): jedes Stück braucht deutlich mehr Sägezüge (CUT 4,2 → 7) 

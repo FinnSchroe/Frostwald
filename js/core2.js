@@ -191,16 +191,16 @@ const animCap=b=>stallCap(b)+pastures(b).reduce((s,k)=>s+kRoom(k),0);
 // dann reihum die übrigen (d, werden morgens hin- und abends zurückgetrieben). Zeichnen, Trieb, Stall und Fenster lesen alle hier.
 let PPK='',PPM=new Map();
 function pastPlan(){const fs=[],ks=[];for(const b of S.b){if(b.type==='koppel'){if(built(b))ks.push(b)}else if(b.animals&&b.animals.length&&built(b)&&animTypes(b.type).length)fs.push(b)}
- const us=fs.length?S.b.filter(b=>b.type==='unterstand'&&built(b)).length:0,key=SEA+'|'+us+'|'+fs.map(f=>[f.id,f.x,f.y,f.animals.length,stallCap(f)])+'|'+ks.map(k=>[k.id,k.x,k.y,kRoom(k),k.farm||0]);if(key===PPK)return PPM;PPK=key;
+ const key=SEA+'|'+fs.map(f=>[f.id,f.x,f.y,f.animals.length,stallCap(f),f.type==='hof'?f.animals.map((a,j)=>a.rb||rentToday(a)?j+(rentToday(a)?'h':'l'):'').join(''):''])+'|'+ks.map(k=>[k.id,k.x,k.y,kRoom(k),k.farm||0,kRoofs(k).length]);if(key===PPK)return PPM;PPK=key;
  const free=new Map(ks.map(k=>[k.id,kRoom(k)]));PPM=new Map();const L=fs.map(f=>({f,ps:pastures(f),n:new Map(),d:new Map(),q:[]}));
  const put=(o,m,j)=>{let b=null;for(const k of o.ps)if(free.get(k.id)>0&&(!b||free.get(k.id)>free.get(b.id)))b=k;if(!b)return false;free.set(b.id,free.get(b.id)-1);m.set(j,b.id);return true};
- for(const o of L){PPM.set(o.f.id,o);o.f.animals.forEach((a,j)=>{if(animPlace(o.f,j)!=='koppel'||!put(o,o.n,j))o.q.push(j)})}
+ for(const o of L){PPM.set(o.f.id,o);o.f.animals.forEach((a,j)=>{if(animPlace(o.f,j)!=='koppel'||!put(o,o.n,j))if(!rentToday(a))o.q.push(j)})}/* 7.04: heute verliehene Pferde gehen nicht auf die Weide */
  if(SEA!==0)for(let go=true;go;){go=false;for(const o of L)if(o.q.length&&put(o,o.d,o.q[0])){o.q.shift();go=true}}
  return PPM}
 // Koppel, auf der Tier j von Hof f gerade steht (sonst 0); day=true/false erzwingt Tag oder Nacht
-function animOn(f,j,day){const o=pastPlan().get(f.id);return o?o.n.get(j)||(day==null?onPasture(f):day)&&o.d.get(j)||0:0}
-// Tiere, die gerade im Gebäude stehen: nicht auf der Koppel, nicht im Unterstand, nicht mit der Herde oder beim Trieb unterwegs
-function animIn(f){const dr=typeof driveNow==='function'&&driveNow(f,gNow());return(f.animals||[]).filter((a,j)=>!animOn(f,j)&&!Array.isArray(animPlace(f,j))&&!(typeof inHerd==='function'&&inHerd(f,j))&&!(dr&&kDriving(f,j)))}
+function animOn(f,j,day){if(rentOut(f,j))return 0;const o=pastPlan().get(f.id);return o?o.n.get(j)||(day==null?onPasture(f):day)&&o.d.get(j)||0:0}
+// Tiere, die gerade im Gebäude stehen: nicht auf der Koppel, nicht unter ihrem Dach, nicht mit der Herde oder beim Trieb unterwegs
+function animIn(f){const dr=typeof driveNow==='function'&&driveNow(f,gNow());return(f.animals||[]).filter((a,j)=>!rentOut(f,j)&&!animOn(f,j)&&!Array.isArray(animPlace(f,j))&&!(typeof inHerd==='function'&&inHerd(f,j))&&!(dr&&kDriving(f,j)))}
 const animMul=b=>{const n=(b.animals||[]).filter(a=>a.t==='pferd').length-(b.type==='hof'&&typeof rentedFrom==='function'?rentedFrom(b)*.5:0);return 1+Math.min(.2,n*ANIM.pferd.boost)};
 const onPasture=(b,g)=>{const h=(g==null?gNow():g)%24;return SEA!==0&&h>7&&h<18.5&&pastures(b).length>0};
 function animObj(t,age){const A0=ANIM[t],W=curW(),ag=age!=null?age:A0.good?1:3,born=W-Math.round(ag*52),life=A0.life[0]+rnd()*(A0.life[1]-A0.life[0]);

@@ -1,3 +1,13 @@
+// ---------- Zeichnen: Gras, Zaun je Kante, Tor, Tiere über alle Felder ----------
+const KGATE=new Map();// Tor offen bis (performance.now) je Koppel
+const kGK=(k,e)=>k.id+':'+e.slice(0,4).join(','),kOpen=(k,ms,e)=>{const key=kGK(k,e||kGate(k)||[0,0,0,0]);KGATE.set(key,Math.max(KGATE.get(key)||0,performance.now()+(ms||1500)))};
+const KANG=new Map();
+const Pw=(a,b,z)=>{const w=W2(a,b);return[w[0],w[1]-(z||0)]};
+function kGateDraw(k,e,t){const now=performance.now(),gk=kGK(k,e),open=(KGATE.get(gk)||0)>now;let a=KANG.get(gk)||0;a+=((open?1:0)-a)*.12;if(Math.abs(a)<.01)a=0;KANG.set(gk,a);
+ const h0=[e[0],e[1]],h1=[e[2],e[3]],inx=e[6]-e[4],iny=e[7]-e[5],L=.92,ang=a*1.45,dx=(h1[0]-h0[0]),dy=(h1[1]-h0[1]),ex=h0[0]+(dx*Math.cos(ang)+inx*Math.sin(ang))*L,ey=h0[1]+(dy*Math.cos(ang)+iny*Math.sin(ang))*L;
+ for(const p of[h0,h1])tzPost(ctx,Pw(p[0],p[1]),SNO(),10);
+ const A0=Pw(h0[0],h0[1]),B0=Pw(ex,ey);for(const z of[2,4.8,7.6]){ln(ctx,[A0[0],A0[1]-z],[B0[0],B0[1]-z],OUT,LW*1.7);ln(ctx,[A0[0],A0[1]-z],[B0[0],B0[1]-z],TZP,LW*.95)}
+ ln(ctx,[A0[0],A0[1]-2],[B0[0],B0[1]-7.6],TZW,LW*1);ln(ctx,[B0[0],B0[1]-.8],[B0[0],B0[1]-8.6],OUT,LW*1.8);ln(ctx,[B0[0],B0[1]-.8],[B0[0],B0[1]-8.6],TZP,LW*1)}
 // Tiere wandern von Feld zu Feld (nur zu Nachbarfeldern, so bleiben sie auch in verwinkelten Koppeln drinnen)
 const KWK=new Map();
 function kWalk(k,seed,t){const s=kSet(k),arr=[...s],T=6.5,o=hsh(seed,1)*T,i=Math.floor((t+o)/T),f=(t+o)/T-i,key=k.id+':'+seed;let w=KWK.get(key);
@@ -18,16 +28,73 @@ function kObs(ob,t,vis){const zz=animAsleep(),SN=SNO();for(const k of S.b){if(k.
   // Jede Zaunkante in vier Stücke mit eigener Tiefe, Pfosten nur an den Feldecken. So liegt der Zaun weder über Leuten, die knapp davor stehen, noch über Tieren dahinter.
   const kCl=(e,v)=>{const front=e[6]+e[7]<e[4]+e[5],dx=e[1]===e[3]?1:0,dy=dx?0:1;for(const o of[0,-1,1]){const x=e[4]+dx*o,y=e[5]+dy*o;if(!inMap(x,y))continue;const id=OCC[ix(x,y)];if(!id||id===k.id)continue;const b=byId(id);if(!b||b.type==='koppel'||PLZ[ix(x,y)])continue;const bk=bKey(b);v=front?Math.min(v,bk-.05):Math.max(v,bk+.05)}return v};
   const posts=new Map();
+  const RW=new Set(kRoofs(k).map(r=>r[0]+','+r[1])),wall=e=>RW.size&&e[4]+e[5]<e[6]+e[7]&&RW.has(e[6]+','+e[7]);// Rückwand unterm Dach ersetzt dort den Zaun
   for(const e of E){if(GS.some(x=>kSame(x,e))){ob.push([kKey(e),()=>kGateDraw(k,e,t)]);continue}
-   for(let q=0;q<4;q++){const a=[e[0]+(e[2]-e[0])*q/4,e[1]+(e[3]-e[1])*q/4],b2=[e[0]+(e[2]-e[0])*(q+1)/4,e[1]+(e[3]-e[1])*(q+1)/4];
+   if(!wall(e))for(let q=0;q<4;q++){const a=[e[0]+(e[2]-e[0])*q/4,e[1]+(e[3]-e[1])*q/4],b2=[e[0]+(e[2]-e[0])*(q+1)/4,e[1]+(e[3]-e[1])*(q+1)/4];
     ob.push([kCl(e,(a[0]+b2[0])/2+(a[1]+b2[1])/2-1),()=>{tzRail(ctx,Pw(e[0],e[1]),Pw(e[2],e[3]),q/4,(q+1)/4,SN)}])}
    for(const c0 of[[e[0],e[1]],[e[2],e[3]]]){const kk=c0[0]+','+c0[1];if(!posts.has(kk))posts.set(kk,[c0,[]]);posts.get(kk)[1].push(e)}}
   for(const[c0,es]of posts.values()){let v=c0[0]+c0[1]-1;for(const e of es)v=kCl(e,v);ob.push([v+.01,()=>{tzPost(ctx,Pw(c0[0],c0[1]),SN)}])}
+  kRoofObs(ob,k,t,SN,E,GS,mn,zz);
+  const RL=kRoofs(k),cold=SEA===0;
   const{list}=kAnimals(k),gi=g?kGateIn(g):[k.x+1.5,k.y+1];
   list.forEach(([a,j,F],n)=>{const D=DRV.get(F.id);let w=zz?[tX([...s][Math.floor(hsh(n,k.id)*s.size)])+.3+hsh(k.id,n)*.4,tY([...s][Math.floor(hsh(n,k.id)*s.size)])+.3+hsh(n,3)*.4,hsh(n,3)<.5?1:-1,false]:kWalk(k,kSeed(k,j,F),t*.9);
+   if(zz&&!cold&&n<RL.length*RFA){const q=kRoofPos(RL,n);w=[q[0],q[1],w[2],false]}/* nachts legen sich Tiere, die draußen bleiben, unters Dach */
    // gerade angekommen: vom Tor aus auf die Weide verteilen
    const ar=D&&D.arr&&D.arr[k.id];if(ar&&!zz){const f=(t-ar)/5;if(f<1){const e2=f*f*(3-2*f),a0=W2(gi[0],gi[1]),a1=W2(w[0],w[1]);w=[gi[0]+(w[0]-gi[0])*e2,gi[1]+(w[1]-gi[1])*e2,w[2],true,Math.hypot(a1[0]-a0[0],a1[1]-a0[1])*e2]}}
-   ob.push([w[0]+w[1]-1,()=>{const p=W2(w[0],w[1]);animal(ctx,a.t,p[0],p[1],.9,zz?0:w[3]&&w[4]!=null?w[4]*.075:t,j+k.id,w[2],w[3])}])})}}
+   ob.push([w[0]+w[1]-1,()=>{const p=W2(w[0],w[1]);animal(ctx,a.t,p[0],p[1],.9,zz?0:w[3]&&w[4]!=null?w[4]*.075:t,pfK(a,j+k.id),w[2],w[3]);if(cold)kCold(ctx,p[0],p[1]-30,t+n)}])})}}
+// ---------- Dach auf der Koppel (7.09, Finn: Ausbau der Koppel statt eigenes Gebäude) ----------
+// Je Dachfeld ein Satteldach, First in x-Richtung. Nachbarfelder gehen ohne Fuge ineinander über. Bretterwand nur hinten am Zaun, sonst offene Pfosten, damit Tiere überall durchkönnen.
+const KRZ=24,KRF=32,kRoofPos=(L,s)=>{const[x,y]=L[Math.floor(s/RFA)];return s%RFA?[x+.8,y+.42]:[x+.36,y+.8]};
+function kCold(c,x,y,t){const r=3.6,dy=Math.sin(t*1.6)*1.4;for(const[w,col]of[[LW*2.6,'#2f5f96'],[LW*1.1,'#eaf5ff']])for(let i=0;i<3;i++){const a=i*Math.PI/3+Math.PI/6,dx=Math.cos(a)*r,d2=Math.sin(a)*r;ln(c,[x-dx,y+dy-d2],[x+dx,y+dy+d2],col,w)}}
+function kRoofTile(c,x,y,has,SN){const N0=has(x,y-1),N1=has(x,y+1),W0=has(x-1,y),W1=has(x+1,y),v=.09,x0=x-(W0?0:v),x1=x+1+(W1?0:v),y0=y-(N0?0:v),y1=y+1+(N1?0:v),m=y+.5,zz=KRZ-1;
+ const a=Pw(x0,y0,zz),b=Pw(x1,y0,zz),r0=Pw(x0,m,KRF),r1=Pw(x1,m,KRF),d=Pw(x0,y1,zz),e=Pw(x1,y1,zz),cB=SN?'#e3ebf5':'#74422b',cF=SN?'#f8fbff':'#99603f';
+ const q=(P4,col)=>{pf(c,P4,col,false);c.strokeStyle=col;c.lineWidth=.7;c.stroke()};q([a,b,r1,r0],cB);
+ if(!W1){pf(c,[b,r1,e,Pw(x1,y1,zz-2.5),Pw(x1,m,KRF-3.5),Pw(x1,y0,zz-2.5)],'#6b4028');}
+ q([r0,r1,e,d],cF);
+ if(!SN)for(let k=1;k<4;k++)ln(c,lerp(r0,d,k/4),lerp(r1,e,k/4),'rgba(50,24,14,.24)',LW*.7);
+ if(!N1){const g=Pw(x1,y1,zz-2.5),h=Pw(x0,y1,zz-2.5);pf(c,[d,e,g,h],SN?'#c9d6e6':'#7a4b2e',false);ln(c,h,g,OUT,LW);ln(c,d,e,OUT,LW*.7)}else ln(c,d,e,'rgba(43,34,56,.4)',LW);
+ ln(c,r0,r1,SN?'rgba(120,145,180,.7)':OUT,LW*.9);if(!N0)ln(c,a,b,OUT,LW);if(!W0){ln(c,a,r0,OUT,LW);ln(c,r0,d,OUT,LW)}if(!W1){ln(c,b,r1,OUT,LW);ln(c,r1,e,OUT,LW)}}
+function kRoofObs(ob,k,t,SN,E,GS,mn,zz){const ed=mode==='kext'&&KXP&&KXP.b===k.id,RL=kRoofs(k),PL=ed&&KXP.m==='d'?KXP.p||[]:[];if(!RL.length&&!PL.length)return;const AL=[...RL,...PL],R=new Set(AL.map(r=>r[0]+','+r[1])),has=(x,y)=>R.has(x+','+y),posts=new Map(),key=new Map();
+ for(const[x,y]of AL){let v=x+y+.9;for(const[dx,dy]of[[1,0],[0,1],[-1,0],[0,-1]]){if(!inMap(x+dx,y+dy))continue;const id=OCC[ix(x+dx,y+dy)];if(!id||id===k.id)continue;const b=byId(id);if(!b||b.type==='koppel'||PLZ[ix(x+dx,y+dy)])continue;v=dx+dy>0?Math.min(v,bKey(b)-.05):Math.max(v,bKey(b)+.05)}key.set(x+','+y,v);
+  // trockener Boden mit Stroh, auch im Schnee
+  ob.push([mn-1.1,()=>{pf(ctx,[Pw(x,y),Pw(x+1,y),Pw(x+1,y+1),Pw(x,y+1)],SN?'#dfd3b0':'#cdb673',false);for(let i=0;i<7;i++){const p=Pw(x+.12+hsh(i*3+x,y+k.id)*.76,y+.12+hsh(y*5+i,x+k.id)*.76);ln(ctx,[p[0]-3,p[1]],[p[0]+3,p[1]-1.2],'#b2923e',LW*.8)}}]);
+  for(const c0 of[[x,y],[x+1,y],[x,y+1],[x+1,y+1]])posts.set(c0[0]+','+c0[1],c0);
+  for(const[e0,e1,f0,f1,ox,oy]of[[x,y,x+1,y,x,y-1],[x,y,x,y+1,x-1,y]]){if(!E.some(e=>e[4]===ox&&e[5]===oy&&e[6]===x&&e[7]===y)||GS.some(e=>e[4]===ox&&e[5]===oy&&e[6]===x&&e[7]===y))continue;
+   ob.push([x+y-.48,()=>{const A0=Pw(e0,e1),B0=Pw(f0,f1),h=19;pf(ctx,[A0,B0,[B0[0],B0[1]-h],[A0[0],A0[1]-h]],e1===f1?'#a87850':'#8f6240');for(let i=1;i<5;i++){const q=lerp(A0,B0,i/5);ln(ctx,q,[q[0],q[1]-h],'rgba(43,24,16,.35)',LW*.7)}}])}
+  ob.push([v,()=>{const al=ctx.globalAlpha;if(ed)ctx.globalAlpha=al*.5;try{kRoofTile(ctx,x,y,has,SN)}finally{ctx.globalAlpha=al}}])}
+ for(const c0 of posts.values()){let v=c0[0]+c0[1]-.98;for(const[dx,dy]of[[0,0],[-1,0],[0,-1],[-1,-1]]){const q=key.get((c0[0]+dx)+','+(c0[1]+dy));if(q!=null)v=Math.min(v,q-.02)}
+  ob.push([v,()=>{const p=Pw(c0[0],c0[1]);ctx.lineCap='round';ln(ctx,p,[p[0],p[1]-KRZ],OUT,LW*3);ln(ctx,p,[p[0],p[1]-KRZ],'#8a5a38',LW*1.6)}])}
+ if(SEA===0)for(const f of S.b){if(!(f.animals||[]).length||!built(f))continue;f.animals.forEach((a,j)=>{const pl=animPlace(f,j);if(!Array.isArray(pl)||pl[1]!==k||rentOut(f,j)||typeof inHerd==='function'&&inHerd(f,j))return;const T=RL[Math.floor(pl[2]/RFA)];if(!T)return;const w=kRoofPos(RL,pl[2]);
+  ob.push([Math.min(w[0]+w[1]-1,key.get(T[0]+','+T[1])-.03),()=>{const p=W2(w[0],w[1]);animal(ctx,a.t,p[0],p[1],.86,zz?0:t*.5,pfK(a,j+k.id),(pl[2]%RFA?-1:1)*MIRV,false)}])})}}
+// Bauen: Felder antippen (Vorschau), dann mit Preis bestätigen. Abreißen: überdachtes Feld antippen.
+const kxTools=()=>`<span class="ltools">${[['f','Felder','Tiles'],['g','Tor','Gate'],['d','Dach','Roof']].map(([m,d,e])=>`<button class="btn ${KXP.m===m?'':'light'}" data-kxm="${m}">${TLx(d,e)}</button>`).join('')}</span>`;
+const kRoofCost=n=>({p:Math.max(1,Math.round(costOf('unterstand')/2))*n,h:Math.ceil(5*n*(1+pop()/80))});
+const kRCTxt=n=>{const c=kRoofCost(n);return TLx(`${c.p} Punkte, ${c.h} Holz`,`${c.p} points, ${c.h} wood`)};
+function kxRoofBar(k){const p=KXP.p=KXP.p||[],n=kRoofs(k).length,m=kRoofMax(k),full=n+p.length>=m;
+ showBar(`${kxTools()}<b>${TLx('Dach','Roof')}</b> · ${TLx(`${n+p.length} von höchstens ${m} Feldern · schützt ${(n+p.length)*RFA} Tiere`,`${n+p.length} of at most ${m} tiles · shelters ${(n+p.length)*RFA} animals`)}<span class="lt">${full?TLx('Mehr als die Hälfte der Koppel darf kein Dach haben. Überdachtes Feld antippen: wieder abreißen.','No more than half of the paddock can have a roof. Tap a roofed tile to remove the roof.'):TLx(`Gelbes Feld antippen: überdachen für ${kRCTxt(1)}. Überdachtes Feld antippen: wieder abreißen.`,`Tap a yellow tile to roof it for ${kRCTxt(1)}. Tap a roofed tile to remove the roof.`)}</span>`,true,p.length?TLx('Bauen','Build')+' · '+kRCTxt(p.length):null)}
+function kxRoofTap(k,sx,sy){const s=kSet(k),w=s2w(sx,sy);let[x,y]=w2t(...w);const RL=kRoofs(k),isR=(a,b)=>RL.some(r=>r[0]===a&&r[1]===b);if(!inMap(x,y)||!s.has(ix(x,y))){const q=w2t(w[0],w[1]+KRZ);if(!inMap(...q)||!isR(...q)){toast(TLx('Tippe auf ein Feld der Koppel.','Tap a tile of the paddock.'));return}[x,y]=q}
+ const j=KXP.p.findIndex(r=>r[0]===x&&r[1]===y);if(j>=0){KXP.p.splice(j,1);kxBar();return}
+ if(isR(x,y)){cfAsk(TLx('Dach auf diesem Feld abreißen? Es gibt keine Erstattung.','Remove the roof on this tile? There is no refund.'),()=>{k.rf=kRoofs(k).filter(r=>r[0]!==x||r[1]!==y).map(([a,b])=>[a-k.x,b-k.y]);save();if(KXP)kxBar();const f=pastureOwner(k).find(f=>winterEx(f)>0);if(f)toast(TLx(`Achtung: Im Winter fehlt jetzt ein Dach für ${winterEx(f)} ${winterEx(f)===1?'Tier':'Tiere'}.`,`Careful: ${winterEx(f)} ${winterEx(f)===1?'animal has':'animals have'} no roof for the winter now.`))});return}
+ if(RL.length+KXP.p.length>=kRoofMax(k)){toast(TLx('Höchstens die Hälfte der Koppel darf ein Dach haben.','At most half of the paddock can have a roof.'));return}KXP.p.push([x,y]);kxBar()}
+function kxRoofBuy(){const k=KXP&&byId(KXP.b);if(!k||KXP.m!=='d'||!(KXP.p||[]).length)return;const p=KXP.p.filter(([x,y])=>kSet(k).has(ix(x,y))).slice(0,kRoofMax(k)-kRoofs(k).length),c=kRoofCost(p.length),H=Math.floor((S.res||{}).holz||0);if(!p.length){KXP.p=[];kxBar();return}
+ if(H<c.h){toast(TLx(`Dafür fehlen noch ${c.h-H} Holz.`,`You still need ${c.h-H} wood.`));return}if(!pay(c.p))return;S.res.holz-=c.h;k.rf=[...kRoofs(k),...p].map(([x,y])=>[x-k.x,y-k.y]);KXP.p=[];
+ for(const[x,y]of p){const q=W2(x+.5,y+.5);puff(q[0],q[1]-14,8)}updHud();save();toast(TLx('Überdacht. Hier sind im Winter Tiere geschützt.','Roofed. Animals are sheltered here in winter.'));kxBar()}
+{const o=$('mOK').onclick;$('mOK').onclick=function(e){if(mode==='kext'){kxRoofBuy();return}return o.call(this,e)}}
+// ---------- Winterhinweis: an Koppel, Hof und beim Kauf, dazu einmal im Herbst und einmal im Winter ein Fenster ----------
+const winterEx=f=>Math.max(0,(f.animals||[]).length-winterCap(f));
+const kWinterTxt=(k,f)=>{const n=(f.animals||[]).filter((a,j)=>{const p=animPlace(f,j);return Array.isArray(p)&&p[1]===k}).length,c=(f.animals||[]).filter((a,j)=>animOn(f,j)===k.id).length;return TLx(`${n} ${n===1?'Tier steht':'Tiere stehen'} hier unter dem Dach${c?`, ${c} ohne Dach in der Kälte`:''}`,`${n} ${n===1?'animal is':'animals are'} under the roof here${c?`, ${c} without a roof in the cold`:''}`)};
+const WRULE=()=>TLx('Im Winter braucht jedes Tier ein Dach: einen Platz im Stall oder ein überdachtes Feld auf der Koppel (2 Tiere je Feld). Tiere, die draußen bleiben müssen, <b>erfrieren nach vier Winterwochen</b>, das sind zwei echte Tage.','In winter every animal needs a roof: a place in the stable or a roofed tile on the paddock (2 animals per tile). Animals that have to stay outside <b>freeze to death after four winter weeks</b>, which is two real days.');
+const coldTxt=f=>{const l=Math.max(1,COLDW+1-(f.cold||0));return SEA===0&&f.cold&&winterEx(f)?` <b>${TLx(`Sie stehen schon in der Kälte, es bleiben höchstens ${l} ${l===1?'Woche':'Wochen'}.`,`They are already out in the cold, at most ${l} ${l===1?'week is':'weeks are'} left.`)}</b>`:''};
+const roofGo=f=>pastures(f).find(k=>kRoofs(k).length<kRoofMax(k));
+function winterStat(f){const n=(f.animals||[]).length,x=winterEx(f),sc=stallCap(f),r=roofCap(f);return TLx(`${n} ${n===1?'Tier':'Tiere'}, unter Dach ist Platz für ${sc+r} (Stall ${sc}, Koppel ${r}). `,`${n} ${n===1?'animal':'animals'}, room under a roof for ${sc+r} (stable ${sc}, paddock ${r}). `)+(x?`<b>${TLx(`Für ${x} ${x===1?'Tier fehlt':'Tiere fehlt'} ein Dach.`,`${x} ${x===1?'animal has':'animals have'} no roof.`)}</b>`:TLx('Alle kommen gut durch den Winter.','All of them will get through the winter.'))+coldTxt(f)}
+function winterBox(f,at){const x=winterEx(f),k=roofGo(f);return`<div class="kasse" data-winter${x?' style="background:#ffe1dc"':''}><b>${TLx('Tiere im Winter','Animals in winter')}</b><p>${WRULE()}</p><p>${at?esc(TLx(DB(f).n,tr(DB(f).n)))+(f.fname?' '+esc(f.fname):'')+': ':''}${winterStat(f)}</p>${!at&&k?`<div class="row"><button class="btn ${x?'':'light'}" data-kroofgo="${k.id}">${TLx('Koppel überdachen','Roof the paddock')}</button></div>`:!at&&x&&!pastures(f).length?`<p>${TLx('Bau zuerst eine Koppel in die Nähe, dann kannst du sie überdachen.','Build a paddock nearby first, then you can roof it.')}</p>`:''}</div>`}
+function kRoofHtml(k){const n=kRoofs(k).length,m=kRoofMax(k),fs=pastureOwner(k);return`<h3>${TLx('Dach für den Winter','Roof for the winter')}</h3><div class="kasse"><b>${TLx(`${n} von höchstens ${m} Feldern überdacht · schützt ${n*RFA} Tiere`,`${n} of at most ${m} tiles roofed · shelters ${n*RFA} animals`)}</b><p>${TLx('Jedes überdachte Feld schützt 2 Tiere. Höchstens die Hälfte der Koppel darf ein Dach haben.','Each roofed tile shelters 2 animals. At most half of the paddock can have a roof.')}</p><div class="row"><button class="btn" data-kroof>${n>=m?TLx('Dach ändern','Change roof'):TLx('Dach bauen','Build roof')}</button></div></div>`+(fs.length?fs.map(f=>winterBox(f,1)).join(''):`<div class="kasse" data-winter><b>${TLx('Tiere im Winter','Animals in winter')}</b><p>${WRULE()}</p></div>`)}
+document.addEventListener('click',e=>{if(!e.target.closest)return;const h=e.target.closest('[data-winterhof]');if(h){const f=byId(+h.dataset.winterhof);$('modal').hidden=true;if(f){closeCard();openRoom(f)}return}const x=e.target.closest('[data-kroofgo]');if(!x)return;const k=byId(+x.dataset.kroofgo);if(!k)return;$('modal').hidden=true;closeCard();kxStart(k,'d')});
+{const o=cfLabel;cfLabel=function(el,sell){let h=o(el,sell);const b=el.dataset&&el.dataset.anim&&byId(roomB);if(b&&!sell&&(b.animals||[]).length>=winterCap(b))h+=`<br><br><b style="color:var(--acc)">${TLx('Kein Dach für den Winter:','No roof for the winter:')}</b> ${TLx('Ohne Platz im Stall oder unter einem Koppeldach erfriert ein Tier nach vier Winterwochen.','Without a place in the stable or under a paddock roof an animal freezes to death after four winter weeks.')}`;return h}}
+function winterWarn(){const w=weekAbs(gNow()),yw=yWeek(w),st=SEA===0?2:yw>=43?1:0;if(!st)return false;const id=Math.floor((w+S.yoff+13)/52)*2+st,L=S.b.filter(f=>built(f)&&animTypes(f.type).length&&winterEx(f)>0);const f=L.find(f=>(f.ww||0)<id);if(!f)return false;for(const q of L)q.ww=id;save();
+ const d=Math.max(1,Math.round((52-yw)/2)),k=L.map(roofGo).find(Boolean);
+ modal(`<h1>${st===1?TLx('Der Winter kommt','Winter is coming'):TLx('Tiere stehen in der Kälte','Animals are out in the cold')}</h1><p>${WRULE()}</p>${L.map(q=>`<p><b>${esc(TLx(DB(q).n,tr(DB(q).n)))}${q.fname?' '+esc(q.fname):''}:</b> ${winterStat(q)}</p>`).join('')}${st===1?`<p>${TLx(`Bis zum Winter ${d===1?'bleibt etwa ein echter Tag':`bleiben etwa ${d} echte Tage`}.`,`About ${d} real ${d===1?'day':'days'} left until winter.`)}</p>`:''}<div class="row">${k?`<button class="btn" data-kroofgo="${k.id}">${TLx('Koppel überdachen','Roof the paddock')}</button>`:`<button class="btn" data-winterhof="${f.id}">${TLx('Zum Hof','To the farm')}</button>`}<button class="btn light" data-close>${TLx('Später','Later')}</button></div>`);return true}
+setInterval(()=>{try{if(window.NOSAVE||window.VISIT||window.TUT||!$('modal').hidden||!$('room').hidden||mode||panel)return;if(typeof tutActive==='function'&&tutActive())return;const s=+localStorage.getItem('fw_seenver')||0;if(s<verN(FWVER))return;winterWarn()}catch(e){}},6000);
 // ---------- Austrieb und Heimtrieb ----------
 // Morgens ab 7 Uhr holt der Bauer die Tiere am Hof ab und führt sie zum Tor, abends ab 18:30 holt er sie am Tor ab und bringt sie zurück.
 // Geht der Bauer nicht mit (krank, keiner da), laufen die Tiere den Weg allein. Nach 1,3 Spielstunden ist der Trieb in jedem Fall vorbei.
@@ -73,9 +140,9 @@ function driveUpd(t){const dt=clamp(t-DRVT,0,.25);DRVT=t;const g=gNow(),day=Math
  if(D.ph==='out')return{key:'kdo_'+F.id,tile:F.ent,roam:[G.go]};
  return G.met?{key:'kdi_'+F.id,tile:F.ent,roam:[G.P[G.P.length-1]]}:{key:'kdw_'+F.id,tile:F.ent,roam:[G.go]}}}
 {const o=plusObs;plusObs=function(ob,t,L,n,vis){o(ob,t,L,n,vis);try{driveUpd(t);kObs(ob,t,vis);
-  for(const[fid,D]of DRV){if(!D.on)continue;const F=byId(fid);if(!F)continue;for(const G of D.gs){if(G.done||!G.sh)continue;G.sh.forEach((s,i)=>{const A0=G.an[i];if(!A0||!vis(s.x,s.y,20))return;const c=W2(s.x,s.y);ob.push([s.x+s.y-.6,()=>animal(ctx,A0[0].t,c[0],c[1],.9,s.mv?(s.pd||0)*.075:t,A0[1]+F.id,s.f*MIRV,s.mv)])})}}
-  if(mode==='kext'&&KXP){const k=byId(KXP.b);if(k){const s=kSet(k),ext=new Set((k.ext||[]).map(([x,y])=>ix(x,y)));ob.push([-1e9,()=>{const R=7;for(let y=k.y-R;y<k.y+2+R;y++)for(let x=k.x-R;x<k.x+3+R;x++){if(!inMap(x,y))continue;const i=ix(x,y),own=s.has(i),add=!own&&KXP.m==='f'&&!kCanAdd(k,x,y),del=own&&ext.has(i)&&KXP.m==='f';if(!own&&!add)continue;
-    const a=W2(x,y),b=W2(x+1,y),c=W2(x+1,y+1),d=W2(x,y+1);pf(ctx,[a,b,c,d],del?'rgba(230,90,80,.42)':own?'rgba(120,220,120,.45)':`rgba(255,207,74,${.45+.2*Math.sin(t*5)})`,false)}
+  for(const[fid,D]of DRV){if(!D.on)continue;const F=byId(fid);if(!F)continue;for(const G of D.gs){if(G.done||!G.sh)continue;G.sh.forEach((s,i)=>{const A0=G.an[i];if(!A0||!vis(s.x,s.y,20))return;const c=W2(s.x,s.y);ob.push([s.x+s.y-.6,()=>animal(ctx,A0[0].t,c[0],c[1],.9,s.mv?(s.pd||0)*.075:t,pfK(A0[0],A0[1]+F.id),s.f*MIRV,s.mv)])})}}
+  if(mode==='kext'&&KXP){const k=byId(KXP.b);if(k){const s=kSet(k),ext=new Set((k.ext||[]).map(([x,y])=>ix(x,y)));ob.push([-1e9,()=>{const R=7;for(let y=k.y-R;y<k.y+2+R;y++)for(let x=k.x-R;x<k.x+3+R;x++){if(!inMap(x,y))continue;const i=ix(x,y),own=s.has(i),add=!own&&KXP.m==='f'&&!kCanAdd(k,x,y),del=own&&ext.has(i)&&KXP.m==='f',rfT=KXP.m==='d'&&own?kRoofs(k).some(r=>r[0]===x&&r[1]===y)?1:(KXP.p||[]).some(r=>r[0]===x&&r[1]===y)?2:kRoofs(k).length+(KXP.p||[]).length<kRoofMax(k)?3:0:0;if(!own&&!add)continue;
+    const a=W2(x,y),b=W2(x+1,y),c=W2(x+1,y+1),d=W2(x,y+1);pf(ctx,[a,b,c,d],rfT===1?'rgba(150,90,50,.5)':rfT===3?`rgba(255,207,74,${.45+.2*Math.sin(t*5)})`:del?'rgba(230,90,80,.42)':own?'rgba(120,220,120,.45)':`rgba(255,207,74,${.45+.2*Math.sin(t*5)})`,false)}
     if(KXP.m==='g'){const GS=kGates(k);for(const e of kEdgesAll(k)){const A0=W2(e[0],e[1]),B0=W2(e[2],e[3]),on=GS.some(x=>kSame(x,e));ctx.lineCap='round';ln(ctx,A0,B0,on?'rgba(255,207,74,.95)':'rgba(255,255,255,.55)',LW*(on?5:3))}}}])}}
  }catch(e){if(typeof fwErr==='function')fwErr(e,'koppel')}}}
 // Koppel versetzen: zugekaufte Felder wandern mit. Felder, die am neuen Ort belegt, Weg, Wasser oder steil wären, oder nicht mehr an der Koppel hängen, fallen weg.
@@ -84,6 +151,8 @@ function driveUpd(t){const dt=clamp(t-DRVT,0,.25);DRVT=t;const g=gNow(),day=Math
  let keep=b.ext.map(([ex,ey])=>[ex+dx,ey+dy]).filter(([ex,ey])=>{if(!inMap(ex,ey))return false;const k=ix(ex,ey);return!base.has(k)&&(!OCC[k]||OCC[k]===b.id)&&!ROAD[k]&&!PLZ[k]&&!TT[k]&&!ELEV[k]});
  const all=new Set([...base,...keep.map(([ex,ey])=>ix(ex,ey))]),seen=new Set(base),q=[...base];while(q.length){const c=q.pop();for(const[a,e]of NB){const nx=tX(c)+a,ny=tY(c)+e;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(all.has(n)&&!seen.has(n)){seen.add(n);q.push(n)}}}
  keep=keep.filter(([ex,ey])=>seen.has(ix(ex,ey)));occupy(b,false);b.ext=keep.map(([ex,ey])=>[ex-dx,ey-dy]);occupy(b,true);const r=o(b,x,y,rot);KSC.delete(b.id);return r}}
+// Das Dach wandert mit (k.rf ist relativ). Fehlen Felder am neuen Ort, rückt es auf die übrigen, höchstens auf die Hälfte.
+{const o=moveB;moveB=function(b,x,y,rot){if(b.type!=='koppel'||!(b.rf||[]).length)return o(b,x,y,rot);const n=kRoofs(b).length,r=o(b,x,y,rot);KSC.delete(b.id);rfFit(b,n);return r}}
 
 // 6.34 (Finn): Koppelzäune sperren Fußgänger, nur durch die Tore. roamPath fragt fenceBlock(); dort kommen die Zaunkanten der Koppeln dazu.
 let FBKK='',KFB=null,KFB0=null;const KGP=new Map();

@@ -1,3 +1,23 @@
+// Gründen-Knopf: in echten Gruppen erst Platz sichern
+document.addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('[data-talfound]');if(!f||!gRealCodes().length||f.dataset.gok||talOv())return;e.stopPropagation();e.preventDefault();const i=+f.dataset.talfound;f.disabled=true;
+ gFound(i).then(ok=>{f.disabled=false;if(ok){const q=document.querySelector(`#mC [data-talfound="${i}"]`)||f;q.dataset.gok='1';q.click();delete q.dataset.gok}})},true);
+// Gleich nach dem Gründen melden, damit die anderen das Dorf sehen (bis 7.09 lief das schon vor der Rückfrage ab und kam erst bis zu einer Minute später an)
+{const o=talFound;talFound=function(i){const n=o(i);if(n&&!window.TUT)setTimeout(()=>{try{if(talInOv())for(const k of gRealCodes())gMe(k,S.tal.p,true).catch(()=>{})}catch(e){}},900);return n}}
+// In einer echten Gruppe hat jeder genau einen Platz
+document.addEventListener('click',e=>{const k=e.target.closest&&e.target.closest('[data-talpick],[data-talfound]');if(!k)return;const ov=talOv();if(ov){e.stopPropagation();e.preventDefault();toast(TLx(`Du hast schon ein Küstendorf im ${talName(ov.p)}. Es spielt auf allen Karten mit, ein zweites gibt es nicht.`,`You already have a coastal village in the ${talName(ov.p)}. It plays on every map, there is no second one.`))}},true);
+
+// ---------- Aushangbrett 6.65: Verkaufszettel zu festen Preisen (echte Gruppen über den Server, Testkarte auf dem Gerät) ----------
+// Zettel = „verkaufe n × Ware“. Der Käufer zahlt seinen festen Spielerpreis (plBuy), der Verkäufer bekommt seinen (plSell), jeder nach eigenem Spielstand.
+// Annehmen: genau einer gewinnt, der Zweite bekommt „schon angenommen“. Die Ware geht beim Aushängen aus dem Lager, das Geld kommt beim nächsten Abruf.
+function bPay(o,vid){const p=price(o.k,'plSell',o.n),put=s=>{s.pts=(+s.pts||0)+p.kt};if(vid===(S.vid||0)){put(S)}else{const s=vLoad(vid);if(s){put(s);vStore(s)}}const hp=homeEarn(p.hp);if((S.vid||0)===vid||(S.vid||0)===0)save();return{kt:p.kt,hp}}
+function bPaidNews(o,r){news(TLx(`${o.by||'Jemand'} hat deine ${o.n} ${rn(o.k)} gekauft: +${r.kt} Küstentaler, +${fmtP(r.hp)} Punkte daheim.`,`${o.by||'Someone'} bought your ${o.n} ${rn(o.k)}: +${r.kt} coast thalers, +${fmtP(r.hp)} home points.`))}
+gDeliver=function(o){const m=metaGet(),rec=(m.bown||{})[o.id]||{},vid=rec.vid!=null&&villages().some(v=>v.id===rec.vid)?rec.vid:(S.vid||0);
+ if(o.want_k!=='fix'){const k=o.want_k,n=o.want_n,put=s=>{if(k==='kt')s.pts=(+s.pts||0)+n;else{s.res=s.res||{};s.res[k]=(s.res[k]||0)+n}};if(vid===(S.vid||0)){put(S);save()}else{const s=vLoad(vid);if(s){put(s);vStore(s)}}}
+ else bPaidNews({by:o.by,k:o.give_k,n:o.give_n},bPay({k:o.give_k,n:o.give_n},vid));if(m.bown){const m2=metaGet();delete m2.bown[o.id];metaSet(m2)}};
+// Testkarte: erfundene Nachbarn verkaufen jede Woche ihre Spezialität und kaufen auch selbst (manchmal ist ein Zettel schon weg)
+function tbGet(){const m=metaGet(),g=talGet().grp,w=Math.floor(gNow()/168);let B=m.tb||{w:-1,offers:[],mine:[]},ch=!m.tb;
+ if(g&&B.w!==w){B.w=w;B.offers=(g.nb||[]).map((n,i)=>{const P=TALPL[n.p],k=P&&TALSPEZ[P.k]?TALSPEZ[P.k][0]:'saat';return{id:w*10+i,who:n.owner,vil:n.name,k,n:3+(Math.random()*5|0),takeAt:Math.random()<.4?gNow()+6+Math.random()*60:1e12,by:null}});ch=true}
+ if(ch){m.tb=B;metaSet(m)}return B}
 function tbSet(B){const m=metaGet();m.tb=B;metaSet(m)}
 function tbTick(){if(!S||!S.tal||talReal())return;const B=tbGet(),now=gNow(),g=talGet().grp;let ch=false;
  for(const o of B.mine)if(!o.done&&o.sellAt<=now){const nb=(g&&g.nb||[]);o.by=nb.length?nb[Math.random()*nb.length|0].owner:'Reisende';o.done=1;ch=true;bPaidNews(o,bPay(o,o.vid!=null&&villages().some(v=>v.id===o.vid)?o.vid:(S.vid||0)))}
@@ -48,6 +68,14 @@ $('mC').addEventListener('click',e=>{const G=s=>e.target.closest(s);let x;const 
 // Größere Küstengebäude und der Hafen-Ausbau brauchen Spezialitäten. Die kommen vom eigenen Platz, vom Aushangbrett oder vom Händler.
 const TALMAT={talherberge:{reet:4,eichenholz:2,salz:2},lagerhaus:{eichenholz:3,seeeis:2},hafenkran:{eichenholz:4,flachs:2},bootswerft:{eichenholz:4,birkensaft:2,flachs:2}};
 {const o=resCost;resCost=function(t){if(S&&S.tal&&TALMAT[t])return Object.assign({},TALMAT[t]);if(S&&S.tal&&t==='kindergarten')return null;return o(t)}}// 6.76: Holz gibt es an der Küste nicht, der Kindergarten kostet dort nur Geld
+// 7.03 (Finn): Oben im Küsten-Baumenü nur Waren, die es im Küstendorf wirklich gibt: selbst herstellbare, dazu fremde Spezialitäten, die als Baustoff
+// gebraucht werden. Alles andere (auch Waren aus dem Heimatdorf) steht nur da, wenn etwas davon im Lager liegt.
+function talResGrp(){const sp=(TALSPEZ[talK()]||[])[0],has=k=>(S.res[k]||0)>=1,need=new Set(Object.values(TALMAT).flatMap(o=>Object.keys(o))),own=RESK.filter(k=>RES[k].tal&&(k===sp||!Object.values(TALSPEZ).some(z=>z[0]===k)||resCap(k)>0));
+ return{own,buy:RESK.filter(k=>!own.includes(k)&&(has(k)||need.has(k)))}}
+{const o=resHtml;resHtml=function(){if(!S.tal)return o();const{own,buy}=talResGrp(),
+  tag=k=>{const c=resCap(k),v=Math.floor(S.res[k]||0),q=RES[k].c,n=parseInt(q.slice(1),16),hell=(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>165;return`<span class="tag" data-res="${k}" style="background:${q};${hell?'color:#2b2238;':''}${!c&&!v?'opacity:.7':''}">${rn(k)} ${v}${c?'/'+c:''}</span>`},
+  row=(t,L)=>L.length?`<div style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b>${t}</b> ${L.map(tag).join(' ')}</div>`:'',stand=S.b.some(b=>b.type==='tauschstand'&&built(b));
+  return`<div class="resl" data-notr>${row(TLx('Aus deinem Küstendorf:','From your coastal village:'),own)}${row(TLx('Von anderswo:','From elsewhere:'),buy)}<small>${buy.length?stand?TLx('Waren von anderswo brauchst du für größere Gebäude. Du kaufst sie beim Händler oder günstiger bei Mitspielern am Aushangbrett.','You need goods from elsewhere for larger buildings. Buy them from the trader, or for less from fellow players at the notice board.'):TLx('Waren von anderswo brauchst du für größere Gebäude. Kaufen kannst du sie, sobald du einen Tauschstand hast.','You need goods from elsewhere for larger buildings. You can buy them once you have a trading stall.'):''}</small>${buy.length&&stand?`<button class="btn light mini" style="margin:0" data-sello>${TLx('Händler','Trader')}</button>`:''}</div>`}}
 const matTxt=t=>TALMAT[t]?Object.entries(TALMAT[t]).map(([k,n])=>{const have=Math.floor(S.res[k]||0);return`${n} ${rn(k)}${have<n?` <b style="color:#b5473a">(${TLx('hast','have')} ${have})</b>`:''}`}).join(', '):'';
 {const o=hafHtml;hafHtml=function(){let h=o();const nx=HAFST.find(([k])=>!S.b.some(b=>b.type===k));if(nx&&TALMAT[nx[0]]&&pop()>=nx[1]){const miss=resMissing(nx[0]).length;h+=`<p>${TLx('Baustoff','Materials')}: ${matTxt(nx[0])}</p>`;if(miss)h+=`<p class="lt">${TLx('Fehlende Spezialitäten bekommst du am Aushangbrett von Mitspielern oder teurer beim Händler.','Get missing specialities from fellow players at the notice board, or for more from the trader.')} <button class="btn light mini" data-brett>${TLx('Aushangbrett','Notice board')}</button> <button class="btn light mini" data-sello>${TLx('Händler','Trader')}</button></p>`}return h}}
 
@@ -72,7 +100,7 @@ talTvAll=function(){const ov=talOvRaw();return ov?[Object.assign({g:talStore()[1
 // kein zweites Küstendorf
 {const o=talFound;talFound=function(i){if(talOvRaw())return null;return o(i)}}
 // Kartenfenster: Platz-Knöpfe weg, sobald es das Online-Dorf gibt
-{const o=talInfoHtml;talInfoHtml=function(){let h=o();const ov=talOvRaw();if(ov&&TALSEL!=null&&TALSEL!==ov.p){h=h.replace(/<button class="btn"[^>]*data-tal(found|pick)="\d+"[^>]*>[\s\S]*?<\/button>/g,'').replace(/<p>Vorgemerkt\.[\s\S]*?<\/p>|<p>Reserved\.[\s\S]*?<\/p>/,'');
+{const o=talInfoHtml;talInfoHtml=function(){let h=o();const ov=talOvRaw();if(ov&&TALSEL!=null&&TALSEL!==ov.p){h=h.replace(/<button class="btn"[^>]*data-tal(found|pick)="\d+"[^>]*>[\s\S]*?<\/button>/g,'').replace(/<p>Für dich reserviert[\s\S]*?<\/p>|<p>Reserved for you[\s\S]*?<\/p>/,'');
   if(!talNbAt(talGet(),TALSEL))h=h.replace('</div></div>',`<p class="lt">${TLx(`Dein Küstendorf steht im ${esc(talName(ov.p))} und spielt auf allen Karten mit. Ein zweites gibt es nicht.`,`Your coastal village is in the ${esc(talName(ov.p))} and plays on every map. There is no second one.`)}</p></div></div>`)}return h}}
 try{talStore()}catch(e){}
 

@@ -28,6 +28,8 @@ function decorDraw(c,id,x,y,lit,L,t,det){const P=isoP(x,y);
   ln(c,[x,y],[x,y-32],OUT,LW*2.2);c.beginPath();c.ellipse(x,y-32,28,12,0,0,Math.PI);c.lineTo(x,y-50);c.closePath();c.fillStyle='#b8433a';c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke();
   c.fillStyle='#f6f9fe';c.beginPath();c.moveTo(x-20,y-38);c.quadraticCurveTo(x,y-56,x+20,y-38);c.quadraticCurveTo(x,y-44,x-20,y-38);c.fill();if(L&&lit>.05)L.push([x,y-30,60,lit])}}
 
+// Fellfarbe eines Pferds hängt am Tier, damit es auf Koppel, im Stall, unterwegs und am Pfosten gleich aussieht
+const pfK=(a,k)=>a.t==='pferd'&&a.id!=null?a.id:k;
 function animal(c,ty,x,y,s,t,k,face,mv){c.save();c.translate(x,y);c.scale(s,s);const b=Math.sin(t*1.5+k)*.6,f=face!=null?face:(hsh(k,3)<.5?1:-1)*MIRV;c.scale(f,1);el(c,0,1,10,3,'rgba(50,60,100,.2)',false);
  if(ty==='schaf'){if(mv)c.translate(0,-Math.abs(Math.sin(t*9))*1.2);sheep(c,0,0,t,k);c.restore();return}
  if(ty==='huhn'){for(let i=0;i<3;i++){const hx=(i-1)*7,hy=(i%2)*3,pk=Math.max(0,Math.sin(t*4+i+k))*2;el(c,hx,hy-4,3.4,2.8,i%2?'#c98f5a':'#fbfdff');el(c,hx+3,hy-7+pk,1.8,1.8,i%2?'#c98f5a':'#fbfdff');el(c,hx+3.4,hy-8.6+pk,.9,.8,'#d9473e',false)}c.restore();return}
@@ -93,17 +95,16 @@ function drawField(c,b,cx,cy,t){const P=isoP(cx,cy),s=b?fState(b):{st:2,crop:'ka
    else{const r=1+f*3.4;el(c,p[0],p[1]-r*.6,r*1.1,r*.8,SN?'#eef3fa':col,false);if(s.st===3&&s.crop==='kartoffel'&&hsh(k*9,j*7)>.6)el(c,p[0],p[1]-r*1.1,1,1,'#f6f2f2',false);if(s.st===3&&s.crop==='rueben')el(c,p[0],p[1]+.5,1.4,1.2,'#b85a6a',false)}}}
  pf(c,[P(-A,-A,0),P(A,-A,0),P(A,A,0),P(-A,A,0)],null)}
 
+// Nur noch für Nachbardörfer mit einer Version vor 7.09
 function drawShelter(c,b,cx,cy,t){const P=isoP(cx,cy),SN=SNO();pf(c,[P(-.95,-.95,0),P(.95,-.95,0),P(.95,.95,0),P(-.95,.95,0)],SN?'#e6dcc0':'#d9c27a',false);
  for(let k=0;k<10;k++){const p=P(-.8+hsh(k,3)*1.6,-.8+hsh(3,k)*1.6,0);ln(c,[p[0]-3,p[1]],[p[0]+3,p[1]-1],'#c4a44a',LW*.8)}
  box(c,P,-.95,-.95,.95,-.8,0,20,null,'#8a5a38','#7a4b2e');box(c,P,-.95,-.95,-.8,.95,0,20,null,'#9a6a42','#8a5a38');
- const an=[];if(b&&SEA===0){const f=S.b.find(x=>(x.animals||[]).length&&sheltersOf(x).includes(b));if(f)f.animals.forEach((a,k)=>{const pl=animPlace(f,k);if(pl[0]==='shelter'&&pl[1]===b)an.push(a)})}
- an.slice(0,4).forEach((a,k)=>{const p=P(-.55+(k%2)*.9,-.4+Math.floor(k/2)*.85,0);animal(c,a.t,p[0],p[1],.85,t*.4,k+b.id)});
  for(const[x,y]of[[.05,.05],[.05,-.9],[-.9,.05]]){const p=P(x,y,0);ln(c,p,[p[0],p[1]-24],OUT,LW*2.6);ln(c,p,[p[0],p[1]-24],'#7a4b2e',LW*1.2)}
  const rf=[P(-1.05,-1.05,34),P(.15,-1.05,26),P(.15,.15,24),P(-1.05,.15,32)];pf(c,rf,SN?'#f4f8fd':'#8a5236');if(!SN)for(let k=1;k<5;k++)ln(c,lerp(rf[0],rf[1],k/5),lerp(rf[3],rf[2],k/5),'rgba(0,0,0,.18)',LW*.6)}
 
 // Jahreszeiten-Deko am Haus
 const EAVEC={};function eaveOf(t){if(EAVE[t])return EAVE[t];if(t in EAVEC)return EAVEC[t];let e=null;try{const s=specOf(ctx,t,0,'L',0,0,null);if(s&&s.f)e=[s.f[0],s.f[1],s.f[2],s.f[3],s.h]}catch(_){}EAVEC[t]=e;return e}
-function hdecoDraw(c,b,cx,cy,t,lit,L){if(b.rot&&!hdecoDraw.in){hdecoDraw.in=1;try{return withRot(b.rot&1,false,()=>hdecoDraw(c,b,cx,cy,t,lit,L))}finally{hdecoDraw.in=0}}const E=eaveOf(b.type);if(!E)return;const d=BT[b.type],P=isoP(cx,cy),hw=d.w/2,hh=d.h/2,[e0,e1,e2,e3,eh]=E,act0=HDECO.filter(x=>x.s===SEA&&(b.hd||[]).includes(x.id)||HDPV&&HDPV.b===b.id&&HDPV.id===x.id),bday=typeof partyOf==='function'&&partyOf(gNow()).some(P=>P.h===b.id),act=bday?act0.filter(x=>x.sl!==0):act0;
+function hdecoDraw(c,b,cx,cy,t,lit,L){if(b.rot&&!hdecoDraw.in){hdecoDraw.in=1;try{return withRot(b.rot&1,false,()=>hdecoDraw(c,b,cx,cy,t,lit,L))}finally{hdecoDraw.in=0}}let E=eaveOf(b.type);if(!E)return;if(b.type==='villa'&&b.face==='B')E=[E[0],-.28,E[2],.77,E[4]];const d=BT[b.type],P=isoP(cx,cy),hw=d.w/2,hh=d.h/2,[e0,e1,e2,e3,eh]=E,act0=HDECO.filter(x=>x.s===SEA&&(b.hd||[]).includes(x.id)||HDPV&&HDPV.b===b.id&&HDPV.id===x.id),bday=typeof partyOf==='function'&&partyOf(gNow()).some(P=>P.h===b.id),act=bday?act0.filter(x=>x.sl!==0):act0;
  // Geburtstag: bunte Wimpelkette an der Dachtraufe, statt der Traufen-Deko an diesem Tag (damit nichts übereinander hängt)
  if(bday){const skip=[];for(const x of act)if(x.sl===1){if(x.id==='rosen'){const r0=P(e0+.05,e3+.02,0)[0],r1=P(e0+.95,e3+.02,0)[0];skip.push([Math.min(r0,r1),Math.max(r0,r1)])}else{const wp=P((e0+e2)/2+.18,e3+.02,eh*.55)[0];skip.push([wp-9,wp+9])}}const pts=[P(e2+.03,e1,eh-2),P(e2+.03,e3+.03,eh-2),P(e0,e3+.03,eh-2)];for(const q of pts)el(c,q[0],q[1],1.3,1.3,'#3a2e28',false);
   for(let s=0;s<2;s++){const a=pts[s],z=pts[s+1],sag=5,m=[(a[0]+z[0])/2,(a[1]+z[1])/2+sag];c.strokeStyle='#6a4126';c.lineWidth=LW*.7;c.beginPath();c.moveTo(...a);c.quadraticCurveTo(...m,...z);c.stroke();

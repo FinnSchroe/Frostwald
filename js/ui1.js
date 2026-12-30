@@ -184,14 +184,26 @@ function bldActions(b){const d=DB(b),dc=demoCost(b);let h='<h3>Gebäude</h3><div
  if(b.dec){const rc=reopenCost(b);h+=`<button class="btn" data-reopen>${b.dec===3?'Wieder aufbauen':d.kind==='house'?'Renovieren':'Wieder eröffnen'} · ${rc}</button>`}
  h+=`<button class="btn light" data-move>Versetzen · ${dc}</button><button class="btn ${delArm===b.id?'red':'light'}" data-del>${delArm===b.id?'Wirklich abreißen?':'Abreißen · '+dc}</button></div>`;
  if(abrissOn())h+='<p>Der Bautrupp macht Abriss und Versetzen günstiger.</p>';return h}
-function bldPanel(){const b=byId(roomB);if(!b){closePanel();return}$('pT').textContent=DB(b).n;$('pB').innerHTML=`<p>${esc(DB(b).d)}</p>`+(b.type==='feld'?fieldHtml(b):b.type==='koppel'?koppelHtml(b):b.type==='unterstand'?shelterHtml(b):b.type==='friedhof'?graveHtml(b):'')+(DB(b).open?meetInfo(b)+`<p>${SEA===0?'Gerade ist Winter: Die Tische sind eingeschneit, nur wenige kommen vorbei.':SEA===2?'Hochsommer: Abends ist hier das halbe Dorf.':'Bei mildem Wetter sitzen die Leute abends gern draußen.'} Hier entstehen Freundschaften${DB(b).c>.05?' und manchmal Paare':''}.</p>`:'')+(DB(b).ground?groundHtml(b):'')+bldActions(b)}
+function bldPanel(){const b=byId(roomB);if(!b){closePanel();return}$('pT').textContent=DB(b).n;$('pB').innerHTML=`<p>${esc(DB(b).d)}</p>`+(b.type==='feld'?fieldHtml(b):b.type==='koppel'?koppelHtml(b):b.type==='friedhof'?graveHtml(b):'')+(DB(b).open?meetInfo(b)+`<p>${SEA===0?'Gerade ist Winter: Die Tische sind eingeschneit, nur wenige kommen vorbei.':SEA===2?'Hochsommer: Abends ist hier das halbe Dorf.':'Bei mildem Wetter sitzen die Leute abends gern draußen.'} Hier entstehen Freundschaften${DB(b).c>.05?' und manchmal Paare':''}.</p>`:'')+(DB(b).ground?groundHtml(b):'')+bldActions(b)}
 function bldAct(e){const b=byId(roomB);if(!b)return false;
  if(e.target.closest('[data-del]')){if(delArm!==b.id){delArm=b.id;rerender();return true}if(!pay(demoCost(b)))return true;delArm=null;demolish(b);const c=bCenter(b);puff(c[0],c[1]-10,20);toast(`${DB(b).n} abgerissen.`);roomB=null;$('room').hidden=true;closePanel();save();return true}
  if(e.target.closest('[data-move]')){if(S.pts<demoCost(b)){toast('Dafür fehlen Punkte.');return true}startPlace(b.type,b);return true}
  {const xr=e.target.closest('[data-reopen]');if(xr&&xr.dataset.reopen)return false}
  if(e.target.closest('[data-reopen]')){const d=DB(b);if(d.kind==='work'&&workers(b).length<d.min){toast(`Erst mindestens ${d.min} Leute einstellen.`);return true}if(!pay(reopenCost(b)))return true;b.dec=0;b.under=0;b.closed=0;toast(d.kind==='house'?`${d.n} ist renoviert.`:`${d.n} ist wieder offen.`);news(d.kind==='house'?`${d.n} wurde renoviert und kann wieder bezogen werden.`:`${d.n} hat wieder geöffnet.`);rerender();save();return true}
  return false}
-function rerender(){if(panel)renderPanel();if(roomB&&!$('room').hidden)renderRoomSide();if(cardP)renderCard()}
+// 7.07: Bricht ein Teil ab, werden die anderen trotzdem erneuert (sonst wirkt z. B. die Personenkarte tot)
+function rerender(){const go=(f,w)=>{try{f()}catch(e){console.error(e);if(typeof fwErr==='function')fwErr(e,w)}};if(panel)go(renderPanel,'panel');if(roomB&&!$('room').hidden)go(renderRoomSide,'raum');if(cardP)go(renderCard,'karte')}
+// 7.07: Fehler nach einem Tipp merken (Menü zeigt den letzten), statt still nichts zu tun
+addEventListener('error',e=>{if(!e.message)return;try{const x=e.error;localStorage.setItem('fw_err',('Tipp: '+e.message+' | '+(x&&x.stack||'').split('\n').slice(0,3).join(' / ')+' v'+FWVER).slice(0,600));localStorage.setItem('fw_errn',String((+localStorage.getItem('fw_errn')||0)+1))}catch(_){}});
+// 7.07 (Finn, Spieler mit iPhone): In Personenkarte und Seitenfenster kam auf einem iPhone kein Tipp an. Bleibt nach einem kurzen Fingertipp auf einen Knopf der Klick aus,
+// holt das Spiel ihn nach. Nicht bei Wischen, langem Druck oder wenn der Tipp nur das Rollen anhält. Ein verspäteter echter Klick zählt dann nicht doppelt.
+{let T=null,CL=-1e9,FX=-1e9,SC=-1e9;const IN='#pc,#panel',btn=t=>{const b=t&&t.closest&&t.closest('button,summary');return b&&!b.disabled&&b.closest(IN)?b:null},key=b=>b.id+JSON.stringify(b.dataset),P={capture:true,passive:true};
+ addEventListener('scroll',()=>{SC=performance.now()},P);
+ addEventListener('pointerdown',e=>{T=null;const n=performance.now();if(e.pointerType==='mouse'||!e.isPrimary||n-SC<150)return;const b=btn(e.target);if(b)T={b,k:key(b),x:e.clientX,y:e.clientY,t:n}},P);
+ addEventListener('pointercancel',()=>{T=null},P);
+ addEventListener('pointerup',e=>{const q=T,n=performance.now();T=null;if(!q||n-q.t>600||Math.hypot(e.clientX-q.x,e.clientY-q.y)>12)return;
+  setTimeout(()=>{if(CL>=n||SC>q.t)return;const z=q.b.isConnected?q.b:btn(document.elementFromPoint(q.x,q.y));if(!z||!btn(z)||key(z)!==q.k)return;FX=performance.now();try{localStorage.setItem('fw_tapfix',String((+localStorage.getItem('fw_tapfix')||0)+1))}catch(_){}z.click()},450)},P);
+ addEventListener('click',e=>{if(!e.isTrusted)return;CL=performance.now();if(CL-FX<700&&e.target.closest&&e.target.closest(IN)){e.stopImmediatePropagation();e.preventDefault()}},true)}
 
 // Personen
 // Laune und Geld: wie die Zufriedenheit die Arbeit beeinflusst und wo sie in zwei Wochen steht

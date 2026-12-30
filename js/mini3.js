@@ -14,10 +14,11 @@
  const rr=(c,x,y,w,h,r,f,lw=2.2)=>{c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);if(f){c.fillStyle=f;c.fill()}if(lw){c.strokeStyle=OUT;c.lineWidth=lw;c.stroke()}};
  const ln=(c,a,b,col,w)=>{c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.stroke()};
  const KCOL={cap:'#f4e7b8',wet:'#e3a12c',brood:'#9a6634',half:'#f4e7b8'};
+ // 7.08 (Finn: 6.62 zu schwer): wieder etwas leichter: 80 s, Rauch grün .75–1,25 und verfliegt langsamer, Ziehen erst ab 2,05 S/s zu schnell, 15 Bienen, Schleuder-Grün breiter, bremst weniger. Halb verdeckelte Waben bleiben.
  // 6.62 (Finn: schwieriger): 70 statt 90 Sekunden, schmalerer Rauchbereich, Rauch verfliegt schneller (je Kasten mehr),
  // halb verdeckelte Waben (oben hell, unten glänzend) sehen fast reif aus, Bienen krabbeln schneller und fliegen bei hastigem Fegen zurück,
  // Schleuder: grüner Bereich wandert von langsam nach schnell, sie bremst stärker. Stiche kosten weiter 10 %, die Runde bringt aber mindestens 10 % des Geernteten.
- const TMAX=70,CLO=.8,CHI=1.2;
+ const TMAX=80,CLO=.75,CHI=1.25;
  const IMKERG={
  new(R){rs=1+Math.floor(Math.random()*1e6);R.time=0;R.ph='smoke';R.hi=0;R.anger=0;R.stings=0;R.flash=0;R.calm=0;R.lid=0;R.coll=0;R.ext=0;R.broken=0;R.om=0;R.ang=0;R.parts=[];R.bees=[];R.msg='';R.mt=0;R.drag=null;R.big=null;R.fly=null;R.smoking=false;R.fin=0;
   R.hives=[0,1,2].map(k=>{const n=6,ks=[];const cap=k===1?3:2;for(let i=0;i<n;i++)ks.push(i<cap?'cap':i===cap||rnd()<.25?'half':rnd()<.5?'brood':'wet');for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]]}return{fr:ks.map(k=>({k,out:false,off:0}))}});
@@ -37,8 +38,8 @@
   if(!R.fin&&R.time>=TMAX){this.finish(R,ML('Die Zeit ist um','Time is up'));}
   // Rauch: Finger auf dem Kasten (geschlossen) oder auf dem Smoker
   if(R.smoking&&(R.ph==='smoke'||R.ph==='open'||R.ph==='brush')){R.calm=Math.min(1.6,R.calm+dt*.9);if(Math.random()<dt*14)this.puff(R,L.sm[0]+L.S*.07,L.sm[1]-L.S*.1,1);if(R.calm>CHI){R.anger+=dt*.5;this.say(R,ML('Zu viel Rauch, die Bienen werden unruhig!','Too much smoke, the bees are getting restless!'))}}
-  else if(R.ph==='open'||R.ph==='brush'){R.calm=Math.max(0,R.calm-dt*.07*(1+.25*R.hi))}
-  if((R.ph==='open'||R.ph==='brush')&&R.calm<.55){R.anger+=dt*.16;this.say(R,ML('Der Rauch wird dünn: Finger auf den Smoker unten links!','The smoke is thinning: finger on the smoker at the bottom left!'))}
+  else if(R.ph==='open'||R.ph==='brush'){R.calm=Math.max(0,R.calm-dt*.055*(1+.15*R.hi))}
+  if((R.ph==='open'||R.ph==='brush')&&R.calm<.5){R.anger+=dt*.14;this.say(R,ML('Der Rauch wird dünn: Finger auf den Smoker unten links!','The smoke is thinning: finger on the smoker at the bottom left!'))}
   else if(R.calm>=.6&&R.calm<=CHI)R.anger=Math.max(0,R.anger-dt*.03);
   if(R.anger>=1&&!R.fin){R.stings++;R.anger=.5;R.flash=.6;this.say(R,ML('Autsch! Ein Stich.','Ouch! A sting.'))}
   // Deckel auf und zu
@@ -49,7 +50,7 @@
   // Abfegen fertig: Wabe fliegt in die Kiste
   if(R.fly){R.fly.t+=dt*2.2;if(R.fly.t>=1){R.fly=null;R.coll++;const h=R.hives[R.hi];if(h.fr.every(f=>f.k!=='cap'||f.out)){R.ph='close';this.say(R,ML('Alle reifen Waben aus diesem Kasten sind draußen.','All the ripe combs from this hive are out.'))}else R.ph='open'}}
   // Schleuder
-  if(R.ph==='spin'){if(!R.spinDrag)R.om*=Math.exp(-dt*1.6);R.ang+=R.om*dt;const n=R.coll,need=n-R.broken,w=Math.abs(R.om),[g0,g1,y0,y1]=this.band(R);
+  if(R.ph==='spin'){if(!R.spinDrag)R.om*=Math.exp(-dt*1.35);R.ang+=R.om*dt;const n=R.coll,need=n-R.broken,w=Math.abs(R.om),[g0,g1,y0,y1]=this.band(R);
    const rate=w>=g0&&w<=g1?.14:w>=y0&&w<=y1?.04:0;R.ext=Math.min(need,R.ext+rate*Math.max(1,n)*dt*(n?1:0));
    if(w>y1){R.over=(R.over||0)+dt;if(R.over>.5&&R.broken<n*.35){R.broken+=.5;R.over=0;this.say(R,ML('Zu schnell! Eine Wabe ist gebrochen.','Too fast! A comb broke.'))}}else R.over=0;
    if(n===0&&!R.fin)this.finish(R,ML('Keine Waben geerntet','No combs harvested'));else if(R.ext>=need-1e-6&&!R.fin&&n>0)this.finish(R,R.stings||R.broken?ML('Ernte geschafft','Harvest done'):ML('Volle Ernte!','Full harvest!'))}
@@ -57,10 +58,10 @@
   for(const p of R.parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*6}R.parts=R.parts.filter(p=>p.t<p.life);
   this.draw(R,c,L,dt)},
  // Grüner Bereich der Schleuder: volle, schwere Waben langsam, je leerer, desto schneller
- band(R){const need=Math.max(1e-6,R.coll-R.broken),p=clamp(R.ext/need,0,1),m=4.3+4*p;return[m-1.4,m+1.4,m-3,m+2.6]},
+ band(R){const need=Math.max(1e-6,R.coll-R.broken),p=clamp(R.ext/need,0,1),m=4.5+3.5*p;return[m-1.7,m+1.7,m-3.3,m+2.9]},
  spinTarget(R){const b=this.band(R);return(b[0]+b[1])/2},
  finish(R,title){if(R.fin)return;R.fin=1;const n=R.coll,cap=R.capTotal,left=Math.max(0,n-R.broken-R.ext);
-  const val=R.ext+.3*left,f=clamp(val/cap*Math.max(.1,1-.1*R.stings),0,1);if(f<.95&&title===ML('Volle Ernte!','Full harvest!'))title=ML('Ernte geschafft','Harvest done');
+  const val=R.ext+.35*left,f=clamp(val/cap*Math.max(.1,1-.1*R.stings),0,1);if(f<.95&&title===ML('Volle Ernte!','Full harvest!'))title=ML('Ernte geschafft','Harvest done');
   const det=ML(`${n} von ${cap} reifen Waben${R.stings?` · ${R.stings} ${R.stings===1?'Stich':'Stiche'}`:' · kein Stich'}`,`${n} of ${cap} ripe combs${R.stings?` · ${R.stings} ${R.stings===1?'sting':'stings'}`:' · no stings'}`);if(R.onEnd)R.onEnd(title,f,det);else mgEnd(title,f,det)},
  hud(R){const s=Math.max(0,TMAX-Math.floor(R.time)),tm=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;return ML(`Waben ${R.coll}/${R.capTotal} · Stiche ${R.stings} · ${tm}`,`Combs ${R.coll}/${R.capTotal} · Stings ${R.stings} · ${tm}`)},
  inBox(L,x,y,pad=0){const[a,b,w,h]=L.box;return x>a-pad&&x<a+w+pad&&y>b-h*.5-pad&&y<b+h+pad},
@@ -74,9 +75,9 @@
  move(R,x,y){const L=this.lay(R,R.cw,R.ch),now=performance.now();
   if(R.drag&&R.ph==='open'){const h=R.hives[R.hi],f=h.fr[R.drag.i],FH=L.bh*.95,off=clamp(R.drag.y0-y,0,FH*1.05),dtm=Math.max(8,now-R.drag.lt)/1000,v=(off-f.off)/dtm,dof=off-f.off;R.drag.lt=now;f.off=off;
    // zu schnelles Ziehen kostet nach Strecke, nicht je Bild (sonst hängt es an der Bildrate)
-   if(v>L.S*1.9){R.anger+=dof/L.S*.2;this.say(R,ML('Langsamer ziehen, sonst werden die Bienen wild!','Pull more slowly, or the bees go wild!'));for(let i=0;i<2;i++)R.parts.push({x:x,y:y,vx:(rnd()-.5)*120,vy:-60-rnd()*60,r:2.5,t:0,life:.6,col:'bee'})}
-   if(off>=FH*.9){if(f.k!=='cap'){R.anger+=.26;R.drag=null;this.say(R,f.k==='brood'?ML('Das ist eine Brutwabe! Zurück damit.','That is a brood comb! Put it back.'):f.k==='half'?ML('Nur halb verdeckelt, unten noch nass. Zurück damit.','Only half capped, still wet below. Put it back.'):ML('Der Honig ist noch nicht verdeckelt und zu nass. Zurück damit.','The honey is not capped yet and too wet. Put it back.'))}
-    else{f.out=true;R.drag=null;R.ph='brush';const B=[];for(let i=0;i<16;i++)B.push({u:.1+rnd()*.8,v:.12+rnd()*.76,p:rnd()*TAU,gone:0});R.big={k:f.k,bees:B};this.say(R,ML('Feg die Bienen sanft herunter.','Brush the bees off gently.'))}}}
+   if(v>L.S*2.05){R.anger+=dof/L.S*.2;this.say(R,ML('Langsamer ziehen, sonst werden die Bienen wild!','Pull more slowly, or the bees go wild!'));for(let i=0;i<2;i++)R.parts.push({x:x,y:y,vx:(rnd()-.5)*120,vy:-60-rnd()*60,r:2.5,t:0,life:.6,col:'bee'})}
+   if(off>=FH*.9){if(f.k!=='cap'){R.anger+=.24;R.drag=null;this.say(R,f.k==='brood'?ML('Das ist eine Brutwabe! Zurück damit.','That is a brood comb! Put it back.'):f.k==='half'?ML('Nur halb verdeckelt, unten noch nass. Zurück damit.','Only half capped, still wet below. Put it back.'):ML('Der Honig ist noch nicht verdeckelt und zu nass. Zurück damit.','The honey is not capped yet and too wet. Put it back.'))}
+    else{f.out=true;R.drag=null;R.ph='brush';const B=[];for(let i=0;i<15;i++)B.push({u:.1+rnd()*.8,v:.12+rnd()*.76,p:rnd()*TAU,gone:0});R.big={k:f.k,bees:B};this.say(R,ML('Feg die Bienen sanft herunter.','Brush the bees off gently.'))}}}
   if(R.br&&R.ph==='brush'&&R.big){const[bx,by,bw,bh]=L.big,dtm=Math.max(8,now-R.br.t)/1000,d=Math.hypot(x-R.br.x,y-R.br.y),v=d/dtm,rad=L.S*.075,vr=v/L.S;
    // Jeder Wisch stört ein wenig, schnelle Wische deutlich, und ohne genug Rauch doppelt
    if(d>2){const k=(R.calm<.6?2:1)*(vr>1.6?Math.min(.025,(vr-1.6)*.01):0)+d/L.S*.008;R.anger+=k;if(vr>2.6)this.say(R,ML('Sanfter fegen, die Bienen werden wütend!','Brush more gently, the bees are getting angry!'))}
@@ -107,7 +108,7 @@
   {const{W,H}=L,t=R.time;
   // Große Wabe beim Abfegen
   if(R.big){const[bx,by,bw2,bh2]=L.big;c.fillStyle='rgba(36,29,51,.35)';c.fillRect(0,0,W,H);rr(c,bx-bw2/2-8,by-bh2/2-8,bw2+16,bh2+16,6,'#c99a6a');this.comb(c,bx-bw2/2,by-bh2/2,bw2,bh2,R.big.k);rr(c,bx-bw2/2-16,by-bh2/2-14,bw2+32,10,3,'#a8784e',1.6);
-   for(const b of R.big.bees){if(b.gone)continue;b.u=clamp(b.u+Math.sin(t*2.4+b.p)*.0035,.05,.95);b.v=clamp(b.v+Math.cos(t*2+b.p)*.0035,.06,.94);this.bee(c,bx-bw2/2+b.u*bw2,by-bh2/2+b.v*bh2,L.S*.016,t*30+b.p)}
+   for(const b of R.big.bees){if(b.gone)continue;b.u=clamp(b.u+Math.sin(t*2.4+b.p)*.0025,.05,.95);b.v=clamp(b.v+Math.cos(t*2+b.p)*.0025,.06,.94);this.bee(c,bx-bw2/2+b.u*bw2,by-bh2/2+b.v*bh2,L.S*.016,t*30+b.p)}
    }
   }
   // Teilchen: Rauch und Bienen
@@ -157,7 +158,7 @@
   c.beginPath();c.arc(gx,gy,gr+gr*.11,Math.PI,0);c.lineWidth=2;c.strokeStyle=OUT;c.stroke();const pa=A(w);ln(c,[gx,gy],[gx+Math.cos(pa)*gr*.95,gy+Math.sin(pa)*gr*.95],OUT,4);el(c,gx,gy,6,6,'#a8443a');
   c.fillStyle=OUT;c.fillText(ML('Drehzahl','Speed'),gx,gy+L.S*.06)}
  };
- MINIG.imker={n:['Honig ernten','Harvesting honey'],g:IMKERG,steps:[STEPS,STEPS_EN],how:['Räuchern, nur die ganz verdeckelten Waben langsam ziehen, die Bienen sanft abfegen und den Honig im grünen Bereich ausschleudern. Höchstens 70 Sekunden.','Smoke the hive, pull only the fully capped combs slowly, brush the bees off gently and spin the honey out in the green. At most 70 seconds.']};
+ MINIG.imker={n:['Honig ernten','Harvesting honey'],g:IMKERG,steps:[STEPS,STEPS_EN],how:['Räuchern, nur die ganz verdeckelten Waben langsam ziehen, die Bienen sanft abfegen und den Honig im grünen Bereich ausschleudern. Höchstens 80 Sekunden.','Smoke the hive, pull only the fully capped combs slowly, brush the bees off gently and spin the honey out in the green. At most 80 seconds.']};
 }
 (()=>{// IIFE: Funktionsdeklarationen in einem Block würden sonst global gehoben (pick, draw … gibt es schon)
  // ===== 6.28 (Finn): Brot backen in der Bäckerei (aus dem Entwurf „Frostwald – Brot backen“, Version 3) =====

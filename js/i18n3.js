@@ -1,4 +1,13 @@
-const I18N_C=`den gemeinsamen Brunnen|the shared well
+const I18N_C=`Hühner im Gemüsebeet|hens in the vegetable patch
+Schnee, der vor die falsche Tür geschaufelt wurde|snow shovelled in front of the wrong door
+einen Zaun, der angeblich zu weit steht|a fence that supposedly stands too far over
+Lärm bis spät in die Nacht|noise late into the night
+einen Hund, der jede Nacht bellt|a dog that barks every night
+Rauch aus dem Ofenrohr|smoke from the stovepipe
+eine nie zurückgegebene Leiter|a ladder never returned
+Äpfel vom Baum des anderen|apples from the other's tree
+Wäsche, die im Weg hing|laundry hanging in the way
+den gemeinsamen Brunnen|the shared well
 das Erbe der Großeltern|the grandparents' inheritance
 die Erziehung der Kinder|how to raise the children
 den Abwasch|the washing-up
@@ -322,7 +331,7 @@ Rauchabzug und Fenster|Chimney hood and windows
 Großer Blasebalg|Big bellows
 Neue Sägeblätter|New saw blades
 Bretterstapelplatz|Plank yard
-Wasserradantrieb|Water wheel drive
+Stärkere Dampfmaschine|Stronger steam engine
 Neue Hobelbank|New workbench
 Holzlager|Wood store
 Drechselbank|Lathe
@@ -522,22 +531,11 @@ im Stall|in the stable
 auf|on
 Koppeln|pastures
 in|in
-Unterständen|shelters
-Im Sommer reicht die Koppel. Im Winter müssen alle unter Dach: in den Stall|In summer the pasture is enough. In winter all animals need a roof: in the stable
-schafft Platz) oder in einen Unterstand direkt an der Koppel (4 Tiere, unter Bauen → Hof & Jagd).|makes room) or in a shelter right by the pasture (4 animals, under Build → Farm & hunting).
-Für den Winter fehlen|For the winter there are missing
 Plätze.|places.
-Tiere ohne Dach überleben nur vier Winterwochen.|Animals without a roof only survive four winter weeks.
 in der Kälte!|out in the cold!
 Für den Winter ist Platz für alle|There is room for all of them in winter
 Noch keine Koppel in der Nähe.|No pasture nearby yet.
 Kein Platz mehr. Eine Koppel in der Nähe oder ein größerer Stall schafft Platz.|No room left. A pasture nearby or a bigger stable makes room.
-Achtung: Im Winter hat dieses Tier keinen Platz unter Dach. Baue einen Unterstand an die Koppel.|Careful: this animal has no place under a roof in winter. Build a shelter by the pasture.
-Gehört zu keiner Koppel eines Hofs. Ein Unterstand muss direkt an eine Koppel grenzen, die zu einem Hof gehört.|Does not belong to any farm's pasture. A shelter must border a pasture that belongs to a farm.
-Hier überwintern gerade|Spending the winter here:
-von 4 Tieren.|of 4 animals.
-Im Winter überwintern hier bis zu 4 Tiere, die im Stall keinen Platz haben.|In winter up to 4 animals without room in the stable stay here.
-Baue einen Unterstand an die Koppel oder baue den Stall aus.|Build a shelter by the pasture or extend the stable.
 Tiere stehen ohne Dach in der Kälte. Nach vier Wochen überleben sie das nicht.|animals stand in the cold without a roof. They will not survive more than four weeks.
 Tier steht ohne Dach in der Kälte. Nach vier Wochen überleben sie das nicht.|animal stands in the cold without a roof. It will not survive more than four weeks.
 haben den Winter draußen nicht überlebt.|did not survive the winter outside.

@@ -213,19 +213,46 @@ function roamPath(s,t,maxN,ny){if(!inMap(...s))return null;maxN=maxN||900;const 
  const prev=new Map([[si,si]]),q=[si];let end=-1;for(let k=0;k<q.length&&k<maxN;k++){const c=q[k];if(t?c===ti:(c!==si&&walkable(c))){end=c;break}const x=tX(c),y=tY(c);for(const[a,b]of NB){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(!prev.has(n)&&ok(n)&&kd(c,n)&&!brSide(c,n)&&!(FB&&FB.size&&FB.has(Math.min(c,n)+'|'+Math.max(c,n)))){prev.set(n,c);q.push(n)}}}
  if(end<0){if(YA&&!(t&&si===ti))return roamPath(s,t,maxN,1);return t&&si===ti?[]:null}const p=[];for(let c=end;c!==si;c=prev.get(c))p.push([tX(c),tY(c)]);return p.reverse()}
 
-// ---------- Tiere im Winter: Stall, Unterstände an der Koppel ----------
-const touches=(a,b)=>a.x<=b.x+DB(b).w&&b.x<=a.x+DB(a).w&&a.y<=b.y+DB(b).h&&b.y<=a.y+DB(a).h;
-// 6.33: Unterstand darf auch an zugekauften Koppelfeldern stehen
-const kTouch=(u,k)=>(k.ext||[]).some(([x,y])=>x>=u.x-1&&x<=u.x+DB(u).w&&y>=u.y-1&&y<=u.y+DB(u).h);
-const sheltersOf=b=>{const ps=pastures(b);return S.b.filter(u=>u.type==='unterstand'&&built(u)&&ps.some(k=>touches(u,k)||kTouch(u,k)))};
-const winterCap=b=>stallCap(b)+4*sheltersOf(b).length;
-// Wo steht Tier Nummer k? 'stall', ['shelter',Unterstand] oder 'koppel' (im Winter: friert)
-function animPlace(b,k){const sc=stallCap(b);if(k<sc)return'stall';if(SEA!==0)return'koppel';const j=Math.floor((k-sc)/4),sh=sheltersOf(b);return j<sh.length?['shelter',sh[j]]:'koppel'}
-function winterAnimals(W){const yw=yWeek(W);for(const b of S.b){const an=b.animals||[];if(!an.length||!animTypes(b.type).length)continue;const ex=an.length-winterCap(b);
- if(yw===47&&ex>0)news(`${DB(b).n}: Für den Winter fehlen ${ex} Plätze. Baue einen Unterstand an die Koppel oder baue den Stall aus.`);
+// ---------- Tiere im Winter: Stall oder überdachte Felder der Koppel (7.09, Finn) ----------
+// k.rf = überdachte Felder, relativ zur Koppel wie die Tore, höchstens die Hälfte aller Felder, je Feld 2 Tiere.
+// k.rf immer neu zuweisen, nie hineinschreiben: kRoofs merkt sich das Ergebnis an der Liste.
+const RFA=2,kRoofMax=k=>Math.floor(bTiles(k).length/2),KRC=new WeakMap();
+function kRoofs(k){if(!k.rf||!k.rf.length)return[];const c=KRC.get(k),n=(k.ext||[]).length;if(c&&c.rf===k.rf&&c.x===k.x&&c.y===k.y&&c.n===n&&c.e===k.ext&&c.r===k.rot)return c.L;
+ const T=new Set(bTiles(k).map(t=>t[0]+','+t[1])),L=k.rf.map(([x,y])=>[x+k.x,y+k.y]).filter(([x,y])=>T.has(x+','+y)).slice(0,kRoofMax(k));KRC.set(k,{rf:k.rf,x:k.x,y:k.y,n,e:k.ext,r:k.rot,L});return L}
+// Dach auf so viele Felder bringen wie gewünscht und erlaubt; bestehende bleiben, neue schließen an. Liefert, wie viele fehlen.
+function rfFit(k,want){const L=kRoofs(k).slice(0,want),m=Math.min(want,kRoofMax(k)),T=bTiles(k);while(L.length<m){const fr=T.filter(([x,y])=>!L.some(r=>r[0]===x&&r[1]===y)).sort((p,q)=>{const d=t=>L.length?Math.min(...L.map(r=>Math.abs(r[0]-t[0])+Math.abs(r[1]-t[1])*1.1)):0;return d(p)-d(q)||p[0]+p[1]-q[0]-q[1]||p[1]-q[1]});L.push(fr[0])}
+ k.rf=L.map(([x,y])=>[x-k.x,y-k.y]);return want-L.length}
+// Wer steht im Winter unter welchem Dach? Einmal für alle Höfe, damit sich zwei Höfe an einer Koppel keinen Platz doppelt anrechnen.
+// Höfe mit weniger Koppeln zur Auswahl zuerst. s = [Koppel, Platz] je Tier ohne Stallplatz, free = noch freie Plätze.
+let RPK='',RPM=new Map();
+function roofPlan(){const ks=[],fs=[];for(const b of S.b){if(b.type==='koppel'){if(built(b)&&b.rf&&b.rf.length)ks.push(b)}else if(b.animals&&animTypes(b.type).length&&built(b))fs.push(b)}
+ const key=ks.map(k=>[k.id,k.x,k.y,k.farm||0,kRoofs(k).length])+'|'+fs.map(f=>[f.id,f.x,f.y,f.animals.length,stallCap(f)]);if(key===RPK)return RPM;RPK=key;RPM=new Map();
+ const use=new Map(ks.map(k=>[k.id,0])),cap=k=>kRoofs(k).length*RFA,L=fs.map(f=>({f,ps:ks.length?pastures(f).filter(k=>use.has(k.id)):[]})).sort((a,b)=>a.ps.length-b.ps.length);
+ for(const o of L){const s=[];for(let n=o.f.animals.length-stallCap(o.f);n>0;n--){const k=o.ps.find(k=>use.get(k.id)<cap(k));if(!k)break;s.push([k,use.get(k.id)]);use.set(k.id,use.get(k.id)+1)}RPM.set(o.f.id,{s,ps:o.ps})}
+ for(const o of RPM.values())o.free=o.ps.reduce((s,k)=>s+cap(k)-use.get(k.id),0);return RPM}
+const roofCap=b=>{const o=roofPlan().get(b.id);return o?o.s.length+o.free:pastures(b).reduce((s,k)=>s+kRoofs(k).length*RFA,0)};
+const winterCap=b=>stallCap(b)+roofCap(b);
+// Wo steht Tier Nummer k? 'stall', ['shelter',Koppel,Platz] oder 'koppel' (im Winter: friert)
+function animPlace(b,k){const sc=stallCap(b);if(k<sc)return'stall';if(SEA!==0)return'koppel';const o=roofPlan().get(b.id),s=o&&o.s[k-sc];return s?['shelter',s[0],s[1]]:'koppel'}
+// Vier volle Winterwochen ohne Dach, dann erfrieren alle Tiere ohne Platz. b.cold zählt die angefangenen Wochen.
+const COLDW=4;
+function winterAnimals(W){const yw=yWeek(W),EN=LANG==='en';for(const b of S.b){const an=b.animals||[];if(!an.length||!animTypes(b.type).length)continue;const ex=an.length-winterCap(b),N=EN?tr(DB(b).n):DB(b).n;
+ if(yw===43&&ex>0)news(EN?`${N}: ${ex} ${ex===1?'animal has':'animals have'} no roof for the winter. Roof part of the paddock or extend the stable, otherwise they freeze to death.`:`${N}: Für ${ex} ${ex===1?'Tier fehlt':'Tiere fehlt'} im Winter ein Dach. Überdache einen Teil der Koppel oder baue den Stall aus, sonst erfrieren sie.`);
  if(SEA!==0||ex<=0){b.cold=0;continue}b.cold=(b.cold||0)+1;
- if(b.cold===1)news(`${DB(b).n}: ${ex} ${ex===1?'Tier steht':'Tiere stehen'} ohne Dach in der Kälte. Nach vier Wochen überleben sie das nicht.`);
- if(b.cold>=4){const lost=an.slice(-ex);b.animals=an.slice(0,an.length-ex);b.cold=0;news(`${DB(b).n}: ${lost.map(a=>ANIM[a.t].n+(a.n?' '+a.n:'')).join(', ')} ${lost.length===1?'hat':'haben'} den Winter draußen nicht überlebt.`);press('Traurige Nachricht vom Hof',`Im harten Winter sind auf dem Hof ${lost.length} Tiere erfroren. Es fehlte ein Unterstand.`)}}}
+ if(b.cold===1)news(EN?`${N}: ${ex} ${ex===1?'animal stands':'animals stand'} in the cold without a roof. After four weeks they freeze to death.`:`${N}: ${ex} ${ex===1?'Tier steht':'Tiere stehen'} ohne Dach in der Kälte. Nach vier Wochen erfrieren sie.`);
+ if(b.cold>COLDW){const lost=an.slice(-ex);b.animals=an.slice(0,an.length-ex);b.cold=0;news(`${DB(b).n}: ${lost.map(a=>ANIM[a.t].n+(a.n?' '+a.n:'')).join(', ')} ${lost.length===1?'hat':'haben'} den Winter draußen nicht überlebt.`);press('Traurige Nachricht vom Hof',EN?`${lost.length} ${lost.length===1?'animal':'animals'} froze to death on the farm in the harsh winter. There was no roof for them.`:`Im harten Winter ${lost.length===1?'ist auf dem Hof ein Tier':`sind auf dem Hof ${lost.length} Tiere`} erfroren. Es fehlte ein Dach.`)}}}
+// Alte Unterstände (eigenes Gebäude bis 7.08) werden Teil der Koppel: Ihre vier Felder kommen dazu, zwei davon behalten das Dach (4 Tiere wie bisher).
+// Steht einer nur an der Ecke oder ist die Koppel schon sehr groß, kommt das Dach auf vorhandene Felder. Was nirgends hinpasst, wird erstattet.
+function shMig(){const us=S.b.filter(b=>b.type==='unterstand');if(!us.length)return;let back=0,n=0;
+ for(const u of us){const ut=bTiles(u),ks=S.b.filter(k=>k.type==='koppel'),edge=k=>bTiles(k).some(([x,y])=>ut.some(([a,b])=>Math.abs(a-x)+Math.abs(b-y)===1)),near=k=>bTiles(k).some(([x,y])=>ut.some(([a,b])=>Math.abs(a-x)<=1&&Math.abs(b-y)<=1)),own=k=>pastureOwner(k).length?0:1;
+  const E=ks.filter(k=>edge(k)&&bTiles(k).length+4<=40).sort((a,b)=>own(a)-own(b))[0],C=E||ks.filter(near).sort((a,b)=>own(a)-own(b))[0];occupy(u,false);S.b=S.b.filter(b=>b!==u);let miss=2;
+  if(E){const rf=kRoofs(E).map(([x,y])=>[x-E.x,y-E.y]);E.ext=[...(E.ext||[]),...ut];E.rf=[...rf,[u.x-E.x,u.y-E.y],[u.x+1-E.x,u.y-E.y]];occupy(E,true);miss=0}
+  else if(C)miss=rfFit(C,kRoofs(C).length+2);
+  if(miss<2)n++;if(miss){back+=Math.round(BT.unterstand.cost*priceI()/2*miss);S.res.holz=(S.res.holz||0)+5*miss}}
+ if(back)S.pts+=back;if(window.VISIT)return;const EN=LANG==='en';
+ if(n)news(EN?'The shelter is now part of the paddock: its tiles belong to it and stay partly roofed.':'Der Unterstand gehört jetzt zur Koppel: Sein Platz ist mit eingezäunt und zum Teil überdacht.');
+ if(back)news(EN?`A shelter had no room on a paddock and was refunded: +${back} points and wood.`:`Für einen Unterstand war auf keiner Koppel Platz. Erstattet: +${back} Punkte und Holz.`)}
+{const o=restore;restore=function(){const r=o.apply(this,arguments);try{shMig()}catch(e){console.error(e)}return r}}
 
 // Neues Paar: Wer zieht zu wem? Alleinerziehende nehmen ihre Kinder mit.
 const agesOK=(a,b)=>{const x=ageOf(a),y=ageOf(b);return Math.abs(x-y)<=Math.max(4,Math.min(x,y)*.22)};

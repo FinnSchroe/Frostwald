@@ -42,8 +42,8 @@ const horseFarms=()=>S.b.filter(b=>b.type==='hof'&&built(b)&&farmHorses(b));
 const horseCount=()=>S.b.reduce((s,b)=>s+farmHorses(b),0);
 const rentTotal=()=>S.b.reduce((s,b)=>s+(b.rent||0),0);
 const horsesFree=()=>horseFarms().reduce((s,f)=>s+farmHorses(f),0)-rentTotal();
-// Welche Höfe geben wie viele Pferde ab? Der Reihe nach, bis alle Mieten verteilt sind.
-function rentAlloc(){let need=rentTotal();const m=new Map();for(const f of horseFarms()){const n=Math.min(need,farmHorses(f));if(n>0){m.set(f.id,n);need-=n}}return m}
+// Welche Höfe geben wie viele Pferde ab? Jede Leihe gehört zu einem bestimmten Pferd (leihe.js), der nächste Hof zuerst.
+function rentAlloc(){const m=new Map();for(const L of rentMap().values())for(const{f}of L)m.set(f.id,(m.get(f.id)||0)+1);return m}
 const rentedFrom=f=>rentAlloc().get(f.id)||0;
 const RENTFEE=.8,RENTBOOST=.07;
 function rentDay(){let over=rentTotal()-horseFarms().reduce((s,f)=>s+farmHorses(f),0);
@@ -56,11 +56,12 @@ function extraMul(b){const o={m:1,t:[]};if(b.rent){o.m*=1+RENTBOOST*b.rent;o.t.p
  if((b.type==='muehle'||b.type==='papiermuehle')&&typeof millSite==='function'){const d=DB(b);if(millSite(b.type,b.x,b.y,d.w,d.h)==='bach'){o.m*=.85;o.t.push(LANG==='en'?'Only a stream drives the wheel: −15 %':'Nur ein Bach treibt das Rad: −15 %')}}
  if(b.type==='jaeger'){const n=Math.min((b.yard||[]).filter(y=>y.t==='hochsitz').length,spz(b,'hs'));if(n){o.m*=1+.06*n;o.t.push(`Hochsitze: +${n*6} %`)}}return o}
 function rentHtml(b){if(!RENTOK.includes(b.type))return'';const tot=horseCount(),fr=horsesFree(),n=b.rent||0;
- return`<div class="kasse">${LANG==='en'?`<b>Horses from the farm: ${n} borrowed</b><p>A draught horse pulls carts and loads: +${Math.round(RENTBOOST*100)} % output per horse, at most 2. Rent: ${fmtP(RENTFEE)} points per horse and day, paid into the farm's till. During the day the horse stands tied up at the entrance or drives goods to customers. Evenings and days off it is back on the farm, so the farm keeps half of its horse bonus. There are only as many horses as stand on the farms: ${tot} in the village, ${fr} free right now.</p>`:`<b>Pferde vom Bauernhof: ${n} geliehen</b><p>Ein Zugpferd zieht Fuhrwerk und Lasten: +${Math.round(RENTBOOST*100)} % Leistung je Pferd, höchstens 2. Miete: ${fmtP(RENTFEE)} Punkte pro Pferd und Tag, sie geht in die Kasse des Hofs. Tagsüber steht das Pferd angebunden am Eingang oder fährt mit zur Kundschaft. Abends und an freien Tagen ist es auf dem Hof, deshalb behält der Hof die Hälfte seines Pferde-Vorteils. Es gibt nur so viele Pferde, wie auf den Höfen stehen: ${tot} im Dorf, ${fr} gerade frei.</p>`}<div class="row" style="margin:0"><button class="btn light" data-rent="-1"${n?'':' disabled'}>Eins zurückgeben</button><button class="btn" data-rent="1"${n>=2||fr<1?' disabled':''}>Pferd leihen</button></div>${!tot?'<p>Noch hat kein Hof ein Pferd. Pferde kaufst du am Bauernhof unter Tiere.</p>':''}</div>`}
+ return`<div class="kasse">${LANG==='en'?`<b>Horses from the farm: ${n} borrowed</b><p>A draught horse pulls carts and loads: +${Math.round(RENTBOOST*100)} % output per horse, at most 2. Rent: ${fmtP(RENTFEE)} points per horse and day, paid into the farm's till. On working days someone brings it over from the farm in the morning, then it stands tied up at the entrance or drives goods to customers. In the late afternoon it is collected again. The rest of the time it is on the farm, so the farm keeps half of its horse bonus. There are only as many horses as stand on the farms: ${tot} in the village, ${fr} free right now.</p>`:`<b>Pferde vom Bauernhof: ${n} geliehen</b><p>Ein Zugpferd zieht Fuhrwerk und Lasten: +${Math.round(RENTBOOST*100)} % Leistung je Pferd, höchstens 2. Miete: ${fmtP(RENTFEE)} Punkte pro Pferd und Tag, sie geht in die Kasse des Hofs. An Arbeitstagen wird es morgens vom Hof gebracht, steht dann angebunden am Eingang oder fährt mit zur Kundschaft. Am späten Nachmittag wird es wieder abgeholt. Sonst ist es auf dem Hof, deshalb behält der Hof die Hälfte seines Pferde-Vorteils. Es gibt nur so viele Pferde, wie auf den Höfen stehen: ${tot} im Dorf, ${fr} gerade frei.</p>`}<div class="row" style="margin:0"><button class="btn light" data-rent="-1"${n?'':' disabled'}>Eins zurückgeben</button><button class="btn" data-rent="1"${n>=2||fr<1?' disabled':''}>Pferd leihen</button></div>${!tot?'<p>Noch hat kein Hof ein Pferd. Pferde kaufst du am Bauernhof unter Tiere.</p>':''}</div>`}
 function rentCart(b){if(!b.rent||!b.ent||!built(b))return null;const h=gNow()%24,dow=Math.floor(gNow()/24)%7;if(h<7||h>=17.5||!workers(b).some(p=>worksOn(p,dow,CARE)))return null;return{x:b.ent[0]+.5,y:b.ent[1]+.5}}
 
 // Beim Wettkampf reiten auch Leute von auswärts mit, sonst sitzen die Trainierenden aus dem Dorf im Sattel
 const JOCKEY=['#b8433a','#3f6fb5','#3e7a52','#c98f2b'].map((c,i)=>({id:-6001-i,sex:i%2?'f':'m',kid:false,look:{c,h:'#5a4636',r:'#6b4a2e',hs:i%2?1:0}}));
+const TRB=new Map();// Pferd → wie weit es aus der Mitte auf die Bahn gekommen ist (0 bis 1)
 // Rennbahn: ovale Bahn, Reiterinnen und Reiter drehen beim Training Runden
 function drawTrack(c,b,cx,cy,t){const P=isoP(cx,cy),SN=SNO();pf(c,[P(-1.95,-1.45,0),P(1.95,-1.45,0),P(1.95,1.45,0),P(-1.95,1.45,0)],SN?GRASS[0][0]:GRASS[SEA][0],false);
  const ring=(rx,ry,z)=>{const o=[];for(let k=0;k<40;k++){const a=k/40*6.283;o.push(P(Math.cos(a)*rx,Math.sin(a)*ry,z||0))}return o};
@@ -70,9 +71,11 @@ function drawTrack(c,b,cx,cy,t){const P=isoP(cx,cy),SN=SNO();pf(c,[P(-1.95,-1.45
  const posts=k=>{const a=k/28*6.283;return P(Math.cos(a)*1.9,Math.sin(a)*1.4,0)};const back=[],front=[];for(let k=0;k<28;k++){const a=k/28*6.283,f=Math.cos(a)*1.9+Math.sin(a)*1.4;(f<0?back:front).push(k)}
  const fence=ks=>{for(const k of ks){const q=posts(k),r=posts(k+1);ln(c,q,[q[0],q[1]-9],OUT,LW*1.8);ln(c,q,[q[0],q[1]-9],'#fbfdff',LW*.8);if(ks.includes((k+1)%28)){ln(c,[q[0],q[1]-7],[r[0],r[1]-7],'#fbfdff',LW*.9)}}};fence(back);
  if(b){const fe=festActive&&festActive()&&S.fest&&S.fest.id==='wettkampf',here=(b.tr||[]).map(id=>S.p.find(p=>p.id===id)).filter(p=>{const a=p&&A.get(p.id);return a&&a.hide&&a.key==='t'+b.id&&!a.path.length});
-  const n=Math.min(4,fe?4:here.length,Math.max(1,horseCount())),cols=['#8a5a36','#5a3a24','#c9a46a','#3a2a22'];const rs=[];
-  for(let k=0;k<n;k++){const a=t*(.45+k*.05)+k*1.6,wx=Math.cos(a)*1.45,wy=Math.sin(a)*.97,q=P(wx,wy,0),q2=P(Math.cos(a+.05)*1.45,Math.sin(a+.05)*.97,0),sx=q2[0]-q[0],sy=q2[1]-q[1],dir=sx*MIRV>0?0:2;rs.push([wy+wx,q,dir,k])}
-  rs.sort((x,y)=>x[0]-y[0]);for(const[,q,dir,k]of rs){horse(c,q[0],q[1],dir,t*1.6,cols[k%4],false,true,here[k]||JOCKEY[k%4])}}
+  // 7.05: nur Pferde, die wirklich hierher gebracht wurden (leihe.js trackPlan). Wer keinen Reiter hat, wartet in der Mitte. Beim Wettkampf bringen Leute von auswärts eigene Pferde mit.
+  const hs=trackHere(b,gNow()),rs=[],go=(k,f,fell,p,col)=>{const a=t*(.45+k*.05)+k*1.6,rg=v=>[Math.cos(v)*1.45,Math.sin(v)*.97],m=f*f*(3-2*f),I=LTI[k],[rx,ry]=rg(a),[sx,sy]=rg(a+.05),wx=I[0]+(rx-I[0])*m,wy=I[1]+(ry-I[1])*m,q=P(wx,wy,0),dx=P(sx,sy,0)[0]-P(rx,ry,0)[0];rs.push([wx+wy,q,dx*MIRV>0?0:2,f>.02,fell,p,col,k])};
+  for(const[k,a]of hs){const p=here[k],o=TRB.get(a.id),w=p?1:0,f=!o||t<o.t||t-o.t>2?w:clamp(o.f+(p?1:-1)*(t-o.t)*.5,0,1);TRB.set(a.id,{f,t});go(k,f,a.id,p)}
+  if(fe&&!hs.length)['#8a5a36','#5a3a24','#c9a46a','#3a2a22'].forEach((col,k)=>go(k,1,null,JOCKEY[k],col));
+  rs.sort((x,y)=>x[0]-y[0]);for(const[,q,dir,mv,fell,p,col,k]of rs)horse(c,q[0],q[1],dir,mv?t*1.6+k:0,col||'#8a5a36',false,!!p,p||null,fell)}
  fence(front)}
 
 // ---------- Jäger: Hochsitze im Wald ----------
@@ -286,5 +289,3 @@ function fenceMain(h,set){if(set.size<2)return set;const seen=new Set(),comps=[]
  for(const i of set){if(seen.has(i))continue;const c=[i],q=[i];seen.add(i);while(q.length){const j=q.pop(),x=tX(j),y=tY(j);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,ny=y+b;if(!inMap(nx,ny))continue;const n=ix(nx,ny);if(set.has(n)&&!seen.has(n)){seen.add(n);c.push(n);q.push(n)}}}comps.push(c)}
  if(comps.length<2)return set;const t=h.ent||[h.x,h.y],dist=c=>Math.min(...c.map(i=>Math.abs(tX(i)-t[0])+Math.abs(tY(i)-t[1])));
  comps.sort((a,b)=>b.length-a.length||dist(a)-dist(b));return new Set(comps[0])}
-const ekey=e=>e.join(',');
-// 6.89: Das vorgegebene Tor nicht vor Haus, Wasser, Hang oder Baum setzen, sonst kommt niemand hinein

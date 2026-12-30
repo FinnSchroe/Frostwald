@@ -1,4 +1,4 @@
-const FWVER='7.02 · 29. Dezember';
+const FWVER='7.11 · 30. Dezember';
 // ---------- Konstanten & Kataloge (um 1900) ----------
 // Betreuung: Kinder bis einschließlich 6 brauchen immer jemanden (Kindergarten 0–6, Kindergruppe), ab 7 Schule und allein unterwegs
 const CAREMAX=7;
@@ -32,8 +32,8 @@ const BT={
  schaefer:{n:'Schäferei',kind:'work',w:3,h:2,job:['Schäfer','Schäferin'],slots:2,min:1,rate:2.16,cost:130,u:12,out:'fork',d:'Schafe im Pferch, Wolle für das Dorf.'},
  abriss:{req:['saege'],n:'Bautrupp',kind:'work',w:2,h:2,job:['Maurer','Maurerin'],slots:3,min:2,rate:2.24,cost:150,u:35,d:'Solange hier jemand arbeitet, kostet Abreißen nur die Hälfte.'},
  schmiede:{req:['koehler'],n:'Schmiede',qual:1,kind:'work',w:2,h:2,job:['Schmied','Schmiedin'],slots:2,min:1,rate:2.76,cost:160,u:25,road:2,syn:'koehler',d:'Hufeisen und Werkzeug. Braucht einen Reitweg, mit Köhlerei besser.'},
- saege:{req:['holzf'],n:'Sägemühle',kind:'work',w:3,h:2,job:['Säger','Sägerin'],slots:4,min:2,rate:2.56,cost:220,u:18,need:'forest',syn:'holzf',d:'Sägt Bretter. Braucht Wald, mit Holzfällern besser.'},
- schreiner:{req:['saege'],n:'Schreinerei',kind:'work',w:2,h:2,job:['Schreiner','Schreinerin'],slots:2,min:1,rate:2.56,cost:160,u:28,syn:'saege',d:'Möbel und Fässer. Mit einer Sägemühle läuft es besser.'},
+ saege:{req:['holzf'],n:'Sägewerk',kind:'work',w:3,h:2,job:['Säger','Sägerin'],slots:4,min:2,rate:2.56,cost:220,u:18,need:'forest',syn:'holzf',d:'Sägt Bretter. Braucht Wald, mit Holzfällern besser.'},
+ schreiner:{req:['saege'],n:'Schreinerei',kind:'work',w:2,h:2,job:['Schreiner','Schreinerin'],slots:2,min:1,rate:2.56,cost:160,u:28,syn:'saege',d:'Möbel und Fässer. Mit einem Sägewerk läuft es besser.'},
  toepfer:{n:'Töpferei',kind:'work',w:2,h:2,job:['Töpfer','Töpferin'],slots:2,min:1,rate:2.56,cost:150,u:22,d:'Krüge und Kacheln aus dem Brennofen.'},
  kontor:{n:'Kontor',kind:'work',w:2,h:2,job:['Buchhalter','Buchhalterin'],slots:1,min:1,rate:1.3,cost:240,u:25,one:1,d:'Mit Buchhalter sammelst du hier alle Kassen auf einmal ein. Bringt selbst etwas Geld.'},
  kraemer:{n:'Kramladen',kind:'work',w:2,h:2,job:['Krämer','Krämerin'],slots:2,min:1,rate:2.56,cost:200,u:30,d:'Kaffee, Salz und Petroleum. Je mehr Gewerbe im Dorf, desto besser.'},
@@ -70,12 +70,13 @@ const BT={
  rodelhang:{n:'Rodelhang',kind:'meet',job:['Hangwart','Hangwartin'],slots:1,staff:1,ground:'lauf',w:3,h:3,cost:170,u:40,f:.15,c:.03,d:'Ein kleiner Hang mit Schlitten. Hier üben die Leute für das Schlittenrennen. Ohne Schnee wird mit Holzwagen den Hang hinunter geübt.'},
  stockbahn:{req:['eislauf'],n:'Eisstockbahn',kind:'meet',job:['Bahnwart','Bahnwartin'],slots:1,staff:1,ground:'eis',w:3,h:2,cost:200,u:75,f:.15,c:.03,d:'Eine glatte Bahn für Eisstockschießen. Hier wird für den Wettkampf geübt. Im Sommer gleiten die Stöcke auf Holzbohlen.'},
  liederhalle:{req:['gasthaus'],n:'Liederhalle',kind:'meet',job:['Chorleiter','Chorleiterin'],slots:1,staff:1,ground:'sang',w:3,h:2,cost:240,u:120,f:.18,c:.05,d:'Der Gesangverein probt hier für den Sängerwettstreit.'},
+ // Seit 7.09 kein eigenes Gebäude mehr, sondern Dachfelder der Koppel (k.rf, life.js). Der Eintrag bleibt, damit alte Spielstände laden (shMig) und ältere Spiele auf der gemeinsamen Karte erscheinen; Kosten für zwei Dachfelder.
  unterstand:{req:['koppel'],n:'Unterstand',kind:'deco',w:2,h:2,cost:45,u:8,need:'koppel',d:'Überdachter Offenstall direkt an der Koppel. Hier überwintern bis zu 4 Tiere, die im Stall keinen Platz haben.'},
  friedhof:{n:'Friedhof',kind:'deco',need:'glaube',w:3,h:3,cost:90,u:100,d:'Mit Mauer, Kapelle und Gräbern. Wer stirbt, wird hier beerdigt. Grabbesuche trösten die Angehörigen.'},
- koppel:{req:['hof'],n:'Koppel',kind:'deco',w:3,h:2,cost:30,u:0,d:'Weide mit Zaun. Tiere vom Hof oder der Schäferei grasen hier, wenn sie nah genug ist.'},
+ koppel:{req:['hof'],n:'Koppel',kind:'deco',w:3,h:2,cost:30,u:0,d:'Weide mit Zaun. Tiere vom Hof oder der Schäferei grasen hier, wenn sie nah genug ist. Bis zur Hälfte lässt sie sich überdachen, denn im Winter erfrieren Tiere ohne Dach.'},
  laterne:{n:'Laterne',kind:'deco',w:1,h:1,cost:8,u:0,d:'Petroleumlaterne für die langen Nächte.'}
 };
-const BUILDABLE=['friedhof','jaeger','rennbahn','kindergarten','pfarrhaus','spielplatz','steg','fischerei','raeucherei','bootsbauer','leuchtturm','bootsverleih','hafenschenke','ackerhof','feld','biergarten','kate','bauernhaus','villa','fachwerk','gutshaus','hof','holzf','fischer','imker','muehle','baecker','koehler','schaefer','abriss','schmiede','saege','schreiner','toepfer','kontor','kraemer','steinbruch','arzt','brauerei','weberei','schule','apotheke','post','papiermuehle','flusshafen','feuerwehr','zeitung','dorfplatz','gasthaus','eislauf','tanzsaal','kirche','hackplatz','rodelhang','stockbahn','liederhalle','koppel','unterstand','laterne'];
+const BUILDABLE=['friedhof','jaeger','rennbahn','kindergarten','pfarrhaus','spielplatz','steg','fischerei','raeucherei','bootsbauer','leuchtturm','bootsverleih','hafenschenke','ackerhof','feld','biergarten','kate','bauernhaus','villa','fachwerk','gutshaus','hof','holzf','fischer','imker','muehle','baecker','koehler','schaefer','abriss','schmiede','saege','schreiner','toepfer','kontor','kraemer','steinbruch','arzt','brauerei','weberei','schule','apotheke','post','papiermuehle','flusshafen','feuerwehr','zeitung','dorfplatz','gasthaus','eislauf','tanzsaal','kirche','hackplatz','rodelhang','stockbahn','liederhalle','koppel','laterne'];
 const WORKS=Object.keys(BT).filter(k=>BT[k].kind==='work');
 for(const k of WORKS)BT[k].rate/=2;
 const QUALS=WORKS.filter(k=>BT[k].qual);
@@ -90,7 +91,7 @@ const UPN={jaeger:['Neue Büchsen','Wildkammer','Laternen','Hochsitz','hs'],kind
  imker:['Neue Rauchgeräte','Honigkammer','Fenster','Mehr Bienenstöcke','out'],muehle:['Neue Mahlsteine','Mehlspeicher','Fenster','Größeres Wasserrad','out'],
  baecker:['Bessere Backbleche','Vorratskammer','Ladenfenster','Festgebäck-Ofen','fest'],koehler:['Bessere Schaufeln','Kohlenschuppen','Laternen','Großer Meiler','res'],
  schaefer:['Neue Scheren','Wollspeicher','Stalllaternen','Größerer Pferch','stall'],abriss:['Brechstangen','Materiallager','Laternen','Flaschenzug','out'],
- schmiede:['Schwerer Amboss','Eisenregal','Rauchabzug und Fenster','Großer Blasebalg','inp'],saege:['Neue Sägeblätter','Bretterstapelplatz','Fenster','Wasserradantrieb','inp'],
+ schmiede:['Schwerer Amboss','Eisenregal','Rauchabzug und Fenster','Großer Blasebalg','inp'],saege:['Neue Sägeblätter','Bretterstapelplatz','Fenster','Stärkere Dampfmaschine','inp'],
  schreiner:['Neue Hobelbank','Holzlager','Fenster','Drechselbank','out'],toepfer:['Neue Töpferscheibe','Trockenregale','Fenster','Größerer Brennofen','inp'],
  kraemer:['Waage und Kasse','Vorratskeller','Schaufenster','Lieferwagen','mkt'],steinbruch:['Bessere Meißel','Steinlager','Grubenlampen','Hebekran','res'],
  brauerei:['Neue Kupferkessel','Fasskeller','Fenster','Eigenes Festbier','fest'],weberei:['Bessere Webstühle','Garnlager','Fenster','Spinnrad','inp'],
@@ -227,13 +228,13 @@ const BCAT={};
 for(const[c,ks]of Object.entries({
  // 6.87 (Finn): Rohstoffe = genau die Gewerbe, deren Ware in der Lagerliste steht (RES[..].src, geprüft in s236)
  farm:'holzf saege steinbruch toepfer schmiede koehler muehle schaefer imker papiermuehle eiskeller forellenteich birkenzapferei stockfischgestell eichenhauer flachsroeste reetschneider salzsiederei saatspeicher aufzucht',
- hof:'hof koppel unterstand ackerhof feld jaeger fischer fischerei kfischerei',
+ hof:'hof koppel ackerhof feld jaeger fischer fischerei kfischerei',
  craft:'baecker schreiner kontor kraemer raeucherei bootsbauer weberei brauerei post zeitung abriss flusshafen holzlager wegstation tauschstand hafenkontor fischmarkt lagerhaus bootswerft',
  civic:'kindergarten schule spielplatz feuerwehr arzt apotheke pfarrhaus friedhof kirche rathaus',
  fun:'dorfplatz gasthaus hackplatz eislauf biergarten rodelhang bootsverleih hafenschenke tanzsaal stockbahn rennbahn liederhalle talherberge',
  land:'laterne steg leuchtturm hafenkran'}))for(const k of ks.split(' '))BCAT[k]=c;
 // Gehört direkt zu einem Betrieb und steht im Baumenü eingerückt darunter (6.87, Finn)
-const BSUB={koppel:'hof',unterstand:'koppel',feld:'ackerhof'};
+const BSUB={koppel:'hof',feld:'ackerhof'};
 const bcat=k=>BCAT[k]||({house:'house',work:'craft',meet:'fun'}[BT[k]&&BT[k].kind]||'land');
 // Rathaus (6.10), hier statt in haus.js, damit ein Dorf mit Rathaus beim Neuladen erkannt wird (6.97)
 BT.rathaus={req:['dorfplatz'],n:'Rathaus',kind:'meet',job:['Bürgermeister','Bürgermeisterin'],slots:1,staff:1,w:3,h:3,cost:1400,u:250,f:.1,c:.04,sea:[0,0,0,0],one:true,d:'Prächtiges Rathaus mit Uhrturm: Amtszimmer, Ratssaal und Ballsaal für Empfänge.'};

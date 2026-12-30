@@ -17,10 +17,6 @@ function wlHtml(){const L=[...(S.wl||[])].sort((a,c)=>wlScore(c)-wlScore(a)),W=c
    <div class="row" style="margin:0;flex-direction:column;gap:4px">${i>0?`<button class="btn mini" data-wlbump="${e.fam}"${S.pts<wlBumpCost()?' disabled':''}>Vor · ${wlBumpCost()}</button>`:''}<button class="btn light mini" data-wlleave="${e.fam}">Streichen</button>${oh?`<button class="btn light mini" data-goto="${oh.id}">Haus</button>`:''}</div></div>`});
  return h}
 
-function shelterHtml(u){const f=S.b.find(x=>animTypes(x.type).length&&built(x)&&sheltersOf(x).includes(u));if(!f)return'<p style="color:var(--acc)">Gehört zu keiner Koppel eines Hofs. Ein Unterstand muss direkt an eine Koppel grenzen, die zu einem Hof gehört.</p>';
- const n=(f.animals||[]).filter((a,k)=>{const pl=animPlace(f,k);return SEA===0?pl[0]==='shelter'&&pl[1]===u:false}).length;
- return`<div class="kasse"><b>Gehört zu: ${esc(DB(f).n)}${f.fname?' von '+esc(f.fname):''}</b><p>${SEA===0?`Hier überwintern gerade ${n} von 4 Tieren.`:'Im Winter überwintern hier bis zu 4 Tiere, die im Stall keinen Platz haben.'}</p><button class="btn light" data-goto="${f.id}">Zum Hof</button></div>`}
-
 const hdPrice=it=>Math.round(it.p*priceI());
 function hdecoHtml(b){const own=b.hd||[];let h=`<p>Deko für die Jahreszeiten. Einmal gekauft, hängt sie jedes Jahr wieder auf, sobald ihre Jahreszeit beginnt. ${DB(b).kind==='house'?'Wer hier wohnt':'Wer hier arbeitet'}, freut sich darüber (etwas mehr Laune, solange sie hängt). Abhängen geht jederzeit, dann kommt sie nicht wieder.</p>`;
  for(const s of[SEA,(SEA+1)%4,(SEA+2)%4,(SEA+3)%4]){h+=`<h3>${SEASONS[s]}${s===SEA?' · jetzt':''}</h3>`;

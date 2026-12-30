@@ -145,10 +145,10 @@ function cartFront(c){// nahe Deichsel, Kummet und Geschirr über dem Pferd
  c.save();c.translate(8.4,-15.6);c.rotate(-.55);c.beginPath();c.ellipse(0,0,2.4,4.6,0,0,6.283);c.strokeStyle=OUT;c.lineWidth=3.2;c.stroke();c.strokeStyle='#5a3424';c.lineWidth=2;c.stroke();c.beginPath();c.arc(0,-4.4,.9,0,6.283);c.fillStyle='#e8b84a';c.fill();c.restore()}
 // dir: 0 = +x, 1 = +y, 2 = −x, 3 = −y. Im Bild zeigen 0 und 3 nach rechts, 1 und 2 nach links (bis 6.80 waren 1 und 3 vertauscht: Reiter und Wagen gingen rückwärts). P: wer reitet oder fährt
 // drv = jemand reitet oder lenkt (P: wer). Ohne drv steht das Pferd allein, ungesattelt (Leihpferd am Pfosten, Finn: da saß immer jemand drauf)
-function horse(c,x,y,dir,t,col,cart,drv,P){const fl=(dir===0||dir===3?1:-1)*MIRV;c.save();c.translate(x,y);c.scale(fl,1);
+function horse(c,x,y,dir,t,col,cart,drv,P,fell){const fl=(dir===0||dir===3?1:-1)*MIRV;c.save();c.translate(x,y);c.scale(fl,1);
  el(c,cart?-12:0,1,cart?28:14,4,'rgba(50,60,100,.25)',false);
  if(cart){cartSide(c,t,!!t);if(drv){c.restore();person(c,P||{look:{c:col,h:'#2b2238',r:'#3a2a1f',hs:1},sex:'m',kid:false,id:5},x+fl*-24,y-14,1,'ride',t,false,0,!!P);c.save();c.translate(x,y);c.scale(fl,1)}}
- horseBody(c,cart?0:hk(col)%5,t,!!t,0,!cart&&!!drv);
+ horseBody(c,fell!=null?fell:cart?0:hk(col)%5,t,!!t,0,!cart&&!!drv);
  if(cart){cartFront(c);if(drv){c.beginPath();c.moveTo(-20,-22);c.quadraticCurveTo(-4,-19,13.6,-21.6);c.strokeStyle='#3a2418';c.lineWidth=.7;c.stroke()}}
  if(!cart&&drv){c.restore();person(c,P||{look:{c:col,h:'#2b2238',r:'#3a2a1f',hs:1},sex:'m',kid:false,id:3},x+fl*1,y-12,1,'ride',t,false,0,!!P);return}
  c.restore()}

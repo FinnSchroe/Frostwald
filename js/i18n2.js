@@ -1,4 +1,9 @@
-const I18N_B=`Hier ist ein Eingang.|This is an entrance.
+const I18N_B=`Winter: Das Meer ist vereist, die Fischer flicken Netze: ×45 %|Winter: the sea is frozen, the fishers mend nets: ×45 %
+Keine Boote oder keine freien Liegeplätze: Die Fischerei steht still|No boats or no free berths: the fishery stands still
+Boote für|Boats for
+Fischern|fishers
+Nur in der Nähe der Fischerei (bis 4 Felder).|Only near the fishery (up to 4 tiles).
+Hier ist ein Eingang.|This is an entrance.
 Tippe ein grünes Feld nahe der Fischerei an. Im Verschlag steht gleich ein Ruderboot.|Tap a green tile near the fishery. A rowing boat comes with the shed.
 Kaufen ·|Buy ·
 kaufen?|buy?
@@ -616,7 +621,7 @@ Musikpavillon mit Blaskapelle|Bandstand with brass band
 Musik|Music
 Muss in etwa|Must close in about
 Möbel im Bild mit dem Finger an eine neue Stelle ziehen. Neues zeigt sich erst als Vorschau, bezahlt wird erst beim Bestätigen|Drag furniture to a new spot in the picture. New items appear as a preview first; you only pay when you confirm
-Möbel und Fässer. Mit einer Sägemühle läuft es besser|Furniture and barrels. Works better with a sawmill
+Möbel und Fässer. Mit einem Sägewerk läuft es besser|Furniture and barrels. Works better with a sawmill
 Müllerin|Miller
 Müller|Miller
 Nach Feierabend, ab|After work, from
@@ -738,6 +743,7 @@ Stufe|Level
 Stände|stalls
 Stand|stall
 Sägemühle|Sawmill
+Sägewerk|Sawmill
 Sägerin|Sawyer
 Säger|Sawyer
 Sägt Bretter. Braucht Wald, mit Holzfällern besser|Saws planks. Needs forest, better with woodcutters
@@ -783,7 +789,7 @@ Weberin|Weaver
 Weber|Weaver
 Webstühle für Tuch. Mit einer Schäferei besser|Looms for cloth. Better with a sheep farm
 Webteppich|Woven rug
-Weide mit Zaun. Tiere vom Hof oder der Schäferei grasen hier, wenn sie nah genug ist|Fenced pasture. Animals from the farm or sheep farm graze here if it's close enough
+Weide mit Zaun. Tiere vom Hof oder der Schäferei grasen hier, wenn sie nah genug ist|Fenced paddock. Animals from the farm or sheep farm graze here if it's close enough
 Weihnachtsfest|Christmas
 Weiler|Hamlet
 Weiter|Continue
@@ -1148,13 +1154,4 @@ den Lohn|the pay
 wer morgens zuerst aufschließt|who unlocks first in the morning
 ein verschwundenes Butterbrot|a vanished sandwich
 ungleich verteiltes Lob vom Chef|uneven praise from the boss
-ein Schimpfwort, das gefallen sein soll|a swear word that was supposedly said
-Hühner im Gemüsebeet|hens in the vegetable patch
-Schnee, der vor die falsche Tür geschaufelt wurde|snow shovelled in front of the wrong door
-einen Zaun, der angeblich zu weit steht|a fence that supposedly stands too far over
-Lärm bis spät in die Nacht|noise late into the night
-einen Hund, der jede Nacht bellt|a dog that barks every night
-Rauch aus dem Ofenrohr|smoke from the stovepipe
-eine nie zurückgegebene Leiter|a ladder never returned
-Äpfel vom Baum des anderen|apples from the other's tree
-Wäsche, die im Weg hing|laundry hanging in the way`;
+ein Schimpfwort, das gefallen sein soll|a swear word that was supposedly said`;

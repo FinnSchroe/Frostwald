@@ -1,6 +1,8 @@
 // ---------- Sprache: Deutsch (Quelle) → Englisch ----------
 let LANG='de';try{LANG=localStorage.getItem('frostwald_lang')||'de'}catch(e){}
-const I18N_A=`Kapitänszimmer|Captain's cabin
+const I18N_A=`Weide mit Zaun. Tiere vom Hof oder der Schäferei grasen hier, wenn sie nah genug ist. Bis zur Hälfte lässt sie sich überdachen, denn im Winter erfrieren Tiere ohne Dach.|Fenced paddock. Animals from the farm or the sheep farm graze here if it is close enough. Up to half of it can be roofed, because animals without a roof freeze to death in winter.
+schafft Platz im Stall.|makes room in the stable.
+Kapitänszimmer|Captain's cabin
 Kachelstube|Tiled parlour
 Kompassteppich|Compass rug
 mit Goldfransen|with gold fringes
@@ -809,7 +811,7 @@ Dein Stand hochgeladen:|Your standing uploaded:
 Rangliste geladen:|Leaderboard loaded:
 noch nie|never
 Mühle, Schmiede, Brauerei, Apotheke und Post arbeiten ohne Ausbildung nur mit halber Kraft, die Arztpraxis gar nicht. Ausbilden kann die Schule, das dauert Wochen. Schneller: Im Gewerbe unter Leute eine Anzeige aufgeben. Der Beruf kommt auf die Liste unter Leute → Warteliste, wer als Nächstes zuzieht, bringt ihn oft mit und fängt gleich an. Die Reihenfolge legst du dort fest.|Mill, smithy, brewery, pharmacy and post office work at only half strength without training, the doctor's practice not at all. The school can train people, which takes weeks. Faster: place an advertisement at the business under People. The trade goes onto the list under People → Waiting list; whoever moves in next often brings it and starts straight away. You set the order there.
-Wer mag, macht bei der Rangliste mit (Knopf „Online“): Einwohner aller eigenen Dörfer zusammen. Über „Besuchen“ kannst du die Dörfer der anderen ansehen, mit Leuten und Innenräumen. Beim Besuch wird nichts gespeichert und nichts gebaut, „Nach Hause“ bringt dich zurück.|If you like, join the leaderboard (“Online” button): the inhabitants of all your villages combined. With “Visit” you can look around the other players' villages, people and interiors included. Nothing is saved or built during a visit; “Go home” takes you back.
+Wer mag, macht bei der Rangliste mit (Knopf „Online“): Es zählen die Einwohner der Heimatdörfer, das Küstendorf steht in Klammern dahinter. Über „Besuchen“ kannst du die Dörfer der anderen ansehen, mit Leuten und Innenräumen. Beim Besuch wird nichts gespeichert und nichts gebaut, „Nach Hause“ bringt dich zurück.|If you like, join the leaderboard (“Online” button): the inhabitants of your home villages count, the coastal village is shown in brackets. With “Visit” you can look around the other players' villages, people and interiors included. Nothing is saved or built during a visit; “Go home” takes you back.
 Ausbildung:|Training:
 Rangliste:|Leaderboard:
 Hier arbeitet nur, wer die Ausbildung hat.|Only trained people can work here.
@@ -833,7 +835,7 @@ Zurückziehen|Withdraw
 Anzeige zurückziehen?|Withdraw advertisement?
 Punkte zurück|points back
 Rangliste|Leaderboard
-Bei der Rangliste mitmachen? Gezählt werden die Einwohner aller deiner Dörfer. Dazu kannst du deine Dörfer auf dem Server sichern und auf einem neuen Handy wiederherstellen. Gespielt wird auch ohne Netz weiter, hochgeladen wird, sobald wieder Netz da ist.|Join the leaderboard? It counts the inhabitants of all your villages. You can also back up your villages on the server and restore them on a new phone. You can keep playing offline; uploads happen once you are online again.
+Bei der Rangliste mitmachen? Gezählt werden die Einwohner deiner Heimatdörfer, dein Küstendorf steht in Klammern dahinter. Dazu kannst du deine Dörfer auf dem Server sichern und auf einem neuen Handy wiederherstellen. Gespielt wird auch ohne Netz weiter, hochgeladen wird, sobald wieder Netz da ist.|Join the leaderboard? It counts the inhabitants of your home villages; your coastal village is shown in brackets. You can also back up your villages on the server and restore them on a new phone. You can keep playing offline; uploads happen once you are online again.
 Mitmachen|Join
 Nein danke|No thanks
 Dein Name|Your name
@@ -848,7 +850,7 @@ wartet auf Netz|waiting for connection
 Bei der Rangliste austreten? Dein Eintrag wird gelöscht.|Leave the leaderboard? Your entry will be deleted.
 Die Rangliste ist noch nicht eingerichtet.|The leaderboard has not been set up yet.
 Lädt…|Loading…
-Einwohner aller Dörfer zusammen.|Inhabitants of all villages combined.
+Es zählen die Einwohner der Heimatdörfer. In Klammern: Einwohner im Küstendorf.|Inhabitants of home villages count. In brackets: inhabitants of the coastal village.
 Gerade keine Verbindung. Später noch einmal versuchen.|No connection right now. Please try again later.
 Zurück zur Rangliste|Back to leaderboard
 So sieht das Dorf aus (Bild vom letzten Hochladen).|This is what the village looks like (picture from the last upload).
@@ -1154,9 +1156,4 @@ Bootsverleih|Boat hire
 Bootsverschlag mit Ruderboot|Boat shed with rowing boat
 Bootsverschlag mit Boot|Boat shed with boat
 Bootsverschlag|Boat shed
-Bootsverschlag der Fischerei.|The fishery's boat shed.
-Winter: Das Meer ist vereist, die Fischer flicken Netze: ×45 %|Winter: the sea is frozen, the fishers mend nets: ×45 %
-Keine Boote oder keine freien Liegeplätze: Die Fischerei steht still|No boats or no free berths: the fishery stands still
-Boote für|Boats for
-Fischern|fishers
-Nur in der Nähe der Fischerei (bis 4 Felder).|Only near the fishery (up to 4 tiles).`;
+Bootsverschlag der Fischerei.|The fishery's boat shed.`;

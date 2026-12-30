@@ -305,7 +305,7 @@ function workRoom(c,R,u,b,t,n,add,L){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R
   add(.25,()=>{const P=(y,z)=>R(.04,y,z);el(c,...P(3.55,2.02),u*.035,u*.035,'#3a3040',false);pf(c,[P(3.32,1.96),P(3.78,1.96),P(3.92,.95),P(3.18,.95)],'#6e6450');ln(c,P(3.55,1.96),P(3.55,.95),'rgba(43,34,56,.4)',LW*.7);pf(c,[P(3.32,1.96),P(3.78,1.96),P(3.7,1.75),P(3.4,1.75)],'#5a5242');
    const hb=P(3.55,2.18);c.fillStyle='#4a3a2a';c.beginPath();c.ellipse(hb[0],hb[1],u*.26,u*.07,-.45,0,6.2832);c.fill();c.strokeStyle=OUT;c.lineWidth=LW;c.stroke();pf(c,[P(3.43,2.2),P(3.67,2.2),P(3.64,2.42),P(3.46,2.42)],'#4a3a2a');
    const a=R(.3,4.2,0),e=R(.05,4.3,2.1);ln(c,a,e,'#8a5a36',LW*2);c.strokeStyle='#8a5a36';c.lineWidth=LW*2;c.beginPath();c.arc(e[0]+u*.1,e[1],u*.1,Math.PI,0);c.stroke()});
-  if(!(b.animals||[]).length)for(const[x,y,k]of[[3.8,.75,1],[4.2,1.05,2],[5.0,.85,3],[6.2,.8,4]])add(x+y+1,()=>{R(x-.3,y-.15,0);R(x+.3,y+.15,.6);const p=R(x,y,0);c.save();c.translate(p[0],p[1]);c.scale(u/24*(k%2?1:-1),u/24);sheep(c,0,0,t,k);c.restore()});
+  if(!(b.animals||[]).length)for(const[x,y,k]of SHEEP0)add(x+y+1,()=>{R(x-.3,y-.15,0);R(x+.3,y+.15,.6);const p=R(x,y,0);c.save();c.translate(p[0],p[1]);c.scale(u/24*(k%2?1:-1),u/24);sheep(c,0,0,t,k);c.restore()});
   lamp(3,2.5);break}
  case'holzf':{// 6.54 (Finn): Holzfällerhütte neu: runder Stammholz-Stapel, Sägebock mit Bügelsäge, Werkzeugbrett mit Zweimannsäge und Äxten, Schleifstein, Hackklötze mit Scheiten und Spänen, Ofen mit Kaffeekanne
   add(1.2,()=>{fpR(.2,.22,2.05,1.15,0,.75);for(let r=0;r<3;r++)for(let i=0;i<4-r;i++){const y=.36+i*.25+r*.125,z=.125+r*.215;logX(.2+r*.05+(i%2)*.04,1.95-(i*7+r*3)%3*.05,y,z,.125)}});
@@ -503,22 +503,31 @@ function workRoom(c,R,u,b,t,n,add,L){const B=(x0,y0,x1,y1,z0,z1,tp,l,r)=>box(c,R
   // Kohlenkiste an der linken Wand
   add(1.0+2.85,()=>{fpR(.25,2.35,1.0,2.85,0,.5);B(.25,2.35,1.0,2.85,0,.45,'#2a262e','#7a4b2e','#5a3424');for(let k=0;k<8;k++){const q=R(.35+(k%4)*.17,2.45+(k>3?.2:0),.47);el(c,q[0],q[1],u*.06,u*.035,k%3?'#3a3640':'#4a4450',false)}const s0=R(.8,2.6,.45),s1=R(1.05,2.9,1.0);ln(c,s0,s1,'#a87a4e',LW*2)});
   barrelR(5.3,3.6);lamp(3,2.5);break}
- case'saege':{// 6.90 (Finn: Innenansichten zu wenig typisch): Sägewerk neu: Gattersäge mit Stamm auf dem Wagen, Welle mit Kammrad und Kurbel unter der Decke, Stammholz unter dem Fenster, Werkbank mit eingespanntem Blatt und Feile, Ersatzblatt und Wendehaken, Bretterstapel mit Zwischenlatten, Sägemehl mit Schaufel (vorher nur ein Sägetisch mit hängendem Blatt)
+ case'saege':{// 6.90 (Finn: Innenansichten zu wenig typisch): Sägewerk neu: Gattersäge mit Stamm auf dem Wagen, Welle mit Kurbel unter der Decke, Stammholz unter dem Fenster, Werkbank mit eingespanntem Blatt und Feile, Ersatzblatt und Wendehaken, Bretterstapel mit Zwischenlatten, Sägemehl mit Schaufel (vorher nur ein Sägetisch mit hängendem Blatt)
   // Sägemehl am Boden (ohne Fläche, damit die Tiefensortierung nicht leidet)
   add(.02,()=>{const o=ROBC;ROBC=null;for(const[x,y,r]of[[3.0,2.75,.55],[2.3,2.6,.3],[3.7,2.65,.3],[3.1,1.3,.3],[1.5,2.55,.22]]){const q=R(x,y,.005);c.globalAlpha=.6;el(c,q[0],q[1],u*r,u*r*.5,'#e6c48a',false);c.globalAlpha=1}ROBC=o});
-  // Welle mit Kammrad unter der Decke, aus der Rückwand (Antrieb vom Wasserrad)
-  add(.8,()=>{fpR(2.6,0,3.4,2.1,2.5,3.35);const cx=3.0,Y=.7,cz=2.95,r=.36,a0=t*2.2;ln(c,R(cx,0,cz),R(cx,2.0,cz),OUT,LW*4.4);ln(c,R(cx,0,cz),R(cx,2.0,cz),'#7a4b2e',LW*3);el(c,...R(cx,.02,cz),u*.12,u*.12,'#5a3424');
-   const rim=[];for(let i=0;i<20;i++){const a=a0+i/20*6.2832;rim.push(R(cx+Math.cos(a)*r,Y,cz+Math.sin(a)*r))}c.strokeStyle=OUT;c.lineWidth=LW*4.2;c.beginPath();rim.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.stroke();c.strokeStyle='#9a6a40';c.lineWidth=LW*2.8;c.stroke();
-   for(let i=0;i<4;i++){const a=a0+i*Math.PI/2;ln(c,R(cx,Y,cz),R(cx+Math.cos(a)*r,Y,cz+Math.sin(a)*r),OUT,LW*2.6);ln(c,R(cx,Y,cz),R(cx+Math.cos(a)*r,Y,cz+Math.sin(a)*r),'#8a5a36',LW*1.4)}
-   for(let i=0;i<12;i++){const a=a0+i/12*6.2832,x=cx+Math.cos(a)*r*.92,z=cz+Math.sin(a)*r*.92;ln(c,R(x,Y,z),R(x,Y+.16,z),'#6a4126',LW*1.8)}el(c,...R(cx,Y,cz),u*.09,u*.09,'#6a4126')});
+  // 7.11 (Finn: Sägewerk statt Sägemühle, kein Wasserrad): kleine stehende Dampfmaschine an der Rückwand, Schwungrad, Treibriemen hinauf zur Welle unter der Decke
+  add(3.0,()=>{fpR(2.66,.05,3.9,.95,0,3.35);const cx=3.0,Y=.86,cz=2.95,r=.3,fz=.95,fr=.36,a0=t*2.2,IR='#4a4e58';
+   const k=R(3.54,.34,0),kw=u*.32;B(2.75,.05,3.9,.72,0,.12,'#9a8a80','#8a5a4a','#744838');
+   c.lineJoin='round';for(const[st,w]of[[OUT,7],['#3a3e48',4.8]]){const p=R(3.54,.34,1.6),q=R(3.54,.34,2.6),e=R(3.54,.03,2.6);if(st===OUT)el(c,e[0],e[1],u*.13,u*.15,'#8a8f9c');c.beginPath();c.moveTo(...p);c.lineTo(...q);c.lineTo(...e);c.strokeStyle=st;c.lineWidth=LW*w;c.stroke()}// Rauchrohr, geht neben dem Fenster durch die Wand
+   const y0=k[1]-u*.12;cyl(c,k[0],y0,kw,(R(3.54,.34,.12)[1]-R(3.54,.34,1.75)[1]),'#4f6a5a','#5f7a6a');for(const z of[.5,1.05,1.6]){const q=R(3.54,.34,z);c.beginPath();c.ellipse(q[0],q[1],kw,kw*.45,0,.05,3.09);c.strokeStyle='#c9a24a';c.lineWidth=LW*1.5;c.stroke()}
+   const d=R(3.54,.34,.42);pf(c,[[d[0]-u*.2,d[1]+u*.16],[d[0]-u*.02,d[1]+u*.2],[d[0]-u*.02,d[1]-u*.02],[d[0]-u*.2,d[1]-u*.06]],'#2b2830');el(c,d[0]-u*.11,d[1]+u*.08,u*.05,u*.06,Math.sin(t*9)>0?'#ff9a3a':'#ffb84a',false);
+   const m=R(3.54,.34,1.32);el(c,m[0]-u*.12,m[1]+u*.1,u*.075,u*.075,'#fbf8f0');ln(c,[m[0]-u*.12,m[1]+u*.1],[m[0]-u*.12+Math.cos(-1+Math.sin(t*2)*.15)*u*.05,m[1]+u*.1+Math.sin(-1+Math.sin(t*2)*.15)*u*.05],'#d9473e',LW);// Manometer
+   // Welle unter der Decke mit Lager
+   ln(c,R(cx,0,cz),R(cx,2.0,cz),OUT,LW*3.8);ln(c,R(cx,0,cz),R(cx,2.0,cz),'#8a8f9c',LW*2.4);el(c,...R(cx,.02,cz),u*.1,u*.1,IR);
+   const ring=(z,q)=>{const P=[];for(let i=0;i<24;i++){const a=i/24*6.2832;P.push(R(cx+Math.cos(a)*q,Y,z+Math.sin(a)*q))}return P},wheel=(z,q,n,col)=>{const P=ring(z,q);for(const[st,w]of[[OUT,4.4],[col,2.8]]){c.strokeStyle=st;c.lineWidth=LW*w;c.beginPath();P.forEach((v,i)=>i?c.lineTo(v[0],v[1]):c.moveTo(v[0],v[1]));c.closePath();c.stroke()}
+     for(let i=0;i<n;i++){const a=a0+i*6.2832/n,e=R(cx+Math.cos(a)*q,Y,z+Math.sin(a)*q);ln(c,R(cx,Y,z),e,OUT,LW*2.4);ln(c,R(cx,Y,z),e,col,LW*1.2)}el(c,...R(cx,Y,z),u*.06,u*.06,IR)};
+   // Riemen: zwei Trums, Nähte laufen mit
+   for(const s of[-1,1]){const p=R(cx+s*fr,Y,fz),q=R(cx+s*r,Y,cz);ln(c,p,q,OUT,LW*3.6);ln(c,p,q,'#a8703e',LW*2.2);for(let i=0;i<4;i++){let v=((i+t*.55)/4)%1;if(s<0)v=1-v;const w=lerp(p,q,v);ln(c,[w[0]-u*.025,w[1]],[w[0]+u*.025,w[1]],'#5a3424',LW)}}
+   {const h=R(3.42,Y-.06,fz),z=R(cx+Math.cos(a0)*.13,Y,fz+Math.sin(a0)*.13);wheel(fz,fr,6,'#b8433a');ln(c,h,z,OUT,LW*3);ln(c,h,z,'#c9ccd6',LW*1.6);B(3.36,Y-.14,3.62,Y+.02,fz-.09,fz+.09,'#6a6e78','#5a5e68','#4a4e58')}wheel(cz,r,4,'#8a5a36')});
   // Stammholz unter dem Fenster
   add(2.0,()=>{fpR(.2,.25,2.6,1.15,0,.8);for(let r=0;r<3;r++)for(let i=0;i<3-r;i++){const y=.42+i*.28+r*.14,z=.14+r*.24;logX(.22+r*.06,2.5-((i+r)%2)*.08,y,z,.14)}});
   // Werkbank an der Rückwand rechts: eingespanntes Sägeblatt, Feile; darüber Ersatzblatt und Wendehaken
-  add(0,()=>{fpR(3.7,.02,5.6,.1,1.3,2.5);const bl=(x0,x1,z,h)=>{pf(c,[R(x0,.03,z),R(x1,.03,z),R(x1,.03,z+h),R(x0,.03,z+h)],'#c9ccd6');c.strokeStyle='rgba(43,34,56,.6)';c.lineWidth=LW*.6;c.beginPath();for(let i=0;i<=28;i++){const q=R(x0+(x1-x0)*i/28,.03,z-(i%2?.04:0));i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.stroke()};
-   for(const x of[3.85,5.35]){el(c,...R(x,.02,2.25),u*.03,u*.03,'#3a3040',false)}bl(3.8,5.4,2.12,.12);
+  add(0,()=>{fpR(4.0,.02,5.6,.1,1.3,2.5);const bl=(x0,x1,z,h)=>{pf(c,[R(x0,.03,z),R(x1,.03,z),R(x1,.03,z+h),R(x0,.03,z+h)],'#c9ccd6');c.strokeStyle='rgba(43,34,56,.6)';c.lineWidth=LW*.6;c.beginPath();for(let i=0;i<=28;i++){const q=R(x0+(x1-x0)*i/28,.03,z-(i%2?.04:0));i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.stroke()};
+   for(const x of[4.15,5.35]){el(c,...R(x,.02,2.25),u*.03,u*.03,'#3a3040',false)}bl(4.1,5.4,2.12,.12);
    ln(c,R(5.55,.06,1.3),R(5.55,.06,2.45),'#a87a4e',LW*2.6);pf(c,[R(5.55,.06,2.0),R(5.3,.06,2.1),R(5.22,.06,1.92),R(5.3,.06,1.98),R(5.55,.06,1.9)],'#5a5e68');ln(c,R(5.5,.06,1.35),R(5.6,.06,1.35),'#5a5e68',LW*2)});
-  table(3.7,.15,5.2,.75,.85,'#9a6a40');add(5.3+.01,()=>{fpR(3.9,.3,5.0,.6,.97,1.3);for(const x of[4.0,4.9]){B(x-.06,.38,x+.06,.52,.97,1.25,'#6a6e78','#5a5e68','#4a4e58')}pf(c,[R(4.0,.45,1.1),R(4.9,.45,1.1),R(4.9,.45,1.24),R(4.0,.45,1.24)],'#c9ccd6');c.strokeStyle='rgba(43,34,56,.6)';c.lineWidth=LW*.6;c.beginPath();for(let i=0;i<=16;i++){const q=R(4.0+.9*i/16,.45,1.24+(i%2?.03:0));i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.stroke();
-   const f0=R(4.3,.62,.98),f1=R(4.7,.68,.98);ln(c,f0,f1,'#8a8f9c',LW*2);ln(c,f1,R(4.88,.71,.98),'#6a4126',LW*2.6)});
+  table(4.05,.15,5.45,.75,.85,'#9a6a40');add(5.55+.01,()=>{fpR(4.2,.3,5.3,.6,.97,1.3);for(const x of[4.3,5.2]){B(x-.06,.38,x+.06,.52,.97,1.25,'#6a6e78','#5a5e68','#4a4e58')}pf(c,[R(4.3,.45,1.1),R(5.2,.45,1.1),R(5.2,.45,1.24),R(4.3,.45,1.24)],'#c9ccd6');c.strokeStyle='rgba(43,34,56,.6)';c.lineWidth=LW*.6;c.beginPath();for(let i=0;i<=16;i++){const q=R(4.3+.9*i/16,.45,1.24+(i%2?.03:0));i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.stroke();
+   const f0=R(4.6,.62,.98),f1=R(5.0,.68,.98);ln(c,f0,f1,'#8a8f9c',LW*2);ln(c,f1,R(5.18,.71,.98),'#6a4126',LW*2.6)});
   // Gattersäge: Wagen auf Schienen, Stamm, zwei Ständer, auf- und abgehender Sägerahmen mit Kurbel von der Welle
   add(4.0,()=>{fpR(1.0,1.5,5.0,2.5,0,2.75);const X=3.0,Y0=1.55,Y1=2.45,a=t*2.2*2,hz=.62+.22*Math.sin(a);
    ln(c,R(X,Y0,0),R(X,Y0,2.75),OUT,LW*4);ln(c,R(X,Y0,0),R(X,Y0,2.75),'#7a4b2e',LW*2.6);

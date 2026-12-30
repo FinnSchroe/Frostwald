@@ -1,3 +1,7 @@
+// 6.93 Bestehende Küstendörfer: entfernte oder zurückgebaute Stücke der Straße kommen einmal zurück
+function talUpFx(){S.talFx=1;const o=S.tal,RM=talRoads();for(let i=0;i<NN;i++){const X=tX(i)+o.ox,Y=tY(i)+o.oy;if(X<0||Y<0||X>=TALW||Y>=TALH||!RM[X+Y*TALW]||OCC[i]||PLZ[i])continue;if(ROAD[i]===1)ROAD[i]=2}
+ if(talStamp()){TALIMG=null;TALWD=null;rebuildNet()}}
+{const o=restore;restore=function(){const r=o.apply(this,arguments);try{if(S&&S.tal&&!S.talFx&&!window.VISIT)talUpFx()}catch(e){fwErr(e,'strasse')}return r}}
 function talUp680(){const o=S.tal;for(const[X,Y]of TRDOLD){const x=X-o.ox,y=Y-o.oy;if(!inMap(x,y))continue;const i=ix(x,y);if(ROAD[i]===3&&!OCC[i]&&!PLZ[i]){ROAD[i]=0;BRIDGE[i]=0}}
  talStamp();const G=talGrid(),X0=talGrid0().X,near=(x,y,d,f)=>{for(let b=-d;b<=d;b++)for(let a=-d;a<=d;a++)if(inMap(x+a,y+b)&&f(ix(x+a,y+b)))return true;return false};
  for(let i=0;i<NN;i++){const x=tX(i),y=tY(i),X=x+o.ox,Y=y+o.oy;if(X<0||Y<0||X>=TALW||Y>=TALH)continue;const j=X+Y*TALW;if(!X0[j]||!G.R[j]||TREE[i]||ROAD[i]||TT[i]||ELEV[i]>1||yardAt(i)||near(x,y,2,k=>OCC[k]||PLZ[k])||near(x,y,1,k=>ROAD[k]||yardAt(k)))continue;TREE[i]=G.R[j]}
@@ -83,7 +87,7 @@ function TALOB(ob,vis,det,SN,t){if(!TALVV)return;const[vx0,vx1,vy0,vy1]=TALVV,v=
 
 // ---------- 6.76 (Finn): Bewuchs für die leeren Flächen ----------
 // 6.43 Abgespecktes Küstendorf: weniger Gebäude, Ausbau nur eine Stufe, Wege bis Reitweg
-const TALBAU=['kate','bauernhaus','fachwerk','hof','ackerhof','feld','holzf','fischer','imker','muehle','baecker','schaefer','saege','toepfer','kraemer','schreiner','spielplatz','dorfplatz','gasthaus','biergarten','steg','unterstand','koppel','laterne'];
+const TALBAU=['kate','bauernhaus','fachwerk','hof','ackerhof','feld','holzf','fischer','imker','muehle','baecker','schaefer','saege','toepfer','kraemer','schreiner','spielplatz','dorfplatz','gasthaus','biergarten','steg','koppel','laterne'];
 function upMx(){return S.tal?1:3}
 
 // 6.43 Reisen zwischen den Dörfern: kurze Reise-Blende und Dorf-Schnellwahl oben im HUD

@@ -227,11 +227,11 @@ function talPaint(sc){const S0=sc||TALS,s=TALS,t=talGet(),W0=talWorld(-1),key=TA
  if(S0===TALS){TALIMG=c;TALIK=key}else TALCACHE[S0]={c,k:key};return c}
 function talDraw(){const cv=$('talCv');if(!cv)return;const img=talPaint(),t=talGet(),x=cv.getContext('2d'),s=TALS;cv.width=img.width;cv.height=img.height;x.drawImage(img,0,0);
  x.textAlign='center';x.textBaseline='middle';
- for(let i=0;i<TALC*TALR;i++){const pc=i%TALC,pr=i/TALC|0,X=pc*TALP*s,Y=pr*TALP*s,W=TALP*s,mine=talMineAt(t,i),nb=talNbAt(t,i),sel=TALSEL===i,pend=!mine&&t.p===i;
+ for(let i=0;i<TALC*TALR;i++){const pc=i%TALC,pr=i/TALC|0,X=pc*TALP*s,Y=pr*TALP*s,W=TALP*s,mine=talMineAt(t,i),nb=talNbAt(t,i),sel=TALSEL===i,pend=!mine&&t.p===i,rv=!mine&&!nb&&!pend?gTaken(i)[0]:null;
   if(sel||mine||pend){x.strokeStyle=sel?'#ffcf4a':'#2b2238';x.lineWidth=sel?6:3;x.setLineDash(pend&&!sel?[10,8]:[]);x.strokeRect(X+3,Y+3,W-6,W-6);x.setLineDash([])}
   const nm=talName(i);x.font='600 22px Fredoka, sans-serif';const tw=Math.max(x.measureText(nm).width,60)+22,lx=X+W/2,ly=Y+(pr?W-26:24);
   x.fillStyle=mine?'#ffcf4a':'rgba(255,250,240,.92)';x.strokeStyle='#2b2238';x.lineWidth=2;x.beginPath();x.roundRect?x.roundRect(lx-tw/2,ly-15,tw,30,9):x.rect(lx-tw/2,ly-15,tw,30);x.fill();x.stroke();x.fillStyle='#2b2238';x.fillText(nm,lx,ly+1);
-  const sub=mine?(talOwn(mine)||{}).name||TLx('Dein Dorf','Your village'):nb?`${nb.name} · ${nb.owner}`:pend?TLx('vorgemerkt','reserved'):TLx('frei','free');
+  const sub=mine?(talOwn(mine)||{}).name||TLx('Dein Dorf','Your village'):nb?`${nb.name} · ${nb.owner}`:pend?TLx('für dich reserviert','reserved for you'):rv?rv.k===talCode()?TLx('reserviert','reserved')+' · '+rv.name:TLx('belegt auf ','taken on ')+rv.map:TLx('frei','free');
   x.font='600 18px Fredoka, sans-serif';const sw=x.measureText(sub).width+16,sy=Y+W/2+(pr?-30:30);x.fillStyle=mine?'rgba(255,207,74,.95)':nb?'rgba(255,250,240,.9)':'rgba(255,250,240,.6)';x.beginPath();x.roundRect?x.roundRect(lx-sw/2,sy-12,sw,24,8):x.rect(lx-sw/2,sy-12,sw,24);x.fill();x.fillStyle=nb||mine?'#2b2238':'rgba(43,34,56,.7)';x.fillText(sub,lx,sy+1)}}
 function talInfoHtml(){const t=talGet(),ok=talOK(),i=TALSEL;
  if(i==null)return`<p>${ok?TLx('Tippe auf einen Platz, um mehr zu sehen.','Tap a plot to see more.'):TLx(`Ab ${TALMIN} Einwohnern im Hauptdorf kannst du einen Platz nehmen. Jetzt: ${talPop()}.`,`From ${TALMIN} inhabitants in your main village you can take a plot. Now: ${talPop()}.`)}</p>`;
@@ -239,8 +239,9 @@ function talInfoHtml(){const t=talGet(),ok=talOK(),i=TALSEL;
  if(mine){const v=talOwn(mine);h+=`<p><b>${TLx('Dein Küstendorf','Your coastal village')}: ${esc(v?v.name:'')}</b>${v?` · ${v.pop} ${TLx('Einwohner','inhabitants')}`:''}</p>`+((S.vid||0)===mine.vid?`<p>${TLx('Du bist gerade dort.','You are there right now.')}</p>`:`<button class="btn" data-talgo="${mine.vid}">${TLx('Hinreisen','Travel there')}</button>`)}
  else if(nb)h+=`<p><b>${esc(nb.name)}</b> ${TLx('von','by')} ${esc(nb.owner)} · ${nb.pop} ${TLx('Einwohner','inhabitants')}</p><p class="lt">${(nb.real?TLx('Mitspieler aus deiner Gruppe.','A fellow player from your group.'):TLx('Nachbardorf aus der Testgruppe.','Neighbouring village from the test group.'))}</p>`;
  else if(!ok)h+=`<p>${TLx(`Ab ${TALMIN} Einwohnern im Hauptdorf. Jetzt: ${talPop()}.`,`From ${TALMIN} inhabitants in your main village. Now: ${talPop()}.`)}</p>`;
- else if(t.p===i)h+=`<p>${TLx('Vorgemerkt. Gründe hier ein neues Dorf. Gebaut wird mit Küstentalern aus der eigenen Kasse und einem kleineren Anteil Punkte von daheim. Das Gelände kommt von diesem Platz, Land erschließt du nur innerhalb des Platzes. Danach bleibt das Dorf fest hier.','Reserved. Found a new village here. You build with coast thalers from its own treasury plus a smaller share of points from home. The land comes from this plot, and you can only open up land inside it. After that the village stays here for good.')}</p><button class="btn" data-talfound="${i}">${TLx('Dorf hier gründen','Found a village here')}</button>`;
- else h+=`<button class="btn" data-talpick="${i}">${t.p!=null?TLx('Stattdessen vormerken','Reserve this instead'):TLx('Platz vormerken','Reserve plot')}</button>`;
+ else if(t.p!==i&&gTaken(i).length)h+=gTakenHtml(i);
+ else if(t.p===i)h+=`<p>${TLx('Für dich reserviert, kein anderer kann den Platz nehmen. Gründe hier ein neues Dorf. Gebaut wird mit Küstentalern aus der eigenen Kasse und einem kleineren Anteil Punkte von daheim. Das Gelände kommt von diesem Platz, Land erschließt du nur innerhalb des Platzes. Danach bleibt das Dorf fest hier.','Reserved for you, nobody else can take this plot. Found a new village here. You build with coast thalers from its own treasury plus a smaller share of points from home. The land comes from this plot, and you can only open up land inside it. After that the village stays here for good.')}</p><button class="btn" data-talfound="${i}">${TLx('Dorf hier gründen','Found a village here')}</button>${gRealCodes().length&&!window.TUT?`<button class="btn light mini" data-talfree>${TLx('Reservierung aufheben','Cancel reservation')}</button>`:''}`;
+ else h+=gCheckHtml()||`<button class="btn" data-talpick="${i}">${t.p!=null?TLx('Stattdessen reservieren','Reserve this instead'):TLx('Platz reservieren','Reserve plot')}</button>`;
  return h+'</div></div>'}
 function talZoom(){const z=$('talZ');if(!z||TALSEL==null)return;const img=talPaint(),w=TALP*TALS,pc=TALSEL%TALC,pr=TALSEL/TALC|0;z.getContext('2d').drawImage(img,pc*w,pr*w,w,w,0,0,w,w)}
 function talGrpHtml(){const t=talGet();if(t.grp)return`<div class="row" style="align-items:center"><span>${TLx('Gruppe','Group')}: <b>${esc(TLx(...t.grp.name))}</b> · ${t.grp.nb.length} ${TLx('Nachbarn','neighbours')}</span><button class="btn light mini" data-talleave>${TLx('Verlassen','Leave')}</button></div>`;
@@ -254,7 +255,7 @@ function talModal(){if(window.VISIT||window.TUT&&!window.TUTK)return;const t=tal
  <div class="tallist" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:8px 0">${TALPL.map((P,i)=>`<button class="btn light mini" data-talp="${i}"${talMineAt(t,i)?' style="background:#ffcf4a"':''}>${esc(talName(i))}</button>`).join('')}</div>
  <p class="lt">${TLx('Gruppen-Codes für echte Mitspieler kommen mit einem der nächsten Updates. Die Testgruppe zeigt, wie Nachbarn auf der Karte aussehen.','Group codes for real players are coming in one of the next updates. The test group shows what neighbours look like on the map.')}</p>`);
  requestAnimationFrame(()=>{talDraw();talZoom()})}
-function talSelect(i){TALSEL=i;const e=$('talInfo');if(e)e.innerHTML=talInfoHtml();talDraw();talZoom()}
+function talSelect(i){TALSEL=i;gCheckMaybe();const e=$('talInfo');if(e)e.innerHTML=talInfoHtml();talDraw();talZoom()}
 // Neues Küstendorf gründen: frischer Start (Kasse = Heimatdorf, 6.43), Gelände aus talTile, verschoben so dass START in der Platzmitte liegt
 let TALNEW=null;
 {const o=genTile;genTile=function(x,y){const t=(S&&S.tal)||TALNEW;if(t){const G=talGrid(),j=clamp(x+t.ox,0,TALW-1)+clamp(y+t.oy,0,TALH-1)*TALW,tt=G.T[j];return[tt===5?0:tt===4?1:tt,G.E[j],G.R[j]]}return o(x,y)}}
@@ -275,7 +276,7 @@ const TALZMIN=.62;const zMin=()=>S&&S.tal?TALZMIN:.42;
 $('mC').addEventListener('click',e=>{const G=s=>e.target.closest(s);
  const cv=G('#talCv');if(cv){const r=cv.getBoundingClientRect(),X=(e.clientX-r.left)/r.width*TALW,Y=(e.clientY-r.top)/r.height*TALH;if(X>=0&&Y>=0&&X<TALW&&Y<TALH)talSelect((Y/TALP|0)*TALC+(X/TALP|0));return}
  const p=G('[data-talp]');if(p){talSelect(+p.dataset.talp);return}
- const k=G('[data-talpick]');if(k){const i=+k.dataset.talpick;if(!talOK())return;const t=talGet();t.p=i;talSet(t);toast(TLx(`${talName(i)} ist vorgemerkt.`,`${talName(i)} is reserved.`));talSelect(i);return}
+ const k=G('[data-talpick]');if(k){const i=+k.dataset.talpick;if(!talOK())return;const t=talGet();t.p=i;talSet(t);toast(TLx(`${talName(i)} ist reserviert.`,`${talName(i)} is reserved.`));talSelect(i);return}
  const f=G('[data-talfound]');if(f){const i=+f.dataset.talfound;cfAsk(TLx(`Im <b>${esc(talName(i))}</b> ein neues Dorf gründen? Es beginnt mit 3 Leuten, hat eine eigene Kasse mit Küstentalern und bleibt fest auf diesem Platz.`,`Found a new village in the <b>${esc(talName(i))}</b>? It starts with 3 people, has its own treasury of coast thalers and stays on this plot for good.`),()=>{const n=talFound(i);if(n){$('modal').hidden=true;toast(TLx(`Willkommen in ${n}!`,`Welcome to ${n}!`))}});return}
  const go=G('[data-talgo]');if(go){talGoto(+go.dataset.talgo);return}
  if(G('[data-taljoin]')){const c=$('talCode');if(talJoin(c&&c.value))talModal();else{const E=$('talE');if(E)E.textContent=TLx('Diesen Code gibt es nicht. Zum Ausprobieren: TEST','That code does not exist. To try it out: TEST')}return}
@@ -301,7 +302,3 @@ const TRDOLD=[[55,57],[60,59],[62,60],[64,61],[65,62],[66,62],[68,63],[70,64],[7
 // 6.89 Bestehende Dörfer am Fjord: Die Felswand an den Öffnungen wird flach. Wasser, Häuser, Wege, Zäune und alles Gepflanzte bleiben, wie sie sind.
 function talUpFj(){S.talFj=1;const o=S.tal;let n=0;for(let i=0;i<NN;i++){const X=tX(i)+o.ox,Y=tY(i)+o.oy;if(X<318||Y<0||X>=TALW||Y>=TALP||!ELEV[i]||TT[i]||OCC[i]||ROAD[i])continue;const g=talFjGap(X,Y);if(ELEV[i]<=g)continue;ELEV[i]=g;TREE[i]=0;n++}if(n){TALIMG=null;TALWD=null;rebuildNet()}return n}
 {const o=restore;restore=function(){const r=o.apply(this,arguments);try{if(S&&S.tal&&!S.talFj&&!window.VISIT)talUpFj()}catch(e){fwErr(e,'fjord')}return r}}
-// 6.93 Bestehende Küstendörfer: entfernte oder zurückgebaute Stücke der Straße kommen einmal zurück
-function talUpFx(){S.talFx=1;const o=S.tal,RM=talRoads();for(let i=0;i<NN;i++){const X=tX(i)+o.ox,Y=tY(i)+o.oy;if(X<0||Y<0||X>=TALW||Y>=TALH||!RM[X+Y*TALW]||OCC[i]||PLZ[i])continue;if(ROAD[i]===1)ROAD[i]=2}
- if(talStamp()){TALIMG=null;TALWD=null;rebuildNet()}}
-{const o=restore;restore=function(){const r=o.apply(this,arguments);try{if(S&&S.tal&&!S.talFx&&!window.VISIT)talUpFx()}catch(e){fwErr(e,'strasse')}return r}}

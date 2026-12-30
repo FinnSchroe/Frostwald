@@ -24,12 +24,13 @@ const HSPAL={
 function hsApply(s,type,st){const P=HSPAL[st];if(type==='kate'&&st==='G'){s.wl=P.log[0];s.wr=P.log[1];s.pat='log'}else{s.wl=P.wl;s.wr=P.wr;s.pat=st==='G'&&P.pat==='fach'&&type==='kate'?'log':P.pat}
  s.rc=P.rc;s.sh=P.sh;s.cur=P.cur;s.vw=P.vw;if(P.ges)s.pl=Math.max(s.pl||0,8);s.rh=Math.round((s.rh||30)*P.rk);s.hsP=P;s.hsS=st;
  const po=s.post;s.post=(QL,QR,c,Pp)=>{try{hsRoof(c,Pp,s,P)}catch(e){}if(po)po(QL,QR,c,Pp)};
- s.mid1=(QL,QR)=>{const c=HSC;if(!c)return;const[x0,y0,x1,y1]=s.f,h=s.h;for(const[Q,ws,a,b]of[[QL,s.wl2||[],x0,x1],[QR,s.wr2||[],y0,y1]])hsDeco(c,Q,ws,a,b,h,P,st)}}
+ s.mid1=(QL,QR)=>{const c=HSC;if(!c)return;const[x0,y0,x1,y1]=s.f,h=s.h;for(const[Q,ws,a,b,d]of[[QL,s.wl2||[],x0,x1,s.dl],[QR,s.wr2||[],y0,y1,s.dr]])hsDeco(c,Q,ws,a,b,h,P,st,NODOOR?null:d)}}
 let HSC=null;
-function hsDeco(c,Q,ws,a,b,h,P,st){const SN=SNO(),T=P.tr;
+function hsDeco(c,Q,ws,a,b,h,P,st,d){const SN=SNO(),T=P.tr;
  if(st==='M'&&P.pat==='brick')for(let z=3;z<h-1;z+=6){const o=(z/6|0)%2?.06:0;for(let u=a+.1+o;u<b-.02;u+=.12){const q=Q(u,u,z,z+3);ln(c,q[0],q[3],'rgba(70,20,10,.22)',LW*.45)}}
  if(P.lis){pf(c,Q(a,a+.07,0,h),T);pf(c,Q(b-.07,b,0,h),T);pf(c,Q(a,b,h-2.4,h),T)}
- if(P.ges){pf(c,Q(a,b,h*.47,h*.47+1.8),T);pf(c,Q(a,b,h-2.2,h),T)}
+ // 7.06 (Finn): Das Gurtband läuft ums Haus, hört aber am Türrahmen auf (d = Tür dieser Wand). Liegt es auf Höhe der Laterne, endet es erst hinter ihr.
+ if(P.ges){const z=h*.47,g=d&&z<d[2]+2?[d[0]-.03,d[1]+(z+1.8>d[2]+2?.16:.03)]:null;for(const[p,q]of g?[[a,g[0]],[g[1],b]]:[[a,b]])if(q-p>.01)pf(c,Q(p,q,z,z+1.8),T);pf(c,Q(a,b,h-2.2,h),T)}
  if(P.bog){c.strokeStyle=P.ac;c.lineWidth=LW*1.1;c.beginPath();for(let u=a+.04;u<=b-.04;u+=.02){const q=Q(u,u,h-3.2+Math.sin((u-a)*22)*.9,0)[0];u===a+.04?c.moveTo(q[0],q[1]):c.lineTo(q[0],q[1])}c.stroke()}
  if(P.balk&&ws.some(w=>w[2]>=20)){const z=ws.filter(w=>w[2]>=20).reduce((m,w)=>Math.min(m,w[2]),99)-1.5;pf(c,Q(a+.08,b-.08,z-4,z),'#6a4126');for(let u=a+.12;u<b-.1;u+=.07){const q=Q(u,u,z-4,z);ln(c,q[0],q[3],'#4a2c18',LW*.7)}if(!SN)for(let u=a+.12;u<b-.1;u+=.1){const q=Q(u,u,z+.8,0)[0];el(c,q[0],q[1],1.4,1.1,'#d9473e',false)}}
  for(const w of ws){const[u0,u1,z0,z1]=w,m=(u0+u1)/2,hw=(u1-u0)/2+.04,low=z0<20;

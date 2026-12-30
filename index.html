@@ -26,7 +26,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#1b2b52;color:var(--ink);font:16px/1.35 Fredoka,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-button{font:inherit;color:inherit;cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer}#pc button,#panel button{touch-action:manipulation}
 button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pan{background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink)}
 .btn{border:2.5px solid var(--ink);border-radius:12px;background:var(--gold);box-shadow:2px 2px 0 var(--ink);font-weight:600;min-height:44px;padding:0 14px}
@@ -187,70 +187,74 @@ body.visit #rail [data-p=rang]{display:flex}@media (orientation:landscape) and (
 <div id="rot" hidden><div><svg viewBox="0 0 90 90"><rect x="28" y="10" width="34" height="62" rx="6" fill="none" stroke="#fff" stroke-width="4"/><path d="M14 64a32 32 0 0 0 20 16" fill="none" stroke="#ffcf4a" stroke-width="4" stroke-linecap="round"/><path d="m30 74 5 6-7 3" fill="none" stroke="#ffcf4a" stroke-width="4" stroke-linecap="round"/></svg><p>Dreh dein Handy ins Querformat.</p><button class="btn" id="rotX">Trotzdem hochkant spielen</button></div></div>
 
 <button id="rotB" class="btn light" aria-label="Ansicht drehen">⟲</button>
-<script src="js/i18n1.js?v=203"></script>
-<script src="js/i18n2.js?v=203"></script>
-<script src="js/i18n3.js?v=203"></script>
-<script src="js/data.js?v=203"></script>
-<script src="js/core1.js?v=203"></script>
-<script src="js/core2.js?v=203"></script>
-<script src="js/world1.js?v=203"></script>
-<script src="js/world2.js?v=203"></script>
-<script src="js/world3.js?v=203"></script>
-<script src="js/render1.js?v=203"></script>
-<script src="js/render2.js?v=203"></script>
-<script src="js/room1.js?v=203"></script>
-<script src="js/room2.js?v=203"></script>
-<script src="js/room3.js?v=203"></script>
-<script src="js/late.js?v=203"></script>
-<script src="js/life.js?v=203"></script>
-<script src="js/more1.js?v=203"></script>
-<script src="js/more2.js?v=203"></script>
-<script src="js/plus1.js?v=203"></script>
-<script src="js/plus2.js?v=203"></script>
-<script src="js/ui1.js?v=203"></script>
-<script src="js/ui2.js?v=203"></script>
-<script src="js/ui3.js?v=203"></script>
-<script src="js/ui4.js?v=203"></script>
-<script src="js/ui5.js?v=203"></script>
-<script src="js/boat1.js?v=203"></script>
-<script src="js/boat2.js?v=203"></script>
-<script src="js/boat3.js?v=203"></script>
-<script src="js/boat4.js?v=203"></script>
-<script src="js/boat5.js?v=203"></script>
-<script src="js/lb1.js?v=203"></script>
-<script src="js/lb2.js?v=203"></script>
-<script src="js/mini1.js?v=203"></script>
-<script src="js/mini2.js?v=203"></script>
-<script src="js/mini3.js?v=203"></script>
-<script src="js/mini4.js?v=203"></script>
-<script src="js/mini5.js?v=203"></script>
-<script src="js/haus1.js?v=203"></script>
-<script src="js/haus2.js?v=203"></script>
-<script src="js/haus3.js?v=203"></script>
-<script src="js/haus4.js?v=203"></script>
-<script src="js/haus5.js?v=203"></script>
-<script src="js/haus6.js?v=203"></script>
-<script src="js/haus7.js?v=203"></script>
-<script src="js/tal1.js?v=203"></script>
-<script src="js/tal2.js?v=203"></script>
-<script src="js/tal3.js?v=203"></script>
-<script src="js/tal4.js?v=203"></script>
-<script src="js/tal5.js?v=203"></script>
-<script src="js/tal6.js?v=203"></script>
-<script src="js/freunde.js?v=203"></script>
-<script src="js/acker.js?v=203"></script>
-<script src="js/platz.js?v=203"></script>
-<script src="js/reise1.js?v=203"></script>
-<script src="js/reise2.js?v=203"></script>
-<script src="js/schiffe.js?v=203"></script>
-<script src="js/gaeste.js?v=203"></script>
-<script src="js/kfisch.js?v=203"></script>
-<script src="js/nachbar.js?v=203"></script>
-<script src="js/kstil.js?v=203"></script>
-<script src="js/kstil2.js?v=203"></script>
-<script src="js/mp.js?v=203"></script>
-<script src="js/tut1.js?v=203"></script>
-<script src="js/tut2.js?v=203"></script>
+<script src="js/i18n1.js?v=212"></script>
+<script src="js/i18n2.js?v=212"></script>
+<script src="js/i18n3.js?v=212"></script>
+<script src="js/data.js?v=212"></script>
+<script src="js/core1.js?v=212"></script>
+<script src="js/core2.js?v=212"></script>
+<script src="js/world1.js?v=212"></script>
+<script src="js/world2.js?v=212"></script>
+<script src="js/world3.js?v=212"></script>
+<script src="js/render1.js?v=212"></script>
+<script src="js/render2.js?v=212"></script>
+<script src="js/room1.js?v=212"></script>
+<script src="js/room2.js?v=212"></script>
+<script src="js/room3.js?v=212"></script>
+<script src="js/room4.js?v=212"></script>
+<script src="js/late.js?v=212"></script>
+<script src="js/life.js?v=212"></script>
+<script src="js/more1.js?v=212"></script>
+<script src="js/more2.js?v=212"></script>
+<script src="js/plus1.js?v=212"></script>
+<script src="js/plus2.js?v=212"></script>
+<script src="js/plus3.js?v=212"></script>
+<script src="js/ui1.js?v=212"></script>
+<script src="js/ui2.js?v=212"></script>
+<script src="js/ui3.js?v=212"></script>
+<script src="js/ui4.js?v=212"></script>
+<script src="js/ui5.js?v=212"></script>
+<script src="js/boat1.js?v=212"></script>
+<script src="js/boat2.js?v=212"></script>
+<script src="js/boat3.js?v=212"></script>
+<script src="js/boat4.js?v=212"></script>
+<script src="js/boat5.js?v=212"></script>
+<script src="js/lb1.js?v=212"></script>
+<script src="js/lb2.js?v=212"></script>
+<script src="js/mini1.js?v=212"></script>
+<script src="js/mini2.js?v=212"></script>
+<script src="js/mini3.js?v=212"></script>
+<script src="js/mini4.js?v=212"></script>
+<script src="js/mini5.js?v=212"></script>
+<script src="js/haus1.js?v=212"></script>
+<script src="js/haus2.js?v=212"></script>
+<script src="js/haus3.js?v=212"></script>
+<script src="js/haus4.js?v=212"></script>
+<script src="js/haus5.js?v=212"></script>
+<script src="js/haus6.js?v=212"></script>
+<script src="js/haus7.js?v=212"></script>
+<script src="js/tal1.js?v=212"></script>
+<script src="js/tal2.js?v=212"></script>
+<script src="js/tal3.js?v=212"></script>
+<script src="js/tal4.js?v=212"></script>
+<script src="js/tal5.js?v=212"></script>
+<script src="js/tal6.js?v=212"></script>
+<script src="js/freunde.js?v=212"></script>
+<script src="js/acker.js?v=212"></script>
+<script src="js/platz.js?v=212"></script>
+<script src="js/reise1.js?v=212"></script>
+<script src="js/reise2.js?v=212"></script>
+<script src="js/schiffe.js?v=212"></script>
+<script src="js/gaeste.js?v=212"></script>
+<script src="js/kfisch.js?v=212"></script>
+<script src="js/nachbar.js?v=212"></script>
+<script src="js/kstil.js?v=212"></script>
+<script src="js/kstil2.js?v=212"></script>
+<script src="js/leihe.js?v=212"></script>
+<script src="js/mp.js?v=212"></script>
+<script src="js/netz.js?v=212"></script>
+<script src="js/tut1.js?v=212"></script>
+<script src="js/tut2.js?v=212"></script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;try{save()}catch(e){}location.reload()}})}</script>
 </body>
 </html>

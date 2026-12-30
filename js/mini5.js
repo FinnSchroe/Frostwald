@@ -1,8 +1,8 @@
 // ===== Herde treiben (Schäferei): den Hütehund lenken und alle Schafe durchs Gatter bringen, bevor das Wetter umschlägt =====
 (()=>{
  // Stellschrauben. Längen in Feldern (1 Feld ist etwa eine Schaflänge), Zeiten in Sekunden, Tempo in Feldern je Sekunde
- const TUNE={N:14,T:42,LATE:15,WET:.5, // Schafe, trockene Zeit, Nachfrist im Unwetter, Wert eines nassen Schafs
-  SEE:2.95,NEAR:1.35,LIE:1.7,          // ab hier weichen sie aus, ab hier erschrecken sie, Ausweichen beim liegenden Hund
+ const TUNE={N:14,T:40,LATE:15,WET:.5, // Schafe, trockene Zeit, Nachfrist im Unwetter, Wert eines nassen Schafs
+  SEE:2.95,NEAR:1.38,LIE:1.7,          // ab hier weichen sie aus, ab hier erschrecken sie, Ausweichen beim liegenden Hund
   DOG:4.8,WALK:1.15,RUN:3.8,PANIC:2.1,HERD:.4,PULL:.8,GATE:2.3,STRAY:.75,GRAZE:.42,ALIGN:.8,
   FEAR:.025,FMAX:.3}; // Abzug je erschrecktem Schaf (das erste ist frei) und höchstens
  const L=13,B=8.5,GB=B/2,GW=1.2; // Wiese: a = 0 (unten/links) bis L (Zaun), b = quer; Gatter in der Mitte

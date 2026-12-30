@@ -84,7 +84,7 @@ function hangSign(c,p,txt,col){if(BACK)return;ln(c,p,[p[0]-9,p[1]+4.5],OUT,LW*1.
 function bodyB(c,P,s,lit,L,det,smoke,dec){const f=s.f,[x0,y0,x1,y1]=f;let h=s.h;c._wl=s.wl;c._wr=s.wr;if(dec)lit=0;
  pf(c,[P(x0,y0,0),P(x1+.45,y0,0),P(x1+.45,y1+.2,0),P(x0,y1+.2,0)],'rgba(70,95,150,.2)',false);
  if(s.raw&&dec<3){s.raw(c,P,det);if(dec){const m=P((x0+x1)/2,(y0+y1)/2,h);pf(c,[[m[0]-16,m[1]+4],[m[0]+15,m[1]-3],[m[0]+16,m[1]+3],[m[0]-15,m[1]+10]],'#c9a47a')}return}
- if(s.pre)s.pre(c,P);
+ if(s.pre)s.pre(c,P,dec);
  if(dec>=3){const jag=(a,b,side)=>{const pts=[];for(let i=0;i<=6;i++){const t=i/6,zz=h*(.35+.25*hsh(i,a+b));pts.push(side==='L'?P(a+(b-a)*t,y1,zz):P(x1,a+(b-a)*t,zz))}return pts};
   pf(c,[P(x0,y1,0),P(x1,y1,0),...jag(x0,x1,'L').reverse()],mix(s.wl,'#6a6070',.35));pf(c,[P(x1,y0,0),P(x1,y1,0),...jag(y0,y1,'R').reverse()],mix(s.wr,'#5a5060',.35));
   for(let k=0;k<5;k++){const p=P(x0+(x1-x0)*hsh(k,1),y0+(y1-y0)*hsh(1,k),0);el(c,p[0],p[1]-2,5,3,'#9a94a0')}el(c,...P((x0+x1)/2,(y0+y1)/2,0),18,7,'#f6f9fe',false);return}
@@ -179,15 +179,25 @@ function specOf(c,type,v,face,t,lit,L){const hv=HV[v%HV.length],dl=face!=='R';co
  case'villa':{// 5.83 Landvilla: breiter als das Bauernhaus, zwei volle Geschosse, vorn eine überdachte Veranda mit Geländer (Farben über sp.vw/sp.rc, Hausstile ändern sie)
   const sp={f:[-.85,-.75,.85,.28],h:42,wl:'#f1e4c8',wr:'#d3c09c',pat:'fach',pl:6,rh:34,rc:'#9a4a3a',sh:'#3e7a4f',cur:'#b8433a',vw:'#a8784e',
    wl2:[[-.66,-.42,8,19,1],[.38,.62,8,19,1],[-.66,-.42,27,37,1],[-.12,.12,27,37,1],[.38,.62,27,37,1]],dl:[-.12,.12,20],wr2:[[-.58,-.34,8,19,1],[-.06,.18,8,19,1],[-.58,-.34,27,37,1],[-.06,.18,27,37,1]],ch:[.45,-.55]};
-  sp.post=(QL,QR,c,P)=>{if(BACK)return;const SN=SNO(),w=sp.vw,wd=mix(w,'#000000',.25),y0=sp.f[3],y1=.82,X0=-.84,X1=.84;
-   box(c,P,X0,y0,X1,y1,0,3.2,SN?'#eef3fa':mix(w,'#ffffff',.2),w,wd);for(let k=1;k<6;k++){const x=X0+(X1-X0)*k/6;ln(c,P(x,y0,3.2),P(x,y1,3.2),'rgba(60,35,20,.25)',LW*.5)}
-   box(c,P,-.7,y0+.06,-.38,y0+.12,3.2,11,null,w,wd);box(c,P,-.7,y0+.12,-.38,y0+.26,3.2,6.5,mix(w,'#000000',.1),w,wd);
-   if(!SN){const p=P(.62,y0+.18,3.2);cyl(c,p[0],p[1],3,4,'#a8603a','#5f9f46');el(c,p[0]-1,p[1]-6,2,1.6,'#d9473e',false);el(c,p[0]+1.5,p[1]-5.5,1.6,1.4,'#e8c86a',false)}
-   const xs=[X0+.04,-.3,.3,X1-.04];for(const x of xs)box(c,P,x-.035,y1-.07,x+.035,y1,3.2,22.5,null,w,wd);
-   for(let k=0;k<3;k++){const a=xs[k]+.04,b=xs[k+1]-.04;if(k===1)continue;ln(c,P(a,y1-.035,10),P(b,y1-.035,10),OUT,LW*1.8);ln(c,P(a,y1-.035,10),P(b,y1-.035,10),w,LW);for(let x=a+.07;x<b;x+=.09)ln(c,P(x,y1-.035,3.2),P(x,y1-.035,10),wd,LW*.8)}
-   box(c,P,-.16,y1,.16,y1+.1,0,1.6,SN?'#eef3fa':mix(w,'#ffffff',.2),w,wd);
-   const rc=SN?'#e8eef8':sp.rc,rd=SN?'#c9d6e8':mix(sp.rc,'#000000',.25);pf(c,[P(-.86,y0,27),P(.86,y0,27),P(.86,y1+.06,22.5),P(-.86,y1+.06,22.5)],rc);pf(c,[P(-.86,y1+.06,22.5),P(.86,y1+.06,22.5),P(.86,y1+.06,20.8),P(-.86,y1+.06,20.8)],w);pf(c,[P(.86,y0,27),P(.86,y1+.06,22.5),P(.86,y1+.06,20.8),P(.86,y0,25.3)],rd);
-};
+  // 7.11 (Finn): Von hinten steht das Haus nach vorn gerückt auf dem Grundstück, die Veranda liegt dahinter (sp.pre, vor dem Hauskörper gezeichnet) und schaut seitlich heraus.
+  // Vorher blieb der Körper beim Drehen am hinteren Rand, da war für die Veranda kein Platz. Mitgedreht wird auch EAVE (hdecoDraw).
+  if(BACK){const dy=.47;sp.f=[-.85,-.28,.85,.75];sp.wr2=sp.wr2.map(q=>[q[0]+dy,q[1]+dy,...q.slice(2)]);sp.ch=[.45,-.55+dy]}
+  const X=.84,Y1=.82,Y0=.28,xs=[-X+.04,-.3,.3,X-.04],G=BACK?-1:1;// G spiegelt vorn/hinten, bx sortiert die Kanten für box()
+  const bx=(c,P,a,y,b,z,...q)=>box(c,P,a,Math.min(G*y,G*z),b,Math.max(G*y,G*z),...q);
+  const rail=(c,P,a,b,w,wd)=>{ln(c,P(...a,10),P(...b,10),OUT,LW*1.8);ln(c,P(...a,10),P(...b,10),w,LW);const n=Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/.09);for(let k=1;k<n;k++){const x=a[0]+(b[0]-a[0])*k/n,y=a[1]+(b[1]-a[1])*k/n;ln(c,P(x,y,3.2),P(x,y,10),wd,LW*.8)}};
+  const ver=(c,P)=>{const SN=SNO(),w=sp.vw,wd=mix(w,'#000000',.25),top=SN?'#eef3fa':mix(w,'#ffffff',.2),ry=G*(Y1-.035);
+   const posts=()=>{for(const x of xs)bx(c,P,x-.035,Y1-.07,x+.035,Y1,3.2,22.5,null,w,wd);for(const k of[0,2])rail(c,P,[xs[k]+.04,ry],[xs[k+1]-.04,ry],w,wd)};
+   const side=x=>rail(c,P,[x,G*(Y0+.02)],[x,G*(Y1-.09)],w,wd);
+   bx(c,P,-X,Y0,X,Y1,0,3.2,top,w,wd);for(let k=1;k<6;k++){const x=-X+2*X*k/6;ln(c,P(x,G*Y0,3.2),P(x,G*Y1,3.2),'rgba(60,35,20,.25)',LW*.5)}
+   side(xs[0]);if(BACK)posts();
+   // Bank links neben der Tür, Blumenkübel rechts: von hinten gesehen vertauscht
+   const ba=BACK?.38:-.7;if(BACK){bx(c,P,ba,Y0+.12,ba+.32,Y0+.26,3.2,6.5,mix(w,'#000000',.1),w,wd);bx(c,P,ba,Y0+.06,ba+.32,Y0+.12,3.2,11,w,w,wd)}
+   else{box(c,P,ba,Y0+.06,ba+.32,Y0+.12,3.2,11,null,w,wd);box(c,P,ba,Y0+.12,ba+.32,Y0+.26,3.2,6.5,mix(w,'#000000',.1),w,wd);
+    if(!SN){const p=P(.62,Y0+.18,3.2);cyl(c,p[0],p[1],3,4,'#a8603a','#5f9f46');el(c,p[0]-1,p[1]-6,2,1.6,'#d9473e',false);el(c,p[0]+1.5,p[1]-5.5,1.6,1.4,'#e8c86a',false)}}
+   side(xs[3]);if(!BACK){posts();box(c,P,-.16,Y1,.16,Y1+.1,0,1.6,top,w,wd)}
+   const rc=SN?'#e8eef8':sp.rc,rd=SN?'#c9d6e8':mix(sp.rc,'#000000',.25),ya=G*Y0,yb=G*(Y1+.06);pf(c,[P(-.86,ya,27),P(.86,ya,27),P(.86,yb,22.5),P(-.86,yb,22.5)],rc);
+   if(!BACK)pf(c,[P(-.86,yb,22.5),P(.86,yb,22.5),P(.86,yb,20.8),P(-.86,yb,20.8)],w);pf(c,[P(.86,ya,27),P(.86,yb,22.5),P(.86,yb,20.8),P(.86,ya,25.3)],rd)};
+  if(BACK)sp.pre=(c,P,dec)=>{if(!(dec>=3))ver(c,P)};else sp.post=(QL,QR,c,P)=>ver(c,P);
   return sp}
  case'fachwerk':return{f:[-.72,-.62,.72,.62],h:44,wl:hv[0],wr:hv[1],pat:'fach',pl:5,rh:30,rc:'#9a4a3a',sh:hv[2],cur:'#f7f1e6',
   wl2:[[-.56,-.34,8,18,1],[.4,.6,8,18,1],[-.56,-.34,28,38,1],[-.1,.12,28,38,1],[.3,.52,28,38,1]],dl:[.06,.28,19],wr2:[[-.45,-.22,8,18,1],[.15,.38,8,18,1],[-.45,-.22,28,38,1],[.15,.38,28,38,1]],ch:[.2,-.38]};

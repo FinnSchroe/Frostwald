@@ -27,12 +27,12 @@ function frBtn(id,name){const c=lbCfg()||{};if(!c.joined||FRNA||window.VISIT||id
  if(!f)return`<button class="btn light mini" data-fradd="${id}" ${D}>${TLx('+ Freund','+ Friend')}</button>`;
  if(f.st==='in')return`<button class="btn mini" data-fradd="${id}" ${D}>${TLx('Annehmen','Accept')}</button>`;
  return`<span class="frt">${f.st==='ok'?TLx('Freund','Friend'):TLx('Angefragt','Requested')}</span>`}
-function lbRowHtml(r,rank,frTab){const me=(lbCfg()||{}).id,f=frOf(r.id),EN=LANG==='en',D=`data-frn="${esc(r.name)}"`;let B='';
+function lbRowHtml(r,rank,frTab){const q=lbSplit(r),me=(lbCfg()||{}).id,f=frOf(r.id),EN=LANG==='en',D=`data-frn="${esc(r.name)}"`;let B='';
  if(frTab&&!window.VISIT){if(r.st==='in')B=`<button class="btn mini" data-fradd="${r.id}" ${D}>${TLx('Annehmen','Accept')}</button><button class="btn light mini" data-frdel="${r.id}" ${D}>${TLx('Ablehnen','Decline')}</button>`;
   else if(r.st==='out')B=`<button class="btn light mini" data-frdel="${r.id}" ${D}>${TLx('Zurückziehen','Withdraw')}</button>`}else if(!frTab)B=frBtn(r.id,r.name);
  const vis=r.has_save&&r.id!==me&&!(frTab&&r.st!=='ok')?`<button class="btn light mini" data-lbvisit="${r.id}" data-lbn="${esc(r.name)}">${TLx('Besuchen','Visit')}</button>`:'';
  if(frTab&&r.st==='ok'&&!window.VISIT)B=`<button class="btn light mini" data-frdel="${r.id}" data-frok="1" ${D}>${TLx('Entfernen','Remove')}</button>`;
- return`<div class="opt lbo${r.id===me?' me':f&&f.st==='ok'&&!frTab?' fr':''}" data-notr><div><b>${rank?rank+'. ':''}${esc(r.name)} · ${r.pop} ${TLx('Einwohner','inhabitants')}</b><span>${r.villages} ${r.villages===1?TLx('Dorf','village'):TLx('Dörfer','villages')}${r.vnames?': '+esc(r.vnames):''}</span><span style="font-size:12px;opacity:.7">${EN?'Last online':'Zuletzt online'}: ${lbDay(r.updated_at)}</span></div><div class="lbb">${vis}${B}</div></div>`}
+ return`<div class="opt lbo${r.id===me?' me':f&&f.st==='ok'&&!frTab?' fr':''}" data-notr><div><b>${rank?rank+'. ':''}${esc(r.name)} · ${r.pop} ${TLx('Einwohner','inhabitants')}${q.coast?` <span class="lbon">(${q.on} online)</span>`:''}</b><span>${r.villages} ${r.villages===1?TLx('Dorf','village'):TLx('Dörfer','villages')}${q.home?': '+esc(q.home):''}${q.coast?` · ${TLx('Küstendorf','Coastal village')}: ${esc(q.coast)}`:''}</span><span style="font-size:12px;opacity:.7">${EN?'Last online':'Zuletzt online'}: ${lbDay(r.updated_at)}</span></div><div class="lbb">${vis}${B}</div></div>`}
 const lbRank=id=>{const L=(lbCache()||{}).list||[],i=L.findIndex(r=>r.id===id);return i<0?0:i+1};
 lbListHtml=L=>L.map((r,i)=>lbRowHtml(r,i+1)).join('');
 function frHtml(){const c=lbCfg()||{};if(!c.joined)return`<p>${TLx('Freunde kannst du hinzufügen, sobald du bei der Rangliste mitmachst.','You can add friends once you join the leaderboard.')}</p>${window.VISIT?'':`<button class="btn" data-lbjoin>${TLx('Mitmachen','Join')}</button>`}`;
